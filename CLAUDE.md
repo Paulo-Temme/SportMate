@@ -57,6 +57,8 @@ Die Hauptsitzung ist der Orchestrator. Sie schreibt selbst keinen Anwendungscode
 - Jede Person arbeitet in ihrem Bereich (`docs/management/team.md`), in eigener Sitzung, mit eigenem GitHub-Konto.
   Jeder Pull Request wird von einer zweiten Person reviewt und von einem Menschen gemergt.
 - Jede Arbeit hat ein Issue: Story (`F-XX`), Fehler (`BUG-XX`) oder Aufgabe (`A-XX`). Gefundene Fehler werden Issues.
+  Story-Issues legt die GitHub Action `issues.yml` nach jedem Merge ins Backlog selbst an; niemand legt sie von Hand an.
+  Beim Merge eines Pull Requests nach `develop` schließt sie die Issues aus „Closes #…“.
 - Wir arbeiten mit Claude Code und Codex gleichwertig. Codex liest `AGENTS.md` und folgt denselben Abläufen und Rollen.
   Die Git-Hooks in `.githooks/` (aktiv nach `make setup`) gelten für beide und für Menschen. Nie gleichzeitig mit beiden
   Werkzeugen auf demselben Branch im selben Ordner arbeiten.

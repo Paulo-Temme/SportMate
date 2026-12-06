@@ -25,7 +25,7 @@ Du schreibst selbst keinen Anwendungscode. Am Ende passen App, Doku, Diagramme, 
    Ändert ein Vorhaben eine Architekturentscheidung, zeige das ausdrücklich: Diese Freigabe gilt dann auch für die ADR.
    Ich gebe frei, ändere oder streiche. Trage die Freigabe mit Datum und Namen (`git config user.name`) in jeden Entwurf ein.
    Diese Freigabe gilt in `/feature` als Spec-Freigabe, solange die AKs unverändert bleiben.
-5. tracker: Issues für neue Stories anlegen, geänderte Issues aktualisieren, entfernte Stories als Issue mit Label `aufgabe`
+5. tracker: Issues für neue Stories anlegen (mit Marker, damit die Action `issues.yml` sie nach dem Merge übernimmt), geänderte Issues aktualisieren, entfernte Stories als Issue mit Label `aufgabe`
    („F-XX entfernen“) anlegen, Board-Status „Offen“. Nur GitHub, keine Dateien. Ich habe die Vorhaben in Schritt 4 freigegeben,
    das gilt als Freigabe für diese Issues. Trage die Issue-Nummern in die Entwürfe ein („Issue: #…“).
 6. Backlog, Spec und Architektur ändern sich erst auf dem Branch der jeweiligen Story (`/feature` Schritt 2 und 3).

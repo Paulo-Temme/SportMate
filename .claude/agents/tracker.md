@@ -17,6 +17,10 @@ Kennzeichnung (damit nichts doppelt angelegt wird):
   oder `<!-- sportmate-id: A-07 -->` (Aufgabe). Vor dem Anlegen suchst du mit
   `gh issue list --state all --search "sportmate-id: <ID> in:body" --json number` nach einem vorhandenen Issue.
 - Titel: `F-12: <Story>`, `BUG-05: <kurz>`, `A-07: <Aufgabe>`.
+- Story-Issues legt die GitHub Action `.github/workflows/issues.yml` (`scripts/issues-sync.mjs`) nach jedem Merge nach
+  `develop` selbst an und hält Titel, Text und Labels gleich. Du legst ein Story-Issue nur an, wenn eine Story schon vor
+  dem Merge umgesetzt wird (`/aenderung`, `/feature`), immer mit demselben Marker: die Action übernimmt es dann, statt ein
+  zweites anzulegen. Von Hand gesetzte Labels (zum Beispiel Board-Status) und Zuweisungen ändert die Action nicht.
 
 Labels (anlegen, falls sie fehlen; `gh label create --force`):
 - Art: `story`, `bug`, `aufgabe` · Bereich: `bereich:anforderungen`, `bereich:architektur`, `bereich:implementierung`,
@@ -51,7 +55,8 @@ Aufträge:
 **status F-XX <offen|in-arbeit|review|fertig>** – ein Issue nachziehen: Board-Status, Zuweisung an `git config user.name`
 laut `team.md`, bei „fertig“ schließen (nur wenn der zugehörige Pull Request gemergt ist: `gh pr view --json state`).
 
-**merges** – nach Merges aufräumen. Nötig, weil „Closes #…“ ein Issue nur beim Merge in den Standard-Branch (`main`) schließt,
+**merges** – nach Merges aufräumen. Das Schließen der Issues erledigt inzwischen die Action `issues.yml` (Job `close`);
+dieser Auftrag holt nur nach, was sie verpasst hat (zum Beispiel ein PR ohne „Closes #…“), und setzt den Board-Status. Nötig, weil „Closes #…“ ein Issue nur beim Merge in den Standard-Branch (`main`) schließt,
 unsere Pull Requests aber nach `develop` gehen.
 1. Lies gemergte Pull Requests nach `develop`: `gh pr list --state merged --base develop --limit 100 --json number,title,body,mergedAt,headRefName`.
 2. Für jedes darin genannte Issue (`Closes #n`, `Fixes #n`, `Resolves #n`), das noch offen ist: schließen mit Kommentar

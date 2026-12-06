@@ -17,7 +17,7 @@ Du schreibst selbst keinen Anwendungscode.
    (Art „neu“: neue Zeile und Abschnitt; „ändern“: AKs ersetzen, unter „Änderungen“ datiert; „entfernen“: Status „entfernt“, Datum, Grund).
    Hat der Entwurf „Architektur/ADR nötig“: architect ergänzt `docs/architecture.md` und die ADR jetzt auf diesem Branch.
    Setze sie auf "in Arbeit" und trage in "Wer" den Namen aus `git config user.name` ein.
-   Hat die Story in der Spalte "Ticket" kein Issue: tracker (Auftrag plan und anwenden nur für diese Story, nach meiner Freigabe).
+   Hat die Story noch kein Issue (Suche nach `sportmate-id: F-XX`; normalerweise legt die Action `issues.yml` es an): tracker (Auftrag plan und anwenden nur für diese Story, nach meiner Freigabe).
    tracker: `status F-XX in-arbeit` (Issue mir zuweisen, Board-Status "In Arbeit").
    Gehört die Story nicht zu meinem Bereich laut `docs/management/team.md`: sage es mir (die hauptverantwortliche Person sollte es wissen).
 3. Gibt es `specs/_entwurf/F-XX.md`: planner verschiebt den Entwurf nach `specs/F-XX/spec.md` und legt `log.md` an; weiter mit Schritt 4.

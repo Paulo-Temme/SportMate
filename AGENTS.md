@@ -47,6 +47,7 @@ Hook am Antwortende; bei dir ersetzt dieser Schritt den Hook.)
 ## Git
 
 - Kein `git push`, `git pull`, `git merge`. Das macht nur der Mensch. Kein Commit auf `main`, nie `--no-verify`.
+- Issues für Stories legt die GitHub Action `issues.yml` nach jedem Merge ins Backlog an; du legst keine von Hand an.
 - Commit-Betreff beginnt mit der ID aus dem Issue: `F-12: …`, `BUG-05: …`, `A-07: …` (`F-00` für Allgemeines).
 - Keine Co-Author- oder „Generated with“-Zeilen. Der Mensch committet unter seinem Namen; der KI-Einsatz steht offen im
   Management-Dokument. Die Git-Hooks in `.githooks/` setzen das für Claude, Codex und Menschen gleich durch: Sie lehnen

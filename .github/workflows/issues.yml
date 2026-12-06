@@ -1,0 +1,55 @@
+# Issues automatisch aus dem Backlog (scripts/issues-sync.mjs), zwei Aufträge:
+# 1. sync: Legt für jede Story aus docs/backlog.md ein Issue an und hält es aktuell. Läuft, sobald Backlog oder
+#    Teamtabelle auf develop geändert sind, also nach dem Merge eines Pull Requests (das Review ist die Freigabe).
+# 2. close: Wird ein Pull Request nach develop gemergt, schließt es die Issues aus „Closes #12“ im PR-Text.
+#    GitHub macht das selbst nur bei Merges nach main.
+# Von Hand starten (nur sync): GitHub → Actions → „Issues aus dem Backlog“ → Run workflow.
+name: Issues aus dem Backlog
+on:
+  push:
+    branches: [develop]
+    paths:
+      - docs/backlog.md
+      - docs/management/team.md
+      - scripts/issues-sync.mjs
+  pull_request:
+    types: [closed]
+    branches: [develop]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: issues-${{ github.event_name }}
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # Commits je Story für nachgetragene Issues
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Issues mit dem Backlog abgleichen
+        run: node scripts/issues-sync.mjs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  close:
+    if: github.event_name == 'pull_request' && github.event.pull_request.merged == true
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Issues aus „Closes #…“ schließen
+        run: node scripts/issues-sync.mjs --close-merged
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
