@@ -1,38 +1,5 @@
 # SportMate – Projektmanagement
 
-| | |
-| --- | --- |
-| Projekt | SportMate – Hochschul-Softwareprojekt, Wintersemester 2026/27 |
-| Team | Julien, Renat, Paulo, Niklas |
-| Hauptverantwortlich | Niklas (Rolle „Management und Qualitätssicherung“ laut Präsentation 1 vom 30.09.2026; vom Team zu bestätigen) |
-| Autorinnen und Autoren mit Anteil in % | |
-| Stand | Entwurf vom 23.11.2026, zusammengestellt von der Agentenrolle reporter |
-| Repository | <https://github.com/Paulo-Temme/SportMate> (Branch `develop`) |
-| Projekt-Board | **Link offen** – Einladung zum Board vom Team zu verschicken und hier einzutragen |
-| Live-App | <https://sportmate-gamma.vercel.app> |
-
-<div class="pagebreak"></div>
-
-## Inhalt
-
-1. Lebenszyklusmodell und Vorgehen
-2. Rollen im Team
-3. Arbeit mit KI-Agenten: Rollen, Freigabepunkte, was der Mensch entscheidet
-4. Praktiken mit Nachweis im Repository
-5. Werkzeuge
-6. Zeitplan und Verlauf (P1–P7)
-7. Was lief gut, was lief schlecht
-8. Probleme und ihre Lösungen
-9. Risiken
-10. Statistik
-11. Verbesserungsideen
-12. Literatur
-13. Lücken
-
-Abkürzungen: **P1–P7** = Präsentationstermine des Kurses · **CI** = Continuous Integration, automatische Prüfung bei
-jedem Pull Request · **PR** = Pull Request · **ADR** = Entscheidungsnotiz · **DoD** = Definition of Done ·
-**TDD** = Test-Driven Development (Tests vor dem Code).
-
 ## 1. Lebenszyklusmodell und Vorgehen
 
 ### 1.1 Geplant (Präsentation 1, 30.09.2026)
@@ -305,18 +272,3 @@ Quellen, die in den Projektdokumenten genannt werden (vom Team vor der Abgabe zu
 
 Quelle offen laut `docs/management/praktiken.md`: kleine Schritte/Branch je Story, Continuous Integration, kontinuierliches
 Kundenfeedback, Retrospektive, Entwicklung mit KI-Agenten. ISTQB-Lehrplan ohne Version und Seite (`docs/teststrategie.md`).
-
-## 13. Lücken
-
-Siehe auch `abgabe/LUECKEN.md`.
-
-| Bewertungskriterium | Was fehlt | Was das Team nachliefern muss |
-| --- | --- | --- |
-| Werkzeuge | Link und Einladung zum Projekt-Board | Board-Link eintragen, Einladung an die Lehrenden verschicken |
-| Statistik: Aufwand | Zeiterfassung leer | echte Stunden je Person und Tätigkeit nachtragen (nur tatsächliche Werte), danach `make stats` |
-| Stetiger Fortschritt | Commits nur an zwei Tagen, fast alle über ein Konto; Sprints nicht dokumentiert | Sprints/Iterationen mit geplant/erreicht (z. B. aus dem Board) beschreiben; Beiträge je Person erläutern |
-| Reflexion | keine Retrospektive in `docs/management/retros/`; `probleme.md` leer | Retros zu den bisherigen Iterationen und P7-Reflexion schreiben (`/retro`) |
-| Begründetes Modell | Vergleich mit mindestens einer Alternative fehlt; Rollen-Tabelle mit Vertretung leer | in `docs/management/praktiken.md` ergänzen |
-| Praktiken sichtbar eingehalten | kein Branch/PR je Story nachweisbar | erklären oder künftig einhalten |
-| Literatur | mehrere „Quelle offen“ | Quellen ergänzen und prüfen |
-| Termine | Datum P4, P6, P7 | aus dem Kursplan eintragen |

@@ -16,7 +16,12 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "trace": "node scripts/trace.mjs",
-    "stats": "node scripts/stats.mjs"
+    "stats": "node scripts/stats.mjs",
+    "diagrams": "node scripts/diagrams.mjs",
+    "board": "node scripts/board.mjs",
+    "docs-check": "node scripts/docs-check.mjs",
+    "pdf": "node abgabe/build_pdfs.mjs",
+    "prepare": "node scripts/git-hooks.mjs install"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

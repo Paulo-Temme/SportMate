@@ -29,4 +29,7 @@ Regeln:
 - Schreibe unter "Nicht enthalten", was bewusst nicht gebaut wird.
 - Ist die Story zu groß (mehr als etwa ein Tag oder 400 Zeilen), schlage eine Teilung vor und stoppe.
 - Ist etwas unklar, schreibe es unter "Offene Fragen" und rate nicht.
+- Art „ändern“: nenne jede geänderte AK alt und neu; die Tests der alten AK werden angepasst, nicht gelöscht.
+- Art „entfernen“: liste alle Tests, Codeteile und Doku-Stellen der Story (`grep -rn "F-XX"` in `src/`, `e2e/`, `tests/`, `docs/`)
+  im Abschnitt „Änderung oder Entfernung“. Prüfe, ob andere Stories davon abhängen; wenn ja, stoppe und melde es.
 - Du schreibst nur in `specs/`.

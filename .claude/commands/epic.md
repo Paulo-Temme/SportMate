@@ -19,6 +19,6 @@ Du bist der Orchestrator. Du schreibst keinen Code und keine Specs.
    Stories, die nur auf einer Annahme beruhen, markierst du: erst mit echten Personen prüfen.
 5. STOPP. Zeige mir die Liste und warte auf meine Freigabe.
 6. Trage die Stories in `docs/backlog.md` ein, Status "offen".
-   Erinnere mich, je Story ein Ticket im Projekt-Board anzulegen (Vorlage "Story") und die Nummer einzutragen.
+   tracker: lege je neue Story ein Issue an (Auftrag plan, nach meiner Freigabe anwenden); die Nummer kommt in die Spalte "Ticket".
 7. architect: prüfe, ob das Epic die Architektur verändert, und ergänze `docs/architecture.md`.
 8. STOPP. Zeige mir die Änderungen an der Architektur, falls es welche gibt.

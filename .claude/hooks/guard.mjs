@@ -14,6 +14,12 @@ const ROLE_RULES = {
   reviewer: { allow: [/^specs\/[^/]+\/(review|log)\.md$/] },
   analyst: { allow: [/^docs\/feedback\.md$/, /^docs\/feedback\//] },
   reporter: { allow: [/^abgabe\//] },
+  diagrammer: { allow: [/^docs\/diagramme\//] },
+  auditor: { allow: [/^docs\/konsistenz\.md$/] },
+  presenter: { allow: [/^abgabe\/praesentation-[^/]+\//] },
+  usability: { allow: [/^docs\/testing\/nutzertests\//] },
+  tracker: { allow: [/^docs\/backlog\.md$/, /^docs\/testing\/fehlerprotokoll\.md$/, /^docs\/management\/board(-plan)?\.md$/] },
+  'security-reviewer': { allow: [/^specs\/[^/]+\/sicherheit\.md$/] },
 };
 
 const GIT_OPTIONS_WITH_VALUE = new Set(['-C', '-c', '--git-dir', '--work-tree', '--namespace']);

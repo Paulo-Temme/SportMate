@@ -1,13 +1,5 @@
 # SportMate – Lauffähige Software: Zugang, Start und Installation
 
-| | |
-| --- | --- |
-| Projekt | SportMate – Hochschul-Softwareprojekt, Wintersemester 2026/27 |
-| Team | Julien, Renat, Paulo, Niklas |
-| Hauptverantwortlich | Paulo (Rolle „Implementierung“ laut Präsentation 1 vom 30.09.2026; vom Team zu bestätigen) |
-| Autorinnen und Autoren mit Anteil in % | |
-| Stand | Entwurf vom 23.11.2026, zusammengestellt von der Agentenrolle reporter aus `README.md`, `supabase/README.md`, `docs/einstieg.md` |
-
 ## 1. Gehostete Version (ohne Installation)
 
 **<https://sportmate-gamma.vercel.app>** – im Browser öffnen, am besten auf dem Smartphone oder im mobilen Ansichtsmodus.
@@ -111,8 +103,3 @@ Playwright startet selbst einen Server auf Port 3010 (Demo-Modus, Offline-Karte)
 - OpenFreeMap hat keine Verfügbarkeitszusage; bei Ausfall erscheint die Offline-Karte.
 - Offene Fehler: BUG-02 (Text nach dem Beitritt mehrdeutig), BUG-03 (Testtreffen der Integrationstests in der Datenbank),
   BUG-04 (Treffen über 12 Stunden) – `docs/testing/fehlerprotokoll.md`.
-
-## 6. Lücken
-
-- Die Startanleitung wurde noch nicht von einer Person außerhalb des Teams ausprobiert (Checkliste in `docs/abgabe.md`).
-- Ob Vercel automatisch bei Merge auf `main` baut oder vom Branch `develop`, ist im Repository nicht dokumentiert.

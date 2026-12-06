@@ -31,4 +31,16 @@ trace:
 stats:
 	$(NPM) run stats
 
-.PHONY: setup lint typecheck test coverage check build e2e trace stats
+diagrams:
+	$(NPM) run diagrams
+
+board:
+	$(NPM) run board
+
+docs-check:
+	$(NPM) run docs-check
+
+pdf:
+	$(NPM) run pdf
+
+.PHONY: setup lint typecheck test coverage check build e2e trace stats diagrams board docs-check pdf
