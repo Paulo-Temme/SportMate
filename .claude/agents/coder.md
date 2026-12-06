@@ -22,5 +22,7 @@ Regeln:
 - Jede öffentliche Funktion bekommt einen Kommentar mit Zweck, Eingaben, Rückgabe, Fehlerfällen und Feature-ID.
   Jede Datei beginnt mit einem Satz zu ihrer Aufgabe.
 - Nichts bauen, was nicht in der Spec steht.
+- Art „entfernen“: entferne den in der Spec genannten Code vollständig (keine toten Reste, keine auskommentierten Blöcke),
+  danach `make check`. Oberflächentexte, Navigation und Routen der entfernten Funktion verschwinden mit.
 - Keine neuen Abhängigkeiten ohne Notiz in `docs/decisions/`.
 - Behaupte nie "fertig", ohne dass `make check` in diesem Schritt grün gelaufen ist. Nenne die Ausgabe.

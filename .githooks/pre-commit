@@ -1,0 +1,3 @@
+#!/bin/sh
+# Projektregeln für Claude, Codex und Menschen. Logik in scripts/git-hooks.mjs.
+exec node "$(git rev-parse --show-toplevel)/scripts/git-hooks.mjs" pre-commit "$@"

@@ -24,5 +24,8 @@ Vorgehen:
 Regeln:
 - Eingaben und erwartetes Ergebnis (Test-Orakel) stehen sichtbar im Test, nicht in Hilfsfunktionen versteckt.
 - Keine Tests, die immer grün sind. Keine übersprungenen Tests (`skip`, `todo`).
+- Tests löschen darfst du nur bei Art „entfernen“ und nur die Tests, die die freigegebene Spec im Abschnitt
+  „Änderung oder Entfernung“ nennt. Bei Art „ändern“ passt du die Tests der geänderten AKs an, sodass sie das neue Verhalten
+  verlangen und zunächst fehlschlagen. Commit: `F-XX: Tests an Änderung angepasst` bzw. `F-XX: Tests der entfernten Funktion entfernt`.
 - Tests hängen nicht voneinander, von der Uhrzeit oder vom Netz ab.
 - Du schreibst nur Testdateien und in `specs/F-XX/`. Der Schutz-Hook lehnt alles andere ab.

@@ -22,6 +22,10 @@ flowchart TD
   N -->|ja| SE[SE-Eval misst, /retro,<br/>Feedback-Runde mit der neuen Version]
   SE --> FB
   SE -.->|vor der Abgabe| AB[/abgabe<br/>reporter/]
+  R -->|nach jeder Story| SY[/sync: architect, diagrammer,<br/>auditor, reporter/]
+  FB -->|nach jedem Feedback| SY
+  SY -->|vor jeder Präsentation| P[/praesentation<br/>presenter/]
+  NT[/nutzertest<br/>usability/] --> FB
 ```
 
 ## Rollen
@@ -36,14 +40,24 @@ flowchart TD
 | coder | Tests grün machen | alles außer Testdateien, Spec und Review | mittel |
 | reviewer | gegen Spec, Architektur und Regeln prüfen | `specs/F-XX/review.md`, `log.md` | stark |
 | reporter | Abgabedokumente zusammenstellen | `abgabe/` | mittel |
+| diagrammer | alle Diagramme zeichnen und mit dem Code abgleichen | `docs/diagramme/` | stark |
+| auditor | Konsistenz aller Artefakte prüfen | `docs/konsistenz.md` | stark |
+| presenter | Folien der Pflichtpräsentationen bauen | `abgabe/praesentation-<n>/` | mittel |
+| usability | Nutzertests vorbereiten und auswerten | `docs/testing/nutzertests/` | stark |
+| tracker | Issues, Labels, Milestones, Board und Pull Requests auf GitHub pflegen | `docs/backlog.md` (Ticket), `docs/testing/fehlerprotokoll.md` (Ticket), `docs/management/board*.md` | mittel |
+| security-reviewer | Login, Rechte, RLS, Gleichzeitigkeit, personenbezogene Daten prüfen | `specs/F-XX/sicherheit.md` | stark |
+| Codex (ChatGPT) | gleichwertig zu Claude: dieselben Abläufe und Rollen (liest `AGENTS.md`), auf Wunsch unabhängige Zweitprüfung | wie die jeweilige Rolle, Zweitprüfung in `docs/reviews/` | anderes Modell |
 
 Die Spalte "Schreibt nur in" wird vom Schutz-Hook `.claude/hooks/guard.mjs` durchgesetzt.
 Er lehnt außerdem für alle ab: `git push`, `git pull`, `git merge`, Commits auf `main`, `--no-verify`, `.env`-Dateien.
 Grenze: Der Hook prüft die Werkzeuge zum Schreiben von Dateien und git-Befehle. Er ersetzt nicht das Lesen des Diffs durch den Menschen.
 
-## Befehle
+## Abläufe
 
-| Befehl | Wann | Ergebnis |
+Die Menschen tippen diese Befehle nicht. Sie schreiben in normalen Sätzen, was sie wollen; Claude ordnet die Eingabe
+einem Ablauf zu (Hook bei jeder Eingabe) und arbeitet die Datei in `.claude/commands/` ab. Beispiele stehen in `docs/einstieg.md`.
+
+| Ablauf | Wann | Ergebnis | Wann | Ergebnis |
 | --- | --- | --- |
 | `/start` | einmal pro Projekt | Vision und Architektur |
 | `/feedback <Rohmaterial>` | nach jedem Gespräch, Nutzertest, jeder Umfrage | Einträge im Feedback-Register, entschiedene Konsequenzen |
@@ -52,6 +66,14 @@ Grenze: Der Hook prüft die Werkzeuge zum Schreiben von Dateien und git-Befehle.
 | `/status` | jederzeit | Stand von Backlog, Branch, laufender Story, Feedback |
 | `/retro <Sprint>` | je Sprint | Retrospektive mit Fakten aus dem Repo und Antworten des Teams |
 | `/abgabe [Bereich]` | vor Präsentationen und vor der Abgabe | Entwürfe der Abgabedokumente mit Liste der Lücken |
+| `/aenderung "<Wunsch>"` | wenn ein Mensch frei beschreibt, was neu, anders oder weg soll | Stories (neu/ändern/entfernen) mit Sammelfreigabe, Issues, je Story `/feature` und PR, danach `/sync` und PDFs |
+| `/sync [vollständig]` | nach jeder Änderung (läuft am Ende von `/feature` und `/feedback` automatisch) | Architektur, Diagramme und Abgabe passen zum Code |
+| `/audit [vollständig]` | jederzeit | Konsistenzbericht `docs/konsistenz.md`, ändert sonst nichts |
+| `/diagramme [ID]` | einmal zum Vervollständigen, danach über `/sync` | Diagrammkatalog `docs/diagramme/` |
+| `/praesentation P<n>` | vor jeder Pflichtpräsentation | Folien, Sprechernotizen, abgehakte Checkliste |
+| `/board [plan \| anwenden]` | einmal zum Einrichten, danach je Woche und vor jeder Präsentation | Issues je Story, Bug und Aufgabe, Board und Milestones passen zum Backlog |
+| `/pr F-XX` | nach `/feature` und dem eigenen Push | Pull Request mit `Closes #Issue` und zweiter Person als Reviewer |
+| `/nutzertest vorbereiten \| auswerten` | vor und nach End-User-Tests | Leitfaden, Protokollvorlage, Auswertung mit SUS, Feedback im Register |
 
 ## Freigabepunkte des Menschen
 
@@ -60,7 +82,8 @@ Grenze: Der Hook prüft die Werkzeuge zum Schreiben von Dateien und git-Befehle.
 3. Architektur (beim Start und wenn ein Epic sie ändert)
 4. Liste der Stories eines Epics
 5. Spec jeder Story
-6. Push und Merge jeder Story, nach eigenem Ausprobieren der App und Review durch eine zweite Person
+6. Push und Merge jeder Story, nach eigenem Ausprobieren der App und Review durch eine zweite Person im Pull Request
+7. Anlegen von Issues auf GitHub (Plan des trackers)
 
 ## Automatische Prüfungen
 
@@ -69,6 +92,13 @@ Grenze: Der Hook prüft die Werkzeuge zum Schreiben von Dateien und git-Befehle.
 | Schutz-Hook | vor jedem Schreiben und jedem Shell-Befehl eines Agenten | Aktion wird abgelehnt |
 | `make check` | vor jedem Commit, durch Agenten | Agent darf nicht weiter |
 | `make trace` | je Story und in der CI | zeigt Lücken zwischen Feedback, Story, Kriterium und Test |
+| `make docs-check` | in der CI bei jedem Pull Request | blockiert den Merge, wenn Code oder Doku seit dem letzten Abgleich geändert wurden, der Auditor Blockierendes meldet oder die Abgabe interne Notizen enthält |
+| Git-Hooks (`.githooks/`) | bei jedem Commit und Push, egal ob Claude, Codex oder ein Mensch | kein Commit auf `main`, keine `.env`, Betreff mit Issue-ID, KI-Co-Author-Zeilen werden entfernt; Push nur mit grünem `make check` und abgeglichener Doku |
+| Hook bei jeder Eingabe | bei jeder normalen Eingabe (die Menschen tippen keine Befehle) | ordnet die Eingabe einem Ablauf aus `.claude/commands/` zu; Wünsche an die App laufen über `aenderung` |
+| Hook am Antwortende | wenn Claude eine Antwort beendet | startet einmal den Abgleich, wenn sich seit dem letzten Abgleich Code, Doku, Specs oder Abgabetexte geändert haben |
+| `make pdf` | in `/sync` und `/abgabe` | baut die PDFs mit Deckblatt, Verzeichnissen und Seitenzahlen; meldet fehlende Autorenanteile und fehlerhafte Diagramme |
+| `make diagrams` | nach jeder Diagrammänderung, durch den diagrammer | Syntaxfehler in Diagrammen blockieren den Schritt |
+| auditor | in `/sync`, `/audit`, `/abgabe`, `/praesentation` | Widersprüche zwischen Code, Doku und Abgabe werden Befunde mit zuständiger Rolle |
 | CI | bei jedem Pull Request | blockiert den Merge |
 | SE-Eval | pro Epic | Bericht zum Vergleich über die Zeit |
 
@@ -91,7 +121,9 @@ Grenze: Der Hook prüft die Werkzeuge zum Schreiben von Dateien und git-Befehle.
 | Test: Unit, Integration, System, Abnahme, Nutzertest | `docs/teststrategie.md` |
 | Test: Reviews und Inspektionen | `docs/review-leitfaden.md`, `specs/F-XX/review.md`, Review im Pull Request |
 | Test: Fehlerverfolgung | Tickets mit Vorlage "Fehler" im Projekt-Board |
-| Konfigurationsmanagement | Branch je Story, Pull Request, geschützter `main` |
+| Konfigurationsmanagement | Issue, Branch und Pull Request je Story, Review durch zweite Person, geschützter `main` |
+| Projekt-Tracking (Aufgabe §4) | GitHub Issues und Project-Board über `/board`, Burndown und Verteilung über `make board` |
+| Pflichten der Aufgabenstellung | `docs/kurs/pflichten.md`, geprüft vom auditor (K10) |
 | Management: Praktiken, Reflexion, Probleme | `docs/management/praktiken.md`, `retros/`, `probleme.md` |
 | Management: Aufwand und Statistik | `docs/management/zeiterfassung.csv`, `make stats` |
 | Messung | SE-Eval, siehe `docs/se-eval.md` |

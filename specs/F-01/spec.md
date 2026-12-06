@@ -1,6 +1,6 @@
 # F-01: Registrieren, anmelden, abmelden
 
-Epic: E-1 Konto und Anmeldung · Priorität: hoch · Größe: M
+Epic: E-1 Konto und Profil · Priorität: hoch · Größe: M
 Status: Entwurf (Datenschicht) · Freigabe offen
 
 ## Story

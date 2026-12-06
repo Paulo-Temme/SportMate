@@ -16,7 +16,8 @@ Zum Mitarbeiten reicht das Projekt-Repo. Alles, was die Agenten brauchen, liegt 
 
 1. Installiere Git, Node.js ab Version 22, VS Code und `make`
    (Windows: `winget install ezwinports.make`, danach das Terminal neu öffnen).
-2. Installiere in VS Code die Erweiterung Claude Code und melde dich an.
+2. Installiere in VS Code die Erweiterung Claude Code und/oder Codex und melde dich an. Beide arbeiten nach denselben
+   Regeln: Claude liest `CLAUDE.md`, Codex liest `AGENTS.md`.
 3. Klone das Projekt und öffne es:
    ```bash
    git clone <URL des Projekts>
@@ -24,59 +25,70 @@ Zum Mitarbeiten reicht das Projekt-Repo. Alles, was die Agenten brauchen, liegt 
    make setup
    make check
    ```
+   `make setup` aktiviert auch die Git-Hooks. Prüfe es mit `git config core.hooksPath` (Ausgabe `.githooks`).
+   Wer schon eingerichtet war, führt `make setup` nach dem nächsten Pull einmal neu aus.
    `make check` muss grün sein. Wenn nicht, zuerst im Team klären.
 
 ## So arbeiten wir
 
 - Der Mensch entscheidet, die Agenten setzen um. Du gibst frei: Spec, Push und Merge.
 - Immer nur eine Story pro Person, eine Story = ein Branch = ein Pull Request.
-- Feedback zählt nur von echten Personen außerhalb des Teams. Nach jedem Gespräch: `/feedback`.
+- Ihr tippt keine Befehle. Schreibt Claude einfach, was ihr wollt; es wählt den passenden Ablauf und zieht Doku, Diagramme
+  und Abgabedokumente selbst nach, wenn es nötig ist.
+- Feedback zählt nur von echten Personen außerhalb des Teams. Nach jedem Gespräch die Notizen einfach an Claude geben.
 - Zeit täglich in `docs/management/zeiterfassung.csv` eintragen.
 - Nur Menschen führen `git pull`, `git push` und den Merge aus.
 - Niemand committet direkt auf `main`.
 
 ## Eine Story umsetzen
 
-1. Aktuellen Stand holen und Branch anlegen:
+1. Aktuellen Stand holen:
    ```bash
-   git switch main
+   git switch develop
    git pull
-   git switch -c feature/F-XX-kurzname
    ```
-2. In Claude Code eingeben: `/feature F-XX`
+2. Claude schreiben, was die App können soll, zum Beispiel „Der Sportfilter soll mehrere Sportarten gleichzeitig erlauben“
+   oder „Setz F-12 um“. Claude legt Story, Issue und Branch selbst an.
 3. Die Spec in `specs/F-XX/spec.md` lesen. Stimmen Herkunft und Akzeptanzkriterien? Dann freigeben.
 4. Warten, bis der Orchestrator die Zusammenfassung zeigt.
 5. Selbst prüfen:
    ```bash
    make check
-   git log --oneline main..HEAD
-   git diff main --stat
+   git log --oneline develop..HEAD
+   git diff develop --stat
    ```
    Dann die App starten, die manuellen Testfälle der Spec ausführen und das Ergebnis dort eintragen.
-   Bug-Tickets anlegen, die das Review vorschlägt (`specs/F-XX/review.md`).
-6. Hochladen und Pull Request öffnen:
+   Die Bug-Tickets, die das Review vorschlägt, legt Claude nach eurer Freigabe an.
+6. Hochladen, dann Claude „PR öffnen“ schreiben:
    ```bash
    git push -u origin feature/F-XX-kurzname
    ```
 7. CI abwarten, Pull Request von einer zweiten Person nach `docs/review-leitfaden.md` prüfen lassen, mergen.
+   Danach Claude „ist gemergt“ schreiben: Issue, Backlog und Doku ziehen nach.
 8. Aufräumen:
    ```bash
-   git switch main
+   git switch develop
    git pull
    git branch -d feature/F-XX-kurzname
    ```
 
-## Die Befehle
+## Was ihr Claude sagen könnt
 
-| Befehl | Zweck |
+Ihr schreibt einfach in normalen Sätzen. Claude ordnet die Eingabe selbst zu (`.claude/hooks/change-router.mjs`).
+
+| Ihr schreibt zum Beispiel | Claude macht |
 | --- | --- |
-| `/status` | Wo steht das Projekt, was ist als Nächstes dran? |
-| `/feature F-XX` | eine Story umsetzen |
-| `/epic <Beschreibung>` | ein neues Epic in Stories zerlegen |
-| `/start` | nur beim Projektstart: Vision und Architektur |
-| `/feedback <Notizen>` | echtes Feedback auswerten und Konsequenzen entscheiden |
-| `/retro <Sprint>` | Retrospektive vorbereiten und festhalten |
-| `/abgabe` | Entwürfe der Abgabedokumente und Liste der Lücken |
+| „Wo stehen wir?“ | Stand, offene Punkte, nächste Präsentation |
+| „Der Filter soll auch nach Uhrzeit filtern“, „Entfern die Chat-Funktion“ | Stories, Freigabe, Issue, Tests, Code, Doku und Abgabe |
+| „Setz F-12 um“ | eine freigegebene Story umsetzen |
+| „Hier sind die Notizen vom Gespräch mit …“ | Feedback auswerten und Konsequenzen vorschlagen |
+| „Bereite den Nutzertest vor“, „Hier sind die Ergebnisse“ | Leitfaden und SUS, danach Auswertung und Bug-Tickets |
+| „Wir machen die Retro für Sprint 3“ | Retrospektive mit Zahlen vom Board festhalten |
+| „Bereite Präsentation 6 vor“ | Folien, Sprechernotizen, Checkliste |
+| „Mach die Abgabe fertig“ | Abgabedokumente und PDFs bauen, Lücken nennen |
+| „PR öffnen“, „ist gemergt“ | Pull Request anlegen, nach dem Merge Issue schließen und Doku nachziehen |
+
+Die Befehle in `.claude/commands/` gibt es weiter, ihr müsst sie aber nicht tippen.
 
 ## Wo steht was
 

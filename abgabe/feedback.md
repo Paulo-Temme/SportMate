@@ -1,31 +1,5 @@
 # SportMate – Feedback-Dokumentation
 
-| | |
-| --- | --- |
-| Projekt | SportMate – Hochschul-Softwareprojekt, Wintersemester 2026/27 |
-| Team | Julien, Renat, Paulo, Niklas |
-| Hauptverantwortlich | Julien (Rolle „Anforderungen … Kundenfeedback dokumentieren“ laut Präsentation 1 vom 30.09.2026; vom Team zu bestätigen) |
-| Autorinnen und Autoren mit Anteil in % | |
-| Stand | Entwurf vom 23.11.2026, zusammengestellt von der Agentenrolle reporter aus `docs/feedback.md` und `docs/feedback/roh/` |
-| Repository | <https://github.com/Paulo-Temme/SportMate> (Branch `develop`) |
-| Live-App | <https://sportmate-gamma.vercel.app> |
-
-<div class="pagebreak"></div>
-
-## Inhalt
-
-1. Grundsätze und Status der Quellen
-2. Feedback-Runden über die Laufzeit
-3. Ergebnisse und Konsequenzen je Runde
-4. Hypothesen: bestätigt, widerlegt, offen
-5. Register: Aussage, Konsequenz, Story und Stand im Produkt
-6. Widersprüche und Feedback ohne oder mit verworfener Konsequenz
-7. Geplante nächste Runde
-8. Lücken
-
-Abkürzungen: **FB-xx** = Eintrag im Feedback-Register · **F-xx** = Story · **H-x** = Hypothese aus der Vision ·
-**MVP** = erste vorführbare Version (Minimum Viable Product) · **INT** = Interview · **U** = Umfrage · **M** = Feedbackrunde MVP.
-
 ## 1. Grundsätze und Status der Quellen
 
 - Als Feedback zählen nur Aussagen echter Personen außerhalb des Teams (`CLAUDE.md`, „Ehrlichkeit“). Jede Aussage
@@ -209,14 +183,3 @@ Die Freigabe der Konsequenzen durch das Team ist weiterhin offen (alle „Vorsch
   abmelden – ohne Erklärung. Erfolgskriterium: mindestens 4 von 5 in höchstens 2 Minuten ohne Hilfe.
 - Gespräch mit einem weiteren realen Betreiber, bevor der Buchungspilot über Could hinausgeht (H-3b).
 - Nach jeder Runde: `/feedback` mit dem Rohmaterial, Konsequenzen vom Team entscheiden lassen.
-
-## 8. Lücken
-
-Siehe auch `abgabe/LUECKEN.md`.
-
-| Was fehlt | Was das Team nachliefern muss |
-| --- | --- |
-| Feedback zur lauffähigen Software (Release 1) | Nutzertest/Feedbackrunde mit der Live-Version, Protokoll in `docs/feedback/roh/`, Register ergänzen |
-| Verifizierte Gesprächsdaten der Interviews INT-01 – INT-04 und der Feedbackrunde (Datum, Form, Dauer) | Daten nachtragen; Widerspruch zum Originalvermerk „KI-Simulation“ erklären und belegen |
-| Entschiedene Konsequenzen | alle 58 Einträge stehen auf „Vorschlag“; Team entscheidet und setzt Status „entschieden“/„umgesetzt“ |
-| Wirkung in Prototyp-Dokumenten (`FEEDBACK-01.md`, `LANDINGPAGE.md`, `Interviews/04_Interviewauswertung_und_Einfluss.md`) | liegen nicht im Repository; bei Bedarf als Anhang beilegen |

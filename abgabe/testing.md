@@ -1,35 +1,5 @@
 # SportMate – Testen und Qualitätssicherung
 
-| | |
-| --- | --- |
-| Projekt | SportMate – Hochschul-Softwareprojekt, Wintersemester 2026/27 |
-| Team | Julien, Renat, Paulo, Niklas |
-| Hauptverantwortlich | Niklas (Rolle „Management und Qualitätssicherung“ laut Präsentation 1 vom 30.09.2026; vom Team zu bestätigen) |
-| Autorinnen und Autoren mit Anteil in % | |
-| Stand | Entwurf vom 23.11.2026 (Präsentation 5 „Qualität & Tests“), zusammengestellt von der Agentenrolle reporter; Zahlen aus dem Endlauf vom 23.11.2026, Commit `004a9fa` |
-| Repository | <https://github.com/Paulo-Temme/SportMate> (Branch `develop`); Testcode in `src/**/*.test.ts(x)`, `tests/`, `e2e/` |
-| Live-App | <https://sportmate-gamma.vercel.app> |
-
-<div class="pagebreak"></div>
-
-## Inhalt
-
-1. Teststrategie: Ebenen, Werkzeuge, Regeln
-2. Testfälle je Ebene
-3. Manuelle Testfälle und Ergebnisse
-4. Ausführung, Ergebnis des letzten Laufs, Coverage
-5. Leitfaden für Reviews und Inspektionen
-6. Ergebnisse der Reviews
-7. Gefundene Fehler
-8. Nutzertests mit echten Personen
-9. Qualität über die Zeit (SE-Eval)
-10. Grenzen
-11. Lücken
-
-Abkürzungen: **E2E** = End-to-End-Test durch die laufende App · **AK** = Akzeptanzkriterium · **TC** = Testfall
-(TC-U Unit, TC-K Komponente, TC-I Integration, TC-A Akzeptanz, TC-M manuell) · **REV** = Review-Befund · **BUG** = Fehler ·
-**RLS** = Row Level Security · **RPC** = Postgres-Funktion · **SE-Eval** = externes Messwerkzeug für Softwarequalität.
-
 ## 1. Teststrategie: Ebenen, Werkzeuge, Regeln
 
 Quelle: `docs/teststrategie.md` (Stand 23.11.2026).
@@ -539,17 +509,3 @@ vom Team nicht gefüllt, keine Aussage über den Umsetzungsstand.
 - **Nur Chromium** (Mobile Chrome, Desktop Chrome); Safari/Firefox nicht automatisch.
 - **Barrierefreiheit** nur über Rollen/Beschriftungen in den Tests und Review; kein automatischer Audit (axe), kein Screenreader-Test.
 - **Kein realer Nutzertest bis P6.** Akzeptanztests prüfen die Spezifikation, nicht die Brauchbarkeit für echte Personen.
-
-## 11. Lücken
-
-Siehe auch `abgabe/LUECKEN.md`.
-
-| Bewertungskriterium | Was fehlt | Was das Team nachliefern muss |
-| --- | --- | --- |
-| Nutzertests | kein Test mit echten Personen | Nutzertest P6 mit 5 Personen durchführen, Protokoll und Ergebnis |
-| Fehlerbeschreibungen im Board | Bug-Tickets im Projekt-Board nicht verlinkt | Board-Link und Tickets zu BUG-01 … BUG-04 |
-| Reviews je Story | keine `specs/F-XX/review.md`; menschliches Review der Migration offen | Story-Reviews bzw. Pull-Request-Reviews nachweisen |
-| Qualität über die Zeit | zwei SE-Eval-Messungen (`8e4f171`, `004a9fa`); Mutation Score nur in der ersten, dort unbrauchbar | Mutation unter Linux/CI messen; weitere Messpunkte je Epic |
-| Paralleltest NFR-5 | kein automatischer Test auf den letzten Platz | Paralleltest gegen Supabase oder dokumentierter `psql`-Test (Anleitung in `supabase/README.md`) |
-| Offene Review-Befunde | REV-02 (Supabase-Tests nicht in CI), REV-09, REV-10, REV-13, REV-14 | beheben oder in `docs/tech-debt.md` eintragen; Endlauf-Zahlen gelten für `004a9fa`, spätere Commits ändern nur Dokumentation |
-| Quellen | ISTQB-Lehrplan ohne Version und Seite | Quelle belegen |
