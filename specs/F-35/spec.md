@@ -65,7 +65,14 @@ Neue Dateien: `src/lib/venues/booking-status.ts` (Übergänge), `booking-conflic
 ## Zuordnung Kriterium → Ebene → Test → Datei
 | Kriterium | Ebene | Test | Datei |
 | --- | --- | --- | --- |
-| AK1 | | wird vom tester eingetragen | |
+| AK1 | Unit, Integration, E2E | `F-35 AK1: …` (Übergang, Demodaten, Supabase `decide_booking_request`, Ablauf über die Dienste, E2E Bestätigen) | `src/lib/venues/booking-decision.test.ts`, `src/lib/data/local-booking-decisions.test.ts`, `supabase-venue-repository.test.ts`, `tests/integration/local-venue-flow.int.test.ts`, `e2e/f-35-betreiber-entscheidet.spec.ts` |
+| AK2 | Unit, E2E | `F-35 AK2: …ablehnen` | `booking-decision.test.ts`, `local-booking-decisions.test.ts`, `e2e/f-35-betreiber-entscheidet.spec.ts` |
+| AK3 | Unit, E2E | `F-35 AK3: …` (Überlappung halboffen, Randwerte, andere Halle/storniert, Konflikt) | `src/lib/venues/booking-conflict.test.ts`, `booking-decision.test.ts`, `local-booking-decisions.test.ts`, `supabase-venue-repository.test.ts`, `e2e/f-35-betreiber-entscheidet.spec.ts` |
+| AK4 | Unit | `F-35 AK4: …` (fremde Person, bereits entschieden, begonnen, unbekannt, Gast) | `booking-decision.test.ts`, `local-booking-decisions.test.ts`, `supabase-venue-repository.test.ts` |
+| AK5 | Unit, Integration, E2E | `F-35 AK5: …` (Stornieren, danach bestätigbar, Fehlerfälle) | `booking-decision.test.ts`, `local-booking-decisions.test.ts`, `supabase-venue-repository.test.ts`, `tests/integration/local-venue-flow.int.test.ts`, `e2e/f-35-betreiber-entscheidet.spec.ts` |
+| AK6 | manuell | M1 (SQL-Editor, Exclusion-Constraint) | – |
+
+Hinweis tester: AK3 „Integration“ wird gegen den Demo-Modus geprüft (lokales Repository); gegen die echte Datenbank nur manuell (M1, M2), weil Migration 0003 noch nicht angewendet ist.
 
 ## Änderungen
 - 07.12.2026 (planner): Akzeptanzkriterien neu formuliert (vorher „erst bei Aufnahme“), Orientierung NFR-6, SM-R17–20, SM-R29.

@@ -20,3 +20,9 @@ Freigaben in diesem Epic: Freigabe durch Orchestrator im Auftrag am 07.12.2026, 
 - Ausgeführte Befehle und Ergebnis: keine (nur Spec). Freigabe durch Orchestrator im Auftrag am 07.12.2026, menschliche Bestätigung offen.
 - Versuche: 1
 - Auffälligkeiten / Mensch muss selbst lesen: Herkunft ist Annahme bzw. Teamentscheidung, nicht validiert (Prüfung P6/P7).
+
+## 2026-12-07 17:00 · tester
+- Geänderte Dateien: `src/lib/venues/booking-conflict.test.ts`, `booking-decision.test.ts`, `src/lib/data/local-booking-decisions.test.ts`, `supabase-venue-repository.test.ts` (Abschnitt F-35), `tests/integration/local-venue-flow.int.test.ts` (Ablauf Anfrage → Bestätigung → Stornierung), `e2e/f-35-betreiber-entscheidet.spec.ts`, Zuordnung in `spec.md`.
+- Ausgeführte Befehle und Ergebnis: `npx eslint .` grün. `npx vitest run`: 5 Dateien / 31 Tests rot, alle aus dem richtigen Grund (`booking-conflict` fehlt; `confirmBooking`, `declineBooking`, `cancelBooking`, `listOperatorRequests`, `decideRequest`, `cancelRequest` fehlen; Demoanfragen von Tom/Kim fehlen). 427 alte Tests grün.
+- Versuche: 1
+- Auffälligkeiten / Mensch muss selbst lesen: AK6 nur manuell (Datenbank).

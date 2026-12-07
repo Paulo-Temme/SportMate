@@ -201,3 +201,62 @@ describe('F-33: Hallenanfrage über Supabase ohne Netz', () => {
     expect(queries.get('booking_requests')?.eq).toHaveBeenCalledWith('requester_id', 'konto-lea');
   });
 });
+
+describe('F-35: Entscheidung und Stornierung über Supabase ohne Netz', () => {
+  const decidedRow = { ...insertedBooking, status: 'confirmed', decided_at: '2026-12-07T09:00:00+00:00', venue: { name: 'Testhalle Sam (Testdaten)' } };
+
+  it('F-35 AK1: bestätigt per decide_booking_request und liefert die Sicht der Betreiberin ohne Konto-Kennung', async () => {
+    const { client, rpc } = createFakeClient({ userId: 'konto-sam', rpcResult: { data: decidedRow, error: null } });
+    const decided = await new SupabaseVenueRepository(client).decideRequest('b1', 'confirm');
+    expect(rpc).toHaveBeenCalledWith('decide_booking_request', { p_request_id: 'b1', p_decision: 'confirm' });
+    expect(decided).toMatchObject({ id: 'b1', status: 'confirmed', venueName: 'Testhalle Sam (Testdaten)' });
+    expect(decided).not.toHaveProperty('requesterId');
+  });
+
+  it.each([
+    ['BOOKING_CONFLICT', 'In dieser Zeit ist die Halle bereits bestätigt vergeben.'],
+    ['REQUEST_DECIDED', 'Diese Anfrage wurde bereits entschieden.'],
+    ['NOT_VENUE_OPERATOR', 'Nur der Betreiber dieser Halle darf Anfragen bestätigen oder ablehnen.'],
+    ['BOOKING_STARTED', 'Der Termin hat bereits begonnen.'],
+    ['REQUEST_NOT_FOUND', 'Diese Anfrage gibt es nicht.'],
+  ])('F-35 AK3/AK4: übersetzt %s beim Entscheiden', async (code, message) => {
+    const { client } = createFakeClient({ userId: 'konto-sam', rpcResult: { data: null, error: { message: code } } });
+    await expect(new SupabaseVenueRepository(client).decideRequest('b1', 'confirm')).rejects.toThrow(message);
+  });
+
+  it.each([
+    ['NOT_REQUESTER', 'Nur die anfragende Person darf die Anfrage stornieren.'],
+    ['REQUEST_CLOSED', 'Diese Anfrage ist bereits abgeschlossen.'],
+    ['BOOKING_STARTED', 'Der Termin hat bereits begonnen.'],
+  ])('F-35 AK5: übersetzt %s beim Stornieren', async (code, message) => {
+    const { client } = createFakeClient({ userId: 'konto-lea', rpcResult: { data: null, error: { message: code } } });
+    await expect(new SupabaseVenueRepository(client).cancelRequest('b1')).rejects.toThrow(message);
+  });
+
+  it('F-35 AK5: storniert per cancel_booking_request', async () => {
+    const { client, rpc } = createFakeClient({ userId: 'konto-lea', rpcResult: { data: { ...decidedRow, status: 'cancelled' }, error: null } });
+    expect((await new SupabaseVenueRepository(client).cancelRequest('b1')).status).toBe('cancelled');
+    expect(rpc).toHaveBeenCalledWith('cancel_booking_request', { p_request_id: 'b1' });
+  });
+
+  it('F-35 AK1: listet Anfragen zu eigenen Hallen ohne Konto-Kennung; ohne eigene Hallen leer', async () => {
+    const { client, queries } = createFakeClient({
+      userId: 'konto-sam',
+      tables: { venues: { data: [venueRow], error: null }, booking_requests: { data: [decidedRow], error: null } },
+    });
+    const requests = await new SupabaseVenueRepository(client).listOperatorRequests();
+    expect(requests).toHaveLength(1);
+    expect(requests[0]).not.toHaveProperty('requesterId');
+    expect(queries.get('booking_requests')?.in).toHaveBeenCalledWith('venue_id', [venueRow.id]);
+
+    const none = createFakeClient({ userId: 'konto-lea', tables: { venues: { data: [], error: null } } });
+    expect(await new SupabaseVenueRepository(none.client).listOperatorRequests()).toEqual([]);
+  });
+
+  it('F-35 AK4: Gäste können nicht entscheiden oder stornieren', async () => {
+    const { client, rpc } = createFakeClient();
+    await expect(new SupabaseVenueRepository(client).decideRequest('b1', 'confirm')).rejects.toThrow('Bitte zuerst anmelden.');
+    await expect(new SupabaseVenueRepository(client).cancelRequest('b1')).rejects.toThrow('Bitte zuerst anmelden.');
+    expect(rpc).not.toHaveBeenCalled();
+  });
+});
