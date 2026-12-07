@@ -68,3 +68,8 @@ Freigaben in diesem Epic: Freigabe durch Orchestrator im Auftrag am 07.12.2026, 
 - Ausgeführte Befehle und Ergebnis: `npm run lint` 0 Befunde, `npm run typecheck` 0 Fehler, `npm run test` 529 bestanden/2 übersprungen, `npx vitest run --coverage` (`occupancy-grid.ts` 100 % Zeilen / 93,75 % Zweige, `src/lib/venues` 100 % Zeilen). E2E `f-49-belegung.spec.ts` + `f-37-hallen-aufklappen.spec.ts` in sauberer Kopie (Port 3071): 35/1 fehlgeschlagen, mit `--repeat-each 3` 107/1 fehlgeschlagen – jeweils `F-49 AK10`, Ursache Einblend-Animation beim ersten Laden (REV-06). Testdateien seit `6f69b51` unverändert, keine Tests gelöscht.
 - Versuche: 1
 - Auffälligkeiten: wichtig REV-03 (frei/angefragt/geschlossen nur per Farbe, Kontrast ≈ 1:1), REV-04 (Betreiber-Details nur für Screenreader sichtbar), REV-05 (Buchung außerhalb :00/:30 erscheint als „frei“, Bug-Entwurf), REV-06 (Animation beim Laden, AK10 wackelt), REV-07 (lokales `--warn-soft` statt Token). Liste der nachzuziehenden Doku im Review. Kein Login, keine Rechte, kein Schema betroffen. Ergebnis: Freigabe durch Agent, menschliche Bestätigung offen.
+
+## 2026-12-07 · planner (nach Review Fassung 2)
+- Geänderte Dateien: `specs/F-49/spec.md` (AK7 ergänzt, AK11 neu, Q1/Q2 ergänzt), `docs/backlog.md`.
+- Ausgeführte Befehle und Ergebnis: keine (nur Spec). Entscheidungen zu REV-03 (Muster) und REV-04 (Liste unter dem Raster) von Renat Schentler am 07.12.2026.
+- Versuche: 1

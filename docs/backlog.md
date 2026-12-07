@@ -659,7 +659,8 @@ Teilziele:
   - AK8: Die Betreiberin sieht zusätzlich „angefragt“ und „bestätigt“ mit Kurzangabe; ohne Zeitfenster ist das Raster leer.
   - AK9: Hallenseite und offene Hallenzeile zeigen das Raster mit Legende „Frei · Belegt · Geschlossen“ (Betreiberin zusätzlich „Angefragt“, „Bestätigt“); Blättern bleibt.
   - AK10: Auf 360 px wischt das Raster im eigenen Kasten seitlich, die Tagesspalte bleibt stehen, die Seite scrollt nicht seitlich.
-  - Änderung 07.12.2026 (Renat, Sammelfreigabe `/aenderung`, Issue #10): Raster statt Textzeilen (AK6–AK10).
+  - AK11: Die Betreiberin sieht unter dem Raster die Liste ihrer Anfragen und Buchungen der 7 Tage mit Namen; Gruppen sehen sie nicht.
+  - Änderung 07.12.2026 (Renat, Sammelfreigabe `/aenderung`, Issue #10): Raster statt Textzeilen (AK6–AK10); nach dem Review ergänzt: AK7 stärkster Zustand je halbe Stunde, AK11, Muster statt nur Farbe.
 
 ## E-9 Vertrauen, Recht und Bedienbarkeit
 SportMate wirkt vom ersten Aufruf an verständlich, verlässlich und seriös: klarer Einstieg, rechtliche Angaben, keine leeren oder technischen Seiten, bedienbar auch ohne Maus. Ziel: Z3, Z5.
