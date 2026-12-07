@@ -1,0 +1,81 @@
+// Hallen und Anfragen über Supabase: Lesen aus Tabellen (RLS), Schreiben nur per RPC (F-36, ADR-0007, ADR-0012).
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { VenueError, venueAccessMessages } from '../venues/venue-error';
+import type { Venue, VenueInput } from '../venues/venue-model';
+import { validateVenueInput } from '../venues/venue-validation';
+import { translateVenueError } from './supabase-error-translation';
+import type { VenueRepository } from './venue-repository';
+import { mapVenueRow, toSaveVenueParams, venueRowColumns, type VenueRow } from './venue-row-mapping';
+
+const loadFailedMessage = 'Die Hallen konnten nicht geladen werden. Bitte später erneut versuchen.';
+
+/**
+ * Supabase-Umsetzung von `VenueRepository`. Die Datenbank ist die Sicherheitsgrenze; Prüfungen hier sind Bedienhilfe.
+ * Eingaben: Supabase-Client. Fehler: Fachfehler als `VenueError`, Lade-/Netzfehler als `Error`.
+ * Feature: F-36
+ */
+export class SupabaseVenueRepository implements VenueRepository {
+  private readonly client: SupabaseClient;
+
+  constructor(client: SupabaseClient) {
+    this.client = client;
+  }
+
+  async listVenues(): Promise<Venue[]> {
+    const viewerId = await this.readUserId();
+    const { data, error } = await this.client.from('venues').select(venueRowColumns).order('name');
+    if (error) throw new Error(loadFailedMessage);
+    // Grenze zu Supabase: Form der Zeilen durch `venueRowColumns` festgelegt (REV-13).
+    return (data as unknown as VenueRow[]).map((row) => mapVenueRow(row, viewerId));
+  }
+
+  async getVenue(venueId: string): Promise<Venue | null> {
+    const viewerId = await this.readUserId();
+    const { data, error } = await this.client.from('venues').select(venueRowColumns).eq('id', venueId).maybeSingle();
+    if (error) throw new Error(loadFailedMessage);
+    return data ? mapVenueRow(data as unknown as VenueRow, viewerId) : null;
+  }
+
+  async listOwnVenues(): Promise<Venue[]> {
+    const viewerId = await this.readUserId();
+    if (!viewerId) return [];
+    const { data, error } = await this.client.from('venues').select(venueRowColumns).eq('operator_id', viewerId).order('name');
+    if (error) throw new Error(loadFailedMessage);
+    return (data as unknown as VenueRow[]).map((row) => mapVenueRow(row, viewerId));
+  }
+
+  async isOperator(): Promise<boolean> {
+    const viewerId = await this.readUserId();
+    if (!viewerId) return false;
+    const { data, error } = await this.client.from('profiles').select('is_operator').eq('id', viewerId).maybeSingle();
+    if (error) throw new Error(loadFailedMessage);
+    return (data as { is_operator: boolean } | null)?.is_operator === true;
+  }
+
+  async setOperator(enabled: boolean): Promise<void> {
+    await this.requireUserId();
+    const { error } = await this.client.rpc('set_operator_role', { p_enabled: enabled });
+    if (error) throw translateVenueError(error);
+  }
+
+  async saveVenue(input: VenueInput, venueId?: string): Promise<Venue> {
+    await this.requireUserId();
+    validateVenueInput(input);
+    const { data, error } = await this.client.rpc('save_venue', toSaveVenueParams(input, venueId ?? null));
+    if (error) throw translateVenueError(error);
+    const saved = await this.getVenue((data as { id: string }).id);
+    if (!saved) throw new VenueError(venueAccessMessages.venueNotFound);
+    return saved;
+  }
+
+  private async readUserId(): Promise<string | null> {
+    const { data } = await this.client.auth.getSession();
+    return data.session?.user.id ?? null;
+  }
+
+  private async requireUserId(): Promise<string> {
+    const userId = await this.readUserId();
+    if (!userId) throw new VenueError(venueAccessMessages.authRequired);
+    return userId;
+  }
+}

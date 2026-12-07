@@ -1,10 +1,11 @@
 'use client';
-// Profil: angemeldet Name, E-Mail, eigene Treffen und Abmelden; als Gast Anmelden und Registrieren (F-01, F-24).
+// Profil: angemeldet Name, E-Mail, eigene Treffen, Hallen (Betreiberrolle) und Abmelden; als Gast Anmelden und Registrieren (F-01, F-24, F-36).
 import { LogOut } from 'lucide-react';
 import Link from 'next/link';
 import { useAppServices } from '@/components/app/app-services';
 import { useToast } from '@/components/app/toast-provider';
 import { describeActionFailure } from '@/lib/events/failure-message';
+import { OperatorRoleSection } from '@/components/venues/operator-role-section';
 import { ProfileSummary } from './profile-summary';
 import styles from './profile-view.module.css';
 
@@ -58,6 +59,7 @@ export function ProfileView() {
         </div>
       </div>
       <ProfileSummary />
+      <OperatorRoleSection />
       {mode === 'local' && <p className={styles.note}>Demo-Modus: Konto und Anmeldung liegen nur in diesem Browser.</p>}
       <button type="button" className={styles.signOut} onClick={signOut}>
         <LogOut size={18} aria-hidden="true" />

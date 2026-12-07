@@ -1,9 +1,12 @@
-// Übersetzt Fehler von Supabase (Datenbankcodes, Auth-Codes) in deutsche Meldungen. Die einzige Stelle dafür (F-01, F-22).
+// Übersetzt Fehler von Supabase (Datenbankcodes, Auth-Codes) in deutsche Meldungen. Die einzige Stelle dafür (F-01, F-22, F-33 bis F-38).
 import { AuthError, authMessages, type AuthField } from '../auth/auth-error';
 import { EventError } from '../events/event-error';
 import type { EventInput } from '../events/event-model';
 import { describeFieldRule, maxDurationMessage } from '../events/event-validation';
 import { fullEventMessage } from '../events/participation';
+import { VenueError, venueAccessMessages } from '../venues/venue-error';
+import type { VenueInput } from '../venues/venue-model';
+import { describeVenueFieldRule } from '../venues/venue-validation';
 
 /** Fehlerform von PostgREST/RPC: Code steht in `message`, bei INVALID_INPUT der Constraint in `details`. */
 export type DatabaseError = { message: string; details?: string | null };
@@ -94,4 +97,46 @@ export function translateAuthError(error: AuthApiError): AuthError {
   const code = findAuthCode(error);
   if (!code) return new AuthError(authMessages.unexpected);
   return new AuthError(authCodes[code].message, authCodes[code].field);
+}
+
+const venueMessages: Record<string, string> = {
+  AUTH_REQUIRED: venueAccessMessages.authRequired,
+  PROFILE_MISSING: 'Profil fehlt. Bitte neu anmelden.',
+  NOT_OPERATOR_ROLE: venueAccessMessages.operatorRoleRequired,
+  VENUE_NOT_FOUND: venueAccessMessages.venueNotFound,
+  NOT_VENUE_OPERATOR: venueAccessMessages.notVenueOperator,
+};
+
+// Constraint-Namen aus supabase/migrations/0003_venue_booking_pilot.sql → Feld der Halle.
+const venueConstraintFields: Record<string, keyof VenueInput> = {
+  venues_name_length: 'name',
+  venues_address_length: 'address',
+  venues_latitude_range: 'latitude',
+  venues_longitude_range: 'latitude',
+  venues_sports_allowed: 'sports',
+  venues_capacity_range: 'capacity',
+  venues_price_range: 'pricePerHourCents',
+  venues_cancellation_terms_length: 'cancellationTerms',
+  venues_house_rules_length: 'houseRules',
+  venue_opening_hours_missing: 'openingHours',
+  venue_opening_hours_order: 'openingHours',
+  venue_opening_hours_overlap: 'openingHours',
+  venue_opening_hours_weekday: 'openingHours',
+  venue_opening_hours_format: 'openingHours',
+};
+
+function translateVenueInvalidInput(details: string | null | undefined): VenueError {
+  const field = details && Object.hasOwn(venueConstraintFields, details) ? venueConstraintFields[details] : undefined;
+  return field ? new VenueError(describeVenueFieldRule(field), field) : new VenueError('Bitte die Eingaben prüfen.');
+}
+
+/**
+ * Übersetzt einen Fehler der Datenbankfunktionen des Buchungspilots in einen `VenueError`.
+ * Eingaben: Fehler mit Code in `message`, bei INVALID_INPUT der Constraint in `details`.
+ * Rückgabe: `VenueError` mit deutscher Meldung; unbekannte Codes ergeben eine allgemeine Meldung.
+ * Feature: F-36
+ */
+export function translateVenueError(error: DatabaseError): VenueError {
+  if (error.message === 'INVALID_INPUT') return translateVenueInvalidInput(error.details);
+  return new VenueError(Object.hasOwn(venueMessages, error.message) ? venueMessages[error.message] : unexpectedMessage);
 }

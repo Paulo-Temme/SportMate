@@ -1,13 +1,16 @@
-// Stellt der Oberfläche Datenzugriff und Anmeldung bereit: Supabase, wenn konfiguriert, sonst lokal (F-01, F-32).
+// Stellt der Oberfläche Datenzugriff, Hallen und Anmeldung bereit: Supabase, wenn konfiguriert, sonst lokal (F-01, F-32, F-36).
 import type { AuthGateway } from './auth-gateway';
 import type { EventRepository } from './event-repository';
 import { createMemoryStorage, type KeyValueStorage } from './key-value-storage';
 import { LocalAuthGateway } from './local-auth-gateway';
 import { LocalEventRepository } from './local-event-repository';
 import { LocalSession } from './local-session';
+import { LocalVenueRepository } from './local-venue-repository';
 import { SupabaseAuthGateway } from './supabase-auth-gateway';
 import { getSupabaseBrowserClient, readSupabaseEnvironment, toSupabaseConfig, type SupabaseEnvironment } from './supabase-client';
 import { SupabaseEventRepository } from './supabase-event-repository';
+import { SupabaseVenueRepository } from './supabase-venue-repository';
+import type { VenueRepository } from './venue-repository';
 
 /** Woher die Daten kommen. "local" zeigt die Oberfläche als Demo-Modus an. */
 export type DataMode = 'local' | 'supabase';
@@ -15,6 +18,7 @@ export type DataMode = 'local' | 'supabase';
 /** Alles, was die Oberfläche für Daten und Anmeldung braucht. */
 export interface DataServices {
   events: EventRepository;
+  venues: VenueRepository;
   auth: AuthGateway;
   mode: DataMode;
 }
@@ -32,14 +36,16 @@ function findBrowserStorage(): KeyValueStorage | undefined {
 }
 
 /**
- * Baut die lokalen Dienste. Repository und Anmeldung teilen dieselbe Sitzung (aktuelle Person).
+ * Baut die lokalen Dienste. Repositories und Anmeldung teilen dieselbe Sitzung (aktuelle Person).
  * Eingaben: Speicher. Rückgabe: Dienste im Modus "local", Start als Gast.
  * Feature: F-32
  */
 export function buildLocalServices(storages: LocalStorages): DataServices {
   const session = new LocalSession(storages.persistent);
+  const venues = new LocalVenueRepository({ storage: storages.events, persistent: storages.persistent, session });
   return {
     events: new LocalEventRepository({ storage: storages.events, session }),
+    venues,
     auth: new LocalAuthGateway({ session, storage: storages.persistent }),
     mode: 'local',
   };
@@ -58,7 +64,12 @@ export function buildDataServices(
   const config = toSupabaseConfig(environment);
   if (!config) return buildLocalServices({ events: createMemoryStorage(), persistent });
   const client = getSupabaseBrowserClient(config);
-  return { events: new SupabaseEventRepository(client), auth: new SupabaseAuthGateway(client), mode: 'supabase' };
+  return {
+    events: new SupabaseEventRepository(client),
+    venues: new SupabaseVenueRepository(client),
+    auth: new SupabaseAuthGateway(client),
+    mode: 'supabase',
+  };
 }
 
 /**

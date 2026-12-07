@@ -1,0 +1,38 @@
+// Anzeigetexte einer Halle: Eurobetrag, Richtpreis je Stunde und Zeitfenster je Wochentag (F-34, F-36).
+import { weekdayLabels, weekdays, type OpeningSlot } from './venue-model';
+
+/**
+ * Formatiert einen Betrag in Cent, ganze Euro ohne Nachkommastellen.
+ * Eingaben: Cent (≥ 0). Rückgabe: Text wie "25 €" oder "37,50 €".
+ * Feature: F-34, F-36
+ */
+export function formatEuro(cents: number): string {
+  if (cents % 100 === 0) return `${cents / 100} €`;
+  return `${(cents / 100).toFixed(2).replace('.', ',')} €`;
+}
+
+/**
+ * Beschreibt den Richtpreis je Stunde.
+ * Eingaben: Cent je Stunde. Rückgabe: "Richtpreis 25 € pro Stunde" oder "Kostenlos" bei 0.
+ * Feature: F-36
+ */
+export function describeHourlyPrice(pricePerHourCents: number): string {
+  return pricePerHourCents === 0 ? 'Kostenlos' : `Richtpreis ${formatEuro(pricePerHourCents)} pro Stunde`;
+}
+
+/**
+ * Fasst Zeitfenster je Wochentag zu Zeilen zusammen, Wochentage und Zeiten sortiert.
+ * Eingaben: Zeitfenster. Rückgabe: Zeilen wie "Mo 08:00–12:00, 19:00–22:00"; Tage ohne Fenster entfallen.
+ * Feature: F-36
+ */
+export function describeOpeningHours(slots: readonly OpeningSlot[]): string[] {
+  return weekdays
+    .map((weekday) => {
+      const ranges = slots
+        .filter((slot) => slot.weekday === weekday)
+        .sort((first, second) => first.opensAt.localeCompare(second.opensAt))
+        .map((slot) => `${slot.opensAt}–${slot.closesAt}`);
+      return ranges.length > 0 ? `${weekdayLabels[weekday]} ${ranges.join(', ')}` : '';
+    })
+    .filter(Boolean);
+}

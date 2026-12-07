@@ -1,5 +1,5 @@
 'use client';
-// Entdecken: vollflächige Karte, schwebende Suche und Chips, Bottom Sheet mit Trefferliste oder Details; eine Trefferliste für Karte und Liste (F-05–F-09, F-12).
+// Entdecken: vollflächige Karte, schwebende Suche und Chips, Bottom Sheet mit Trefferliste oder Details; Bereich „Hallen“ mit Hallen-Markern (F-05–F-09, F-12, F-36).
 import { ArrowLeft, LocateFixed } from 'lucide-react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -8,13 +8,17 @@ import { EventDetail } from '@/components/event/event-detail';
 import { EventMap } from '@/components/map/event-map';
 import type { CameraRequest, MapMarkerItem } from '@/components/map/map-marker-item';
 import { BottomSheet } from '@/components/sheet/bottom-sheet';
+import { VenueResultList } from '@/components/venues/venue-result-list';
 import { computeSnapHeights, type SnapHeights, type SnapPoint } from '@/lib/ui/sheet-snap';
 import { useEventList } from '@/hooks/use-event-list';
 import { useMediaQuery } from '@/hooks/use-media-query';
 import { useParticipation } from '@/hooks/use-participation';
+import { useVenueQuery } from '@/hooks/use-venue-query';
 import { readSportParam } from '@/lib/events/discover-link';
 import { emptyFilters, type EventFilters, type SportEvent } from '@/lib/events/event-model';
 import { describeDayLabel, formatEventTime, summarizePlaces } from '@/lib/events/event-presentation';
+import type { Venue } from '@/lib/venues/venue-model';
+import { DiscoverAreaTabs, type DiscoverArea } from './discover-area-tabs';
 import { FilterPanel } from './filter-panel';
 import { ResultList } from './result-list';
 import { SearchBar } from './search-bar';
@@ -52,6 +56,19 @@ function toMarker(event: SportEvent, selectedId: string | null, now: Date): MapM
   };
 }
 
+function toVenueMarker(venue: Venue): MapMarkerItem {
+  return {
+    id: venue.id,
+    kind: 'venue',
+    sport: venue.sports[0],
+    timeLabel: 'Halle',
+    accessibleLabel: `Halle ${venue.name}`,
+    latitude: venue.latitude,
+    longitude: venue.longitude,
+    state: 'default',
+  };
+}
+
 function useSelectedCoordinates(selectedId: string | null, list: SportEvent[]) {
   const { events } = useAppServices();
   const [fetched, setFetched] = useState<{ id: string; latitude: number; longitude: number } | null>(null);
@@ -71,6 +88,26 @@ function useSelectedCoordinates(selectedId: string | null, list: SportEvent[]) {
 
   if (fromList) return { latitude: fromList.latitude, longitude: fromList.longitude };
   return fetched && fetched.id === selectedId ? fetched : null;
+}
+
+function VenueSheetHeader({ count }: { count: number | null }) {
+  return (
+    <div className={styles.sheetHeader}>
+      <h1 className={styles.count}>
+        {count === null ? (
+          'Hallen werden geladen'
+        ) : (
+          <>
+            <span className="tabular" data-testid="venue-count">
+              {count}
+            </span>{' '}
+            {count === 1 ? 'Halle' : 'Hallen'}
+          </>
+        )}
+      </h1>
+      <p className={styles.countHint}>Anfragen statt buchen · Testdaten</p>
+    </div>
+  );
 }
 
 function SheetHeader({ count, ready, selected, onBack }: { count: number; ready: boolean; selected: boolean; onBack: () => void }) {
@@ -115,6 +152,9 @@ export function DiscoverScreen() {
   const searchParams = useSearchParams();
   const isDesktop = useMediaQuery('(min-width: 1024px)');
   const [filters, setFilters] = useState<EventFilters>(() => readInitialFilters(searchParams.get('sport')));
+  const [area, setArea] = useState<DiscoverArea>(() => (searchParams.get('bereich') === 'hallen' ? 'hallen' : 'treffen'));
+  const venueList = useVenueQuery((repository) => repository.listVenues(), 'hallen');
+  const showVenues = area === 'hallen' && !selectedId;
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [snap, setSnap] = useState<SnapPoint>('half');
   const [heights, setHeights] = useState<SnapHeights>(() => computeSnapHeights(700));
@@ -125,7 +165,11 @@ export function DiscoverScreen() {
   const coordinates = useSelectedCoordinates(selectedId, list.events);
   const bottomInset = isDesktop ? 0 : heights[snap === 'full' ? 'half' : snap] + tabBarHeight;
 
-  const markers = useMemo(() => list.events.map((event) => toMarker(event, selectedId, now)), [list.events, selectedId, now]);
+  const venues = useMemo(() => (venueList.status === 'ready' ? venueList.value : []), [venueList]);
+  const markers = useMemo(
+    () => (showVenues ? venues.map(toVenueMarker) : list.events.map((event) => toMarker(event, selectedId, now))),
+    [showVenues, venues, list.events, selectedId, now],
+  );
 
   const selectEvent = useCallback(
     (id: string) => {
@@ -135,6 +179,7 @@ export function DiscoverScreen() {
     [router],
   );
 
+  const openVenue = useCallback((id: string) => router.push(`/hallen/${encodeURIComponent(id)}`), [router]);
   const showList = useCallback(() => router.push('/entdecken', { scroll: false }), [router]);
   const closeFilters = useCallback(() => setFiltersOpen(false), []);
   const resetFilters = useCallback(() => setFilters(emptyFilters), []);
@@ -152,6 +197,13 @@ export function DiscoverScreen() {
     const points = list.events.map(({ latitude, longitude }) => ({ latitude, longitude }));
     setCameraRequest({ kind: 'fit', points, bottomInset: insetRef.current, key: Date.now() });
   }, [list.status, list.events, selectedId]);
+
+  // Beim Wechsel in den Bereich „Hallen“ alle Hallen ins Bild holen.
+  useEffect(() => {
+    if (!showVenues || venues.length === 0) return;
+    const points = venues.map(({ latitude, longitude }) => ({ latitude, longitude }));
+    setCameraRequest({ kind: 'fit', points, bottomInset: insetRef.current, key: Date.now() });
+  }, [showVenues, venues]);
 
   const latitude = coordinates?.latitude;
   const longitude = coordinates?.longitude;
@@ -171,9 +223,9 @@ export function DiscoverScreen() {
   return (
     <div className={styles.screen}>
       <div className={styles.mapArea}>
-        <EventMap markers={markers} cameraRequest={cameraRequest} onSelectMarker={selectEvent} />
+        <EventMap markers={markers} cameraRequest={cameraRequest} onSelectMarker={showVenues ? openVenue : selectEvent} />
       </div>
-      <div className={styles.floating}>{controls}</div>
+      <div className={styles.floating}>{showVenues ? null : controls}</div>
       <button type="button" className={styles.centerButton} onClick={centerOnFlensburg} aria-label="Auf Flensburg zentrieren">
         <LocateFixed size={20} aria-hidden="true" />
       </button>
@@ -181,17 +233,24 @@ export function DiscoverScreen() {
         snap={snap}
         onSnapChange={setSnap}
         onHeightsChange={setHeights}
-        label={selectedId ? 'Treffen-Details' : 'Trefferliste'}
-        contentKey={selectedId ?? 'liste'}
+        label={selectedId ? 'Treffen-Details' : showVenues ? 'Hallen-Liste' : 'Trefferliste'}
+        contentKey={selectedId ?? area}
         header={
           <>
-            <div className={styles.panelControls}>{controls}</div>
-            <SheetHeader count={list.events.length} ready={list.status !== 'loading'} selected={Boolean(selectedId)} onBack={showList} />
+            {showVenues ? null : <div className={styles.panelControls}>{controls}</div>}
+            {!selectedId && <DiscoverAreaTabs area={area} onChange={setArea} />}
+            {showVenues ? (
+              <VenueSheetHeader count={venueList.status === 'ready' ? venues.length : null} />
+            ) : (
+              <SheetHeader count={list.events.length} ready={list.status !== 'loading'} selected={Boolean(selectedId)} onBack={showList} />
+            )}
           </>
         }
       >
         {selectedId ? (
           <EventDetail eventId={selectedId} now={now} />
+        ) : showVenues ? (
+          <VenueResultList state={venueList} />
         ) : (
           <ResultList
             state={list}

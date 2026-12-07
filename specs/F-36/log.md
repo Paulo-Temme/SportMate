@@ -26,3 +26,13 @@ Freigaben in diesem Epic: Freigabe durch Orchestrator im Auftrag am 07.12.2026, 
 - Ausgeführte Befehle und Ergebnis: `npx eslint .` grün (0 Befunde). `npx vitest run`: 7 Dateien rot, alle aus dem richtigen Grund (Module `venue-validation`, `berlin-clock`, `venue-presentation`, `local-venue-repository`, `venue-row-mapping`, `supabase-venue-repository` fehlen; `services.venues` undefiniert); 308 alte Tests grün, 2 übersprungen. `tsc` erwartungsgemäß rot (fehlende Module), wie bei früheren Test-Commits (F-31).
 - Versuche: 1
 - Auffälligkeiten / Mensch muss selbst lesen: keine.
+
+## 2026-12-07 15:40 · tester (Korrektur)
+- Geänderte Dateien: `src/lib/venues/venue-validation.test.ts` (`as const` machte die Tabellenfälle `readonly`, tsc-Fehler → `satisfies`), `e2e/f-36-halle-anbieten.spec.ts` (AK2 lud `/entdecken` neu; im Demo-Modus gehen dabei angelegte Hallen verloren (ADR-0010) → Wechsel über die Hauptnavigation). Orakel unverändert.
+- Versuche: 1
+
+## 2026-12-07 15:45 · coder
+- Geänderte Dateien: `src/lib/venues/` (venue-model, venue-error, berlin-clock, venue-validation, venue-presentation, demo-venues), `src/lib/data/` (venue-repository, local-venue-repository, supabase-venue-repository, venue-row-mapping, data-services, supabase-error-translation: `translateVenueError`), `src/lib/events/failure-message.ts` (zeigt `VenueError`-Meldungen), `src/hooks/use-venue-query.ts`, `src/components/venues/` (Rollen-Schalter, Betreiberbereich, Hallenformular, Zeitfenster-Editor, Hallen-Seite, Hallen-Liste), `src/components/discover/` (Umschalter „Treffen | Hallen“, Hallen-Marker), `src/components/map/` (Marker-Art `venue`), Navigation, Routen `/hallen/[id]`, `/betreiber`, `/betreiber/halle`; `supabase/migrations/0003_venue_booking_pilot.sql` (Teil F-36: `profiles.is_operator`, `venues`, `venue_opening_hours`, RLS, `set_operator_role`, `save_venue`), `supabase/seed.sql` (zwei Testhallen „(Testdaten)“).
+- Ausgeführte Befehle und Ergebnis: `make check` grün (ESLint 0 Befunde, tsc 0 Fehler, Vitest 38 Dateien bestanden/1 übersprungen, 371 Tests bestanden/2 übersprungen). `npx playwright test e2e/f-36-halle-anbieten.spec.ts`: 12 bestanden (6 je Projekt), nach Testkorrektur.
+- Versuche: 2 (erster E2E-Lauf: AK2 rot wegen Neuladen im Test, siehe Korrektur)
+- Auffälligkeiten / Mensch muss selbst lesen: **Besondere Vorsicht: Schema/Rechte – menschliches Review nötig** (`0003`, `seed.sql`). Migration nicht angewendet. `failure-message.ts` in `src/lib/events` importiert jetzt `VenueError` (Abhängigkeit events → venues nur für die Fehlermeldung).

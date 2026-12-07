@@ -1,0 +1,147 @@
+// Hallen, Betreiberrolle und Anfragen im Demo-Modus: Hallen im Arbeitsspeicher, Rollen im dauerhaften Speicher (F-36, F-32).
+import { createDemoVenues, demoOperatorIds, toViewerVenue, type StoredVenue } from '../venues/demo-venues';
+import { VenueError, venueAccessMessages } from '../venues/venue-error';
+import type { Venue, VenueInput } from '../venues/venue-model';
+import { validateVenueInput } from '../venues/venue-validation';
+import { createMemoryStorage, readJson, type KeyValueStorage } from './key-value-storage';
+import { LocalSession } from './local-session';
+import type { VenueRepository } from './venue-repository';
+
+/** Austauschbare Abhängigkeiten für Tests: Speicher, Sitzung, Zeit, Kennungen. */
+export type LocalVenueRepositoryOptions = {
+  /** Hallen und Anfragen (Arbeitsspeicher, Neuladen = Ausgangszustand, ADR-0010). */
+  storage?: KeyValueStorage;
+  /** Rollen (im Browser localStorage, damit die Wahl ein Neuladen übersteht). */
+  persistent?: KeyValueStorage;
+  session?: LocalSession;
+  now?: () => Date;
+  createId?: () => string;
+};
+
+type StoredState = { version: 1; venues: StoredVenue[] };
+
+const stateKey = 'sportmate.venues.v1';
+const operatorsKey = 'sportmate.operators.v1';
+
+function isStoredState(value: unknown): value is StoredState {
+  if (typeof value !== 'object' || value === null) return false;
+  const candidate = value as Partial<StoredState>;
+  return candidate.version === 1 && Array.isArray(candidate.venues);
+}
+
+function isIdList(value: unknown): value is string[] {
+  return Array.isArray(value) && value.every((entry) => typeof entry === 'string');
+}
+
+function byName(first: Venue, second: Venue): number {
+  return first.name.localeCompare(second.name, 'de');
+}
+
+function trimVenueInput(input: VenueInput): VenueInput {
+  return {
+    ...input,
+    name: input.name.trim(),
+    address: input.address.trim(),
+    cancellationTerms: input.cancellationTerms.trim(),
+    houseRules: input.houseRules.trim(),
+    sports: [...input.sports],
+    openingHours: input.openingHours.map((slot) => ({ ...slot })),
+  };
+}
+
+/**
+ * Demo-Umsetzung von `VenueRepository`. Wer handelt, kommt aus der geteilten `LocalSession`.
+ * Feature: F-36
+ */
+export class LocalVenueRepository implements VenueRepository {
+  private readonly storage: KeyValueStorage;
+  private readonly persistent: KeyValueStorage;
+  private readonly session: LocalSession;
+  private readonly now: () => Date;
+  private readonly createId: () => string;
+
+  constructor(options: LocalVenueRepositoryOptions = {}) {
+    this.storage = options.storage ?? createMemoryStorage();
+    this.persistent = options.persistent ?? createMemoryStorage();
+    this.session = options.session ?? new LocalSession();
+    this.now = options.now ?? (() => new Date());
+    this.createId = options.createId ?? (() => crypto.randomUUID());
+  }
+
+  async listVenues(): Promise<Venue[]> {
+    const viewerId = this.readViewerId();
+    return this.readState()
+      .venues.map((venue) => toViewerVenue(venue, viewerId))
+      .sort(byName);
+  }
+
+  async getVenue(venueId: string): Promise<Venue | null> {
+    const stored = this.readState().venues.find((venue) => venue.id === venueId);
+    return stored ? toViewerVenue(stored, this.readViewerId()) : null;
+  }
+
+  async listOwnVenues(): Promise<Venue[]> {
+    return (await this.listVenues()).filter((venue) => venue.isViewerOperator);
+  }
+
+  async isOperator(): Promise<boolean> {
+    const viewerId = this.readViewerId();
+    return viewerId !== null && this.readOperatorIds().includes(viewerId);
+  }
+
+  async setOperator(enabled: boolean): Promise<void> {
+    const viewerId = this.requireViewer().id;
+    const others = this.readOperatorIds().filter((id) => id !== viewerId);
+    this.persistent.setItem(operatorsKey, JSON.stringify(enabled ? [...others, viewerId] : others));
+  }
+
+  async saveVenue(input: VenueInput, venueId?: string): Promise<Venue> {
+    const viewer = this.requireViewer();
+    if (!(await this.isOperator())) throw new VenueError(venueAccessMessages.operatorRoleRequired);
+    validateVenueInput(input);
+    const state = this.readState();
+    const values = trimVenueInput(input);
+    const saved = venueId ? this.changeVenue(state.venues, venueId, viewer.id, values) : this.buildVenue(viewer, values);
+    const venues = venueId ? state.venues.map((venue) => (venue.id === venueId ? saved : venue)) : [...state.venues, saved];
+    this.writeState({ ...state, venues });
+    return toViewerVenue(saved, viewer.id);
+  }
+
+  /** Angemeldete Person oder `VenueError` „Bitte zuerst anmelden.“ */
+  private requireViewer(): { id: string; displayName: string } {
+    const user = this.session.getUser();
+    if (!user) throw new VenueError(venueAccessMessages.authRequired);
+    return user;
+  }
+
+  private readViewerId(): string | null {
+    return this.session.getUser()?.id ?? null;
+  }
+
+  private readState(): StoredState {
+    const stored = readJson(this.storage, stateKey, isStoredState);
+    if (stored) return stored;
+    const fresh: StoredState = { version: 1, venues: createDemoVenues() };
+    this.writeState(fresh);
+    return fresh;
+  }
+
+  private writeState(state: StoredState): void {
+    this.storage.setItem(stateKey, JSON.stringify(state));
+  }
+
+  private readOperatorIds(): string[] {
+    return readJson(this.persistent, operatorsKey, isIdList) ?? [...demoOperatorIds];
+  }
+
+  private buildVenue(viewer: { id: string; displayName: string }, values: VenueInput): StoredVenue {
+    return { ...values, id: this.createId(), operatorId: viewer.id, operatorName: viewer.displayName, isDemo: false };
+  }
+
+  private changeVenue(venues: StoredVenue[], venueId: string, viewerId: string, values: VenueInput): StoredVenue {
+    const current = venues.find((venue) => venue.id === venueId);
+    if (!current) throw new VenueError(venueAccessMessages.venueNotFound);
+    if (current.operatorId !== viewerId) throw new VenueError(venueAccessMessages.notVenueOperator);
+    return { ...current, ...values };
+  }
+}
