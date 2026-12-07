@@ -8,7 +8,7 @@ Status: freigegeben am 07.12.2026 von Renat Schentler (Sammelfreigabe `/aenderun
 - Anlass: Wunsch des Teams (Renat, 07.12.2026): Eine Halle soll sich in der Liste aufklappen, statt eine neue Seite zu öffnen.
 - Bisherige AKs → neue AKs:
   - AK2 alt: „Gegeben die Karte mit „Halle Demo Nord“. Wenn ihre Markierung oder ihr Listeneintrag gewählt wird, dann öffnen sich die Hallendetails (F-39).“
-  - AK2 neu: ersetzt durch AK2a–AK2f (unten). AK1, AK3–AK6 bleiben unverändert.
+  - AK2 neu: ersetzt durch AK2a–AK2h (unten). AK1, AK3–AK6 bleiben unverändert.
 - Wegfallende Tests: der Teil „Klick öffnet die Halle“ in `e2e/f-43-halle-pflegen.spec.ts`, Test „F-37 AK1 und F-37 AK2: Bereich "Hallen" in Entdecken zeigt Liste und Hallen-Marker, Klick öffnet die Halle“ – nur dieser Teil wird an AK2a angepasst; die Prüfung von Liste und Markern (AK1) bleibt.
 - Ebenfalls angepasst (nur Locator): `e2e/f-43-halle-pflegen.spec.ts`, Test „F-43 AK7: angelegte Halle steht unter 'Deine Hallen' und in Entdecken unter 'Hallen'“ – die Halle wird in Entdecken als Schaltfläche (statt Link) gesucht; geprüft wird weiter, dass sie dort steht.
 - Geänderter Code: `src/components/venues/venue-result-list.tsx` (Eintrag ist kein Link mehr), `src/components/discover/discover-screen.tsx` (Klick auf Hallen-Marker), Wiederverwendung von `src/components/venues/occupancy-calendar.tsx`.
