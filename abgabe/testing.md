@@ -430,7 +430,7 @@ belegt; die Läufe sind auf GitHub unter „Actions“ einsehbar (Nachweis offen
 
 ### 4.2 Letzter Lauf: Endlauf 07.12.2026 auf `7685d8a` (Hallenpilot gemergt)
 
-Durchgeführt von der Agentenrolle reporter am 07.12.2026 im Projektordner auf Branch `develop`, Commit `7685d8a`
+Durchgeführt am 07.12.2026 im Projektordner auf Branch `develop`, Commit `7685d8a`
 (Arbeitsbaum ohne Codeänderungen). Umgebung: Windows 11 Pro, Node.js 22.22.3, Vitest 5.1.1, Playwright 1.65.1 mit Chromium,
 Next.js 16 Dev-Server Port 3010 (von Playwright gestartet, lokaler Modus, Offline-Karte). Die Zahlen sind die Ausgaben der
 Befehle, nicht übernommen.
