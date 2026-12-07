@@ -1,15 +1,16 @@
 # Architektur
 
 Wird vom architect erstellt und bei jedem Epic geprüft. Vom Menschen freigegeben.
-Status: Entwurf vom 23.11.2026 (architect) · Freigabe offen
+Status: Entwurf vom 23.11.2026 (architect), Erweiterung E-8 vom 07.12.2026 · Freigabe offen
 
 > **Besondere Vorsicht:** Abschnitte "Datenmodell", "Sicherheitskonzept" und die Dateien
-> `supabase/migrations/0001_initial_schema.sql` und `supabase/seed.sql` betreffen Rechte und Schema.
+> `supabase/migrations/0001_initial_schema.sql`, `0003_venue_booking_pilot.sql` und `supabase/seed.sql` betreffen Rechte und Schema.
 > Ein Mensch liest sie vor der Freigabe selbst.
 
 ## Änderungen
 | Datum | Epic | Was hat sich geändert |
 | --- | --- | --- |
+| 2026-12-07 | E-8 Sportstätten-Buchungspilot (architect, Teamentscheidung 07.12.2026, ADR-0011/0012) | Neue Kernlogik `src/lib/venues`, Schnittstelle `VenueRepository` (lokal + Supabase), Betreiberrolle `profiles.is_operator`, Tabellen `venues`, `venue_opening_hours`, `booking_requests`, `events.booking_id`, Exclusion-Constraint gegen Doppelbestätigung, Migration `0003`. Abschnitt „Erweiterung E-8“ mit Sequenz-, Zustands-, Klassen- und ER-Diagramm. Architekturstil unverändert. |
 | 2026-11-23 | Endstand P5 (reporter, Abgleich mit Commit `004a9fa`) | Bausteine, Klassendiagramm, Ordnerstruktur und Anforderungstabelle an den Code angepasst: `src/lib/map` (Kartenfarben, Marker-Gruppen) und `src/lib/ui` (Bottom-Sheet-Rastpunkte, Fokusfalle) existieren; `src/lib/auth` und `AuthGateway` umgesetzt; `data-services` statt `repository-factory`; Demo-Modus hält Treffen im Arbeitsspeicher (ADR-0010); Hooks unter `src/hooks`; 12-h-Regel in der Kernlogik (BUG-04); Migration `0002_cost_limit.sql`. |
 | 2026-11-23 | Projektstart | Erster Entwurf. Übernommen aus P3 (27.10.2026): Monolith, Supabase, atomare Teilnahme, abgeleitete Zustände, Organisator nimmt automatisch teil. Geändert: MapLibre statt Leaflet (ADR-0004), Datenzugriff aus dem Browser statt Route Handler (ADR-0007), Belegungszähler (ADR-0006), Repository + Demo-Modus (ADR-0003). Zurückgestellt: Hinweise/Benachrichtigungen, Treffen bearbeiten, Buchungspilot, Profile mit Sportarten. |
 
@@ -629,16 +630,19 @@ src/
     auth/                   credential-validation, auth-error, auth-user
     map/                    map-theme (Kartenfarben aus Tokens), marker-grouping (Gruppen, Auffächern, Offline-Projektion)
     ui/                     sheet-snap (Rastpunkte), focus-trap (Fokusfalle der Dialoge)
+    venues/                 Kernlogik Hallen und Anfragen (E-8, rein): venue-model, venue-error, venue-validation,
+                            booking-validation, booking-price, booking-status, booking-conflict, occupancy-calendar,
+                            berlin-clock, booking-link, operator-view, demo-venues
     data/                   Datenzugriff: event-repository und auth-gateway (Schnittstellen), local-event-repository,
                             local-auth-gateway, local-session, key-value-storage, supabase-event-repository,
                             supabase-auth-gateway, supabase-client, event-row-mapping, supabase-error-translation, data-services
 e2e/                        Playwright-Akzeptanztests (lokaler Modus, Offline-Karte), 59 Tests × 2 Projekte
 tests/integration/          Vitest-Integrationstests (lokal; Supabase nur mit SUPABASE_INTEGRATION=1)
 supabase/
-  migrations/0001_initial_schema.sql, 0002_cost_limit.sql
+  migrations/0001_initial_schema.sql, 0002_cost_limit.sql, 0003_venue_booking_pilot.sql (E-8)
   seed.sql
   README.md
-docs/decisions/             ADRs 0001–0010
+docs/decisions/             ADRs 0001–0012
 ```
 Mutation Testing (SE-Eval/Stryker) zielt auf `src/lib/`. `demo-events.ts`/`demo-people.ts` sind Daten
 und können dort ausgenommen werden (Vorschlag).
@@ -672,6 +676,395 @@ Story-IDs aus `docs/backlog.md`, Status nach dem Endlauf vom 23.11.2026.
 | F-24 Meine Treffen, Profilzähler | Meine Treffen, Profil, viewer-events | `listEvents({ mine: true })`, `splitViewerEvents` | participations (eigene) |
 | F-32 Demo-Modus ohne Server | data-services, LocalEventRepository, LocalAuthGateway | `createDataServices`, `signInAsDemo` | Arbeitsspeicher (Treffen), localStorage (Konten, Sitzung) |
 | F-20 Teilnehmerliste | Detail | `listParticipants` → `list_event_participants` | participations, profiles |
+| F-33 – F-38 Buchungspilot | siehe Abschnitt „Erweiterung E-8“ | `VenueRepository` | venues, venue_opening_hours, booking_requests |
+
+## Erweiterung E-8 Sportstätten-Buchungspilot (07.12.2026)
+Grundlage: Teamentscheidung vom 07.12.2026 (ADR-0011), Konfliktschutz und Rolle (ADR-0012). Stil, Schichten und Datenmodi
+bleiben unverändert: neue Kernlogik `src/lib/venues` (rein, ohne I/O), neue Schnittstelle `VenueRepository` im Datenzugriff
+mit lokaler Umsetzung (Arbeitsspeicher, ADR-0010) und Supabase-Umsetzung (Tabellen lesen, Schreiben per RPC, ADR-0007).
+Die Architektur wird damit erweitert, nicht gebrochen.
+
+Zusätzliche Architekturtreiber für E-8:
+| Qualitätsmerkmal | Konkrete Anforderung | Folge |
+| --- | --- | --- |
+| Korrektheit (NFR-6) | Eine Hallenzeit ist nie zweimal „Bestätigt“, auch bei gleichzeitigen Bestätigungen | Prüfung in Kernlogik + Zeilensperre in `decide_booking_request` + Exclusion-Constraint (ADR-0012) |
+| Datenschutz (NFR-7) | Betreiber erhält nur Name und Kontakt der verantwortlichen Person; Gruppen sehen fremde Buchungen nur als „Belegt“ | Anfrage speichert keine Teilnehmenden; `OperatorRequestView` ohne Konto-Kennung; `list_venue_occupancy` liefert nur Zeitspannen |
+| Ehrlichkeit (FB-24, FB-25) | „Angefragt“ ist keine Buchung; freie Zeiten sind nicht garantiert | Zustandsautomat mit getrenntem Status, fester Hinweistext in der Kernlogik |
+| Verfügbarkeit in der Demo | Ganzer Ablauf ohne Server vorführbar | Demohallen und Demobuchungen im Arbeitsspeicher; Demo-Betreiberin „Nora“ |
+
+### Bausteine (Ergänzung)
+```mermaid
+flowchart TD
+  subgraph UI["Oberfläche"]
+    VenuePages["Seiten /hallen/[id], /meine-anfragen, /betreiber, /betreiber/halle"]
+    DiscoverVenues["Entdecken: Bereich „Hallen“ (Liste + Hallen-Marker)"]
+    WizardLink["Erstellen-Assistent: „Gebuchte Halle verwenden“"]
+    ProfileRole["Profil: Rolle „Betreiber“"]
+  end
+  subgraph CORE["Kernlogik src/lib/venues (rein)"]
+    VModel["venue-model, venue-error"]
+    VValid["venue-validation, booking-validation"]
+    VPrice["booking-price"]
+    VState["booking-status (Zustandsübergänge)"]
+    VConflict["booking-conflict"]
+    VCal["occupancy-calendar, berlin-clock"]
+    VLink["booking-link (Treffen ↔ Buchung)"]
+    VOperator["operator-view (NFR-7)"]
+    VDemo["demo-venues"]
+  end
+  subgraph DATA["Datenzugriff src/lib/data"]
+    VPort["VenueRepository (Schnittstelle)"]
+    VLocal["LocalVenueRepository"]
+    VRemote["SupabaseVenueRepository + venue-row-mapping"]
+    ELocal["LocalEventRepository (prüft Kopplung)"]
+  end
+  VenuePages & DiscoverVenues & WizardLink & ProfileRole --> VPort
+  VenuePages --> VPrice & VCal & VState
+  WizardLink --> VLink
+  VLocal -.implementiert.-> VPort
+  VRemote -.implementiert.-> VPort
+  VLocal --> VValid & VState & VConflict & VDemo & VOperator
+  ELocal --> VLink
+  ELocal -->|findBooking| VLocal
+  VRemote --> VValid & VOperator
+  VRemote -->|K2 RPC| Supa[("Supabase")]
+  VState --> VConflict
+  VValid & VPrice & VState & VCal & VLink --> VModel
+```
+`src/lib/venues` darf `src/lib/events` (Sportarten, Berliner Kalendertag, Terminformat) nutzen, nicht umgekehrt. Der lokale
+Treffen-Speicher fragt Buchungen über eine übergebene Funktion `findBooking` ab (lose Kopplung, keine gegenseitige Abhängigkeit
+der Repositories).
+
+### Schnittstelle VenueRepository (`src/lib/data/venue-repository.ts`)
+Alle Methoden asynchron. Fachfehler: `VenueError` mit deutscher Meldung (optional `field`); technische Fehler: `Error`.
+
+| Funktion (Signatur) | Vorbedingung | Nachbedingung | Fehlerfälle (SQL-Code → Meldung) |
+| --- | --- | --- | --- |
+| `listVenues(): Promise<Venue[]>` | – | alle Hallen, nach Name | Netzfehler → `Error` |
+| `getVenue(venueId): Promise<Venue \| null>` | – | Halle oder `null` | Netzfehler |
+| `listOwnVenues(): Promise<Venue[]>` | – | Hallen mit `operatorId` = aktuelle Person; Gäste: leer | Netzfehler |
+| `isOperator(): Promise<boolean>` / `setOperator(enabled): Promise<void>` | angemeldet (nur `setOperator`) | Rolle gelesen/gesetzt | `AUTH_REQUIRED` → „Bitte zuerst anmelden.“ |
+| `saveVenue(input: VenueInput, venueId?): Promise<Venue>` | angemeldet, Rolle Betreiber; beim Bearbeiten Eigentümer | Halle angelegt bzw. geändert, Zeitfenster ersetzt | `NOT_OPERATOR_ROLE` → „Bitte zuerst im Profil die Rolle Betreiber wählen.“; `NOT_VENUE_OPERATOR` → „Nur der Betreiber dieser Halle darf sie bearbeiten.“; `VENUE_NOT_FOUND`; `INVALID_INPUT` (detail = Constraint) → Feldmeldung aus `venue-validation` |
+| `requestBooking(input: BookingRequestInput): Promise<BookingRequest>` | angemeldet; `validateBookingInput` erfüllt | neue Anfrage `requested`, Richtpreis serverseitig berechnet | `RULES_NOT_ACCEPTED`, `SPORT_NOT_OFFERED`, `START_IN_PAST`, `OUTSIDE_OPENING_HOURS`, `INVALID_INPUT` → Meldungen aus `booking-validation` |
+| `listMyRequests(): Promise<BookingRequest[]>` | – | eigene Anfragen, nach Beginn; Gäste: leer | Netzfehler |
+| `listOperatorRequests(): Promise<OperatorRequestView[]>` | – | Anfragen zu eigenen Hallen, ohne Konto-Kennung (NFR-7) | Netzfehler |
+| `decideRequest(requestId, decision: 'confirm' \| 'decline'): Promise<OperatorRequestView>` | Betreiber der Halle | `confirmed` bzw. `declined` | `NOT_VENUE_OPERATOR` → „Nur der Betreiber dieser Halle darf Anfragen bestätigen oder ablehnen.“; `REQUEST_DECIDED` → „Diese Anfrage wurde bereits entschieden.“; `BOOKING_CONFLICT` → „In dieser Zeit ist die Halle bereits bestätigt vergeben.“; `BOOKING_STARTED` → „Der Termin hat bereits begonnen.“; `REQUEST_NOT_FOUND` |
+| `cancelRequest(requestId): Promise<BookingRequest>` | anfragende Person, vor Beginn | `cancelled`; verknüpfte Treffen verlieren „Halle gebucht“ | `NOT_REQUESTER` → „Nur die anfragende Person darf die Anfrage stornieren.“; `REQUEST_CLOSED` → „Diese Anfrage ist bereits abgeschlossen.“; `BOOKING_STARTED` |
+| `listOccupancy(venueId, fromIso, toIso): Promise<OccupancyBlock[]>` | – | Betreiber der Halle: angefragt + bestätigt mit Kurzangabe; alle anderen: nur bestätigte Zeitspannen ohne Personendaten | Netzfehler |
+
+`EventRepository.createEvent` akzeptiert zusätzlich `EventInput.bookingId` (optional, F-38). Fehler: `BOOKING_NOT_FOUND`,
+`BOOKING_NOT_OWN`, `BOOKING_NOT_CONFIRMED`, `EVENT_OUTSIDE_BOOKING` → Meldungen aus `booking-link` (Feld `startsAt`).
+
+### Supabase-RPC (Migration `supabase/migrations/0003_venue_booking_pilot.sql`)
+Wie bisher `security definer`, `set search_path = ''`, Identität nur aus `auth.uid()`, `EXECUTE` nur für `authenticated`
+(Ausnahme `list_venue_occupancy`: auch `anon`, liefert nur Zeitspannen).
+
+| Funktion | Rückgabe | Fehlercodes |
+| --- | --- | --- |
+| `set_operator_role(p_enabled boolean)` | `boolean` | `AUTH_REQUIRED`, `PROFILE_MISSING` |
+| `save_venue(p_venue_id uuid, p_name, p_address, p_latitude, p_longitude, p_sports text[], p_capacity, p_price_per_hour_cents, p_cancellation_terms, p_house_rules, p_opening_hours jsonb)` | `venues`-Zeile | `NOT_OPERATOR_ROLE`, `VENUE_NOT_FOUND`, `NOT_VENUE_OPERATOR`, `INVALID_INPUT` |
+| `request_booking(p_venue_id, p_sport, p_starts_at, p_ends_at, p_group_size, p_responsible_name, p_contact, p_rules_accepted boolean)` | `booking_requests`-Zeile | `VENUE_NOT_FOUND`, `RULES_NOT_ACCEPTED`, `SPORT_NOT_OFFERED`, `START_IN_PAST`, `OUTSIDE_OPENING_HOURS`, `INVALID_INPUT` |
+| `decide_booking_request(p_request_id uuid, p_decision text)` | `booking_requests`-Zeile | `REQUEST_NOT_FOUND`, `NOT_VENUE_OPERATOR`, `REQUEST_DECIDED`, `BOOKING_STARTED`, `BOOKING_CONFLICT`, `INVALID_INPUT` |
+| `cancel_booking_request(p_request_id uuid)` | `booking_requests`-Zeile | `REQUEST_NOT_FOUND`, `NOT_REQUESTER`, `REQUEST_CLOSED`, `BOOKING_STARTED` |
+| `list_venue_occupancy(p_venue_id uuid, p_from timestamptz, p_to timestamptz)` | `table(starts_at, ends_at)` nur bestätigt | `INVALID_INPUT` (Zeitraum > 31 Tage) |
+| `create_event(…, p_booking_id uuid default null)` | `events`-Zeile | zusätzlich `BOOKING_NOT_FOUND`, `BOOKING_NOT_OWN`, `BOOKING_NOT_CONFIRMED`, `EVENT_OUTSIDE_BOOKING` |
+
+### Ablauf: Anfrage → Bestätigung
+Sequenzdiagramm, weil der Ablauf über zwei Personen, Browser und Datenbank geht und die Sperre die Reihenfolge bestimmt.
+```mermaid
+sequenceDiagram
+  actor G as Gruppenverantwortliche
+  actor B as Betreiberin
+  participant UI as Hallen-Seite / Betreiberbereich
+  participant K as Kernlogik venues
+  participant R as VenueRepository
+  participant DB as Postgres (RPC, RLS)
+  G->>UI: Halle öffnen, Belegung der nächsten 7 Tage
+  UI->>R: listOccupancy(venueId, von, bis)
+  R->>DB: rpc list_venue_occupancy
+  DB-->>R: nur bestätigte Zeitspannen
+  UI->>K: buildOccupancyDays(perspective public)
+  UI-->>G: Frei/Belegt + „Verfügbarkeit nicht garantiert – der Betreiber bestätigt“
+  G->>UI: Datum, Zeit, Sportart, Personen, Name, Kontakt, Häkchen Regeln
+  UI->>K: calculateGuidePriceCents, describeGuidePrice
+  UI-->>G: „Richtpreis 50 € – endgültiger Preis laut Angebot des Betreibers“
+  G->>UI: Anfrage senden
+  UI->>K: findBookingInputError(input, venue, now)
+  UI->>R: requestBooking(input)
+  R->>DB: rpc request_booking (prüft Regeln, Öffnungszeit, berechnet Richtpreis)
+  DB-->>R: Zeile status=requested
+  R-->>UI: BookingRequest
+  UI-->>G: Meine Anfragen: „Angefragt – noch keine verbindliche Buchung“
+  B->>UI: Betreiberbereich öffnen
+  UI->>R: listOperatorRequests()
+  R->>DB: select booking_requests (RLS: eigene Hallen)
+  R->>K: toOperatorRequestView (ohne Konto-Kennung, NFR-7)
+  B->>UI: Bestätigen
+  UI->>R: decideRequest(id, confirm)
+  R->>DB: rpc decide_booking_request
+  DB->>DB: select venues for update (serialisiert Bestätigungen)
+  alt keine überlappende bestätigte Buchung
+    DB->>DB: update status=confirmed (Exclusion-Constraint prüft)
+    DB-->>R: Zeile confirmed
+    UI-->>B: „Bestätigt – verbindlich gebucht“
+  else Überlappung
+    DB-->>R: BOOKING_CONFLICT
+    R-->>UI: VenueError „In dieser Zeit ist die Halle bereits bestätigt vergeben.“
+  end
+```
+
+### Zustände einer Hallenanfrage
+Zustandsdiagramm, weil eine Anfrage einen gespeicherten Status mit klaren, rollenabhängigen Übergängen hat.
+```mermaid
+stateDiagram-v2
+  [*] --> Angefragt: request_booking (Häkchen Regeln, Öffnungszeit)
+  Angefragt --> Bestaetigt: Betreiber bestätigt, vor Beginn, keine Überlappung mit Bestätigt
+  Angefragt --> Abgelehnt: Betreiber lehnt ab
+  Angefragt --> Storniert: anfragende Person storniert
+  Bestaetigt --> Storniert: anfragende Person storniert vor Beginn
+  Abgelehnt --> [*]
+  Storniert --> [*]
+  Bestaetigt --> [*]: Termin vorbei
+  note right of Bestaetigt
+    höchstens eine Bestätigung je Halle und Zeit (NFR-6)
+    Treffen kann daran gekoppelt werden (F-38)
+  end note
+```
+Gespeichert: `requested`, `confirmed`, `declined`, `cancelled`. Anzeige: „Angefragt – noch keine verbindliche Buchung“,
+„Bestätigt – verbindlich gebucht“, „Abgelehnt“, „Storniert“ (Texte nur in `booking-status.ts`).
+
+### Detailentwurf (Klassendiagramm-Erweiterung)
+```mermaid
+classDiagram
+  class VenueInput {
+    <<type>>
+    +name, address, latitude, longitude
+    +sports: Sport[]
+    +capacity: number
+    +pricePerHourCents: number
+    +cancellationTerms, houseRules
+    +openingHours: OpeningSlot[]
+  }
+  class Venue {
+    <<type>>
+    +id, operatorId, operatorName
+    +isDemo, isViewerOperator: boolean
+  }
+  class OpeningSlot {
+    <<type>>
+    +weekday: 1..7
+    +opensAt: HH:MM
+    +closesAt: HH:MM
+  }
+  class BookingRequestInput {
+    <<type>>
+    +venueId, sport, startsAt, endsAt
+    +groupSize, responsibleName, contact
+    +rulesAccepted: boolean
+  }
+  class BookingRequest {
+    <<type>>
+    +id, venueName, requesterId
+    +guidePriceCents: number
+    +status: BookingStatus
+  }
+  class OperatorRequestView {
+    <<type>>
+    BookingRequest ohne requesterId
+  }
+  class OccupancyBlock {
+    <<type>>
+    +startsAt, endsAt
+    +status: requested or confirmed
+    +detail?: string
+  }
+  class VenueError {
+    +message: string
+    +field?: string
+  }
+  class VenueRepository {
+    <<interface>>
+    +listVenues() Promise~Venue[]~
+    +getVenue(id) Promise~Venue or null~
+    +listOwnVenues() Promise~Venue[]~
+    +isOperator() Promise~boolean~
+    +setOperator(enabled) Promise~void~
+    +saveVenue(input, venueId?) Promise~Venue~
+    +requestBooking(input) Promise~BookingRequest~
+    +listMyRequests() Promise~BookingRequest[]~
+    +listOperatorRequests() Promise~OperatorRequestView[]~
+    +decideRequest(id, decision) Promise~OperatorRequestView~
+    +cancelRequest(id) Promise~BookingRequest~
+    +listOccupancy(venueId, from, to) Promise~OccupancyBlock[]~
+  }
+  class LocalVenueRepository {
+    -storage: Arbeitsspeicher
+    -persistent: localStorage (Rollen)
+    +findBooking(id) BookingRequest or undefined
+  }
+  class SupabaseVenueRepository {
+    -client: SupabaseClient
+  }
+  class BookingValidation {
+    <<module>>
+    +findBookingInputError(input, venue, now) VenueError or null
+    +validateBookingInput(input, venue, now) void
+  }
+  class VenueValidation {
+    <<module>>
+    +findVenueInputError(input) VenueError or null
+    +validateVenueInput(input) void
+  }
+  class BookingStatusModule {
+    <<module booking-status>>
+    +describeBookingStatus(status) string
+    +confirmBooking(request, venue, bookings, actorId, now) BookingRequest
+    +declineBooking(request, venue, actorId) BookingRequest
+    +cancelBooking(request, actorId, now) BookingRequest
+  }
+  class BookingConflict {
+    <<module>>
+    +doTimesOverlap(a, b) boolean
+    +findConfirmedConflict(candidate, bookings) BookingRequest or undefined
+  }
+  class BookingPrice {
+    <<module>>
+    +calculateGuidePriceCents(pricePerHour, startsAt, endsAt) number
+    +describeGuidePrice(cents) string
+  }
+  class OccupancyCalendar {
+    <<module>>
+    +buildOccupancyDays(venue, blocks, startDay, perspective) OccupancyDay[]
+  }
+  class BookingLink {
+    <<module>>
+    +selectLinkableBookings(bookings, now) BookingRequest[]
+    +buildEventLocationFromBooking(booking, venue) EventLocation
+    +findBookingLinkError(times, booking, userId) string or null
+  }
+  class OperatorView {
+    <<module>>
+    +toOperatorRequestView(request) OperatorRequestView
+  }
+  Venue --|> VenueInput
+  VenueInput *-- OpeningSlot
+  BookingRequest --|> BookingRequestInput
+  VenueRepository <|.. LocalVenueRepository
+  VenueRepository <|.. SupabaseVenueRepository
+  LocalVenueRepository ..> BookingValidation
+  LocalVenueRepository ..> BookingStatusModule
+  LocalVenueRepository ..> VenueValidation
+  LocalVenueRepository ..> OperatorView
+  SupabaseVenueRepository ..> BookingValidation
+  SupabaseVenueRepository ..> OperatorView
+  BookingStatusModule ..> BookingConflict
+  BookingValidation ..> VenueError
+  BookingStatusModule ..> VenueError
+  OccupancyCalendar ..> OccupancyBlock
+  LocalEventRepository ..> BookingLink
+```
+
+### Datenmodell (ER-Erweiterung)
+```mermaid
+erDiagram
+  PROFILES ||--o{ VENUES : "betreibt (operator_id, optional bei Testdaten)"
+  VENUES ||--|{ VENUE_OPENING_HOURS : "hat Zeitfenster"
+  VENUES ||--o{ BOOKING_REQUESTS : "erhält"
+  PROFILES ||--o{ BOOKING_REQUESTS : "fragt an (requester_id)"
+  BOOKING_REQUESTS |o--o{ EVENTS : "gekoppelt (events.booking_id)"
+  PROFILES {
+    boolean is_operator "neu, nur per RPC"
+  }
+  VENUES {
+    uuid id PK
+    uuid operator_id FK "null nur bei is_demo"
+    text operator_name "nur Testdaten"
+    boolean is_demo
+    text name
+    text address
+    float8 latitude
+    float8 longitude
+    text_array sports
+    smallint capacity
+    int price_per_hour_cents
+    text cancellation_terms
+    text house_rules
+  }
+  VENUE_OPENING_HOURS {
+    uuid venue_id PK "FK venues"
+    smallint weekday PK "1 = Montag"
+    time opens_at PK
+    time closes_at
+  }
+  BOOKING_REQUESTS {
+    uuid id PK
+    uuid venue_id FK
+    uuid requester_id FK
+    text sport
+    timestamptz starts_at
+    timestamptz ends_at
+    smallint group_size
+    text responsible_name
+    text contact
+    int guide_price_cents
+    timestamptz rules_accepted_at
+    text status
+    timestamptz decided_at
+    timestamptz cancelled_at
+  }
+  EVENTS {
+    uuid booking_id FK "neu, optional"
+  }
+```
+
+| Entität | Feld | Typ | Regel |
+| --- | --- | --- | --- |
+| profiles | is_operator | boolean | Standard `false`; nur `set_operator_role` ändert ihn |
+| venues | operator_id | uuid | FK `profiles`, `on delete cascade`; NULL nur bei `is_demo` mit `operator_name` |
+| venues | name / address | text | 3–80 / 5–200 Zeichen (getrimmt) |
+| venues | sports | text[] | 1–6 Einträge aus der Sportartenliste (wie `event-model.ts`) |
+| venues | capacity | smallint | 2–200 Personen |
+| venues | price_per_hour_cents | int | 0–50000 (Richtpreis je Stunde, 0 = kostenlos) |
+| venues | cancellation_terms / house_rules | text | 10–500 Zeichen / ≤ 500 Zeichen |
+| venue_opening_hours | weekday, opens_at, closes_at | smallint, time, time | 1–7 (ISO, Montag = 1); `closes_at > opens_at`; keine Überschneidung am selben Tag (geprüft in `save_venue`); mindestens ein Zeitfenster je Halle |
+| booking_requests | starts_at / ends_at | timestamptz | Ende nach Beginn, ≤ 12 h; Beginn in der Zukunft und innerhalb eines Zeitfensters (Berliner Zeit, gleicher Tag; in `request_booking`) |
+| booking_requests | group_size | smallint | 1–200 und ≤ Kapazität der Halle (in `request_booking`) |
+| booking_requests | responsible_name / contact | text | 2–60 / 5–120 Zeichen; einzige Personendaten der Anfrage (NFR-7) |
+| booking_requests | guide_price_cents | int | ≥ 0; serverseitig = Richtpreis × Dauer, kaufmännisch gerundet |
+| booking_requests | status | text | `requested`, `confirmed`, `declined`, `cancelled` |
+| booking_requests | (Tabelle) | – | Exclusion-Constraint `booking_requests_no_double_confirmation` (ADR-0012) |
+| events | booking_id | uuid | FK `booking_requests`, `on delete set null`; beim Stornieren der Buchung auf NULL gesetzt |
+
+### Sicherheitskonzept (Ergänzung)
+| Tabelle | anon | authenticated | Policy / Begründung |
+| --- | --- | --- | --- |
+| venues | SELECT | SELECT | `venues_select_all`: Hallen sind öffentlich auffindbar. Schreiben nur per `save_venue` |
+| venue_opening_hours | SELECT | SELECT | `venue_opening_hours_select_all` |
+| booking_requests | – | SELECT eigene bzw. zu eigenen Hallen | `booking_requests_select_involved`: `requester_id = auth.uid()` oder Halle gehört `auth.uid()`. Fremde sehen nur Zeitspannen über `list_venue_occupancy` |
+| profiles | wie bisher | wie bisher | `is_operator` nur per RPC (kein Spaltenrecht) |
+
+Demo-Identitäten bleiben lokal: Die Demo-Betreiberin „Nora“ und Demobuchungen gibt es nur im Demo-Modus. Seed-Hallen
+haben kein Konto (`operator_id` NULL, `is_demo`), Anfragen an sie bleiben im Supabase-Modus „Angefragt“, bis der Mensch
+einer Testhalle ein Betreiberkonto zuordnet (Anleitung im Seed-Kommentar).
+
+### Anforderung → Realisierung (E-8)
+| Story | Bausteine | Schnittstellen | Daten |
+| --- | --- | --- | --- |
+| F-33 Hallenanfrage | Hallen-Seite, Meine Anfragen, `booking-validation`, `booking-status`, `operator-view` | `requestBooking` → `request_booking`, `listMyRequests` | booking_requests |
+| F-34 Preis und Storno vorab | Hallen-Seite (Anfrageformular), `booking-price` | `calculateGuidePriceCents`, `describeGuidePrice` | venues.price_per_hour_cents, booking_requests.guide_price_cents, rules_accepted_at |
+| F-35 Betreiberentscheidung | Betreiberbereich, `booking-status`, `booking-conflict` | `decideRequest` → `decide_booking_request`, `cancelRequest` → `cancel_booking_request` | booking_requests.status, Exclusion-Constraint |
+| F-36 Halle anbieten | Profil (Rolle), Betreiberbereich, Hallenformular, Entdecken „Hallen“, `venue-validation` | `setOperator`, `saveVenue` → `save_venue`, `listVenues` | profiles.is_operator, venues, venue_opening_hours |
+| F-37 Belegungskalender | Hallen-Seite, `occupancy-calendar`, `berlin-clock` | `listOccupancy` → `list_venue_occupancy` / RLS | booking_requests |
+| F-38 Treffen mit Halle | Erstellen-Assistent, Detail („Halle gebucht“), `booking-link` | `createEvent({ bookingId })` → `create_event(p_booking_id)` | events.booking_id |
+
+### Risiken und offene Punkte (E-8)
+- **Annahmebasis:** kein realer Betreiber (FB-28), SIM-05 ist KI-Simulation; Prüfung in P6/P7 (ADR-0011).
+- **Migration `0003` nicht angewendet** und nicht gegen eine echte Datenbank getestet; der Orchestrator wendet sie an.
+  `eventRowColumns` liest danach `booking_id`: **Die Migration muss vor dem Deployment des Codes angewendet werden**, sonst
+  scheitert das Laden der Treffen im Supabase-Modus.
+- `btree_gist` muss im Projekt aktivierbar sein.
+- Öffnungszeiten nur als Wochenmuster, keine Feiertage/Ausnahmen; Buchungen über Mitternacht nicht möglich.
+- Keine Benachrichtigung (E-Mail/In-App) bei Entscheidung; Personen sehen den Status beim Öffnen von „Meine Anfragen“.
 
 ## Betrieb
 - Hosting: Vercel, Produktion https://sportmate-gamma.vercel.app (Supabase-Modus).
@@ -694,4 +1087,4 @@ Story-IDs aus `docs/backlog.md`, Status nach dem Endlauf vom 23.11.2026.
 - **Passwortlänge** (8 vs. 12) und E-Mail-Bestätigung für echten Betrieb offen.
 - **Vision und Qualitätsziele** noch Vorlage; Treiber oben sind Annahmen.
 - Zurückgestellt (Stories offen): Treffen bearbeiten, Hinweise/Benachrichtigungen, Umkreissuche/GPS,
-  Profile mit Sportarten, Buchungspilot, Bewertungen.
+  Profile mit Sportarten, Bewertungen. Buchungspilot seit 07.12.2026 in Arbeit (Abschnitt „Erweiterung E-8“).

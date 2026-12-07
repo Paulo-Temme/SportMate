@@ -39,5 +39,7 @@ Positiv, negativ, was jetzt beachtet werden muss. Wann die Entscheidung neu gepr
 | [0008](0008-seed-treffen-ohne-konto.md) | Seed-Treffen ohne Konto | vorgeschlagen |
 | [0009](0009-filtern-in-der-kernlogik.md) | Suche und Filter in der Kernlogik statt in der Datenbank | vorgeschlagen |
 | [0010](0010-demo-modus-im-arbeitsspeicher.md) | Demo-Modus hält Treffen nur im Arbeitsspeicher, Produktion nutzt Supabase | vorgeschlagen |
+| [0011](0011-hochstufung-buchungspilot.md) | Hochstufung des Sportstätten-Buchungspilots (E-8) inklusive Betreiberseite | angenommen (Team 07.12.2026) |
+| [0012](0012-doppelbestaetigung-und-betreiberrolle.md) | Doppelbestätigung per Exclusion-Constraint, Betreiberrolle als Profilmerkmal | vorgeschlagen |
 
-Alle Notizen vom 23.11.2026 (architect), Freigabe durch das Team offen.
+Notizen 0001–0010 vom 23.11.2026, 0011–0012 vom 07.12.2026 (architect); Freigabe durch das Team offen.
