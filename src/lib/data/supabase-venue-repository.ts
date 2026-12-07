@@ -1,10 +1,10 @@
-// Hallen und Anfragen über Supabase: Lesen aus Tabellen (RLS), Schreiben nur per RPC (F-36, F-33, F-35, ADR-0007, ADR-0012).
+// Hallen und Anfragen über Supabase: Lesen aus Tabellen (RLS), Schreiben nur per RPC (F-36, F-33, F-35, F-37, ADR-0007, ADR-0012).
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { bookingMessages } from '../venues/booking-status';
 import { validateBookingInput } from '../venues/booking-validation';
 import { VenueError, venueAccessMessages } from '../venues/venue-error';
-import type { BookingDecision, BookingRequest, BookingRequestInput, OperatorRequestView, Venue, VenueInput } from '../venues/venue-model';
-import { toOperatorRequestView } from '../venues/operator-view';
+import type { BookingDecision, BookingRequest, BookingRequestInput, OccupancyBlock, OperatorRequestView, Venue, VenueInput } from '../venues/venue-model';
+import { toOccupancyBlocks, toOperatorRequestView } from '../venues/operator-view';
 import { validateVenueInput } from '../venues/venue-validation';
 import { bookingRowColumns, mapBookingRow, toRequestBookingParams, type BookingRow } from './booking-row-mapping';
 import { translateVenueError } from './supabase-error-translation';
@@ -111,6 +111,28 @@ export class SupabaseVenueRepository implements VenueRepository {
     const { data, error } = await this.client.rpc('cancel_booking_request', { p_request_id: requestId });
     if (error) throw translateVenueError(error);
     return mapBookingRow(data as BookingRow);
+  }
+
+  async listOccupancy(venueId: string, fromIso: string, toIso: string): Promise<OccupancyBlock[]> {
+    const venue = await this.getVenue(venueId);
+    if (venue?.isViewerOperator) {
+      const { data, error } = await this.client
+        .from('booking_requests')
+        .select(bookingRowColumns)
+        .eq('venue_id', venueId)
+        .lt('starts_at', toIso)
+        .gte('ends_at', fromIso)
+        .order('starts_at');
+      if (error) throw new Error(requestsFailedMessage);
+      return toOccupancyBlocks((data as unknown as BookingRow[]).map((row) => mapBookingRow(row)), true);
+    }
+    const { data, error } = await this.client.rpc('list_venue_occupancy', { p_venue_id: venueId, p_from: fromIso, p_to: toIso });
+    if (error) throw new Error(requestsFailedMessage);
+    return (data as Array<{ starts_at: string; ends_at: string }>).map((row) => ({
+      startsAt: new Date(row.starts_at).toISOString(),
+      endsAt: new Date(row.ends_at).toISOString(),
+      status: 'confirmed' as const,
+    }));
   }
 
   private async readUserId(): Promise<string | null> {

@@ -4,8 +4,8 @@ import { bookingMessages, cancelBooking, confirmBooking, declineBooking } from '
 import { createDemoBookings } from '../venues/demo-bookings';
 import { createDemoVenues, demoOperatorIds, toViewerVenue, type StoredVenue } from '../venues/demo-venues';
 import { VenueError, venueAccessMessages } from '../venues/venue-error';
-import type { BookingDecision, BookingRequest, BookingRequestInput, OperatorRequestView, Venue, VenueInput } from '../venues/venue-model';
-import { toOperatorRequestView } from '../venues/operator-view';
+import type { BookingDecision, BookingRequest, BookingRequestInput, OccupancyBlock, OperatorRequestView, Venue, VenueInput } from '../venues/venue-model';
+import { toOccupancyBlocks, toOperatorRequestView } from '../venues/operator-view';
 import { validateVenueInput } from '../venues/venue-validation';
 import { createMemoryStorage, readJson, type KeyValueStorage } from './key-value-storage';
 import { LocalSession } from './local-session';
@@ -164,6 +164,16 @@ export class LocalVenueRepository implements VenueRepository {
     const cancelled = cancelBooking(this.findRequest(state, requestId), viewer.id, this.now());
     this.replaceRequest(state, cancelled);
     return cancelled;
+  }
+
+  async listOccupancy(venueId: string, fromIso: string, toIso: string): Promise<OccupancyBlock[]> {
+    const state = this.readState();
+    const viewerId = this.readViewerId();
+    const isOperator = viewerId !== null && state.venues.some((venue) => venue.id === venueId && venue.operatorId === viewerId);
+    const inRange = state.requests.filter(
+      (request) => request.venueId === venueId && Date.parse(request.startsAt) < Date.parse(toIso) && Date.parse(fromIso) < Date.parse(request.endsAt),
+    );
+    return toOccupancyBlocks([...inRange].sort(byStart), isOperator);
   }
 
   /**

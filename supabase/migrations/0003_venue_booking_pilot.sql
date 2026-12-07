@@ -507,4 +507,34 @@ revoke all on function public.cancel_booking_request(uuid)       from public, an
 grant execute on function public.decide_booking_request(uuid, text) to authenticated;
 grant execute on function public.cancel_booking_request(uuid)       to authenticated;
 
+-- -------------------------------------------------------------------------------------
+-- RPC list_venue_occupancy: öffentliche Belegung einer Halle (F-37, NFR-7)
+-- Liefert NUR Zeitspannen bestätigter Buchungen, keine Personendaten. Auch für Gäste (anon).
+-- Fehler: INVALID_INPUT (detail = occupancy_range), wenn der Zeitraum fehlt oder länger als 31 Tage ist.
+-- -------------------------------------------------------------------------------------
+create function public.list_venue_occupancy(p_venue_id uuid, p_from timestamptz, p_to timestamptz)
+returns table (starts_at timestamptz, ends_at timestamptz)
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+begin
+  if p_from is null or p_to is null or p_to <= p_from or p_to - p_from > interval '31 days' then
+    raise exception 'INVALID_INPUT' using errcode = 'P0001', detail = 'occupancy_range';
+  end if;
+  return query
+    select b.starts_at, b.ends_at
+      from public.booking_requests b
+     where b.venue_id = p_venue_id
+       and b.status = 'confirmed'
+       and b.starts_at < p_to
+       and p_from < b.ends_at
+     order by b.starts_at;
+end;
+$$;
+
+revoke all on function public.list_venue_occupancy(uuid, timestamptz, timestamptz) from public, anon, authenticated;
+grant execute on function public.list_venue_occupancy(uuid, timestamptz, timestamptz) to anon, authenticated;
+
 commit;

@@ -1,5 +1,5 @@
 // Schnittstelle des Datenzugriffs auf Hallen und Hallenanfragen. Oberfläche kennt nur diese Schnittstelle (F-33 bis F-38).
-import type { BookingDecision, BookingRequest, BookingRequestInput, OperatorRequestView, Venue, VenueInput } from '../venues/venue-model';
+import type { BookingDecision, BookingRequest, BookingRequestInput, OccupancyBlock, OperatorRequestView, Venue, VenueInput } from '../venues/venue-model';
 
 /**
  * Speicher für Hallen, Betreiberrolle und Anfragen. Umsetzungen: Demo-Modus (`LocalVenueRepository`) und Supabase.
@@ -39,4 +39,10 @@ export interface VenueRepository {
 
   /** Storniert eine eigene Anfrage oder Buchung vor Beginn. Fehler: Gast, fremde Anfrage, abgeschlossen, begonnen (F-35). */
   cancelRequest(requestId: string): Promise<BookingRequest>;
+
+  /**
+   * Belegung einer Halle im Zeitraum [von, bis). Betreiberin der Halle: angefragt und bestätigt mit Kurzangabe;
+   * alle anderen (auch Gäste): nur bestätigte Zeitspannen ohne Personendaten (F-37, NFR-7).
+   */
+  listOccupancy(venueId: string, fromIso: string, toIso: string): Promise<OccupancyBlock[]>;
 }
