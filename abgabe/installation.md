@@ -4,7 +4,7 @@
 | --- | --- |
 | Projekt | SportMate – Hochschul-Softwareprojekt, Wintersemester 2026/27 |
 | Team | Julien, Renat, Paulo, Niklas |
-| Hauptverantwortlich | Paulo (Rolle „Implementierung“ laut Präsentation 1 vom 30.09.2026; vom Team zu bestätigen) |
+| Hauptverantwortlich | Paulo (Rolle „Implementierung“ laut Präsentation 1 vom 30.09.2026; vom Team am 07.12.2026 bestätigt) |
 | Autorinnen und Autoren mit Anteil in % | |
 | Stand | Entwurf vom 23.11.2026, zusammengestellt von der Agentenrolle reporter aus `README.md`, `supabase/README.md`, `docs/einstieg.md` |
 

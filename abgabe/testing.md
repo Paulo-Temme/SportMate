@@ -4,9 +4,9 @@
 | --- | --- |
 | Projekt | SportMate – Hochschul-Softwareprojekt, Wintersemester 2026/27 |
 | Team | Julien, Renat, Paulo, Niklas |
-| Hauptverantwortlich | Niklas (Rolle „Management und Qualitätssicherung“ laut Präsentation 1 vom 30.09.2026; vom Team zu bestätigen) |
+| Hauptverantwortlich | Niklas (Rolle „Management und Qualitätssicherung“ laut Präsentation 1 vom 30.09.2026; vom Team am 07.12.2026 bestätigt) |
 | Autorinnen und Autoren mit Anteil in % | |
-| Stand | Entwurf vom 23.11.2026 (Präsentation 5 „Qualität & Tests“), zusammengestellt von der Agentenrolle reporter; Zahlen aus dem Endlauf vom 23.11.2026, Commit `004a9fa` |
+| Stand | Entwurf vom 23.11.2026 (Präsentation 5 „Qualität & Tests“), zusammengestellt von der Agentenrolle reporter; Zahlen aus dem Endlauf vom 23.11.2026, Commit `004a9fa`. 07.12.2026: Abbildungen T-1 (Testpyramide) und T-2 (CI-Pipeline), Nutzertest-Plan P6 und leere Ergebnisstruktur ergänzt |
 | Repository | <https://github.com/Paulo-Temme/SportMate> (Branch `develop`); Testcode in `src/**/*.test.ts(x)`, `tests/`, `e2e/` |
 | Live-App | <https://sportmate-gamma.vercel.app> |
 
@@ -48,6 +48,31 @@ vollständig auf Unit-Ebene prüfbar; dort misst SE-Eval auch die Mutation. Die 
 Komponententests und vor allem über Akzeptanztests je Akzeptanzkriterium geprüft. Was nur die Datenbank leisten
 kann (RLS, Zeilensperre, Constraints), prüfen ausschließlich die Supabase-Integrationstests – ein gemockter Client
 hätte BUG-01 nicht gefunden.
+
+**Abbildung T-1: Testpyramide von SportMate (Stand Endlauf `004a9fa`).** Von unten nach oben werden die Tests weniger,
+langsamer und näher an der echten Nutzung. Die Zahlen sind die automatisch gezählten Testfälle aus Abschnitt 2; die
+Spitze (Nutzertest mit echten Personen) ist für P6 geplant und noch ohne Ergebnis. Die zweite Zeile jeder Ebene sagt, wo sie läuft.
+
+```mermaid
+flowchart TB
+  NT["Nutzertest mit echten Personen<br/>geplant P6, Ergebnis offen"]
+  MAN["Manuell / explorativ: 10 Testfälle<br/>von Hand, vor Präsentationen"]
+  E2E["Akzeptanz / E2E (Playwright): 59 Tests × 2 Browserprojekte<br/>make e2e, lokal vor dem Merge (nicht in der CI)"]
+  INT["Integration (Vitest): 8 Fälle, davon 2 gegen die echte Supabase-DB<br/>make test und CI; Supabase-Teil nur von Hand"]
+  KOMP["Komponente (Vitest + Testing Library): 34 Fälle<br/>make test, make coverage, CI"]
+  UNIT["Unit (Vitest, Kernlogik src/lib): 243 Fälle<br/>make test, make coverage, CI"]
+  NT --- MAN --- E2E --- INT --- KOMP --- UNIT
+  classDef few fill:#fde7df,stroke:#c2431f
+  classDef mid fill:#f5f4f0,stroke:#555b63
+  classDef many fill:#e6efe6,stroke:#4d7a4d
+  class NT,MAN few
+  class E2E,INT mid
+  class KOMP,UNIT many
+```
+
+Mermaid kennt keine Pyramidenform; die Ebenen sind deshalb als Stapel dargestellt, die Farbe zeigt die Menge
+(grün = viele, schnelle Tests; rot = wenige, aufwendige). Die Verteilung entspricht der klassischen Testpyramide
+(viele Unit-Tests, wenige Oberflächentests); eine Literaturquelle dazu ist im Repository nicht hinterlegt (offen).
 
 ### Testdaten
 
@@ -320,6 +345,35 @@ Vorbereitung einmalig: `npm ci` und `npx playwright install chromium`. Playwrigh
 Port 3010 im Demo-Modus mit Offline-Karte. Läuft bereits `npm run dev`, diesen vorher beenden (Next.js 16 erlaubt nur
 einen Dev-Server je Projektordner).
 
+**Abbildung T-2: CI-Pipeline und Prüfungen außerhalb der CI.** Die Pipeline steht in `.github/workflows/ci.yml` und läuft
+bei jedem Pull Request und bei jedem Push auf `main` und `develop` auf `ubuntu-latest` mit Node.js 22, ohne
+Supabase-Variablen (also im lokalen Modus). Jeder Schritt bricht bei einem Fehler ab; nur `make trace` ist laut
+Schrittname nicht blockierend. Akzeptanztests und Supabase-Integration laufen nicht in der CI, sondern von Hand vor dem
+Merge (gestrichelt).
+
+```mermaid
+flowchart TB
+  TR(["Auslöser:<br/>pull_request oder<br/>push auf main/develop"]) --> S1["checkout<br/>actions/checkout@v4"]
+  S1 --> S2["setup-node@v4<br/>Node 22, npm-Cache"]
+  S2 --> S3["make trace<br/>Nachvollziehbarkeit AK → Test<br/>(zeigt Lücken, blockiert nicht)"]
+  S3 --> S4["make setup<br/>npm ci"]
+  S4 --> S5["make lint<br/>ESLint"]
+  S5 --> S6["make typecheck<br/>tsc"]
+  S6 --> S7["make coverage<br/>Vitest: Unit, Komponente,<br/>lokale Integration + Coverage src/lib"]
+  S7 --> S8["make build<br/>next build"]
+  S8 --> OK(["CI grün:<br/>Merge durch Menschen möglich"])
+  subgraph LOCAL["von Hand vor dem Merge (nicht in der CI)"]
+    L1["make e2e<br/>Playwright, 2 Projekte"]
+    L2["SUPABASE_INTEGRATION=1<br/>Integration gegen echte DB<br/>(bei Schema/RPC/Datenzugriff)"]
+  end
+  L1 -.-> OK
+  L2 -.-> OK
+```
+
+Folge: Ein Fehler, der nur im Browser (E2E) oder nur gegen die echte Datenbank auftritt, wird von der CI nicht gefunden
+(vgl. BUG-01, REV-02). Ob die CI auf GitHub für jeden Commit tatsächlich grün gelaufen ist, ist in diesem Dokument nicht
+belegt; die Läufe sind auf GitHub unter „Actions“ einsehbar (Nachweis offen).
+
 ### 4.2 Letzter dokumentierter Lauf
 
 Quelle: `docs/testing/testbericht.md`, Abschnitt „Endlauf 23.11.2026“. Umgebung: Windows 11 Pro, Node.js 22.22.3, Vitest 5,
@@ -497,6 +551,52 @@ Kontaktmöglichkeit für einen Prototyptest (FB-11).
 Vorhanden ist die Feedbackrunde mit vier Personen zur MVP-Demo (bis 27.10.2026, FB-43 – FB-58); sie war ein Ersteindruck
 mit Note 1–5, kein aufgabenbasierter Nutzertest (Details im Dokument „Feedback“).
 
+### 8.1 Plan für P6
+
+Der vollständige Plan steht in `docs/testing/nutzertest-plan.md` (Ziele, Hypothesen H-2 und NFR-1, Zielgruppe, sechs
+Aufgaben inklusive Hallenanfrage, Messgrößen, SUS-Fragebogen, Einverständnis). Je Person wird ein Protokoll nach
+`docs/feedback/vorlage-nutzertest-protokoll.md` geführt und unter `docs/feedback/roh/` abgelegt; danach wertet `/feedback`
+die Aussagen ins Register aus.
+
+| Aufgabe | Inhalt | Bezug |
+| --- | --- | --- |
+| A1 | Ersteindruck Startseite: Worum geht es? | F-31, FB-58 |
+| A2 | Volleyball-Treffen finden, das zu den Vorgaben passt | F-05 – F-08, NFR-1, H-2 |
+| A3 | Angaben prüfen (Kosten, Mitbringen, Niveau, freie Plätze) | F-12, F-13, H-4 |
+| A4 | Dem Treffen beitreten (inkl. Anmeldung) und Teilnahme zurückziehen | F-01, F-02, F-22, F-23, FB-42 |
+| A5 | Eigenes Treffen erstellen | F-17, NFR-2 |
+| A6 | Halle anfragen (Hallenpilot) | F-33, F-34 <!-- TODO E-8: Aufgabe an die umgesetzten Stories F-33 … F-38 anpassen --> |
+
+### 8.2 Nutzertest P6 – Ergebnisse folgen
+
+Noch keine Ergebnisse. Die Tabellen werden erst nach den Sitzungen mit echten Werten gefüllt; leere Felder bleiben leer
+oder „offen“.
+
+Erfolg je Aufgabe (✓ ohne Hilfe, H mit Hilfe, ✗ abgebrochen) und Zeit in Sekunden:
+
+| Person (Kürzel) | Rolle | Datum | A1 | A2 | A3 | A4 | A5 | A6 | Zeit A2+A4 (s) | Fehler/Umwege | SUS |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | ---: | ---: | ---: |
+| P-01 | | | | | | | | | | | |
+| P-02 | | | | | | | | | | | |
+| P-03 | | | | | | | | | | | |
+| P-04 | | | | | | | | | | | |
+| P-05 | | | | | | | | | | | |
+
+Auswertung gegen die Kriterien:
+
+| Kriterium | Ziel | Ergebnis | erfüllt? |
+| --- | --- | --- | --- |
+| NFR-1 / H-2: Treffen finden und beitreten ohne Hilfe in ≤ 2 min | ≥ 4 von 5 Personen | offen | offen |
+| NFR-2: Treffen erstellen in ≤ 6 Eingabeschritten | Klickpfad zählen | offen | offen |
+| SUS-Mittelwert | Zielwert vom Team festzulegen (offen) | offen | offen |
+| Hallenanfrage verstanden („Angefragt“ ≠ gebucht) | ≥ 4 von 5 Personen (Vorschlag) | offen | offen |
+
+Gefundene Bedienprobleme:
+
+| Nr. | Beobachtung | Aufgabe | Personen (Anzahl) | Schweregrad | Folge (Story/Ticket) |
+| --- | --- | --- | ---: | --- | --- |
+| | | | | | |
+
 ## 9. Qualität über die Zeit (SE-Eval)
 
 SE-Eval misst das Projekt von außen ohne KI: statische Analyse, Tests, Coverage, Mutation Testing, Git (`docs/se-eval.md`).
@@ -546,7 +646,8 @@ Siehe auch `abgabe/LUECKEN.md`.
 
 | Bewertungskriterium | Was fehlt | Was das Team nachliefern muss |
 | --- | --- | --- |
-| Nutzertests | kein Test mit echten Personen | Nutzertest P6 mit 5 Personen durchführen, Protokoll und Ergebnis |
+| Nutzertests | kein Test mit echten Personen; Plan, Protokollvorlage und leere Ergebnistabellen liegen vor (07.12.2026) | Nutzertest P6 mit 5 Personen durchführen, Protokolle in `docs/feedback/roh/`, Tabellen in 8.2 füllen |
+| CI-Umfang | E2E und Supabase-Integration nicht in `.github/workflows/ci.yml` (Abbildung T-2) | E2E in die CI aufnehmen oder Begründung; Nachweis grüner CI-Läufe (Actions) |
 | Fehlerbeschreibungen im Board | Bug-Tickets im Projekt-Board nicht verlinkt | Board-Link und Tickets zu BUG-01 … BUG-04 |
 | Reviews je Story | keine `specs/F-XX/review.md`; menschliches Review der Migration offen | Story-Reviews bzw. Pull-Request-Reviews nachweisen |
 | Qualität über die Zeit | zwei SE-Eval-Messungen (`8e4f171`, `004a9fa`); Mutation Score nur in der ersten, dort unbrauchbar | Mutation unter Linux/CI messen; weitere Messpunkte je Epic |

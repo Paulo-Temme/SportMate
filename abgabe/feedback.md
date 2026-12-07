@@ -4,9 +4,9 @@
 | --- | --- |
 | Projekt | SportMate – Hochschul-Softwareprojekt, Wintersemester 2026/27 |
 | Team | Julien, Renat, Paulo, Niklas |
-| Hauptverantwortlich | Julien (Rolle „Anforderungen … Kundenfeedback dokumentieren“ laut Präsentation 1 vom 30.09.2026; vom Team zu bestätigen) |
+| Hauptverantwortlich | Julien (Rolle „Anforderungen … Kundenfeedback dokumentieren“ laut Präsentation 1 vom 30.09.2026; vom Team am 07.12.2026 bestätigt) |
 | Autorinnen und Autoren mit Anteil in % | |
-| Stand | Entwurf vom 23.11.2026, zusammengestellt von der Agentenrolle reporter aus `docs/feedback.md` und `docs/feedback/roh/` |
+| Stand | Entwurf vom 23.11.2026, zusammengestellt von der Agentenrolle reporter aus `docs/feedback.md` und `docs/feedback/roh/`; 07.12.2026: chronologische Übersicht mit Konsequenzen (2.1, 2.2) und vorbereiteter Ergebnisabschnitt Nutzertest P6 (7.1) |
 | Repository | <https://github.com/Paulo-Temme/SportMate> (Branch `develop`) |
 | Live-App | <https://sportmate-gamma.vercel.app> |
 
@@ -20,7 +20,7 @@
 4. Hypothesen: bestätigt, widerlegt, offen
 5. Register: Aussage, Konsequenz, Story und Stand im Produkt
 6. Widersprüche und Feedback ohne oder mit verworfener Konsequenz
-7. Geplante nächste Runde
+7. Laufende Runde: Nutzertest P6
 8. Lücken
 
 Abkürzungen: **FB-xx** = Eintrag im Feedback-Register · **F-xx** = Story · **H-x** = Hypothese aus der Vision ·
@@ -54,7 +54,47 @@ Abkürzungen: **FB-xx** = Eintrag im Feedback-Register · **F-xx** = Story · **
 | offen (P6) | Release 1 (lauffähige App) | Ziel 5 Personen | Nutzertest NFR-1 nach Szenario FB-42 | – |
 
 Feedback begleitet damit die Phasen Idee (Interviews, Umfrage) und erster Prototyp (MVP-Demo). Zur lauffähigen
-Release-1-Version (Vercel, Supabase) gibt es noch kein Feedback.
+Release-1-Version (Vercel, Supabase) gibt es noch kein ausgewertetes Feedback; der Nutzertest P6 läuft, Ergebnisse folgen.
+
+### 2.1 Chronologische Übersicht aller Runden
+
+| Nr. | Zeitpunkt | Runde | Stand des Produkts | Personen | Status der Quelle | Einträge | Wichtigste Konsequenz |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| R1 | 10.10.2026 | Interviews INT-01 – INT-03 | Produktidee | 3 (Studentin, Organisator, Hallenbetreiberin) | real laut Teamentscheidung, Transkripte KI-gestützt ausformuliert; Gesprächsdaten offen | FB-12 – FB-28 | Niveau, Treffpunkttext, Kapazität mit atomarem letzten Platz, Buchung nur als Anfrage |
+| R2 | 11.10.2026 | Online-Umfrage | Produktidee | 4 Studierende, anonym | real | FB-01 – FB-11 | Kern Finden/Erstellen/Beitreten bleibt Must; Filter Alter und Niveau; keine Bewertungen |
+| R3 | spätestens 11.10.2026 | Interview INT-04 | Produktidee, Idee Hallenbuchung | 1 Studentin | real laut Teamentscheidung; Gesprächsdatum offen | FB-29 – FB-42 | stöbern ohne Konto; Testszenario für den Nutzertest (FB-42) |
+| – | 11.10.2026 | Interview SIM-05 (Hallenbetreiber Weber) | Idee Hallenbuchung | **keine reale Person – KI-Simulation** | **KI-Simulation, kein Feedback**; nur als „Annahme (SIM-05)“ genannt | – | keine eigene Konsequenz; dient nur als Annahme für E-8 |
+| R4 | spätestens 27.10.2026 | Feedbackrunde MVP-Demo | Next.js-Demo mit Demodaten | 4 (2 Studenten, 1 Berufstätige, 1 Organisator) | real; Gesprächsdaten offen | FB-43 – FB-58 | Button „Jetzt teilnehmen“, eindeutige Altersangabe, „x von y Plätzen frei“, Kosten/Mitbringen, Startseite |
+| R5 | vor P6 (09.12.2026), Termine offen | Nutzertest P6 | Release 1 live (<https://sportmate-gamma.vercel.app>), Hallenpilot in Arbeit | Ziel 5 Personen | läuft; Ergebnisse folgen | – | offen (Abschnitt 7.1) |
+
+<!-- TODO E-8: Falls der Nutzertest die Hallenanfrage (Aufgabe A6) umfasst, Ergebnisse hier und in 7.1 nachtragen. -->
+
+### 2.2 Konsequenzen über die Laufzeit
+
+Stand im Produkt laut Register (`docs/feedback.md`, Stand 23.11.2026); Konsequenzen haben den Status „Vorschlag“, bis das
+Team entscheidet.
+
+| Runde | Aussage (FB) | Konsequenz | Story | Stand im Produkt |
+| --- | --- | --- | --- | --- |
+| R1 | Anfänger brauchen Niveauangabe (FB-12) | Niveau als Pflichtangabe beim Erstellen, Anzeige in Details | F-17, F-12, F-13 | umgesetzt (F-17); teilweise (F-12, F-13) |
+| R1 | Kartenpunkt reicht nicht, klarer Treffpunkt nötig (FB-13) | Treffpunkt als Pflichtfeld und in Details | F-17, F-12 | umgesetzt |
+| R1 | Suche ohne Standortfreigabe (FB-14) | Ortssuche/Umkreis ohne GPS | F-10 | offen |
+| R1 | Obergrenze, nur eine Zusage für den letzten Platz (FB-18, FB-19) | Kapazität, atomarer Beitritt | F-17, F-22, F-20 | umgesetzt (F-17); teilweise (F-20, F-22) |
+| R1 | Änderungen müssen Angemeldete erreichen (FB-20, FB-36) | In-App-Hinweis bei Änderung/Absage | F-26 | offen |
+| R1 | Leere Plattform ersetzt WhatsApp nicht, Link teilen (FB-21) | Link teilen, Filter | F-15, F-06 | umgesetzt (F-06); teilweise (F-15) |
+| R1 | Anfrage ist keine Buchung; Preis und Storno vorab (FB-24 – FB-27) | Hallenanfrage mit Status „Angefragt“, Preis/Storno vor dem Absenden | F-33, F-34 | offen laut Register; in Arbeit (E-8) <!-- TODO E-8: Stand nach dem Hallenpilot eintragen --> |
+| R2 | Mitspieler finden ist schwer (FB-01) | Kernablauf Finden/Erstellen/Beitreten | F-05, F-17, F-22 | umgesetzt (F-05, F-17); teilweise (F-22) |
+| R2 | Alter und Niveau vor dem ersten Treffen wichtig (FB-03) | Filter und Anzeige Alter/Niveau | F-07, F-12 | umgesetzt (F-07); teilweise (F-12) |
+| R2 | Angst, dass niemand mitmacht (FB-06) | Mindestteilnehmerzahl mit Status | F-25, F-27 | umgesetzt (F-25); offen (F-27) |
+| R3 | Stöbern ohne Konto (FB-35) | Anmeldung erst beim Mitmachen | F-02 | umgesetzt |
+| R4 | Teilnahme-Weg unklar (FB-44) | Button „Jetzt teilnehmen“ in Liste und Details | F-22, F-12 | umgesetzt |
+| R4 | Altersangabe missverständlich (FB-45) | „Alter: 20–25 Jahre“ / „Alter: offen für alle“ | F-12 | umgesetzt |
+| R4 | Freie Plätze zu schwach sichtbar (FB-46) | „x von y Plätzen frei“ in Liste und Details | F-05, F-12 | umgesetzt |
+| R4 | Kosten, Mitbringen, Organisator fehlen (FB-49, FB-51, FB-52) | Angaben in den Details | F-13, F-14, F-12 | teilweise |
+| R4 | Erstellen-Button unauffällig (FB-54) | sichtbarer Erstellen-Einstieg | F-17 | umgesetzt |
+| R4 | Organisator will Teilnehmerliste und Verwaltung (FB-56, FB-57) | Teilnehmerliste, Meine Treffen; Nachricht an alle Won't | F-20, F-24, F-30 | teilweise (F-20); umgesetzt (F-24); offen (F-30) |
+| R4 | Zweck der Seite unklar (FB-58) | Startseite mit Erklärung | F-31 | teilweise laut Register (Stand 23.11.2026); spätere Startseiten-Commits (`2843d70`, `409a2d0`) noch nicht im Register bewertet |
+| R5 | Nutzertest P6 | offen | offen | Ergebnisse folgen |
 
 ## 3. Ergebnisse und Konsequenzen je Runde
 
@@ -202,13 +242,43 @@ Die Freigabe der Konsequenzen durch das Team ist weiterhin offen (alle „Vorsch
 | FB-25 (Teil) | ohne Kalenderabgleich keine Garantie | Kalenderintegration verworfen | kein Partner |
 | FB-28 | Betreiberin pflegt keinen zweiten Kalender | H-3b nicht bestätigt; Buchungspilot bleibt Could/Won't | keine Kooperationszusage |
 
-## 7. Geplante nächste Runde
+## 7. Laufende Runde: Nutzertest P6
 
 - Nutzertest mit 5 realen Personen für NFR-1/H-2 (Präsentation 6) mit der Live-Version
   <https://sportmate-gamma.vercel.app>, Szenario aus FB-42: Volleyball-Treffen finden, Infos prüfen, anmelden,
   abmelden – ohne Erklärung. Erfolgskriterium: mindestens 4 von 5 in höchstens 2 Minuten ohne Hilfe.
 - Gespräch mit einem weiteren realen Betreiber, bevor der Buchungspilot über Could hinausgeht (H-3b).
 - Nach jeder Runde: `/feedback` mit dem Rohmaterial, Konsequenzen vom Team entscheiden lassen.
+- Plan, Aufgaben und SUS-Fragebogen: `docs/testing/nutzertest-plan.md`; Protokoll je Person:
+  `docs/feedback/vorlage-nutzertest-protokoll.md`; Hinweise für knappe Antworten:
+  `docs/testing/leitfaden-knappe-antworten.md`.
+
+### 7.1 Nutzertest P6 – Ergebnisse folgen
+
+Noch keine Ergebnisse. Die Tabellen werden erst mit echten Protokollen gefüllt (`docs/feedback/roh/`); bis dahin bleiben
+sie leer. Personen werden nur mit Kürzel und Rolle genannt.
+
+| Person (Kürzel) | Rolle / Bezug zur Zielgruppe | Datum | Form (vor Ort/online) | Protokoll in `docs/feedback/roh/` | Einverständnis liegt vor |
+| --- | --- | --- | --- | --- | --- |
+| P-01 | | | | | |
+| P-02 | | | | | |
+| P-03 | | | | | |
+| P-04 | | | | | |
+| P-05 | | | | | |
+
+Aussagen und Konsequenzen (werden nach `/feedback` als FB-59 ff. ins Register übernommen):
+
+| FB | Person | Aussage oder Beobachtung | Aufgabe | Konsequenz (Vorschlag) | Story | Entscheidung Team |
+| --- | --- | --- | --- | --- | --- | --- |
+| | | | | | | |
+
+Hypothesen nach dem Test:
+
+| Hypothese | vorher | nach P6 | Beleg |
+| --- | --- | --- | --- |
+| H-2 / NFR-1 | offen | offen | – |
+| H-4 | bestätigt | offen | – |
+| H-3b (nur falls ein realer Betreiber teilnimmt) | offen | offen | – |
 
 ## 8. Lücken
 
@@ -216,7 +286,7 @@ Siehe auch `abgabe/LUECKEN.md`.
 
 | Was fehlt | Was das Team nachliefern muss |
 | --- | --- |
-| Feedback zur lauffähigen Software (Release 1) | Nutzertest/Feedbackrunde mit der Live-Version, Protokoll in `docs/feedback/roh/`, Register ergänzen |
+| Feedback zur lauffähigen Software (Release 1) | Nutzertest P6 läuft; Protokolle in `docs/feedback/roh/`, `/feedback`, Tabellen in 7.1 und 2.1 (R5) füllen |
 | Verifizierte Gesprächsdaten der Interviews INT-01 – INT-04 und der Feedbackrunde (Datum, Form, Dauer) | Daten nachtragen; Widerspruch zum Originalvermerk „KI-Simulation“ erklären und belegen |
 | Entschiedene Konsequenzen | alle 58 Einträge stehen auf „Vorschlag“; Team entscheidet und setzt Status „entschieden“/„umgesetzt“ |
 | Wirkung in Prototyp-Dokumenten (`FEEDBACK-01.md`, `LANDINGPAGE.md`, `Interviews/04_Interviewauswertung_und_Einfluss.md`) | liegen nicht im Repository; bei Bedarf als Anhang beilegen |

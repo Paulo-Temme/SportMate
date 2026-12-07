@@ -4,9 +4,9 @@
 | --- | --- |
 | Projekt | SportMate – Hochschul-Softwareprojekt, Wintersemester 2026/27 |
 | Team | Julien, Renat, Paulo, Niklas |
-| Hauptverantwortlich | Paulo (Rolle „Implementierung“ laut Präsentation 1 vom 30.09.2026; vom Team zu bestätigen) |
+| Hauptverantwortlich | Paulo (Rolle „Implementierung“ laut Präsentation 1 vom 30.09.2026; vom Team am 07.12.2026 bestätigt) |
 | Autorinnen und Autoren mit Anteil in % | |
-| Stand | Entwurf vom 23.11.2026, zusammengestellt von der Agentenrolle reporter |
+| Stand | Entwurf vom 23.11.2026, zusammengestellt von der Agentenrolle reporter; 07.12.2026: offene Review-Befunde REV-02/-09/-10/-13/-14 vollständig aufgelistet (Abschnitt 6) |
 | Repository | <https://github.com/Paulo-Temme/SportMate> (Branch `develop`; Quellen gelesen auf Stand `4fd94ad`, Zählungen auf `d5d8a62`) |
 | Live-App | <https://sportmate-gamma.vercel.app> |
 
@@ -240,19 +240,24 @@ Belegungszähler (ADR-0006).
 
 ## 6. Technische Schulden
 
-`docs/tech-debt.md` enthält noch keine Einträge. Das Review vom 23.11.2026 schlägt folgende Einträge vor
-(`docs/testing/review-protokoll.md`, Abschnitt „Technische Schulden“); eingetragen hat sie der Orchestrator noch nicht.
-REV-07 ist inzwischen behoben (`c369461`); offen bleiben:
+`docs/tech-debt.md` enthält noch keine Einträge (nur Kopfzeile). Das Review vom 23.11.2026 schlägt Einträge vor
+(`docs/testing/review-protokoll.md`, Abschnitte „Befunde“ und „Technische Schulden“); eingetragen hat sie der Orchestrator
+noch nicht. Die folgende Tabelle listet alle fünf offenen Befunde mit den Angaben aus dem Review-Protokoll; behoben sind
+REV-01, -03, -04, -05, -06, -07, -08, -11, -12, -15.
 
-| Befund | Was | Warum aufschiebbar (laut Review) |
-| --- | --- | --- |
-| REV-10 | `organizer_id` (Konto-Kennung) für anonyme Leser sichtbar | solange nur Kursbetrieb mit Testkonten; vor dem Nutzertest P6 entscheiden |
-| REV-13 | Typbehauptung `as unknown as EventRow` statt generierter Supabase-Typen | Risiko durch Integrationstests abgefedert |
-| REV-14 | Komplexitätsregel nicht im Lint | SE-Eval misst |
+| Befund | Stelle | Schweregrad | Was | Empfehlung des Reviews | Stand laut Review-Protokoll |
+| --- | --- | --- | --- | --- | --- |
+| REV-02 | `src/lib/data/supabase-event-repository.ts`, `src/lib/data/supabase-auth-gateway.ts` | wichtig | Supabase-Datenzugriff im Standardlauf (`make check`, CI) nur teilweise abgedeckt; der Rest nur durch Integrationstests, die ohne `SUPABASE_INTEGRATION=1` übersprungen werden | Unit-Tests mit gemocktem Client für fehlende Zweige; Integrationstests vor jedem Merge mit Änderungen in `src/lib/data` oder `supabase/` von Hand laufen lassen | offen – ausgeglichen durch Integrationslauf mit echter DB (285/285, 23.11.2026); Standard-Coverage `supabase-event-repository.ts` 36,95 % Zeilen |
+| REV-09 | `supabase/migrations/0001_initial_schema.sql:10-11` | Hinweis | Kopfkommentar „NICHT gegen eine Datenbank ausgeführt“ ist überholt | Zustand mit Datum aktualisieren (nur mit menschlichem Review der Migration) | offen |
+| REV-10 | `supabase/migrations/0001_initial_schema.sql:245-246`, `src/lib/data/event-row-mapping.ts:32-35` | Hinweis | `events` für `anon` vollständig lesbar, inkl. `organizer_id` (Konto-Kennung) | Entscheidung als ADR festhalten oder View ohne `organizer_id` für `anon` | offen; laut Review „vor echtem Nutzertest (P6) entscheiden“ |
+| REV-13 | `src/lib/data/supabase-event-repository.ts:47, 60` | Hinweis | `data as unknown as EventRow` ohne Laufzeitprüfung | generierte Typen (`supabase gen types`) und typisierten Client nutzen | offen; aufschiebbar, Risiko durch Integrationstests abgefedert |
+| REV-14 | `eslint.config.mjs:9-16` | Hinweis | Regel „kognitive Komplexität ≤ 15“ wird von ESLint nicht geprüft | `eslint-plugin-sonarjs` (neue Abhängigkeit → ADR) oder klarstellen, dass Review und SE-Eval durchsetzen | offen; in `docs/coding-standards.md` klargestellt (Review und SE-Eval setzen durch) |
 
-Weiterer offener Befund mit Wirkung auf den Code: REV-02 (Supabase-Datenzugriff im Standardlauf: `supabase-event-repository.ts`
-36,95 % Zeilen, `supabase-auth-gateway.ts` 71,42 %; der volle Lauf gegen die echte DB war grün, 285/285, läuft aber nicht in der CI)
-und REV-09 (veralteter Kopfkommentar der Migration). Behoben: REV-01, -03, -04, -05, -06, -07, -08, -11, -12, -15.
+Entscheidung über Eintrag in `docs/tech-debt.md` oder Behebung: offen (Orchestrator/Team). Hinweis für P6: REV-10 sollte
+laut Review vor dem Nutzertest mit echten Personen entschieden werden.
+
+<!-- TODO E-8: Nach dem Hallenpilot neue Ordner/Dateien (Hallen, Anfragen, Betreiberansicht, Migration) in Abschnitt 2
+ergänzen und neue Review-Befunde aus `specs/F-33` … `specs/F-38` hier nachtragen. -->
 
 ## 7. Einsatz von KI bei der Programmierung
 

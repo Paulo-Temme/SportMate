@@ -2,7 +2,7 @@
 // Ablauf: Markdown → HTML (marked im Browser) → Mermaid-Diagramme rendern → Playwright-Chromium page.pdf().
 // Die Mermaid-Diagramme werden zusätzlich als SVG nach abgabe/diagramme/ geschrieben.
 // Aufruf aus dem Projektordner: node abgabe/build_pdfs.mjs   (braucht Netz für die CDN-Skripte und `npx playwright install chromium`)
-// Die Namen der Hauptverantwortlichen stehen in OWNERS und stammen aus Präsentation 1 (Folie 5); vom Team zu bestätigen.
+// Die Namen der Hauptverantwortlichen stehen in OWNERS und stammen aus Präsentation 1 (Folie 5); vom Team am 07.12.2026 bestätigt.
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -20,7 +20,7 @@ const LIVE_URL = 'https://sportmate-gamma.vercel.app';
 const MARKED = 'https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js';
 const MERMAID = 'https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js';
 
-/** Hauptverantwortliche je Bereich (Präsentation 1, Folie 5). Bei Änderung hier anpassen. */
+/** Hauptverantwortliche je Bereich (Präsentation 1, Folie 5; bestätigt am 07.12.2026). Bei Änderung hier anpassen. */
 const OWNERS = { requirements: 'Julien', design: 'Renat', implementation: 'Paulo', testing: 'Niklas', management: 'Niklas', feedback: 'Julien', installation: 'Paulo' };
 
 /** Dokumente: Quelle, Titel für die Fußzeile, Zielpfad relativ zu abgabe/pdf. */

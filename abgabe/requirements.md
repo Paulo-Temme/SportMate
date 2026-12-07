@@ -4,9 +4,9 @@
 | --- | --- |
 | Projekt | SportMate – Hochschul-Softwareprojekt, Wintersemester 2026/27 |
 | Team | Julien, Renat, Paulo, Niklas |
-| Hauptverantwortlich | Julien (Rolle „Anforderungen“ laut Präsentation 1 vom 30.09.2026; vom Team zu bestätigen) |
+| Hauptverantwortlich | Julien (Rolle „Anforderungen“ laut Präsentation 1 vom 30.09.2026; vom Team am 07.12.2026 bestätigt) |
 | Autorinnen und Autoren mit Anteil in % | |
-| Stand | Entwurf vom 23.11.2026, zusammengestellt von der Agentenrolle reporter aus den Projektdokumenten |
+| Stand | Entwurf vom 23.11.2026, zusammengestellt von der Agentenrolle reporter aus den Projektdokumenten; 07.12.2026: Anwendungsfalldiagramm (Abbildung A-1) ergänzt |
 | Repository | <https://github.com/Paulo-Temme/SportMate> (Branch `develop`) |
 | Live-App | <https://sportmate-gamma.vercel.app> |
 
@@ -139,6 +139,7 @@ Die Anforderungen sind in mehreren, sich ergänzenden Formen dokumentiert:
 | Messbare Qualitätsanforderungen | NFR-Tabelle mit Prüfmethode | Qualität wird überprüfbar statt Wunsch |
 | MoSCoW-Priorität und Größe S/M/L | Backlog-Übersicht | Verhandlung des Umfangs bei festen Terminen |
 | Traceability-Tabellen | `docs/requirements/traceability.md`, Feedback-Register | Herkunft und Verbleib jeder Anforderung |
+| UML-Anwendungsfalldiagramm | Abschnitt 5.0, Abbildung A-1 | Überblick für Außenstehende: wer (Akteur) was (Anwendungsfall) mit dem System tut, welche Fälle andere einschließen (`«include»`) oder erweitern (`«extend»`) |
 
 Gemeinsame Begriffe für alle Akzeptanzkriterien (`docs/backlog.md`): Niveaus „Alle Niveaus“, „Anfänger“,
 „Fortgeschritten“, „Erfahren“; Altersgruppen „unter 20“, „20–25“, „26–30“, „31–40“, „über 40“, leer = offen für alle;
@@ -151,6 +152,82 @@ Qualitätsanforderung Q1 (NFR-5: keine Überbuchung), Randbedingungen, Nicht ent
 Zuordnung Kriterium → Ebene → Test → Datei.
 
 ## 5. Anforderungen je Epic und Story
+
+### 5.0 Anwendungsfalldiagramm
+
+**Abbildung A-1: Anwendungsfalldiagramm SportMate (Release 1 und Hallenpilot).** Das Diagramm fasst die Stories als
+Anwendungsfälle zusammen und ordnet sie den vier Akteuren zu. Innerhalb der Systemgrenze „SportMate“ steht oben, was in
+Release 1 umgesetzt oder teilweise umgesetzt ist (Status siehe Abschnitt 7.2), unten der Bereich „Release 2 / Hallenpilot“
+(E-8), der gerade gebaut wird. Die Story-IDs stehen im jeweiligen Anwendungsfall.
+
+```mermaid
+flowchart LR
+  Gast["«actor»<br/>Gast<br/>(ohne Konto)"]
+  Mitglied["«actor»<br/>Mitglied<br/>(angemeldet)"]
+  Organisator["«actor»<br/>Organisator"]
+  Betreiber["«actor»<br/>Betreiber<br/>(Sportstätte)"]
+  Mitglied -->|«generalisiert»| Gast
+  Organisator -->|«generalisiert»| Mitglied
+
+  subgraph SYS["Systemgrenze: SportMate"]
+    subgraph R1["Release 1"]
+      UC1(("Treffen suchen<br/>und filtern<br/>F-05 bis F-09"))
+      UC2(("Treffen-Details<br/>ansehen<br/>F-12 bis F-14"))
+      UC3(("Registrieren /<br/>anmelden<br/>F-01"))
+      UC4(("Treffen<br/>beitreten<br/>F-22"))
+      UC5(("Freie Plätze<br/>prüfen<br/>F-22"))
+      UC6(("Teilnahme<br/>zurückziehen<br/>F-23"))
+      UC7(("Meine Treffen<br/>ansehen<br/>F-24"))
+      UC8(("Treffen<br/>erstellen<br/>F-17"))
+      UC9(("Eingaben<br/>prüfen<br/>F-17"))
+      UC10(("Treffen<br/>absagen<br/>F-18"))
+      UC11(("Teilnehmerliste<br/>sehen<br/>F-20"))
+    end
+    subgraph R2["Release 2 / Hallenpilot (E-8, in Arbeit)"]
+      UC12(("Halle<br/>anfragen<br/>F-33"))
+      UC13(("Preis und Storno<br/>bestätigen<br/>F-34"))
+      UC14(("Halle<br/>anbieten"))
+      UC15(("Anfrage bestätigen<br/>oder ablehnen<br/>F-35"))
+      UC16(("Belegungskalender<br/>ansehen"))
+    end
+  end
+
+  Gast --- UC1
+  Gast --- UC2
+  Gast --- UC3
+  Mitglied --- UC4
+  Mitglied --- UC6
+  Mitglied --- UC7
+  Organisator --- UC8
+  Organisator --- UC10
+  Organisator --- UC11
+  Organisator --- UC12
+  Betreiber --- UC14
+  Betreiber --- UC15
+  Betreiber --- UC16
+
+  UC4 -.->|«include»| UC5
+  UC3 -.->|«extend» Gast will beitreten| UC4
+  UC8 -.->|«include»| UC9
+  UC12 -.->|«include»| UC13
+```
+
+Abbildungsregeln, weil Mermaid keinen eigenen Diagrammtyp für Anwendungsfälle hat: Akteure sind Rechtecke mit dem
+Stereotyp `«actor»` außerhalb der Systemgrenze; Anwendungsfälle sind Kreise (Ersatz für die UML-Ellipse) innerhalb des
+Subgraphen „Systemgrenze“; durchgezogene Linien sind Assoziationen; gestrichelte Pfeile mit `«include»` zeigen vom
+Basisfall auf den eingeschlossenen Fall, `«extend»` vom erweiternden Fall auf den Basisfall (UML 2). Die Generalisierung
+`«generalisiert»` bedeutet: Ein Mitglied kann alles, was ein Gast kann; ein Organisator alles, was ein Mitglied kann
+(wer ein Treffen erstellt, braucht ein Konto). „Anmelden“ erweitert „Treffen beitreten“, weil ein Gast beim Drücken von
+„Jetzt teilnehmen“ zur Anmeldung geführt wird (F-02, AK in Abschnitt E-1).
+
+Was das Diagramm bewusst weglässt: offene Stories ohne Umsetzung (z. B. F-03 Profil, F-10 Umkreis, F-19 Bearbeiten,
+F-26 bis F-30 Hinweise) und die Startseite (F-31) sowie den Demo-Modus (F-32), die keine eigenen fachlichen
+Anwendungsfälle sind. Die Betreiber-Anwendungsfälle „Halle anbieten“ und „Belegungskalender ansehen“ haben im Backlog
+dieses Stands noch keine Story-ID; F-35 ist dort noch als Won't geführt (Abschnitt E-8).
+
+<!-- TODO E-8: Nach dem Hallen-Buchungspilot Story-IDs F-36 … F-38 in Abbildung A-1 eintragen (Halle anbieten,
+Belegungskalender, ggf. weitere), Status in Abschnitt 7.2 nachziehen, Priorität von F-35 (bisher Won't) anpassen,
+Release-Bezeichnung „in Arbeit“ ersetzen. Abschnitt E-8 mit den neuen Stories und AKs aus `docs/backlog.md` übernehmen. -->
 
 Vollständig übernommen aus `docs/backlog.md` (Stand nach dem Endlauf vom 23.11.2026, Commit `004a9fa`). Specs mit zusätzlichem
 Szenario und Testzuordnung liegen für F-01 und F-22 vor (`specs/`). Status-Regel: „umgesetzt“ nur, wenn zu jedem AK ein Test
@@ -478,6 +555,7 @@ Ziel: Z2.2. Kanal ist Annahme (FB-20, FB-36: In-App reicht nicht immer).
   - AK4: Gegeben Supabase-Konfiguration vorhanden. Wenn die App startet, dann erscheint kein Demo-Hinweis und Daten kommen aus Supabase.
 
 ### E-8 Sportstätten-Buchungspilot
+<!-- TODO E-8: Abschnitt nach Abschluss des Hallenpilots aus `docs/backlog.md` neu übernehmen (F-33 … F-38, Priorität, Status). -->
 Ziel: Z4 (optional). Hypothese H-3b offen. Grundlage: INT-03 (real laut Teamentscheidung) und SIM-05 (KI-Simulation, nur Annahme).
 Kein realer Betreiber hat eine Kooperation zugesagt (FB-28), nur 1 von 4 Befragten nennt Platzsuche als Hauptproblem (FB-07).
 Deshalb höchstens Could; die Betreiberseite ist Won't.
@@ -596,6 +674,8 @@ vorgezogen: F-09, F-25 umgesetzt, F-14, F-15, F-20, F-31 teilweise.
 | E-8 Sportstätten-Buchungspilot | F-33 Hallenanfrage mit Status „Angefragt“ | Could | nein | offen | – |
 | E-8 | F-34 Preis und Stornobedingungen vor dem Absenden | Could | nein | offen | – |
 | E-8 | F-35 Betreiber bestätigt oder lehnt ab, keine Doppelbestätigung | Won't | nein | offen | – |
+
+<!-- TODO E-8: Zeilen F-33 … F-38 mit Status nach dem Hallenpilot ergänzen. -->
 
 ### 7.3 Nicht-Ziele (bewusst nicht gebaut)
 

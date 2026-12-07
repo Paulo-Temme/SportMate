@@ -4,9 +4,9 @@
 | --- | --- |
 | Projekt | SportMate – Hochschul-Softwareprojekt, Wintersemester 2026/27 |
 | Team | Julien, Renat, Paulo, Niklas |
-| Hauptverantwortlich | Niklas (Rolle „Management und Qualitätssicherung“ laut Präsentation 1 vom 30.09.2026; vom Team zu bestätigen) |
+| Hauptverantwortlich | Niklas (Rolle „Management und Qualitätssicherung“ laut Präsentation 1 vom 30.09.2026; vom Team am 07.12.2026 bestätigt) |
 | Autorinnen und Autoren mit Anteil in % | |
-| Stand | Entwurf vom 23.11.2026, zusammengestellt von der Agentenrolle reporter |
+| Stand | Entwurf vom 23.11.2026, zusammengestellt von der Agentenrolle reporter; 07.12.2026: Prozessdiagramm mit Freigabepunkten (M-1), Vergleich mit Scrum und Wasserfall, Rollentabelle, Gantt-Zeitplan (M-2), Gliederung der Reflexion ergänzt |
 | Repository | <https://github.com/Paulo-Temme/SportMate> (Branch `develop`) |
 | Projekt-Board | **Link offen** – Einladung zum Board vom Team zu verschicken und hier einzutragen |
 | Live-App | <https://sportmate-gamma.vercel.app> |
@@ -52,29 +52,70 @@ Echtes Feedback und die Vision speisen das Backlog; je Epic werden Stories zerle
 Code und Review in fester Reihenfolge durch KI-Agenten. Ein Mensch gibt an sechs Stellen frei und führt Push und Merge
 selbst aus. Nach jedem Epic folgen Messung (SE-Eval), Retrospektive und eine Feedbackrunde mit der neuen Version.
 
+**Abbildung M-1: Prozessdiagramm – Agentenrollen und Freigabepunkte.** Rechtecke sind Arbeitsschritte mit der
+ausführenden Agentenrolle, Sechsecke die sechs Freigabepunkte (FP) des Menschen aus `docs/prozess.md`. Ohne Freigabe geht
+der Orchestrator nicht weiter; ein blockierender Review-Befund schickt die Story einmal zurück an den coder, nach drei
+gescheiterten Versuchen stoppt der Orchestrator und berichtet (`CLAUDE.md`).
+
 ```mermaid
 flowchart TD
-  FB[Echtes Feedback<br/>/feedback, analyst] -->|Entscheidung Mensch| BL[Backlog und Vision]
-  V[Vision<br/>docs/vision.md] -->|Freigabe Mensch| A[Architektur<br/>architect]
-  BL --> E
-  A -->|Freigabe Mensch| E[Epic zerlegen<br/>/epic]
-  E -->|Freigabe Mensch| S[Spec<br/>planner]
-  S -->|Freigabe Mensch| T[Tests schreiben<br/>tester]
-  T --> C[Umsetzen<br/>coder]
-  C --> R[Review in zwei Stufen<br/>reviewer]
-  R -->|blockierend, einmal| C
-  R -->|Freigabe| M[Mensch prüft, pusht,<br/>zweite Person reviewt, Merge]
-  M --> CI[CI prüft Pull Request]
-  CI --> N{Epic fertig?}
+  V["Vision<br/>/start, docs/vision.md"] --> FP1{{"FP 1<br/>Vision freigeben"}}
+  FP1 --> A["Architektur<br/>Rolle architect"]
+  A --> FP3{{"FP 3<br/>Architektur freigeben"}}
+  FB["Echtes Feedback auswerten<br/>/feedback, Rolle analyst"] --> FP2{{"FP 2<br/>Konsequenz je Feedback"}}
+  FP2 --> BL["Backlog<br/>docs/backlog.md"]
+  BL --> E["Epic in Stories zerlegen<br/>/epic, Orchestrator"]
+  FP3 --> E
+  E --> FP4{{"FP 4<br/>Story-Liste freigeben"}}
+  FP4 --> S["Spec je Story<br/>/feature, Rolle planner"]
+  S --> FP5{{"FP 5<br/>Spec freigeben"}}
+  FP5 --> T["Fehlschlagende Tests<br/>Rolle tester"]
+  T --> C["Tests grün machen<br/>Rolle coder, make check"]
+  C --> R["Review in zwei Stufen<br/>Rolle reviewer"]
+  R -->|blockierender Befund, einmal| C
+  R --> FP6{{"FP 6<br/>Mensch probiert aus, zweite Person<br/>reviewt, Push und Merge"}}
+  FP6 --> CI["CI prüft<br/>.github/workflows/ci.yml"]
+  CI --> N{"Epic fertig?"}
   N -->|nein| S
-  N -->|ja| SE[SE-Eval misst, /retro,<br/>Feedback-Runde mit der neuen Version]
+  N -->|ja| SE["SE-Eval messen, /retro,<br/>Feedbackrunde mit neuer Version"]
   SE --> FB
-  SE -.->|vor der Abgabe| AB[/abgabe<br/>reporter/]
+  SE -.->|vor Präsentation und Abgabe| AB["Abgabedokumente<br/>/abgabe, Rolle reporter"]
+  classDef gate fill:#fde7df,stroke:#c2431f
+  class FP1,FP2,FP3,FP4,FP5,FP6 gate
 ```
 
+Wie oft die Freigabepunkte im Projekt tatsächlich durchlaufen wurden, ist nicht belegt: Vision, Architektur, Backlog und
+Specs tragen noch „Freigabe offen“, und alle Commits liegen direkt auf `develop` statt auf einem Branch je Story
+(Abschnitte 3.4 und 4). Das Diagramm beschreibt daher den vereinbarten Prozess, nicht einen nachgewiesenen Verlauf.
+
 Bezug zu Scrum/XP: Iterationen im Takt der Präsentationen, Backlog mit MoSCoW-Priorität, User Stories mit
-Akzeptanzkriterien, TDD, CI, Retrospektive je Sprint (`docs/management/praktiken.md`). Ein Vergleich mit einer
-alternativen Vorgehensweise ist im Repository noch nicht dokumentiert (siehe Lücken).
+Akzeptanzkriterien, TDD, CI, Retrospektive je Sprint (`docs/management/praktiken.md`).
+
+### 1.3 Vergleich mit Alternativen
+
+Verglichen wird das umgesetzte Vorgehen mit dem in Präsentation 1 geplanten Scrum-nahen Vorgehen und mit dem
+Wasserfallmodell. Die Bewertung ist eine Einordnung der Rolle reporter auf Grundlage der Projektdokumente; das Team muss
+sie bestätigen oder korrigieren.
+
+| Kriterium | Umgesetzt: iterativ, agentengestützt mit Freigabepunkten | Alternative 1: Scrum (geplant in P1) | Alternative 2: Wasserfall |
+| --- | --- | --- | --- |
+| Umgang mit unsicheren Anforderungen | Feedback kann nach jedem Epic einfließen (`/feedback`, FP 2); Backlog bleibt änderbar | ebenso: Backlog-Refinement je Sprint | schwach: Anforderungen werden zu Beginn festgeschrieben, späte Änderungen sind teuer |
+| Feste Präsentationstermine P1–P7 | Iterationen im Takt der Präsentationen; je Termin ein vorführbarer Stand | Sprints passen zu festen Terminen | passt zu festen Phasenterminen, liefert lauffähige Software aber erst spät |
+| Nachvollziehbarkeit (Anforderung → Test → Code) | hoch: Spec, Tests, Code und Review je Story mit Protokoll `specs/F-XX/log.md`; `make trace` | abhängig von der Teamdisziplin, nicht vorgegeben | hoch durch Phasendokumente, aber ohne automatische Prüfung |
+| Rollen und Meetings | Agentenrollen fest, Menschen entscheiden an sechs Punkten; keine festen Meetings vorgegeben | Product Owner, Scrum Master, Entwicklungsteam; Planning, Daily, Review, Retro | Phasenverantwortliche; Abnahme je Phase |
+| Qualitätssicherung | Tests zuerst (TDD), zweistufiges Review, CI, SE-Eval je Epic | nicht vorgegeben, meist mit XP-Praktiken kombiniert | Testphase nach der Implementierung |
+| Eignung für KI-Agenten | gut: klare Eingaben (Spec) und prüfbare Ausgaben (Tests, `make check`) je Schritt | mittel: Rollen und Rituale sind auf Menschen zugeschnitten | mittel: große Phasen ohne frühe Rückmeldung |
+| Risiken | Arbeit konzentriert sich auf wenige Sitzungen und ein Git-Konto; Beiträge der Personen schwer sichtbar; Freigaben können übersprungen werden | Ritualaufwand für ein kleines Team im Semester | Fehler in den Anforderungen fallen erst in der Testphase auf |
+
+**Begründung der Wahl.** Bedarf, Zielgruppe und Buchungsablauf waren zu Beginn unsicher (Hypothesen H-1 bis H-5); das
+spricht gegen ein Wasserfallmodell und für kurze Iterationen mit Feedback (so schon in Präsentation 1, Folie 6). Gegenüber
+Scrum wurde die Umsetzung je Story in feste Agentenschritte mit Freigabepunkten zerlegt, weil der Code überwiegend mit
+KI-Agenten entsteht: Die festen Schritte (Spec → Tests → Code → Review) machen jeden Agentenschritt prüfbar und lassen
+den Menschen dort entscheiden, wo Agenten nicht entscheiden sollen (Ziele, Konsequenzen aus Feedback, Architektur,
+Merge). Was dabei von Scrum übrig bleibt (Backlog, User Stories, Retrospektive), zeigt Abschnitt 4.
+
+Literatur zu den Alternativen (vom Team vor der Abgabe zu prüfen): Schwaber, K.; Sutherland, J. (2020): The Scrum Guide;
+Royce, W. W. (1970): Managing the Development of Large Software Systems. Proceedings of IEEE WESCON.
 
 ## 2. Rollen im Team
 
@@ -86,7 +127,20 @@ alternativen Vorgehensweise ist im Repository noch nicht dokumentiert (siehe Lü
 | Management und Qualitätssicherung | Niklas | Planung, Board, Tests und Fortschrittsdokumentation |
 
 „Alle entwickeln und reviewen. Die Rollen sichern Koordination und vollständige Ergebnisse.“ (Folie 5)
-Die Tabelle „Rollen im Team“ in `docs/management/praktiken.md` (mit Vertretung) ist noch leer.
+
+Hauptverantwortliche für die Abgabedokumente, vom Team am 07.12.2026 bestätigt:
+
+| Abgabedokument | Hauptverantwortlich | Dateiname | Vertretung |
+| --- | --- | --- | --- |
+| Anforderungen | Julien | `Julien_requirements.pdf` | offen |
+| Architektur und Entwurf | Renat | `Renat_design.pdf` | offen |
+| Implementierung (+ Start- und Installationsanleitung) | Paulo | Ordner `Paulo_implementation/`, `Paulo_installation.pdf` | offen |
+| Testen | Niklas | `Niklas_testing.pdf`, Ordner `Niklas_testing/` | offen |
+| Management | Niklas | `Niklas_management.pdf` | offen |
+| Feedback-Dokumentation | Julien | `Julien_feedback.pdf` | offen |
+
+Die Tabelle „Rollen im Team“ in `docs/management/praktiken.md` (mit Vertretung) ist noch leer; die Spalte „Vertretung“
+bleibt offen, bis das Team sie festlegt.
 
 ## 3. Arbeit mit KI-Agenten: Rollen, Freigabepunkte, was der Mensch entscheidet
 
@@ -187,23 +241,97 @@ Beobachtbare Einhaltung (geprüft am 23.11.2026):
 | P1, 30.09.2026 | Idee, Hypothesen, Rollen, Lebenszyklus, Werkzeuge | `SportMate_Praesentation_1.pptx` |
 | bis 14.10.2026 | Erhebung: Interviews (10./11.10.), Umfrage (11.10.) | FB-01 – FB-42 (`docs/feedback.md`) |
 | P2, 14.10.2026 (Datum laut Foliensatz) | Anforderungen und Erhebungsergebnisse | Präsentation 2; `SportMate – Anforderungen.docx` |
-| P3, 28.10.2026 | Architektur und Prototyp (Leaflet-Karte, Fachlogik, 9 ADRs, 81 Altanforderungen) | Ordner „P3 Neu“, Stand 27.10.2026 |
+| P3, 28.10.2026 (Unterlagen mit Stand 27.10.2026) | Architektur und Prototyp (Leaflet-Karte, Fachlogik, 9 ADRs, 81 Altanforderungen) | Ordner „P3 Neu“, Stand 27.10.2026 |
 | bis 27.10.2026 | Feedbackrunde mit 4 Personen zur MVP-Demo | FB-43 – FB-58 |
 | P4, Datum offen | Projektfortschritt seit P3: Architektur und Implementierung, Coding-Standards | `P4.pptx` |
 | 10.11.2026 | Repository angelegt („Initial commit“) | `git log` |
 | 23.11.2026 | Agentenvorlage übernommen, Next.js-Grundgerüst, Datenschicht, Release-1-Oberfläche, Tests, Testdokumentation, Präsentation 5, Behebung aller 4 Fehler und von 10 Review-Befunden, Endlauf (55 Commits bis `004a9fa`) | `git log`, `docs/testing/testbericht.md` |
 | P5, 25.11.2026 | Qualität und Tests | Release 1 auf Vercel |
-| P6, Termin offen | geplant: Nutzertest mit 5 Personen (NFR-1) | offen |
-| P7, Termin offen | Abschluss und Reflexion | offen |
+| 07.12.2026 | Hauptverantwortliche bestätigt; Hallen-Buchungspilot (E-8) in Arbeit; Nutzertest-Kit für P6 (`docs/testing/nutzertest-plan.md`) | Auftrag des Teams; <!-- TODO E-8: Commits und Ergebnis des Hallenpilots eintragen --> Ergebnis offen |
+| P6, 09.12.2026 | Nutzertest mit echten Personen (NFR-1, H-2) | Ergebnis offen (Nutzertests laufen, Antworten stehen aus) |
+| P7, 16.12.2026 | Abschluss und Reflexion | offen |
+
+**Abbildung M-2: Gantt-Zeitplan der Präsentationen und belegten Projektabschnitte.** Rauten sind Präsentationstermine,
+Balken belegte Arbeitsabschnitte. P4 fehlt, weil sein Datum in den Unterlagen nicht steht (offen). Für die Feedbackrunde
+zur MVP-Demo ist nur das Enddatum (27.10.2026) bekannt; für Nutzertest P6 und Hallenpilot ist kein Beginn belegt, die
+Balken beginnen deshalb am Stand dieses Dokuments (07.12.2026).
+
+```mermaid
+gantt
+  title SportMate – Präsentationen und Projektverlauf (WS 2026/27)
+  dateFormat YYYY-MM-DD
+  axisFormat %d.%m.
+  todayMarker off
+  section Präsentationen
+  P1 Idee, Rollen, Vorgehen        :milestone, p1, 2026-09-30, 0d
+  P2 Anforderungen                 :milestone, p2, 2026-10-14, 0d
+  P3 Architektur und Prototyp      :milestone, p3, 2026-10-28, 0d
+  P5 Qualität und Tests            :milestone, p5, 2026-11-25, 0d
+  P6 Nutzertest                    :milestone, p6, 2026-12-09, 0d
+  P7 Abschluss und Reflexion       :milestone, p7, 2026-12-16, 0d
+  section Erhebung und Feedback
+  Interviews und Umfrage           :done, f1, 2026-10-10, 2d
+  Feedbackrunde MVP (Ende 27.10.)  :done, f2, 2026-10-27, 1d
+  Nutzertest P6 (Beginn offen)     :active, f3, 2026-12-07, 2d
+  section Entwicklung
+  Repository angelegt              :milestone, d0, 2026-11-10, 0d
+  Agentenlauf Release 1            :done, d1, 2026-11-23, 1d
+  Hallenpilot E-8 (Beginn offen)   :active, d2, 2026-12-07, 2d
+```
+
+<!-- TODO E-8: Balken „Hallenpilot E-8“ mit tatsächlichem Zeitraum aus `git log` ersetzen, sobald der Pilot fertig ist. -->
 
 Sprints/Iterationen mit geplantem und erreichtem Umfang sind im Repository nicht dokumentiert (keine Retros, Board-Link
 fehlt). Für Release 1 waren 14 Stories geplant (`docs/backlog.md`); Akzeptanztests liegen für alle 14 vor, zusätzlich
 für Teile von F-09, F-14, F-15, F-25 und F-31 (siehe Dokument „Anforderungen“, Abschnitt 7.2).
 
-## 7. Was lief gut, was lief schlecht
+## 7. Was lief gut, was lief schlecht (Reflexion)
 
 `docs/management/retros/` enthält nur die Vorlage; es gibt keine durchgeführte Retrospektive. Eine Bewertung des Teams
-wird hier deshalb nicht wiedergegeben (Regel der Rolle reporter). Siehe Lücken.
+wird hier deshalb nicht wiedergegeben (Regel der Rolle reporter). Die folgende Gliederung mit Leitfragen ist für die
+Reflexion zu P7 (16.12.2026) vorbereitet; alle Antworten sind **offen**, bis das Team sie schreibt. Belegbare Fakten aus
+dem Repository stehen jeweils als Anstoß dabei, sie ersetzen keine Bewertung.
+
+### 7.1 Was lief gut?
+
+Leitfragen: Welche Praktik hat uns spürbar geholfen (z. B. Tests zuerst, Review, Freigabepunkte)? Wo hat das Feedback
+echter Personen das Produkt verbessert? Was hat in der Zusammenarbeit funktioniert?
+
+Anstoß aus dem Repository: 4 von 4 gefundenen Fehlern behoben (`docs/testing/fehlerprotokoll.md`); getrennte Commits
+„Tests vor Code“ (Abschnitt 4); Feedback-Konsequenzen mit Story-Bezug (Dokument „Feedback“).
+
+Antwort des Teams: offen.
+
+### 7.2 Was lief schlecht?
+
+Leitfragen: Wo haben wir Zeit verloren? Welche Regel aus dem Prozess haben wir nicht eingehalten, und warum? Was hat
+die Zusammenarbeit im Team erschwert?
+
+Anstoß aus dem Repository: kein Branch und Pull Request je Story; Arbeit an zwei Tagen über ein Git-Konto; Zeiterfassung
+leer; Freigaben offen (Abschnitte 3.4, 4, 10).
+
+Antwort des Teams: offen.
+
+### 7.3 Was würden wir anders machen?
+
+Leitfragen: Was würden wir bei einem neuen Projekt von Anfang an anders aufsetzen (Board, Zeiterfassung, Branches,
+Nutzertests früher)? Welches Vorgehensmodell würden wir rückblickend wählen?
+
+Antwort des Teams: offen.
+
+### 7.4 Arbeit mit KI-Agenten
+
+Leitfragen: Wo haben die Agenten Zeit gespart, wo mussten wir nacharbeiten? Haben die Freigabepunkte funktioniert? Wie
+haben wir sichergestellt, dass wir den erzeugten Code verstehen (menschliches Review)?
+
+Antwort des Teams: offen.
+
+### 7.5 Kundenfeedback und Nutzertests
+
+Leitfragen: Welche Aussage hat das Produkt am stärksten verändert? Was hat der Nutzertest P6 gezeigt, das wir nicht
+erwartet hatten? Wie gehen wir mit Kritik um, die wir nicht umsetzen?
+
+Antwort des Teams: offen (Nutzertest P6 läuft, Ergebnisse folgen).
 
 ## 8. Probleme und ihre Lösungen
 
@@ -315,8 +443,8 @@ Siehe auch `abgabe/LUECKEN.md`.
 | Werkzeuge | Link und Einladung zum Projekt-Board | Board-Link eintragen, Einladung an die Lehrenden verschicken |
 | Statistik: Aufwand | Zeiterfassung leer | echte Stunden je Person und Tätigkeit nachtragen (nur tatsächliche Werte), danach `make stats` |
 | Stetiger Fortschritt | Commits nur an zwei Tagen, fast alle über ein Konto; Sprints nicht dokumentiert | Sprints/Iterationen mit geplant/erreicht (z. B. aus dem Board) beschreiben; Beiträge je Person erläutern |
-| Reflexion | keine Retrospektive in `docs/management/retros/`; `probleme.md` leer | Retros zu den bisherigen Iterationen und P7-Reflexion schreiben (`/retro`) |
-| Begründetes Modell | Vergleich mit mindestens einer Alternative fehlt; Rollen-Tabelle mit Vertretung leer | in `docs/management/praktiken.md` ergänzen |
+| Reflexion | keine Retrospektive in `docs/management/retros/`; `probleme.md` leer; Gliederung mit Leitfragen liegt vor (Abschnitt 7) | Retros zu den bisherigen Iterationen und P7-Reflexion schreiben (`/retro`), Antworten in 7.1–7.5 eintragen |
+| Begründetes Modell | erledigt: Vergleich mit Scrum und Wasserfall (1.3) als Entwurf, vom Team zu bestätigen; offen: Vertretung in der Rollentabelle | Vergleich bestätigen; Vertretung festlegen; in `docs/management/praktiken.md` übernehmen |
 | Praktiken sichtbar eingehalten | kein Branch/PR je Story nachweisbar | erklären oder künftig einhalten |
 | Literatur | mehrere „Quelle offen“ | Quellen ergänzen und prüfen |
-| Termine | Datum P4, P6, P7 | aus dem Kursplan eintragen |
+| Termine | erledigt: P6 09.12.2026, P7 16.12.2026; offen: Datum P4 | Datum P4 aus dem Kursplan eintragen |

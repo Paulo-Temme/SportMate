@@ -4,9 +4,9 @@
 | --- | --- |
 | Projekt | SportMate – Hochschul-Softwareprojekt, Wintersemester 2026/27 |
 | Team | Julien, Renat, Paulo, Niklas |
-| Hauptverantwortlich | Renat (Rolle „Architektur und Entwurf“ laut Präsentation 1 vom 30.09.2026; vom Team zu bestätigen) |
+| Hauptverantwortlich | Renat (Rolle „Architektur und Entwurf“ laut Präsentation 1 vom 30.09.2026; vom Team am 07.12.2026 bestätigt) |
 | Autorinnen und Autoren mit Anteil in % | |
-| Stand | Entwurf vom 23.11.2026, zusammengestellt von der Agentenrolle reporter aus `docs/architecture.md` und `docs/decisions/`; Abschnitte 4–6, 8, 11, 12 nach dem Abgleich mit Commit `004a9fa` neu übernommen |
+| Stand | Entwurf vom 23.11.2026, zusammengestellt von der Agentenrolle reporter aus `docs/architecture.md` und `docs/decisions/`; Abschnitte 4–6, 8, 11, 12 nach dem Abgleich mit Commit `004a9fa` neu übernommen. 07.12.2026: UML ergänzt (Paket-, Aktivitäts-, Sequenzdiagramm „Beitreten mit Platzprüfung“, Verteilungsdiagramm mit Demo-Modus), alle Diagramme nummeriert und gegen `src/` (Stand `92d070d`) geprüft |
 | Repository | <https://github.com/Paulo-Temme/SportMate> (Branch `develop`) |
 | Live-App | <https://sportmate-gamma.vercel.app> |
 
@@ -18,7 +18,7 @@
 2. Architekturtreiber und Randbedingungen
 3. Architekturstil, Begründung und verworfene Alternativen
 4. Bausteine und Schnittstellen (Komponentensicht)
-5. Verhalten (Sequenz- und Zustandsdiagramme)
+5. Verhalten (Aktivitäts-, Sequenz- und Zustandsdiagramme)
 6. Detailentwurf (Klassendiagramm)
 7. Datenmodell (ER-Diagramm) und Sicherheitskonzept
 8. Verteilungssicht
@@ -41,16 +41,43 @@ Demo-Modus vollständig im Browser.
 Status der Architektur: Entwurf vom 23.11.2026 (Rolle architect), Freigabe durch das Team offen. Übernommen und
 weiterentwickelt aus der Architektur von Präsentation 3 (27.10.2026) (`docs/architecture.md`, Abschnitt Änderungen).
 
-Alle Diagramme in Mermaid, damit sie im Repo versioniert und im Pull Request geprüft werden.
+Alle Diagramme in Mermaid, damit sie im Repo versioniert und im Pull Request geprüft werden. Die Notation folgt UML 2;
+wo Mermaid eine UML-Diagrammart nicht kennt (Komponenten-, Paket-, Aktivitäts-, Verteilungs-, Anwendungsfalldiagramm),
+wird sie mit einem Flussdiagramm nachgebildet und die Abbildungsregel unter dem Diagramm genannt.
 
-| Sicht | Diagrammart | Warum diese |
+| Sicht | UML-Diagrammart | Umsetzung in Mermaid | Warum diese |
+| --- | --- | --- | --- |
+| Anforderungen aus Nutzersicht | Anwendungsfalldiagramm | Flowchart, Systemgrenze als Subgraph (Dokument „Anforderungen“, Abbildung A-1) | zeigt Akteure, Anwendungsfälle und `«include»`/`«extend»` auf einen Blick |
+| Bausteine und Abhängigkeiten | Komponentendiagramm | Flowchart mit Subgraphen je Schicht | zeigt Module, Schnittstellen und Konnektoren |
+| Schichten und Ordner | Paketdiagramm | Flowchart, Pakete als Subgraphen, `«import»`-Kanten | zeigt die tatsächlichen Importbeziehungen zwischen den Ordnern und damit die Abhängigkeitsrichtung |
+| Ablauf aus Sicht der Nutzerin | Aktivitätsdiagramm | Flowchart mit Start-/Endknoten, Aktionen und Entscheidungen | zeigt Verzweigungen (Gast/angemeldet, voll/frei) und Fehlerwege in einem Ablauf |
+| Abläufe zwischen Bausteinen | Sequenzdiagramm | `sequenceDiagram` | zeigt Reihenfolge der Aufrufe über Modul- und Systemgrenzen, auch Nebenläufigkeit (`par`) |
+| Zustände eines Treffens | Zustandsdiagramm | `stateDiagram-v2` | ein Treffen hat gespeicherte und abgeleitete Zustände mit klaren Übergängen |
+| Struktur der Kernlogik | Klassendiagramm | `classDiagram` | zeigt Typen, Schnittstelle und Umsetzungen; Module ohne Klassen als `<<module>>` |
+| Daten | ER-Diagramm + Feldtabelle | `erDiagram` | Beziehungen und Kardinalitäten; Regeln stehen in der Tabelle |
+| Verteilung | Verteilungsdiagramm | Flowchart, Knoten (`«device»`, `«execution environment»`) als Subgraphen | zeigt Laufzeitknoten, Artefakte und Protokolle, getrennt für Produktion und Demo-Modus |
+
+### Abbildungsverzeichnis
+
+| Nr. | Titel | Abschnitt |
 | --- | --- | --- |
-| Bausteine und Abhängigkeiten | Komponentendiagramm (Flowchart) | zeigt Module und die erlaubten Abhängigkeitsrichtungen auf einen Blick |
-| Abläufe zwischen Bausteinen | Sequenzdiagramm | zeigt Reihenfolge der Aufrufe über Modul- und Systemgrenzen, auch Nebenläufigkeit (`par`) |
-| Zustände eines Treffens | Zustandsdiagramm | ein Treffen hat gespeicherte und abgeleitete Zustände mit klaren Übergängen |
-| Struktur der Kernlogik | Klassendiagramm | zeigt Typen, Schnittstelle und Umsetzungen; Module ohne Klassen als `<<module>>` |
-| Daten | ER-Diagramm + Feldtabelle | Beziehungen und Kardinalitäten; Regeln stehen in der Tabelle |
-| Verteilung | Flowchart mit Knoten je Laufzeitumgebung | Mermaid hat kein eigenes Verteilungsdiagramm; Subgraphen stellen Knoten dar |
+| D-1 | Komponentendiagramm: Bausteine und Konnektoren | 4.1 |
+| D-2 | Paketdiagramm: Schichten und Importbeziehungen | 4.4 |
+| D-3 | Aktivitätsdiagramm: Treffen finden und beitreten | 5.1 |
+| D-4 | Sequenzdiagramm: Treffen suchen (Entdecken) | 5.2 |
+| D-5 | Sequenzdiagramm: Treffen erstellen | 5.3 |
+| D-6 | Sequenzdiagramm: Beitreten mit Platzprüfung | 5.4 |
+| D-7 | Sequenzdiagramm: Konkurrenzfall „letzter Platz“ | 5.5 |
+| D-8 | Sequenzdiagramm: Anmeldung | 5.6 |
+| D-9 | Zustandsdiagramm: Treffen | 5.7 |
+| D-10 | Klassendiagramm: Kernlogik und Datenzugriff | 6 |
+| D-11 | ER-Diagramm: Datenmodell in Supabase | 7.1 |
+| D-12 | Verteilungsdiagramm: Produktion und Demo-Modus | 8 |
+
+<!-- TODO E-8: Nach dem Hallen-Buchungspilot (F-33 … F-38) ergänzen: Bausteine/Pakete für Hallen und Anfragen (D-1, D-2),
+Sequenzdiagramm „Halle anfragen und bestätigen“, Zustandsdiagramm einer Hallenanfrage (Angefragt → Bestätigt/Abgelehnt),
+neue Tabellen im ER-Diagramm (D-11), RLS-Regeln für Betreiber (7.2), ADR-Zusammenfassung (10), Zeilen in Abschnitt 11. -->
+
 
 ## 2. Architekturtreiber und Randbedingungen
 
@@ -93,10 +120,14 @@ Martin Fowler, "Patterns of Enterprise Application Architecture" (2002).
 
 ### 4.1 Bausteine
 
+**Abbildung D-1: Komponentendiagramm – Bausteine und Konnektoren.** Die Abbildung zeigt die Bausteine der drei
+Schichten innerhalb der Next.js-App und die beiden externen Dienste. Gestrichelte Kanten bedeuten „implementiert“
+(Realisierung einer Schnittstelle), K1–K4 sind die Konnektoren, die unter dem Diagramm beschrieben sind.
+
 ```mermaid
 flowchart TD
   subgraph UI["Oberfläche (src/app, src/components, src/hooks)"]
-    Pages["Seiten / Routen<br/>Entdecken, Treffen-Detail, Meine Treffen, Erstellen, Profil, Anmelden"]
+    Pages["Seiten / Routen<br/>Startseite, Entdecken, Treffen-Detail, Meine Treffen, Erstellen, Profil, Anmelden"]
     MapStage["Kartenbühne<br/>components/map (MapLibre, Offline-Karte, Marker-/Gruppen-Pillen)"]
     Sheet["Bottom Sheet + Trefferliste + Detail<br/>components/sheet, discover, event"]
     Form["Erstellen-Assistent<br/>components/create-event"]
@@ -250,9 +281,108 @@ docs/decisions/             ADRs 0001–0010
 Mutation Testing (SE-Eval/Stryker) zielt auf `src/lib/`. `demo-events.ts`/`demo-people.ts` sind Daten
 und können dort ausgenommen werden (Vorschlag).
 
-## 5. Verhalten (Sequenz- und Zustandsdiagramme)
+### 4.4 Paketdiagramm der Schichten
 
-### Treffen suchen (Entdecken)
+**Abbildung D-2: Paketdiagramm – Schichten und Importbeziehungen.** Jedes Paket entspricht einem Ordner unter `src/`;
+eine Kante `«import»` bedeutet, dass mindestens eine Datei (ohne Tests) aus dem Zielpaket importiert. Die Kanten sind aus
+den `import`-Anweisungen im Stand `92d070d` ausgezählt, nicht aus der Planung übernommen. Keine Kante zeigt von `lib`
+zurück in die Oberfläche; `lib/events` und `lib/auth` hängen von keinem Datenzugriff ab.
+
+```mermaid
+flowchart TB
+  subgraph OF["«layer» Oberfläche"]
+    APP["«package»<br/>app<br/>Routen (App Router)"]
+    COMP["«package»<br/>components<br/>app, auth, create-event, discover, event,<br/>landing, map, my-events, navigation, profile, sheet"]
+    HOOKS["«package»<br/>hooks<br/>use-event-list, use-event-detail,<br/>use-participation, use-dialog-focus"]
+  end
+  subgraph KL["«layer» Kernlogik (rein, ohne I/O)"]
+    EV["«package»<br/>lib/events"]
+    AU["«package»<br/>lib/auth"]
+    MAP["«package»<br/>lib/map"]
+    UI["«package»<br/>lib/ui"]
+  end
+  subgraph DZ["«layer» Datenzugriff"]
+    DATA["«package»<br/>lib/data<br/>EventRepository, AuthGateway,<br/>Local…, Supabase…, data-services"]
+  end
+  EXT["«external»<br/>@supabase/supabase-js"]
+
+  APP -->|«import»| COMP
+  COMP -->|«import»| HOOKS
+  HOOKS -->|«import» app-services, Toasts| COMP
+  COMP -->|«import»| EV
+  COMP -->|«import»| MAP
+  COMP -->|«import»| UI
+  HOOKS -->|«import»| EV
+  HOOKS -->|«import»| UI
+  COMP -->|«import» nur app-services, auth-form| DATA
+  DATA -->|«import»| EV
+  DATA -->|«import»| AU
+  EV -->|«import» AuthError| AU
+  MAP -->|«import» Typen| EV
+  DATA -->|«import»| EXT
+```
+
+Abweichungen von der einfachen Regel „Oberfläche → Kernlogik → Datenzugriff“ (`CLAUDE.md`): (1) Datenzugriff → Kernlogik
+statt umgekehrt, damit die Kernlogik nichts von Speicherorten weiß (ADR-0003, Freigabe offen). (2) `hooks` und
+`components/app` importieren sich gegenseitig: Die Hooks holen die `DataServices` über `app-services` aus
+`components/app`, die Komponenten nutzen die Hooks. Das ist ein Zyklus auf Paketebene, nicht auf Dateiebene; er ist bisher
+in keiner Entscheidungsnotiz beschrieben (offen). (3) Nur zwei Oberflächendateien importieren `lib/data`
+(`components/app/app-services.tsx`, `components/auth/auth-form.tsx` für `AuthError`), keine importiert `@supabase/*`.
+
+## 5. Verhalten (Aktivitäts-, Sequenz- und Zustandsdiagramme)
+
+### 5.1 Aktivitätsdiagramm: Treffen finden und beitreten
+
+**Abbildung D-3: Aktivitätsdiagramm – Treffen finden und beitreten (F-05, F-06, F-12, F-02, F-22).** Der Ablauf zeigt den
+Kernweg einer neuen Person von der Startseite bis „Du bist dabei“. Die Entscheidung „Button-Zustand“ trifft
+`resolveJoinAction` mit `checkJoinAvailability` im Browser; die verbindliche Platzprüfung macht danach das Repository
+(Supabase: `join_event` mit Zeilensperre, lokal: `addParticipant`). Deshalb gibt es zwei „voll“-Wege: vorab (Button
+„Ausgebucht“, deaktiviert) und beim Absenden (jemand war schneller, Meldung „Leider gerade ausgebucht.“).
+
+```mermaid
+flowchart TD
+  Start(((Start))) --> A1[Startseite oder /entdecken öffnen]
+  A1 --> A2[Karte und Liste kommender Treffen ansehen]
+  A2 --> A3[Sportart, Zeitraum, Niveau oder Freitext filtern]
+  A3 --> D1{Treffer vorhanden?}
+  D1 -- nein --> A4[Leerzustand mit Filter zurücksetzen]
+  A4 --> A3
+  D1 -- ja --> A5[Treffen wählen: Detail im Bottom Sheet,<br/>Karte fliegt zum Treffpunkt]
+  A5 --> A6[Angaben prüfen: Termin, Treffpunkt, Niveau,<br/>Alter, Kosten, freie Plätze]
+  A6 --> D2{Button-Zustand<br/>resolveJoinAction}
+  D2 -- Ausgebucht --> A7[Button deaktiviert: Ausgebucht]
+  A7 --> D5{anderes Treffen suchen?}
+  D2 -- abgesagt oder begonnen --> A8[kein Beitritt möglich, Hinweistext]
+  A8 --> D5
+  D5 -- ja --> A3
+  D5 -- nein --> Ende2(((Ende ohne Beitritt)))
+  D2 -- Dabei oder Organisiert von dir --> Ende3(((Ende: schon dabei)))
+  D2 -- Jetzt teilnehmen --> A9[Jetzt teilnehmen drücken]
+  A9 --> D3{angemeldet?}
+  D3 -- nein, Gast --> A10[Weiterleitung /anmelden?weiter=/treffen/id]
+  A10 --> A11[Anmelden oder registrieren]
+  A11 --> A12[Rücksprung zur Detailansicht]
+  A12 --> A6
+  D3 -- ja --> A13[joinEvent: verbindliche Prüfung<br/>Status, Beginn, freie Plätze]
+  A13 --> D4{Ergebnis}
+  D4 -- frei --> A14[Teilnahme gespeichert, Toast: Du bist dabei,<br/>Listen neu laden]
+  A14 --> Ende1(((Ende: dabei)))
+  D4 -- inzwischen voll --> A15[Toast: Leider gerade ausgebucht.,<br/>Listen neu laden]
+  A15 --> D5
+  D4 -- anderer Fehler --> A16[verständliche Fehlermeldung als Toast]
+  A16 --> D5
+```
+
+Abbildung in Mermaid: Start- und Endknoten als Doppelkreis, Aktionen als Rechtecke, Entscheidungen als Rauten mit
+beschrifteten Ausgängen (Wächterbedingungen). Nach der Anmeldung muss die Person „Jetzt teilnehmen“ erneut drücken; der
+Beitritt wird nicht automatisch nachgeholt (`src/hooks/use-participation.ts`, `src/components/auth/return-path.ts`).
+
+### 5.2 Treffen suchen (Entdecken)
+
+**Abbildung D-4: Sequenzdiagramm – Treffen suchen.** Die Seite lädt alle Treffer einmal über das Repository und gibt
+dieselbe Liste an Karte und Bottom Sheet (`par`). Gefiltert wird in beiden Modi in der Kernlogik (`searchEvents`,
+ADR-0009), deshalb zeigen Karte und Liste immer dieselben Treffen.
+
 ```mermaid
 sequenceDiagram
   actor N as Nutzerin
@@ -287,7 +417,12 @@ sequenceDiagram
   Note over P,L: Auswahl eines Treffens: Sheet zeigt Detail, Karte fliegt zum Treffpunkt
 ```
 
-### Treffen erstellen
+### 5.3 Treffen erstellen
+
+**Abbildung D-5: Sequenzdiagramm – Treffen erstellen (F-17).** Der Assistent prüft jedes Feld schon im Browser mit
+`findEventInputError`; die Datenbank prüft danach dieselben Regeln noch einmal (Constraints, Start in der Zukunft) und trägt
+den Organisator als ersten Teilnehmenden ein.
+
 ```mermaid
 sequenceDiagram
   actor O as Organisator
@@ -315,7 +450,63 @@ sequenceDiagram
   Note over R,DB: Fehlercode, z. B. START_IN_PAST, wird zu EventError mit field
 ```
 
-### Teilnehmen inkl. Konkurrenzfall "letzter Platz"
+### 5.4 Beitreten mit Platzprüfung
+
+**Abbildung D-6: Sequenzdiagramm – Beitreten mit Platzprüfung (F-02, F-22).** Das Diagramm zeigt den Weg einer einzelnen
+Person durch die Oberflächenbausteine. Die Vorabprüfung `checkJoinAvailability` steuert nur den Button; verbindlich prüft
+erst das Repository. Gäste werden vor jedem Datenzugriff zur Anmeldung umgeleitet.
+
+```mermaid
+sequenceDiagram
+  actor N as Nutzerin
+  participant D as DetailAction / EventCard
+  participant J as resolveJoinAction + checkJoinAvailability
+  participant H as useParticipation
+  participant R as EventRepository
+  participant DB as Supabase join_event (nur Supabase-Modus)
+  N->>D: Detail oder Trefferkarte ansehen
+  D->>J: resolveJoinAction(event, now)
+  J-->>D: join / full / joined / organizer / cancelled / closed
+  alt full
+    D-->>N: Button "Ausgebucht" (deaktiviert)
+  else join
+    D-->>N: Button "Jetzt teilnehmen"
+    N->>D: Jetzt teilnehmen
+    D->>H: join(event)
+    alt Gast (kein user)
+      H-->>N: router.push(/anmelden?weiter=/treffen/id)
+    else angemeldet
+      H->>R: joinEvent(eventId)
+      alt Supabase-Modus
+        R->>DB: rpc join_event(p_event_id), JWT
+        DB->>DB: select events for update, Status, Beginn, schon dabei?, Belegung unter Kapazität
+        alt Platz frei
+          DB->>DB: insert participations, Trigger zählt hoch
+          DB-->>R: events-Zeile
+        else voll
+          DB-->>R: Fehler EVENT_FULL
+        end
+      else Lokaler Modus
+        R->>R: addParticipant(event, viewer, now) prüft Kapazität
+      end
+      alt Erfolg
+        R-->>H: SportEvent
+        H-->>N: Toast "Du bist dabei", notifyDataChanged()
+      else EventError
+        R-->>H: EventError "Leider gerade ausgebucht."
+        H-->>N: Toast als Fehler (describeActionFailure), notifyDataChanged()
+      end
+    end
+  end
+```
+
+### 5.5 Konkurrenzfall „letzter Platz“
+
+**Abbildung D-7: Sequenzdiagramm – zwei Personen wollen gleichzeitig den letzten Platz (NFR-5).** Die Zeilensperre
+`select … for update` in `join_event` serialisiert die beiden Transaktionen; die zweite liest nach dem Warten den neuen
+Stand und erhält `EVENT_FULL`. Der Check-Constraint `events_not_overbooked` ist das zweite Netz. Ein automatischer
+Paralleltest dazu fehlt (Dokument „Testen“, Grenzen).
+
 ```mermaid
 sequenceDiagram
   actor A as Person A
@@ -343,7 +534,12 @@ sequenceDiagram
   Note over DB: Zweites Netz: Check events_not_overbooked verhindert Überbuchung auch bei Codefehler
 ```
 
-### Anmeldung (Supabase-Modus; Demo-Modus: Demoperson wählen)
+### 5.6 Anmeldung (Supabase-Modus; Demo-Modus: Demoperson wählen)
+
+**Abbildung D-8: Sequenzdiagramm – Registrieren und Anmelden (F-01).** Konten und Passwörter verwaltet Supabase Auth;
+ein Datenbank-Trigger legt beim Registrieren das Profil mit dem Anzeigenamen an. Im Demo-Modus ersetzt `LocalAuthGateway`
+diesen Ablauf durch die Wahl einer Demoperson.
+
 ```mermaid
 sequenceDiagram
   actor N as Nutzer
@@ -369,12 +565,20 @@ sequenceDiagram
   Note over G,SA: JWT liegt im Browser, supabase-js sendet es bei jeder Anfrage mit
 ```
 
-### Zustände eines Treffens
-Gespeichert sind nur `published` und `cancelled`. Alle anderen Zustände leitet `event-presentation`
-aus Zeit, Belegung und Mindestzahl ab (keine doppelte Speicherung, P3 ADR-07).
+### 5.7 Zustände eines Treffens
+
+**Abbildung D-9: Zustandsdiagramm – Treffen (F-17, F-18, F-22, F-23, F-25).** Gespeichert sind nur `published` und
+`cancelled`. Alle anderen Zustände leitet `describeEventStatus` in `src/lib/events/event-presentation.ts` aus Zeit,
+Belegung und Mindestzahl ab (keine doppelte Speicherung, P3 ADR-07); die Namen im Diagramm entsprechen den angezeigten
+Texten („Sucht noch Mitspielende“, „Findet statt“, „Ausgebucht“, „Läuft bereits“, „Beendet“, „Abgesagt“).
 
 ```mermaid
 stateDiagram-v2
+  state "Veröffentlicht (published)" as Veroeffentlicht
+  state "Sucht noch Mitspielende" as SuchtMitspieler
+  state "Findet statt" as FindetStatt
+  state "Läuft bereits" as Laeuft
+  state "Abgesagt (cancelled)" as Abgesagt
   [*] --> Veroeffentlicht: create_event (Organisator nimmt teil)
   state Veroeffentlicht {
     [*] --> SuchtMitspieler
@@ -395,6 +599,10 @@ stateDiagram-v2
 ```
 
 ## 6. Detailentwurf (Klassendiagramm)
+
+**Abbildung D-10: Klassendiagramm – Kernlogik und Datenzugriff.** Die Schnittstellen `EventRepository` und
+`AuthGateway` haben je eine lokale und eine Supabase-Umsetzung; `data-services` erzeugt die passende. Gestrichelte Pfeile
+sind Abhängigkeiten (Nutzung), durchgezogene mit Dreieck Vererbung bzw. Realisierung.
 
 Typen und Dienste der Kernlogik und des Datenzugriffs. `<<module>>` = Datei mit exportierten Funktionen,
 keine Klasse.
@@ -551,6 +759,9 @@ Die früher als „nötige Erweiterung“ genannten Felder (`participantCount`, 
 
 ### 7.1 Datenmodell
 
+**Abbildung D-11: ER-Diagramm – Datenmodell in Supabase.** Drei eigene Tabellen und die Kontentabelle von Supabase
+Auth; die Regeln je Feld stehen in der Tabelle unter dem Diagramm.
+
 Quelle: `supabase/migrations/0001_initial_schema.sql`. Konten selbst liegen in `auth.users` (Supabase).
 
 ```mermaid
@@ -658,30 +869,54 @@ Weitere Regeln:
 
 ## 8. Verteilungssicht
 
+**Abbildung D-12: Verteilungsdiagramm – Produktion und Demo-Modus.** Teil „Produktion“: Vercel liefert nur die
+gebaute Next.js-App aus, Fachlogik und Rechte liegen im Browser bzw. in Supabase (Auth, PostgREST, PostgreSQL mit RLS und
+RPC). Teil „Demo-Modus“: Ohne `NEXT_PUBLIC_SUPABASE_*` wählt `data-services` die lokalen Umsetzungen, alles läuft im
+Browser; ohne Netz zeigt die Karte den Rückfall „Karte offline“.
+
 ```mermaid
 flowchart LR
-  subgraph Device["Gerät der Nutzerin (Smartphone/Desktop)"]
-    Browser["Browser<br/>Next.js-Client-Bundle, MapLibre GL (WebGL)<br/>localStorage: Demo-Modus, Supabase-Sitzung"]
+  subgraph PROD["Produktion"]
+    direction TB
+    subgraph Device["«device» Smartphone oder Rechner"]
+      subgraph BrowserP["«execution environment» Browser"]
+        Bundle["«artifact» Next.js-Client-Bundle<br/>React, MapLibre GL (WebGL), supabase-js"]
+        LS1["localStorage: Supabase-Sitzung (JWT)"]
+      end
+    end
+    subgraph Vercel["«execution environment» Vercel"]
+      Next["«artifact» Next.js-Build<br/>Seiten und JS-Bundles<br/>NEXT_PUBLIC_SUPABASE_URL, _ANON_KEY"]
+    end
+    subgraph Supabase["«execution environment» Supabase (Projekt des Teams)"]
+      SAuth["«component» Supabase Auth"]
+      API["«component» Data API (PostgREST)"]
+      PG[("«database» PostgreSQL<br/>Tabellen, RLS, RPC, Trigger")]
+    end
+    OFM["«external» OpenFreeMap<br/>Stil, Vektorkacheln, Schriften"]
+    BrowserP -->|HTTPS: HTML, JS, CSS| Next
+    BrowserP -->|HTTPS: Anmelden, Token| SAuth
+    BrowserP -->|HTTPS: REST und rpc, JWT| API
+    API --> PG
+    SAuth --> PG
+    BrowserP -->|HTTPS: Kacheln| OFM
   end
-  subgraph Vercel["Vercel"]
-    Next["Next.js-Auslieferung<br/>statische Seiten + JS-Bundles<br/>Umgebungsvariablen NEXT_PUBLIC_SUPABASE_*"]
+  subgraph DEMO["Demo-Modus (lokal, ohne Supabase-Variablen)"]
+    direction TB
+    subgraph Dev["«device» Rechner im Team"]
+      NextDev["«execution environment» Node.js<br/>npm run dev bzw. Playwright-Webserver Port 3010"]
+      subgraph BrowserD["«execution environment» Browser"]
+        Local["«artifact» gleiches Client-Bundle<br/>LocalEventRepository: Treffen im Arbeitsspeicher<br/>LocalAuthGateway: Demo-Konten in localStorage"]
+      end
+    end
+    BrowserD -->|HTTP localhost| NextDev
+    BrowserD -.->|optional HTTPS, sonst Karte offline| OFM2["«external» OpenFreeMap"]
   end
-  subgraph Supabase["Supabase (Region EU, Projekt des Teams)"]
-    SAuth["Supabase Auth"]
-    API["Data API (PostgREST)"]
-    PG[("PostgreSQL<br/>Tabellen, RLS, RPC, Trigger")]
-  end
-  OFM["OpenFreeMap<br/>Stil Positron, Vektorkacheln, Schriften"]
-  Browser -->|HTTPS: HTML, JS, CSS| Next
-  Browser -->|HTTPS: Anmelden, Token| SAuth
-  Browser -->|HTTPS: REST + rpc, JWT| API
-  API --> PG
-  SAuth --> PG
-  Browser -->|HTTPS: Kacheln| OFM
 ```
 
-Im lokalen Demo-Modus entfallen die Verbindungen zu Supabase; ohne Netz zusätzlich OpenFreeMap
-(Fallback "Karte offline"). Vercel führt keine eigene Fachlogik aus.
+Im Demo-Modus gibt es keine Verbindung zu Supabase; Neuladen stellt den Ausgangszustand her (ADR-0010). Die
+Akzeptanztests laufen in genau dieser Umgebung mit `NEXT_PUBLIC_MAP_MODE=offline`. In welcher Region das Supabase-Projekt
+liegt und ob Vercel aus `main` oder `develop` baut, ist im Repository nicht belegt (offen). Vercel führt keine eigene
+Fachlogik aus.
 
 ## 9. Entwurfsprinzipien und wo sie im Code sichtbar sind
 
@@ -776,7 +1011,8 @@ Siehe auch `abgabe/LUECKEN.md`.
 | Bewertungskriterium | Was fehlt | Was das Team nachliefern muss |
 | --- | --- | --- |
 | Detailentwurf der Oberfläche | keine Diagramme für die React-Komponenten (Sheet, Karte, Assistent) | bei Bedarf Komponentendiagramm der Oberfläche |
-| Aktivitätsdiagramm | in `docs/abgabe.md` genannt, nicht vorhanden (Sequenz- und Zustandsdiagramme liegen vor) | Aktivitätsdiagramm z. B. für „Treffen erstellen“ ergänzen oder begründen |
+| Aktivitätsdiagramm | erledigt am 07.12.2026 (Abbildung D-3, „Treffen finden und beitreten“) | – |
+| Paketzyklus `hooks` ↔ `components/app` | in Abbildung D-2 sichtbar, in keiner Entscheidungsnotiz beschrieben | bewusst entscheiden (ADR) oder `app-services` in eigenes Paket verschieben |
 | Begründung aller Entscheidungen | alle ADRs „vorgeschlagen“, Freigabe offen; ADR-0003 verlangt ausdrücklich eine Freigabe der Abhängigkeitsrichtung; für ADR-0002/0007/0008/0009 keine Literaturquelle; neue npm-Abhängigkeiten ohne Notiz | Freigaben eintragen; Quellen ergänzen oder „Quelle offen“ begründen |
 | Architekturtreiber | Treiber im Dokument noch als „Annahmen des architect“ markiert, obwohl die Vision inzwischen vorliegt | mit `docs/vision.md` abgleichen |
 | Menschliches Review | Migrationen `0001`/`0002` und Anmelde-/Datenzugriffsdateien laut Review-Protokoll noch nicht von einem Menschen gelesen | Review durchführen und vermerken |
