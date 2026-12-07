@@ -21,7 +21,9 @@ test.describe('F-38 Treffen an bestätigte Hallenbuchung koppeln', () => {
     await expect(page.getByLabel('Beginn')).toHaveValue('18:00');
     await expect(page.getByLabel('Ende')).toHaveValue('20:00');
     await page.getByRole('button', { name: 'Weiter' }).click();
-    await expect(page.getByLabel('Treffpunkt')).toHaveValue('Teststraße 1, 24937 Flensburg (Testdaten)');
+    // Erst Schritt 3 abwarten: Während des Übergangs heißt auch die Karte aus Schritt 2 noch „Treffpunkt auf der Karte“.
+    await expect(page.getByRole('heading', { level: 1, name: 'Details' })).toBeVisible();
+    await expect(page.getByLabel('Treffpunkt', { exact: true })).toHaveValue('Teststraße 1, 24937 Flensburg (Testdaten)');
     await page.getByLabel('Plätze insgesamt').fill('8');
     await page.getByRole('button', { name: 'Veröffentlichen' }).click();
 
