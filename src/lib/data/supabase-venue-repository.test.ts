@@ -2,6 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { describe, expect, it, vi } from 'vitest';
 import { validVenueInput } from '../../../tests/fixtures/sample-venues';
 import { SupabaseVenueRepository } from './supabase-venue-repository';
+import type { VenueRepository } from './venue-repository';
 
 type QueryResult = { data: unknown; error: { message: string } | null };
 
@@ -53,14 +54,13 @@ const venueRow = {
 };
 
 describe('F-42/F-43: Hallen und Betreiberrolle über Supabase ohne Netz', () => {
-  it('F-42 AK4: setzt die Rolle per RPC und lehnt Gäste vorher ab', async () => {
-    const guest = createFakeClient();
-    await expect(new SupabaseVenueRepository(guest.client).setOperator(true)).rejects.toThrow('Bitte zuerst anmelden.');
-    expect(guest.rpc).not.toHaveBeenCalled();
-
-    const signedIn = createFakeClient({ userId: 'konto-sam' });
-    await new SupabaseVenueRepository(signedIn.client).setOperator(true);
-    expect(signedIn.rpc).toHaveBeenCalledWith('set_operator_role', { p_enabled: true });
+  it('F-42 AK4: bietet keine Selbstvergabe der Betreiberrolle an und ruft keine Rollen-RPC auf', async () => {
+    const { client, rpc } = createFakeClient({ userId: 'konto-sam' });
+    const repository: VenueRepository = new SupabaseVenueRepository(client);
+    expect(repository.setDemoOperatorRole).toBeUndefined();
+    expect('setOperator' in repository).toBe(false);
+    await repository.isOperator();
+    expect(rpc).not.toHaveBeenCalled();
   });
 
   it('F-42 AK1: liest die Rolle aus dem eigenen Profil, Gäste haben keine', async () => {
@@ -71,7 +71,7 @@ describe('F-42/F-43: Hallen und Betreiberrolle über Supabase ohne Netz', () => 
 
   it('F-42 AK2: übersetzt NOT_OPERATOR_ROLE in die deutsche Meldung', async () => {
     const { client } = createFakeClient({ userId: 'konto-sam', rpcResult: { data: null, error: { message: 'NOT_OPERATOR_ROLE' } } });
-    await expect(new SupabaseVenueRepository(client).saveVenue(validVenueInput)).rejects.toThrow('Bitte zuerst im Profil die Rolle Betreiber wählen.');
+    await expect(new SupabaseVenueRepository(client).saveVenue(validVenueInput)).rejects.toThrow('Kein Zugriff: Nur Konten mit Betreiberrolle dürfen Hallen anbieten. Die Rolle vergibt das Projektteam.');
   });
 
   it('F-43 AK6: übersetzt NOT_VENUE_OPERATOR und VENUE_NOT_FOUND', async () => {

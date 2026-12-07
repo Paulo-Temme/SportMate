@@ -3,11 +3,18 @@ import { validVenueInput } from '../../../tests/fixtures/sample-venues';
 import { createMemoryStorage } from './key-value-storage';
 import { LocalSession } from './local-session';
 import { LocalVenueRepository } from './local-venue-repository';
+import type { VenueRepository } from './venue-repository';
 import { toVenueInput } from '../venues/venue-model';
 
 const now = new Date('2026-12-07T09:00:00Z');
 const sam = { id: 'sam', displayName: 'Sam', email: null };
 const nora = { id: 'nora', displayName: 'Nora', email: null };
+
+/** Demo-Umschalter „Demo: als Betreiber ansehen“ (F-42 AK4): gibt es nur im Demo-Modus. */
+async function setDemoRole(repository: VenueRepository, enabled: boolean) {
+  if (!repository.setDemoOperatorRole) throw new Error('Demo-Umschalter fehlt');
+  await repository.setDemoOperatorRole(enabled);
+}
 
 function setup() {
   const session = new LocalSession();
@@ -27,25 +34,25 @@ describe('F-42/F-43: Hallen und Betreiberrolle im Demo-Modus', () => {
   it('F-42 AK2: ohne Rolle wird nichts gespeichert, Gäste müssen sich anmelden', async () => {
     const { session, repository } = setup();
     await expect(repository.saveVenue(validVenueInput)).rejects.toThrow('Bitte zuerst anmelden.');
-    await expect(repository.setOperator(true)).rejects.toThrow('Bitte zuerst anmelden.');
+    await expect(setDemoRole(repository, true)).rejects.toThrow('Bitte zuerst anmelden.');
     expect(await repository.isOperator()).toBe(false);
 
     session.setUser(sam);
     expect(await repository.isOperator()).toBe(false);
-    await expect(repository.saveVenue(validVenueInput)).rejects.toThrow('Bitte zuerst im Profil die Rolle Betreiber wählen.');
+    await expect(repository.saveVenue(validVenueInput)).rejects.toThrow('Kein Zugriff: Nur Konten mit Betreiberrolle dürfen Hallen anbieten. Die Rolle vergibt das Projektteam.');
     expect((await repository.listVenues()).map((venue) => venue.name)).not.toContain('Testhalle Sam (Testdaten)');
   });
 
-  it('F-42 AK4: die Rolle lässt sich ein- und ausschalten und bleibt im dauerhaften Speicher', async () => {
+  it('F-42 AK4: nur der gekennzeichnete Demo-Umschalter setzt die Rolle, sie bleibt im dauerhaften Speicher', async () => {
     const { session, persistent, repository } = setup();
     session.setUser(sam);
-    await repository.setOperator(true);
+    await setDemoRole(repository, true);
     expect(await repository.isOperator()).toBe(true);
 
     const reloaded = new LocalVenueRepository({ storage: createMemoryStorage(), persistent, session, now: () => now });
     expect(await reloaded.isOperator()).toBe(true);
 
-    await repository.setOperator(false);
+    await setDemoRole(repository, false);
     expect(await repository.isOperator()).toBe(false);
   });
 
@@ -58,7 +65,7 @@ describe('F-42/F-43: Hallen und Betreiberrolle im Demo-Modus', () => {
   it('F-43 AK7: eine angelegte Halle steht unter "Deine Hallen" und für alle in der Liste', async () => {
     const { session, repository } = setup();
     session.setUser(sam);
-    await repository.setOperator(true);
+    await setDemoRole(repository, true);
     const saved = await repository.saveVenue(validVenueInput);
     expect(saved).toMatchObject({
       id: 'halle-neu-1',
@@ -83,7 +90,7 @@ describe('F-42/F-43: Hallen und Betreiberrolle im Demo-Modus', () => {
   it('F-43 AK7: speichert getrimmte Texte und prüft die Eingaben vor dem Speichern', async () => {
     const { session, repository } = setup();
     session.setUser(sam);
-    await repository.setOperator(true);
+    await setDemoRole(repository, true);
     const saved = await repository.saveVenue({ ...validVenueInput, name: '  Testhalle Sam (Testdaten)  ' });
     expect(saved.name).toBe('Testhalle Sam (Testdaten)');
     await expect(repository.saveVenue({ ...validVenueInput, capacity: 201 })).rejects.toThrow('Bitte 2 bis 200 Personen angeben.');
@@ -102,7 +109,7 @@ describe('F-42/F-43: Hallen und Betreiberrolle im Demo-Modus', () => {
     expect((await repository.getVenue(id))?.pricePerHourCents).toBe(2800);
 
     session.setUser(sam);
-    await repository.setOperator(true);
+    await setDemoRole(repository, true);
     await expect(repository.saveVenue({ ...input, pricePerHourCents: 100 }, id)).rejects.toThrow('Nur der Betreiber dieser Halle darf sie bearbeiten.');
     expect((await repository.getVenue(id))?.pricePerHourCents).toBe(2800);
     await expect(repository.saveVenue(input, 'gibt-es-nicht')).rejects.toThrow('Diese Halle gibt es nicht.');

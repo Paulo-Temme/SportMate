@@ -9,10 +9,11 @@ function createServices() {
 }
 
 describe('F-42/F-43: Halle anbieten über die Dienste des Demo-Modus', () => {
-  it('F-43 AK7: Sam schaltet die Rolle ein, legt eine Halle an, sie ist für Gäste auffindbar', async () => {
+  it('F-43 AK7: Sam schaltet die Demo-Rolle ein, legt eine Halle an, sie ist für Gäste auffindbar', async () => {
     const services = createServices();
     await services.auth.signInAsDemo('sam');
-    await services.venues.setOperator(true);
+    if (!services.venues.setDemoOperatorRole) throw new Error('Demo-Umschalter fehlt');
+    await services.venues.setDemoOperatorRole(true);
     const saved = await services.venues.saveVenue(validVenueInput);
 
     expect((await services.venues.listOwnVenues()).map((venue) => venue.id)).toEqual([saved.id]);

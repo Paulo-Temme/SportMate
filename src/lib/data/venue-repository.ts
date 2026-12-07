@@ -22,6 +22,12 @@ export interface VenueRepository {
   /** Schaltet die Rolle „Betreiber“ der angemeldeten Person. Fehler: Gast. */
   setOperator(enabled: boolean): Promise<void>;
 
+  /**
+   * Nur im Demo-Modus: gekennzeichneter Umschalter „Demo: als Betreiber ansehen“. Im Supabase-Modus fehlt die Methode;
+   * dort vergibt nur das Projektteam die Rolle in der Datenbank (F-42 AK4). Fehler: Gast.
+   */
+  setDemoOperatorRole?(enabled: boolean): Promise<void>;
+
   /** Legt eine Halle an (ohne `venueId`) oder ändert eine eigene. Fehler: Gast, keine Rolle, fremde/unbekannte Halle, ungültige Angaben. */
   saveVenue(input: VenueInput, venueId?: string): Promise<Venue>;
 

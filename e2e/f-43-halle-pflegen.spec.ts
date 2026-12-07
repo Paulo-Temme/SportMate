@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { expectNoHorizontalOverflow, signInAsDemo } from './support';
 
 async function enableOperatorRole(page: Page) {
-  const toggle = page.getByRole('switch', { name: 'Ich biete Hallen an (Betreiber)' });
+  const toggle = page.getByRole('switch', { name: 'Demo: als Betreiber ansehen' });
   await toggle.click();
   await expect(toggle).toHaveAttribute('aria-checked', 'true');
 }
@@ -18,9 +18,9 @@ async function openNewVenueForm(page: Page) {
 }
 
 test.describe('F-42/F-43 Betreiberzugang und Halle pflegen', () => {
-  test('F-42 AK4: Schalter im Profil zeigt und verbirgt den Betreiberbereich', async ({ page }) => {
+  test('F-42 AK4: nur der Demo-Umschalter im Profil zeigt und verbirgt den Betreiberbereich', async ({ page }) => {
     await signInAsDemo(page, 'Sam');
-    const toggle = page.getByRole('switch', { name: 'Ich biete Hallen an (Betreiber)' });
+    const toggle = page.getByRole('switch', { name: 'Demo: als Betreiber ansehen' });
     await expect(toggle).toHaveAttribute('aria-checked', 'false');
     await expect(page.getByRole('link', { name: 'Betreiberbereich' })).toHaveCount(0);
     await enableOperatorRole(page);
@@ -30,11 +30,12 @@ test.describe('F-42/F-43 Betreiberzugang und Halle pflegen', () => {
     await expect(page.getByRole('link', { name: 'Betreiberbereich' })).toHaveCount(0);
   });
 
-  test('F-42 AK2: ohne Rolle erklärt der Betreiberbereich, wie man sie wählt', async ({ page }) => {
+  test('F-42 AK2: ohne Rolle zeigt der Betreiberbereich "Kein Zugriff" und keine Betreiberdaten', async ({ page }) => {
     await signInAsDemo(page, 'Sam');
     await page.goto('/betreiber');
-    await expect(page.getByText('Bitte zuerst im Profil die Rolle Betreiber wählen.')).toBeVisible();
+    await expect(page.getByText('Kein Zugriff: Nur Konten mit Betreiberrolle dürfen Hallen anbieten. Die Rolle vergibt das Projektteam.')).toBeVisible();
     await expect(page.getByRole('link', { name: 'Halle anlegen' })).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: 'Deine Hallen' })).toHaveCount(0);
   });
 
   test('F-43 AK7: angelegte Halle steht unter "Deine Hallen" und in Entdecken unter "Hallen"', async ({ page }) => {
