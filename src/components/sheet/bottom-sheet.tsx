@@ -100,6 +100,7 @@ export function BottomSheet({ snap, onSnapChange, onHeightsChange, label, header
           <button
             type="button"
             className={styles.handle}
+            data-sheet-handle="true"
             aria-label={snap === 'full' ? 'Liste verkleinern' : 'Liste vergrößern'}
             aria-expanded={snap !== 'peek'}
             aria-keyshortcuts="ArrowUp ArrowDown"
