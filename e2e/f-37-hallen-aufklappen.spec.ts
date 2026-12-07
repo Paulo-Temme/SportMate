@@ -1,18 +1,10 @@
 // Akzeptanztests F-37 AK2a–AK2h (Fassung 2): Hallen klappen in der Liste von Entdecken auf (Kalender sofort, Personen, Betreiberin, Link zur Anfrage), Bedienung per Maus, Karte und Tastatur.
 // Testdaten (demo-venues.ts): "Halle Demo (Testdaten)" und "Sporthalle Nord (Testdaten)", beide von Nora; Nord: bis 16 Personen, Mo–Fr 17:00–22:00, Sa 10:00–14:00.
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { revealMap } from './support';
+import { revealMap, tomorrowShortWeekday } from './support';
 
 const nordName = 'Sporthalle Nord (Testdaten)';
 const demoName = 'Halle Demo (Testdaten)';
-
-// Kurzer Wochentag von morgen in Berliner Zeit ("Di"), unabhängig von der Zeitzone des Rechners.
-function tomorrowShortWeekday(): string {
-  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Berlin' }).format(new Date());
-  const tomorrow = new Date(`${today}T12:00:00Z`);
-  tomorrow.setUTCDate(tomorrow.getUTCDate() + 1);
-  return ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'][tomorrow.getUTCDay()];
-}
 
 async function openVenues(page: Page): Promise<void> {
   await page.goto('/entdecken');

@@ -5,18 +5,14 @@
 // der Zellbeschriftung `cell.label` entspricht (z. B. "Di 18:00–19:00 belegt"). Die Legende (data-testid="occupancy-legend") nennt
 // "Frei", "Belegt", "Geschlossen", für die Betreiberin zusätzlich "Angefragt", "Bestätigt". Der Kasten mit eigenem seitlichem
 // Scrollen trägt data-testid="occupancy-scroll". Der Zeitraum steht weiter in data-testid="occupancy-range".
+// Liste der Betreiberin (AK11, Fassung 2 nach Review): Im Bereich "Belegung" (region) steht unter dem Raster nur in der Betreibersicht ein Bereich mit
+// data-testid="operator-entries" und der sichtbaren Überschrift (heading) "Anfragen und Buchungen in diesen 7 Tagen". Jeder
+// Eintrag ist ein listitem mit sichtbarem Text, z. B. "Di, 08.12. 20:00–22:00 angefragt · Tom · 6 Personen · Volleyball".
+// Gruppen und Gäste sehen weder den Bereich noch die Überschrift.
 // "Keine Öffnungszeiten in diesen 7 Tagen" (AK9) ist per E2E nicht erreichbar: beide Demohallen sind täglich geöffnet (Halle Demo
 // 08–22 Uhr, Nord Mo–Sa), Blättern ändert das nicht. Der Fall ist im Unit-Test `F-49 AK8` (`empty`) abgedeckt.
 import { expect, test, type Page } from '@playwright/test';
-import { signInAsDemo } from './support';
-
-// Kurzer Wochentag von morgen in Berliner Zeit ("Di"), unabhängig von der Zeitzone des Rechners.
-function tomorrowShortWeekday(): string {
-  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Berlin' }).format(new Date());
-  const tomorrow = new Date(`${today}T12:00:00Z`);
-  tomorrow.setUTCDate(tomorrow.getUTCDate() + 1);
-  return ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'][tomorrow.getUTCDay()];
-}
+import { signInAsDemo, tomorrowShortWeekday } from './support';
 
 async function openCalendar(page: Page) {
   await page.goto('/hallen/demo-halle');
@@ -102,5 +98,23 @@ test.describe('F-49 Belegungskalender', () => {
     expect(dayHeader.x + dayHeader.width).toBeLessThanOrEqual(boxBounds.x + boxBounds.width + 1);
     const pageStillFits = await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
     expect(pageStillFits).toBe(true);
+  });
+
+  test('F-49 AK11: Nora sieht unter dem Raster die sichtbare Liste mit dem Eintrag "angefragt · Tom"', async ({ page }) => {
+    await signInAsDemo(page, 'Nora');
+    const calendar = await openCalendar(page);
+    const entries = calendar.getByTestId('operator-entries');
+    await expect(entries).toBeVisible();
+    await expect(calendar.getByRole('heading', { name: 'Anfragen und Buchungen in diesen 7 Tagen' })).toBeVisible();
+    await expect(entries.getByRole('listitem').filter({ hasText: 'angefragt · Tom' }).first()).toBeVisible();
+    await expect(entries.getByRole('listitem').filter({ hasText: 'bestätigt · Lea' }).first()).toBeVisible();
+  });
+
+  test('F-49 AK11: Lea sieht die Liste der Anfragen nicht', async ({ page }) => {
+    await signInAsDemo(page, 'Lea');
+    const calendar = await openCalendar(page);
+    await expect(calendar.getByTestId('operator-entries')).toHaveCount(0);
+    await expect(calendar.getByRole('heading', { name: 'Anfragen und Buchungen in diesen 7 Tagen' })).toHaveCount(0);
+    await expect(calendar).not.toContainText('angefragt · Tom');
   });
 });

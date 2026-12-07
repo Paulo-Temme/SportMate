@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { buildOccupancyDays } from './occupancy-calendar';
-import { buildOccupancyGrid, describeGridCell, type GridHalf } from './occupancy-grid';
+import { buildOccupancyGrid, describeGridCell, emptyGridText, listOperatorEntries, noOperatorEntriesText, type GridHalf } from './occupancy-grid';
 import type { OccupancyBlock, OpeningSlot } from './venue-model';
 
 // Halle: Montag–Freitag 16:00–22:00, Samstag 10:00–14:00, Sonntag geschlossen. Start Montag, 07.12.2026 (Berliner Zeit = UTC + 1).
@@ -78,6 +78,39 @@ describe('F-49 Raster: Tage × Stunden', () => {
     expect(grid.rows[0].cells.find((cell) => cell.hour === 19)?.label).toBe('Mo 19:00–20:00 frei');
   });
 
+  it('F-49 AK7 (REV-05): bestätigte Buchung 18:15–18:30 macht die erste Hälfte von Zelle 18 belegt', () => {
+    const quarter: OccupancyBlock = { startsAt: '2026-12-07T17:15:00.000Z', endsAt: '2026-12-07T17:30:00.000Z', status: 'confirmed' };
+    const grid = buildOccupancyGrid(buildOccupancyDays(venue, [quarter], '2026-12-07', 'public'));
+    const cell18 = grid.rows[0].cells.find((cell) => cell.hour === 18);
+    expect(cell18?.label).toBe('Mo 18:00–18:30 belegt, 18:30–19:00 frei');
+    expect(cell18?.halves.map((half) => half.state)).toEqual(['occupied', 'free']);
+  });
+
+  it('F-49 AK7 (REV-05): bestätigte Buchung 18:40–19:00 macht die zweite Hälfte von Zelle 18 belegt', () => {
+    const tail: OccupancyBlock = { startsAt: '2026-12-07T17:40:00.000Z', endsAt: '2026-12-07T18:00:00.000Z', status: 'confirmed' };
+    const grid = buildOccupancyGrid(buildOccupancyDays(venue, [tail], '2026-12-07', 'public'));
+    const cell18 = grid.rows[0].cells.find((cell) => cell.hour === 18);
+    expect(cell18?.label).toBe('Mo 18:00–18:30 frei, 18:30–19:00 belegt');
+    expect(cell18?.halves.map((half) => half.state)).toEqual(['free', 'occupied']);
+  });
+
+  it('F-49 AK7 (REV-05): in der Betreibersicht gewinnt "angefragt" vor "frei", wenn die Anfrage nur einen Teil der Hälfte deckt', () => {
+    const request: OccupancyBlock = { startsAt: '2026-12-07T17:15:00.000Z', endsAt: '2026-12-07T17:30:00.000Z', status: 'requested', detail: 'Tom · 6 Personen · Badminton' };
+    const grid = buildOccupancyGrid(buildOccupancyDays(venue, [request], '2026-12-07', 'operator'));
+    const cell18 = grid.rows[0].cells.find((cell) => cell.hour === 18);
+    expect(cell18?.halves.map((half) => half.state)).toEqual(['requested', 'free']);
+    expect(cell18?.label).toBe('Mo 18:00–18:30 angefragt · Tom · 6 Personen · Badminton, 18:30–19:00 frei');
+  });
+
+  it('F-49 AK7 (REV-05): in der Betreibersicht gewinnt "bestätigt" vor "angefragt" innerhalb derselben Hälfte', () => {
+    const lea: OccupancyBlock = { startsAt: '2026-12-07T17:20:00.000Z', endsAt: '2026-12-07T17:30:00.000Z', status: 'confirmed', detail: 'Lea · 10 Personen · Volleyball' };
+    const tom: OccupancyBlock = { startsAt: '2026-12-07T17:00:00.000Z', endsAt: '2026-12-07T17:20:00.000Z', status: 'requested', detail: 'Tom · 6 Personen · Badminton' };
+    const grid = buildOccupancyGrid(buildOccupancyDays(venue, [lea, tom], '2026-12-07', 'operator'));
+    const cell18 = grid.rows[0].cells.find((cell) => cell.hour === 18);
+    expect(cell18?.halves.map((half) => half.state)).toEqual(['confirmed', 'free']);
+    expect(cell18?.label).toMatch(/^Mo 18:00–18:30 bestätigt · .*, 18:30–19:00 frei$/);
+  });
+
   it('F-49 AK7: gleiche Hälften heißen "Mo 18:00–19:00 belegt", geschlossen "Mo 10:00–11:00 geschlossen"', () => {
     const grid = buildOccupancyGrid(buildOccupancyDays(venue, [confirmed], '2026-12-07', 'public'));
     const monday = grid.rows[0];
@@ -149,5 +182,65 @@ describe('F-49 Raster: Tage × Stunden', () => {
 
   it('F-49 AK8: keine Tage ergeben ein leeres Raster ohne Zeilen', () => {
     expect(buildOccupancyGrid([])).toEqual({ hours: [], rows: [], empty: true });
+  });
+});
+
+describe('F-49 AK11: Liste der Anfragen und Buchungen (listOperatorEntries)', () => {
+  // Beispiel der Spec: Lea bestätigt 18:00–20:00, Tom angefragt 20:00–21:00 (Berliner Zeit = UTC + 1), Montag, 07.12.2026.
+  const lea: OccupancyBlock = { startsAt: '2026-12-07T17:00:00.000Z', endsAt: '2026-12-07T19:00:00.000Z', status: 'confirmed', detail: 'Lea · 10 Personen · Volleyball' };
+  const tom: OccupancyBlock = { startsAt: '2026-12-07T19:00:00.000Z', endsAt: '2026-12-07T20:00:00.000Z', status: 'requested', detail: 'Tom · 6 Personen · Badminton' };
+
+  it('F-49 AK11: nennt Leas Buchung und Toms Anfrage in dieser Reihenfolge mit dem Text der Spec', () => {
+    expect(listOperatorEntries([lea, tom], '2026-12-07', 7)).toEqual([
+      'Mo, 07.12. 18:00–20:00 bestätigt · Lea · 10 Personen · Volleyball',
+      'Mo, 07.12. 20:00–21:00 angefragt · Tom · 6 Personen · Badminton',
+    ]);
+  });
+
+  it('F-49 AK11: eine Anfrage, die eine Buchung überlappt, steht trotzdem in der Liste', () => {
+    const kim: OccupancyBlock = { startsAt: '2026-12-07T18:00:00.000Z', endsAt: '2026-12-07T20:00:00.000Z', status: 'requested', detail: 'Kim · 10 Personen · Basketball' };
+    expect(listOperatorEntries([lea, kim], '2026-12-07', 7)).toEqual([
+      'Mo, 07.12. 18:00–20:00 bestätigt · Lea · 10 Personen · Volleyball',
+      'Mo, 07.12. 19:00–21:00 angefragt · Kim · 10 Personen · Basketball',
+    ]);
+  });
+
+  it('F-49 AK11: Blöcke ohne Detail (öffentliche Sicht) werden übersprungen', () => {
+    const withoutDetail: OccupancyBlock = { startsAt: '2026-12-07T15:00:00.000Z', endsAt: '2026-12-07T16:00:00.000Z', status: 'confirmed' };
+    expect(listOperatorEntries([withoutDetail, lea], '2026-12-07', 7)).toEqual(['Mo, 07.12. 18:00–20:00 bestätigt · Lea · 10 Personen · Volleyball']);
+  });
+
+  it('F-49 AK11: Blöcke außerhalb der 7 Tage fehlen, der letzte Tag zählt noch, der Beginn in Berliner Zeit entscheidet', () => {
+    const before: OccupancyBlock = { ...tom, startsAt: '2026-12-06T22:30:00.000Z', endsAt: '2026-12-06T23:00:00.000Z' }; // So 06.12. 23:30 Berlin
+    const firstMinute: OccupancyBlock = { ...tom, startsAt: '2026-12-06T23:30:00.000Z', endsAt: '2026-12-07T00:00:00.000Z' }; // Mo 07.12. 00:30 Berlin
+    const lastDay: OccupancyBlock = { ...tom, startsAt: '2026-12-13T10:00:00.000Z', endsAt: '2026-12-13T11:00:00.000Z' }; // So 13.12. 11:00 Berlin
+    const after: OccupancyBlock = { ...tom, startsAt: '2026-12-14T10:00:00.000Z', endsAt: '2026-12-14T11:00:00.000Z' }; // Mo 14.12.
+    expect(listOperatorEntries([before, firstMinute, lastDay, after], '2026-12-07', 7)).toEqual([
+      'Mo, 07.12. 00:30–01:00 angefragt · Tom · 6 Personen · Badminton',
+      'So, 13.12. 11:00–12:00 angefragt · Tom · 6 Personen · Badminton',
+    ]);
+  });
+
+  it('F-49 AK11: dayCount begrenzt den Zeitraum (1 Tag ohne den Dienstag)', () => {
+    const tuesday: OccupancyBlock = { ...tom, startsAt: '2026-12-08T19:00:00.000Z', endsAt: '2026-12-08T20:00:00.000Z' };
+    expect(listOperatorEntries([lea, tuesday], '2026-12-07', 1)).toEqual(['Mo, 07.12. 18:00–20:00 bestätigt · Lea · 10 Personen · Volleyball']);
+  });
+
+  it('F-49 AK11: sortiert nach Beginn, auch wenn die Eingabe anders geordnet ist', () => {
+    const tuesday: OccupancyBlock = { ...tom, startsAt: '2026-12-08T19:00:00.000Z', endsAt: '2026-12-08T20:00:00.000Z' };
+    expect(listOperatorEntries([tuesday, tom, lea], '2026-12-07', 7)).toEqual([
+      'Mo, 07.12. 18:00–20:00 bestätigt · Lea · 10 Personen · Volleyball',
+      'Mo, 07.12. 20:00–21:00 angefragt · Tom · 6 Personen · Badminton',
+      'Di, 08.12. 20:00–21:00 angefragt · Tom · 6 Personen · Badminton',
+    ]);
+  });
+
+  it('F-49 AK11: ohne Blöcke ist die Liste leer', () => {
+    expect(listOperatorEntries([], '2026-12-07', 7)).toEqual([]);
+  });
+
+  it('F-49 AK11: die Texte für "keine Anfragen" und "keine Öffnungszeiten" stehen wörtlich fest', () => {
+    expect(noOperatorEntriesText).toBe('Keine Anfragen in diesen 7 Tagen');
+    expect(emptyGridText).toBe('Keine Öffnungszeiten in diesen 7 Tagen');
   });
 });
