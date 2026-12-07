@@ -56,3 +56,9 @@ Freigaben in diesem Epic: Freigabe durch Orchestrator im Auftrag am 07.12.2026, 
 - Ausgeführte Befehle und Ergebnis: `npm run lint` und `npm run typecheck` grün. `npx vitest run`: 15 neue Tests rot, alle mit „noch nicht umgesetzt“ (`occupancy-grid.ts`), 514 alte grün (2 übersprungen, schon vorher). E2E in sauberer Kopie (Port 3071; Port 3010 belegt): `f-49-belegung.spec.ts` und `f-37-hallen-aufklappen.spec.ts` 16 rot (8 je Projekt: 3 AK5, 3 AK9, AK10, F-37 AK2a), Grund: Tabelle bzw. Zellen im Bereich „Belegung“ fehlen; 20 alte grün.
 - Versuche: 1
 - Auffälligkeiten: „Keine Öffnungszeiten in diesen 7 Tagen“ per E2E nicht erreichbar (Demohallen immer geöffnet), nur im Unit-Test (`empty`) geprüft.
+
+## 2026-12-07 · coder (Fassung 2, Umsetzung)
+- Geänderte Dateien: `src/lib/venues/occupancy-grid.ts` (`buildOccupancyGrid`, `describeGridCell`, kleine Helfer; nutzt `formatClock`/`parseClock`), `src/components/venues/occupancy-calendar.tsx` und `.module.css` (Tabelle Tage × Stunden, Legende, Kasten `occupancy-scroll`, sticky Tagesspalte, Streifen für belegt/bestätigt; Hellgelb für „angefragt“ als lokale Variable `--warn-soft`, da `globals.css` kein Token dafür hat), `specs/F-49/log.md`. Tests unverändert.
+- Ausgeführte Befehle und Ergebnis: `npm run lint` grün, `npm run typecheck` grün, `npx vitest run` 529 bestanden/2 übersprungen, volle Playwright-Suite in sauberer Kopie (Port 3071; Port 3010 belegt) 216 bestanden/2 übersprungen.
+- Versuche: 3 (1: Zelle nur mit `aria-label`, `filter({ hasText: 'Tom' })` fand sie nicht, daher steht die Beschriftung als visuell verborgener Text in der Zelle; 2: verborgener Text ohne `position: relative` an der Zelle verbreiterte die Seite, AK10 rot; 3: grün).
+- Auffälligkeiten: Die Zellbeschriftung steht als verborgener Text statt `aria-label`; der zugängliche Name ist derselbe.

@@ -1,5 +1,6 @@
 // Belegungsraster einer Halle: Tage als Zeilen, volle Stunden als Spalten, jede Zelle aus zwei halben Stunden (F-49 Fassung 2).
-import type { OccupancyDay } from './occupancy-calendar';
+import { formatClock, parseClock } from './berlin-clock';
+import type { OccupancyDay, OccupancySegment } from './occupancy-calendar';
 
 /** Zustand einer halben Stunde: wie `SegmentState` plus `closed` (außerhalb der Öffnungszeiten). */
 export type GridCellState = 'free' | 'occupied' | 'requested' | 'confirmed' | 'closed';
@@ -15,6 +16,53 @@ export type GridRow = { day: string; label: string; shortWeekday: string; cells:
 
 /** Raster: `hours` sind die Stundenspalten aufsteigend, `rows` je Tag eine Zeile, `empty` ist wahr, wenn kein Tag Abschnitte hat (dann `hours` leer). */
 export type OccupancyGrid = { hours: number[]; rows: GridRow[]; empty: boolean };
+
+const halfHourMinutes = 30;
+const hourMinutes = 60;
+
+const stateWords: Readonly<Record<GridCellState, string>> = {
+  free: 'frei',
+  occupied: 'belegt',
+  requested: 'angefragt',
+  confirmed: 'bestätigt',
+  closed: 'geschlossen',
+};
+
+function readMinutes(clock: string): number {
+  return parseClock(clock) ?? 0;
+}
+
+// Stundenspalten von der abgerundeten frühesten Öffnung bis zur aufgerundeten spätesten Schließung (exklusive).
+function collectHours(days: readonly OccupancyDay[]): number[] {
+  const segments = days.flatMap((day) => day.segments);
+  if (segments.length === 0) return [];
+  const first = Math.floor(Math.min(...segments.map((segment) => readMinutes(segment.start))) / hourMinutes);
+  const last = Math.ceil(Math.max(...segments.map((segment) => readMinutes(segment.end))) / hourMinutes);
+  return Array.from({ length: last - first }, (_, offset) => first + offset);
+}
+
+function buildHalf(segments: readonly OccupancySegment[], startMinutes: number): GridHalf {
+  const base = { start: formatClock(startMinutes), end: formatClock(startMinutes + halfHourMinutes) };
+  const covering = segments.find((segment) => readMinutes(segment.start) <= startMinutes && startMinutes < readMinutes(segment.end));
+  if (!covering) return { ...base, state: 'closed' };
+  return covering.detail === undefined ? { ...base, state: covering.state } : { ...base, state: covering.state, detail: covering.detail };
+}
+
+function buildRow(day: OccupancyDay, hours: readonly number[]): GridRow {
+  const shortWeekday = day.label.slice(0, 2);
+  const cells = hours.map((hour): GridCell => {
+    const halves: [GridHalf, GridHalf] = [
+      buildHalf(day.segments, hour * hourMinutes),
+      buildHalf(day.segments, hour * hourMinutes + halfHourMinutes),
+    ];
+    return { hour, halves, label: describeGridCell(shortWeekday, hour, halves) };
+  });
+  return { day: day.day, label: day.label, shortWeekday, cells };
+}
+
+function describeState(half: GridHalf): string {
+  return half.detail ? `${stateWords[half.state]} · ${half.detail}` : stateWords[half.state];
+}
 
 /**
  * Baut das Raster aus den Tagen von `buildOccupancyDays`.
@@ -34,8 +82,9 @@ export type OccupancyGrid = { hours: number[]; rows: GridRow[]; empty: boolean }
  * Feature: F-49
  */
 export function buildOccupancyGrid(days: readonly OccupancyDay[]): OccupancyGrid {
-  void days;
-  throw new Error('noch nicht umgesetzt');
+  const hours = collectHours(days);
+  const rows = days.map((day) => buildRow(day, hours));
+  return { hours, rows, empty: hours.length === 0 };
 }
 
 /**
@@ -52,8 +101,9 @@ export function buildOccupancyGrid(days: readonly OccupancyDay[]): OccupancyGrid
  * Feature: F-49
  */
 export function describeGridCell(shortWeekday: string, hour: number, halves: readonly [GridHalf, GridHalf]): string {
-  void shortWeekday;
-  void hour;
-  void halves;
-  throw new Error('noch nicht umgesetzt');
+  const [first, second] = halves;
+  if (first.state === second.state && first.detail === second.detail) {
+    return `${shortWeekday} ${formatClock(hour * hourMinutes)}–${formatClock((hour + 1) * hourMinutes)} ${describeState(first)}`;
+  }
+  return `${shortWeekday} ${first.start}–${first.end} ${describeState(first)}, ${second.start}–${second.end} ${describeState(second)}`;
 }
