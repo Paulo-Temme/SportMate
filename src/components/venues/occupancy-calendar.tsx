@@ -7,7 +7,7 @@ import { useVenueQuery } from '@/hooks/use-venue-query';
 import { toBerlinDay } from '@/lib/events/event-search';
 import { addDays, toBerlinIso } from '@/lib/venues/berlin-clock';
 import { buildOccupancyDays, describeDayRange, describeSegmentState, type OccupancyPerspective } from '@/lib/venues/occupancy-calendar';
-import { buildOccupancyGrid, type GridCellState, type GridRow, type OccupancyGrid } from '@/lib/venues/occupancy-grid';
+import { buildOccupancyGrid, emptyGridText, type GridCellState, type GridRow, type OccupancyGrid } from '@/lib/venues/occupancy-grid';
 import type { Venue } from '@/lib/venues/venue-model';
 import { availabilityNotice } from '@/lib/venues/venue-presentation';
 import styles from './occupancy-calendar.module.css';
@@ -84,7 +84,7 @@ function GridTable({ grid }: { grid: OccupancyGrid }) {
 }
 
 function GridPanel({ grid }: { grid: OccupancyGrid }) {
-  return grid.empty ? <p className={styles.empty}>Keine Öffnungszeiten in diesen 7 Tagen</p> : <GridTable grid={grid} />;
+  return grid.empty ? <p className={styles.empty}>{emptyGridText}</p> : <GridTable grid={grid} />;
 }
 
 /**

@@ -73,3 +73,8 @@ Freigaben in diesem Epic: Freigabe durch Orchestrator im Auftrag am 07.12.2026, 
 - Geänderte Dateien: `specs/F-49/spec.md` (AK7 ergänzt, AK11 neu, Q1/Q2 ergänzt), `docs/backlog.md`.
 - Ausgeführte Befehle und Ergebnis: keine (nur Spec). Entscheidungen zu REV-03 (Muster) und REV-04 (Liste unter dem Raster) von Renat Schentler am 07.12.2026.
 - Versuche: 1
+
+## 2026-12-07 · coder (AK11, Schnittstelle)
+- Geänderte Dateien: `src/lib/venues/occupancy-grid.ts` (neu: `listOperatorEntries` mit Kommentar zu AK11, Rumpf wirft „noch nicht umgesetzt“; Konstanten `noOperatorEntriesText`, `emptyGridText`), `src/components/venues/occupancy-calendar.tsx` (importiert `emptyGridText` statt festem Text, sonst unverändert), `specs/F-49/log.md`. Keine Logik, keine Tests (Stub-first, `docs/learnings.md`).
+- Ausgeführte Befehle und Ergebnis: `npm run lint` grün (0 Fehler), `npm run typecheck` grün (0 Fehler), `npx vitest run src/lib/venues` 146 bestanden (12 Dateien).
+- Versuche: 1
