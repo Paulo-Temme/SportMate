@@ -1,0 +1,80 @@
+# F-33: Hallenanfrage mit Status „Angefragt“
+
+Epic: E-8 Sportstätten-Buchungspilot · Priorität: mittel (Should) · Größe: L
+Status: freigegeben am 07.12.2026 durch Orchestrator im Auftrag (menschliche Bestätigung offen)
+
+## Story
+Als Gruppenverantwortliche möchte ich eine Halle mit allen nötigen Angaben anfragen und sehen, dass sie noch nicht bestätigt
+ist, damit wir nicht vor einer belegten Halle stehen.
+
+## Herkunft
+Quelle: DR-5.1.1, DR-5.1.2, DR-5.2.1, SM-R16, NFR-7; FB-24 („Eine Anfrage ist noch keine Zusage“), FB-25 (keine Garantie
+ohne Kalenderabgleich), FB-26 (Pflichtangaben, keine Daten aller Mitspielenden), FB-39; Annahme (SIM-05); Teamentscheidung 07.12.2026.
+Stakeholder: Gruppenverantwortliche (Studierende, Freizeitgruppen), Hallenbetreiberin (INT-03).
+Begründung: Gruppen sollen eine Halle mit genau den Angaben anfragen, die eine Betreiberin braucht, ohne eine Buchung vorzutäuschen.
+
+## Szenario
+Lea plant Volleyball mit zehn Leuten. Sie öffnet in Entdecken den Bereich „Hallen“, wählt „Halle Demo (Testdaten)“, sieht
+die Belegung mit dem Hinweis „Verfügbarkeit nicht garantiert – der Betreiber bestätigt“ und fragt Donnerstag 18:00–20:00 an.
+Unter „Meine Anfragen“ steht danach „Angefragt – noch keine verbindliche Buchung“.
+
+## Akzeptanzkriterien (funktional)
+„Jetzt“ in Unit- und Integrationstests: 2026-12-07 10:00 (Berlin). Testhalle „Halle Demo (Testdaten)“: Sportarten Fußball,
+Volleyball, Badminton, Basketball; Kapazität 30; Richtpreis 25 €/Std.; Zeitfenster täglich 08:00–22:00.
+- AK1 (Integration + E2E): Gegeben die Testhalle und die angemeldete Person Lea. Wenn Datum 2026-12-10, 18:00–20:00, Volleyball, 10 Personen, verantwortlich „Lea“, Kontakt „lea@example.org“, Häkchen gesetzt, abgesendet werden, dann liefert `listMyRequests` genau diese Anfrage mit Status `requested`, und die Seite „Meine Anfragen“ zeigt „Halle Demo (Testdaten)“ mit „Angefragt – noch keine verbindliche Buchung“. (E2E mit einem Datum drei Tage nach dem echten heutigen Tag.)
+- AK2 (Unit + E2E): Gegeben Beginn 18:00 und Ende 17:00 am selben Tag. Wenn abgesendet wird, dann erscheint „Das Ende muss nach dem Beginn liegen.“ am Feld Ende und `listMyRequests` bleibt unverändert.
+- AK3 (Unit): Gegeben eine gesendete Anfrage mit Kennung der anfragenden Person. Wenn ihr Inhalt für den Betreiber erzeugt wird (`toOperatorRequestView`), dann enthält er genau die Schlüssel `id, venueId, venueName, sport, startsAt, endsAt, groupSize, responsibleName, contact, guidePriceCents, status, decidedAt` – keine Konto-Kennung (`requesterId`) und keine Daten weiterer Teilnehmender (NFR-7).
+- AK4 (Komponente + E2E): Gegeben die Belegungsansicht einer Halle mit freien Zeiten. Wenn sie angezeigt wird, dann steht dabei „Verfügbarkeit nicht garantiert – der Betreiber bestätigt“.
+- AK5 (Unit, Fehlerfälle): Gegeben die Testhalle. Dann wird abgelehnt: Beginn 2026-12-07 09:00 (vor jetzt) mit „Der Termin muss in der Zukunft liegen.“; 2026-12-10 21:00–23:00 (nach Schluss 22:00) und 07:00–09:00 mit „Die Halle ist zu dieser Zeit nicht buchbar. Bitte ein Zeitfenster aus den Öffnungszeiten wählen.“; 08:00–22:00 wird angenommen; Sportart Tischtennis mit „Diese Sportart bietet die Halle nicht an.“; 31 Personen bzw. 0 Personen mit „Bitte 1 bis 30 Personen angeben.“ (30 angenommen); Name „L“ mit „Bitte den Namen der verantwortlichen Person angeben (2–60 Zeichen).“; Kontakt „lea“ mit „Bitte eine E-Mail-Adresse oder Telefonnummer angeben.“ (`0461 123456` angenommen).
+- AK6 (Unit + E2E): Gegeben ein Gast. Wenn er anfragen will, dann erscheint statt des Formulars „Zum Anfragen bitte anmelden.“ mit Link zu `/anmelden?weiter=…`; `requestBooking` als Gast wirft „Bitte zuerst anmelden.“
+
+## Qualitätsanforderungen
+- Q1 (NFR-7): Eine Anfrage speichert als Personendaten nur Name und Kontakt der verantwortlichen Person (geprüft in AK3 und durch das Schema ohne Teilnehmendenfelder).
+
+## Randbedingungen
+- Schreiben nur per RPC `request_booking` (ADR-0007); Richtpreis wird serverseitig neu berechnet.
+- Zeiten in Europe/Berlin; eine Anfrage liegt innerhalb eines Zeitfensters am selben Kalendertag.
+
+## Nicht enthalten
+- E-Mail an Betreiber (DR-5.1.3 offen), Nachrichten zwischen Gruppe und Betreiber, Wiederholungsbuchungen.
+
+## Entwurf
+Betroffene Bausteine: `src/lib/venues`, `VenueRepository`, Hallen-Seite `/hallen/[id]`, Seite `/meine-anfragen`.
+Neue Dateien: `src/lib/venues/booking-validation.ts`, `booking-creation.ts`, `booking-status.ts` (Anzeigetexte), `operator-view.ts`,
+`occupancy-calendar.ts` (nur Hinweistext `availabilityNotice` für F-33; Kalender in F-37).
+Öffentliche Funktionen:
+- `findBookingInputError(input: BookingRequestInput, venue: Venue, now: Date): VenueError | null`; `validateBookingInput(...)`: void (wirft).
+- `describeBookingFieldRule(field: keyof BookingRequestInput, venue?: Venue): string`.
+- `createBookingRequest(input, venue, requester: { id: string }, id: string, now: Date): BookingRequest` – prüft und setzt `requested`, Richtpreis.
+- `describeBookingStatus(status: BookingStatus): string`.
+- `toOperatorRequestView(request: BookingRequest): OperatorRequestView`.
+- `VenueRepository.requestBooking(input)`, `listMyRequests()`.
+Änderungen am Datenmodell: Tabelle `booking_requests`, RPC `request_booking`. **Besondere Vorsicht: Schema/Rechte – menschliches Review nötig.**
+
+## Oberfläche
+- Hallen-Seite: Kopf (Name, Adresse, Sportarten, Kapazität, Richtpreis je Stunde), Belegung (F-37) mit Hinweis, Formular „Halle anfragen“: Datum, Beginn, Ende, Sportart (Auswahl aus den Sportarten der Halle), Personen, verantwortliche Person (vorbelegt mit Anzeigename), Kontakt, Häkchen (F-34), Richtpreis (F-34), Knopf „Anfrage senden“. Zustände: lädt (Skelett), Halle nicht gefunden, Fehler am Feld, Erfolg → Weiterleitung zu „Meine Anfragen“ mit Meldung „Anfrage gesendet“.
+- „Meine Anfragen“: leer („Noch keine Anfragen“ + Link zu Hallen), lädt, Fehler, Liste mit Halle, Termin, Personen, Richtpreis, Status.
+
+## Offene Fragen
+- keine
+
+## Manuelle Testfälle
+| Nr. | Kriterium | Vorbedingung | Schritte und Eingaben | Erwartetes Ergebnis | Ergebnis (Datum, wer, bestanden?) |
+| --- | --- | --- | --- | --- | --- |
+| M1 | AK1 | Supabase-Modus, Migration 0003 und Seed angewendet, Testkonto | Halle Demo (Testdaten) anfragen wie AK1 (Datum in der Zukunft) | Zeile in `booking_requests` mit `status = requested`, `guide_price_cents = 5000` | offen |
+| M2 | AK3, Q1 | wie M1 | Spalten von `booking_requests` ansehen | nur `responsible_name` und `contact` als Personendaten | offen |
+
+## Zuordnung Kriterium → Ebene → Test → Datei
+| Kriterium | Ebene | Test | Datei |
+| --- | --- | --- | --- |
+| AK1 | Unit, Integration, E2E | `F-33 AK1: …` (Prüfung, Erzeugung, Statustext, lokales Repository, Supabase `request_booking`, Zeilenabbildung), E2E „gesendete Anfrage steht unter Meine Anfragen“ | `src/lib/venues/booking-validation.test.ts`, `booking-request.test.ts`, `src/lib/data/local-booking-requests.test.ts`, `supabase-venue-repository.test.ts`, `booking-row-mapping.test.ts`, `e2e/f-33-hallenanfrage.spec.ts` |
+| AK2 | Unit, E2E | `F-33 AK2: Ende 17:00 vor Beginn 18:00 …` | `booking-validation.test.ts`, `booking-request.test.ts`, `local-booking-requests.test.ts`, `supabase-venue-repository.test.ts`, `e2e/f-33-hallenanfrage.spec.ts` |
+| AK3 | Unit | `F-33 AK3: die Sicht der Betreiberin enthält nur Name und Kontakt …` | `src/lib/venues/booking-request.test.ts` |
+| AK4 | E2E | `F-33 AK4: bei der Belegung steht …` | `e2e/f-33-hallenanfrage.spec.ts` |
+| AK5 | Unit | `F-33 AK5: lehnt … ab` / `nimmt … an` (21 Fälle), Übersetzung der Codes | `booking-validation.test.ts`, `local-booking-requests.test.ts`, `supabase-venue-repository.test.ts` |
+| AK6 | Unit, E2E | `F-33 AK6: …` | `booking-request.test.ts`, `local-booking-requests.test.ts`, `supabase-venue-repository.test.ts`, `e2e/f-33-hallenanfrage.spec.ts` |
+
+Hinweis tester: AK4 nur per E2E (Text an der Belegungsansicht), kein eigener Komponententest. `createBookingRequest` nimmt die Kennung der anfragenden Person als Text (`requesterId: string`) statt `{ id }`.
+
+## Änderungen
+- 07.12.2026 (planner): Datum in AK1 von 2026-12-05 auf 2026-12-10 verschoben, weil der 05.12. vor dem Umsetzungstag liegt; AK5 und AK6 ergänzt (Randwerte, Gast).

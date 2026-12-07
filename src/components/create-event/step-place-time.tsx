@@ -1,8 +1,9 @@
 'use client';
-// Schritt 2 des Assistenten: Ort per Karte mit fester Nadel, kurzer Ortsname, Datum, Beginn und Ende (F-17).
+// Schritt 2 des Assistenten: gebuchte Halle oder Ort per Karte mit fester Nadel, kurzer Ortsname, Datum, Beginn und Ende (F-17, F-38).
 import { useCallback } from 'react';
 import { LocationPicker } from '@/components/map/location-picker';
 import type { GeoPoint } from '@/lib/events/event-model';
+import { BookingChoice } from './booking-choice';
 import type { DraftErrors, EventDraft } from './event-draft';
 import { FormField } from './form-field';
 import styles from './create-wizard.module.css';
@@ -18,7 +19,8 @@ export function StepPlaceTime({ draft, errors, onChange }: StepProps) {
   const moveTo = useCallback((point: GeoPoint) => onChange(point), [onChange]);
   return (
     <div className={styles.placeStep}>
-      <LocationPicker value={{ latitude: draft.latitude, longitude: draft.longitude }} onChange={moveTo} error={errors.latitude ?? errors.longitude} />
+      <BookingChoice bookingId={draft.bookingId} onChange={onChange} />
+      <LocationPicker key={draft.bookingId ?? 'ohne-halle'} value={{ latitude: draft.latitude, longitude: draft.longitude }} onChange={moveTo} error={errors.latitude ?? errors.longitude} />
       <div className={styles.stepBody}>
         <FormField label="Ort (kurz)" error={errors.locationName} hint="Erscheint in der Liste, z. B. „Volkspark“. Optional.">
           {(field) => <input {...field} className={styles.input} value={draft.locationName} onChange={(event) => onChange({ locationName: event.target.value })} />}

@@ -4,10 +4,12 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import type { AuthGateway, AuthUser } from '@/lib/data/auth-gateway';
 import { createDataServices, type DataMode } from '@/lib/data/data-services';
 import type { EventRepository } from '@/lib/data/event-repository';
+import type { VenueRepository } from '@/lib/data/venue-repository';
 
 /** Was Komponenten über `useAppServices` erhalten. */
 export type AppServicesValue = {
   events: EventRepository;
+  venues: VenueRepository;
   auth: AuthGateway;
   mode: DataMode;
   /** Angemeldete Person, `null` für Gäste. */

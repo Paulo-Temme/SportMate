@@ -1,5 +1,5 @@
 'use client';
-// Hauptnavigation: Tab-Leiste unten (mobil) bzw. schmale Leiste links (Desktop) mit Entdecken, Meine Treffen, Erstellen, Profil (F-05, F-17, F-24, F-31).
+// Hauptnavigation: Tab-Leiste unten (mobil) bzw. schmale Leiste links (Desktop) mit Entdecken, Meine Treffen, Erstellen, Profil (F-05, F-17, F-24, F-31, F-36).
 import { CalendarCheck, Compass, Plus, UserRound } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -18,7 +18,8 @@ const items: NavigationItem[] = [
 
 function isActive(item: NavigationItem, pathname: string | null): boolean {
   if (!pathname) return false;
-  if (item.href === '/entdecken') return pathname.startsWith('/entdecken') || pathname.startsWith('/treffen');
+  if (item.href === '/entdecken') return ['/entdecken', '/treffen', '/hallen'].some((prefix) => pathname.startsWith(prefix));
+  if (item.href === '/profil') return ['/profil', '/betreiber', '/meine-anfragen'].some((prefix) => pathname.startsWith(prefix));
   return pathname.startsWith(item.href);
 }
 

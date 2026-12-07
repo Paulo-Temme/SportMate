@@ -53,9 +53,12 @@ Gemeinsame Begriffe für alle Akzeptanzkriterien:
 | E-6 | F-30 | Nachricht an alle Teilnehmenden | FB-56 (Widerspruch FB-40, FB-21) | M | Won't | nein | offen | | |
 | E-7 Einstieg und Betrieb | F-31 | Startseite mit Erklärung und zwei Einstiegen | FB-58, H-2 | S | Should | nein | umgesetzt | | |
 | E-7 | F-32 | Lokaler Demo-Modus ohne Server | C-2, Z5, SM-R30 | M | Must | ja | umgesetzt | | |
-| E-8 Sportstätten-Buchungspilot | F-33 | Hallenanfrage mit Status „Angefragt“ | DR-5.1.1–2, DR-5.2.1, SM-R16, FB-24, FB-26, FB-39 | L | Could | nein | offen | | |
-| E-8 | F-34 | Preis und Stornobedingungen vor dem Absenden | DR-5.4.1–2, SM-R15, FB-27, FB-39 | S | Could | nein | offen | | |
-| E-8 | F-35 | Betreiber bestätigt oder lehnt ab, keine Doppelbestätigung | DR-5.2.2, DR-5.3.1, SM-R17–20, SM-R29, NFR-6, NFR-7, FB-28 | L | Won't | nein | offen | | |
+| E-8 Sportstätten-Buchungspilot | F-33 | Hallenanfrage mit Status „Angefragt“ | DR-5.1.1–2, DR-5.2.1, SM-R16, FB-24, FB-26, FB-39, Teamentscheidung 07.12.2026 | L | Should | nein | teilweise | | |
+| E-8 | F-34 | Preis und Stornobedingungen vor dem Absenden | DR-5.4.1–2, SM-R15, FB-27, FB-39, Teamentscheidung 07.12.2026 | S | Should | nein | teilweise | | |
+| E-8 | F-35 | Betreiber bestätigt oder lehnt ab, keine Doppelbestätigung | DR-5.2.2, SM-R17–20, SM-R29, NFR-6, NFR-7, FB-24, FB-28, Teamentscheidung 07.12.2026 / Annahme (SIM-05 ist KI-Simulation, INT-03) | L | Should | nein | teilweise | | |
+| E-8 | F-36 | Betreiber bietet Halle an (Halle anlegen/bearbeiten, Rolle „Betreiber“) | Teamentscheidung 07.12.2026 / Annahme (SIM-05 ist KI-Simulation, INT-03), SM-R15 | M | Should | nein | teilweise | | |
+| E-8 | F-37 | Belegungskalender je Halle | Teamentscheidung 07.12.2026 / Annahme (SIM-05 ist KI-Simulation, INT-03), FB-25, NFR-7 | M | Could | nein | teilweise | | |
+| E-8 | F-38 | Treffen an bestätigte Hallenbuchung koppeln | Teamentscheidung 07.12.2026 / Annahme (SIM-05 ist KI-Simulation, INT-03), SM-R20 | M | Could | nein | teilweise | | |
 
 Release 1: 14 Stories (13 Must, 1 Should). Stand Endlauf: 11 umgesetzt, 3 teilweise (F-12, F-13, F-22). Außerhalb
 von Release 1 vorgezogen: F-09, F-25 umgesetzt; F-31 umgesetzt (Landing); F-14, F-15, F-20 teilweise. Vorgeschlagene Reihenfolge der Umsetzung:
@@ -395,28 +398,73 @@ Ziel: Z2.2. Kanal ist Annahme (FB-20, FB-36: In-App reicht nicht immer).
 ## E-8 Sportstätten-Buchungspilot
 Ziel: Z4 (optional). Hypothese H-3b offen. Grundlage: INT-03 (real laut Teamentscheidung) und SIM-05 (KI-Simulation, nur Annahme).
 Kein realer Betreiber hat eine Kooperation zugesagt (FB-28), nur 1 von 4 Befragten nennt Platzsuche als Hauptproblem (FB-07).
-Deshalb höchstens Could; die Betreiberseite ist Won't.
+**Hochstufung am 07.12.2026 (Teamentscheidung, ADR-0011):** Das Team hat „ganzer Pilot + Extras“ gewählt. F-33/F-34 von Could auf
+Should, F-35 von Won't auf Should; neu F-36 (Should), F-37 und F-38 (Could). Die Betreiberseite stützt sich weiter nur auf eine
+Annahme: kein realer Betreiber hat zugesagt (FB-28), SIM-05 ist eine KI-Simulation. Deshalb wird der Pilot in den Nutzertests
+P6/P7 mit echten Personen geprüft (Gruppenverantwortliche und, wenn möglich, eine Betreiberin); bis dahin gilt H-3b als offen.
+Bestätigen/Ablehnen läuft in der App mit Konto (Rolle „Betreiber“), nicht per E-Mail-Link (DR-5.3.1 bleibt Won't, DR-5.1.3 offen).
+Besondere Vorsicht: Rechte (RLS) und Schema (Migration `0003`) – im Protokoll markieren, Mensch liest selbst.
+Stand 07.12.2026 (Branch `feature/E-8-hallenpilot`): alle automatischen AKs grün (Vitest 504/2 übersprungen, Playwright 186/2 übersprungen); „teilweise“, weil Migration 0003 nicht angewendet ist, die Supabase-Seite nur manuell prüfbar ist (F-35 AK6) und die menschliche Freigabe fehlt.
 
 ### F-33 Hallenanfrage mit Status „Angefragt“
 - **User Story:** Als Gruppenverantwortliche möchte ich eine Halle mit allen nötigen Angaben anfragen und sehen, dass sie noch nicht bestätigt ist, damit wir nicht vor einer belegten Halle stehen.
-- **Quelle:** DR-5.1.1, DR-5.1.2, DR-5.2.1, SM-R16, NFR-7; FB-24, FB-25, FB-26, FB-39; Annahme (SIM-05).
-- **Priorität / Größe / Release 1:** Could / L / nein · **Status:** offen
-- **Akzeptanzkriterien:**
-  - AK1: Gegeben Testhalle „Halle Demo (Testdaten)“. Wenn Datum 2026-12-05, 18:00–20:00, Volleyball, 10 Personen, verantwortlich `Lea`, Kontakt `lea@example.org` abgesendet werden, dann steht die Anfrage mit „Angefragt – noch keine verbindliche Buchung“ unter „Meine Anfragen“.
+- **Quelle:** DR-5.1.1, DR-5.1.2, DR-5.2.1, SM-R16, NFR-7; FB-24, FB-25, FB-26, FB-39; Annahme (SIM-05); Teamentscheidung 07.12.2026.
+- **Priorität / Größe / Release 1:** Should (vorher Could) / L / nein · **Status:** teilweise (Demo-Modus: alle AKs grün; Supabase-Modus erst nach Anwenden von Migration 0003, manuelle Testfälle offen)
+- **Akzeptanzkriterien:** (Datum von 2026-12-05 auf 2026-12-10 verschoben, weil der 05.12. vor dem Umsetzungstag liegt; Einzelheiten in `specs/F-33/spec.md`)
+  - AK1: Gegeben Testhalle „Halle Demo (Testdaten)“. Wenn Datum 2026-12-10, 18:00–20:00, Volleyball, 10 Personen, verantwortlich `Lea`, Kontakt `lea@example.org` abgesendet werden, dann steht die Anfrage mit „Angefragt – noch keine verbindliche Buchung“ unter „Meine Anfragen“.
   - AK2: Gegeben Ende 17:00 vor Beginn 18:00. Wenn abgesendet wird, dann erscheint „Das Ende muss nach dem Beginn liegen“ und nichts wird gespeichert.
   - AK3: Gegeben eine gesendete Anfrage. Wenn ihr Inhalt für den Betreiber erzeugt wird, dann enthält er nur Name und Kontakt der verantwortlichen Person, keine Daten weiterer Teilnehmender (NFR-7).
   - AK4: Gegeben eine angezeigte freie Zeit. Wenn sie angezeigt wird, dann steht dabei „Verfügbarkeit nicht garantiert – der Betreiber bestätigt“.
+  - AK5 und AK6 (neu, siehe Spec): außerhalb der Öffnungszeiten bzw. mehr Personen als die Kapazität wird abgelehnt; Gäste werden zur Anmeldung geleitet.
 
 ### F-34 Preis und Stornobedingungen vor dem Absenden
 - **User Story:** Als Gruppenverantwortlicher möchte ich Preis und Stornobedingungen vor dem Absenden sehen, damit es später keine Überraschung gibt.
-- **Quelle:** DR-5.4.1, DR-5.4.2, SM-R15; FB-27, FB-39.
-- **Priorität / Größe / Release 1:** Could / S / nein · **Status:** offen
+- **Quelle:** DR-5.4.1, DR-5.4.2, SM-R15; FB-27, FB-39; Teamentscheidung 07.12.2026.
+- **Priorität / Größe / Release 1:** Should (vorher Could) / S / nein · **Status:** teilweise (Demo-Modus grün, Supabase-Modus offen)
 - **Akzeptanzkriterien:**
   - AK1: Gegeben Richtpreis 25 € pro Stunde für 2 Stunden. Wenn die Anfrage vorbereitet wird, dann steht vor dem Absenden „Richtpreis 50 € – endgültiger Preis laut Angebot des Betreibers“.
   - AK2: Gegeben Stornobedingungen sind hinterlegt. Wenn „Anfrage senden“ ohne bestätigtes Häkchen „Hallenregeln und Stornobedingungen gelesen“ gewählt wird, dann wird nicht gesendet.
+  - AK3 (neu): Hallenregeln und Stornobedingungen stehen auf der Seite der Halle vor dem Formular.
 
 ### F-35 Betreiber bestätigt oder lehnt ab, keine Doppelbestätigung
 - **User Story:** Als Betreiber möchte ich Anfragen bestätigen oder ablehnen, damit nur von mir bestätigte Termine verbindlich sind.
-- **Quelle:** DR-5.2.2, DR-5.3.1, SM-R17, SM-R18, SM-R19, SM-R20, SM-R29, NFR-6; FB-24, FB-28. **Won't (Version 1)**, weil kein realer Betreiber als Partner zugesagt hat, kein E-Mail-Versand mit sicheren Aktionslinks festgelegt ist und die Betreiberin keinen zweiten Kalender pflegen will.
-- **Priorität / Größe / Release 1:** Won't / L / nein · **Status:** offen
-- **Akzeptanzkriterien:** werden erst bei Aufnahme formuliert (Orientierung: NFR-6, SM-R18).
+- **Quelle:** DR-5.2.2, SM-R17, SM-R18, SM-R19, SM-R29, NFR-6, NFR-7; FB-24, FB-28; Teamentscheidung 07.12.2026 / Annahme (SIM-05 ist KI-Simulation, INT-03). Bisher Won't (kein realer Partner, kein E-Mail-Dienst); hochgestuft mit Bestätigung in der App statt per E-Mail-Link (ADR-0011). DR-5.3.1 (E-Mail-Link ohne Konto) bleibt Won't.
+- **Priorität / Größe / Release 1:** Should (vorher Won't) / L / nein · **Status:** teilweise (Demo-Modus grün, Supabase-Modus offen)
+- **Akzeptanzkriterien:** (neu formuliert am 07.12.2026, Einzelheiten und Werte in `specs/F-35/spec.md`)
+  - AK1: Gegeben eine Anfrage „Angefragt“ für eine eigene Halle. Wenn der Betreiber „Bestätigen“ wählt, dann steht sie bei ihm und unter „Meine Anfragen“ der anfragenden Person als „Bestätigt – verbindlich gebucht“.
+  - AK2: Gegeben eine Anfrage „Angefragt“. Wenn der Betreiber „Ablehnen“ wählt, dann steht sie als „Abgelehnt“.
+  - AK3: Gegeben eine bestätigte Buchung 18:00–20:00. Wenn eine überlappende Anfrage (19:00–21:00) bestätigt werden soll, dann erscheint „In dieser Zeit ist die Halle bereits bestätigt vergeben.“ und sie bleibt „Angefragt“; 20:00–22:00 lässt sich bestätigen (NFR-6, SM-R18).
+  - AK4: Nur der Betreiber der Halle entscheidet; eine bereits entschiedene Anfrage lässt sich nicht erneut entscheiden.
+  - AK5: Die anfragende Person kann eine angefragte oder bestätigte Buchung vor Beginn stornieren („Storniert“), danach ist die Zeit wieder frei (SM-R19, SM-R29).
+  - AK6: Die Datenbank verhindert eine zweite überlappende Bestätigung auch ohne die App (Exclusion-Constraint, manueller Test).
+
+### F-36 Betreiber bietet Halle an
+- **User Story:** Als Hallenbetreiberin möchte ich meine Halle mit Ort, Sportarten, Kapazität, Richtpreis, Regeln und buchbaren Zeitfenstern anlegen und bearbeiten, damit Gruppen sie finden und anfragen können.
+- **Quelle:** Teamentscheidung 07.12.2026 / Annahme (SIM-05 ist KI-Simulation, INT-03); SM-R15. Kein realer Betreiber hat zugesagt (FB-28), Prüfung in P6/P7.
+- **Priorität / Größe / Release 1:** Should / M / nein · **Status:** teilweise (Demo-Modus grün, Supabase-Modus offen)
+- **Akzeptanzkriterien:** (Einzelheiten in `specs/F-36/spec.md`)
+  - AK1: Im Profil lässt sich die Rolle „Betreiber“ ein- und ausschalten; nur mit Rolle gibt es den Betreiberbereich und das Anlegen von Hallen.
+  - AK2: Eine angelegte Halle mit Name, Adresse, Kartenpunkt, Sportarten, Kapazität, Richtpreis/Std., Stornobedingungen, Hallenregeln und Zeitfenstern erscheint unter „Deine Hallen“ und für alle unter „Hallen“.
+  - AK3: Ungültige Angaben werden am Feld gemeldet und nicht gespeichert.
+  - AK4: Nur der Betreiber einer Halle kann sie bearbeiten.
+  - AK5: Hallen sind in Entdecken über den Bereich „Hallen“ als Liste und als eigene Marker-Art auf der Karte auffindbar.
+
+### F-37 Belegungskalender je Halle
+- **User Story:** Als Gruppenverantwortliche möchte ich sehen, wann eine Halle frei oder belegt ist, und als Betreiberin, welche Zeiten angefragt oder bestätigt sind, damit Anfragen zu freien Zeiten passen.
+- **Quelle:** Teamentscheidung 07.12.2026 / Annahme (SIM-05 ist KI-Simulation, INT-03); FB-25 (keine Garantie), NFR-7.
+- **Priorität / Größe / Release 1:** Could / M / nein · **Status:** teilweise (Demo-Modus grün, Supabase-Modus offen)
+- **Akzeptanzkriterien:** (Einzelheiten in `specs/F-37/spec.md`)
+  - AK1: Gruppen sehen je Tag der nächsten 7 Tage nur „Frei“ und „Belegt“ (bestätigte Buchungen), ohne Namen.
+  - AK2: Der Betreiber sieht „Frei“, „Angefragt“ und „Bestätigt“ mit verantwortlicher Person, Gruppengröße und Sportart.
+  - AK3: Tage ohne Zeitfenster stehen als „Geschlossen“; der Kalender lässt sich um 7 Tage vor- und zurückblättern.
+
+### F-38 Treffen an bestätigte Hallenbuchung koppeln
+- **User Story:** Als Organisatorin möchte ich beim Erstellen eines Treffens meine bestätigte Hallenbuchung als Ort wählen, damit Ort und Zeit stimmen und Teilnehmende sehen, dass die Halle gebucht ist.
+- **Quelle:** Teamentscheidung 07.12.2026 / Annahme (SIM-05 ist KI-Simulation, INT-03); SM-R20.
+- **Priorität / Größe / Release 1:** Could / M / nein · **Status:** teilweise (Demo-Modus grün, Supabase-Modus offen)
+- **Akzeptanzkriterien:** (Einzelheiten in `specs/F-38/spec.md`)
+  - AK1: Zur Auswahl stehen nur eigene, bestätigte, noch nicht begonnene Buchungen.
+  - AK2: Die Wahl übernimmt Hallenname, Adresse, Kartenpunkt, Datum, Beginn und Ende.
+  - AK3: Fremde, nicht bestätigte Buchungen oder ein Treffen außerhalb der Buchungszeit werden abgelehnt.
+  - AK4: Das Treffen zeigt „Halle gebucht“.
+  - AK5: Wird die Buchung storniert, zeigt das Treffen „Halle gebucht“ nicht mehr.

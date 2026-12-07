@@ -1,5 +1,5 @@
 'use client';
-// Detailansicht eines Treffens: Zeit, Plätze, Status, Treffpunkt, Niveau, Alter, Kosten, Mitbringen, Organisator, Teilnehmende (F-12, F-13, F-14, F-20, F-25).
+// Detailansicht eines Treffens: Zeit, Plätze, Status, Treffpunkt, Niveau, Alter, Kosten, Mitbringen, Organisator, Teilnehmende, „Halle gebucht“ (F-12, F-13, F-14, F-20, F-25, F-38).
 import { Backpack, CalendarDays, Euro, Gauge, MapPin, UserRound, Users } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import Link from 'next/link';
@@ -129,6 +129,7 @@ function DetailFacts({ event }: { event: SportEvent }) {
       <Fact icon={<MapPin size={18} aria-hidden="true" />} label="Treffpunkt">
         {event.locationName && <strong className={styles.factStrong}>{event.locationName}</strong>}
         <span>{event.meetingPoint}</span>
+        {event.bookingId && <span className={styles.welcome}>Halle gebucht</span>}
       </Fact>
       <Fact icon={<Gauge size={18} aria-hidden="true" />} label="Niveau">
         <span>Niveau: {event.level}</span>

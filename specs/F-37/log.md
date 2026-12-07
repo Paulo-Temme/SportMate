@@ -1,0 +1,39 @@
+# Protokoll F-37
+
+Freigaben in diesem Epic: Freigabe durch Orchestrator im Auftrag am 07.12.2026, menschliche Bestätigung offen
+(der Mensch hat autonomes Arbeiten erlaubt; Teamentscheidung „ganzer Pilot + Extras“ vom 07.12.2026).
+
+## 2026-12-07 14:05 · orchestrator
+- Geänderte Dateien: `docs/backlog.md` (E-8 hochgestuft, F-36–F-38 neu, Quelle „Teamentscheidung 07.12.2026 / Annahme (SIM-05 ist KI-Simulation, INT-03)“).
+- Ausgeführte Befehle und Ergebnis: Ausgangslage `npm run check` auf develop @92d070d grün (Vitest 308 bestanden, 2 übersprungen).
+- Versuche: 1
+- Auffälligkeiten / Mensch muss selbst lesen: Hochstufung ohne neue Nutzerevidenz (FB-28), siehe ADR-0011.
+
+## 2026-12-07 14:07 · architect
+- Geänderte Dateien: `docs/architecture.md` (Abschnitt „Erweiterung E-8“: Bausteine, Schnittstelle VenueRepository, RPCs, Sequenz Anfrage→Bestätigung, Zustandsdiagramm, Klassen- und ER-Erweiterung, Sicherheit), `docs/decisions/0011-hochstufung-buchungspilot.md`, `docs/decisions/0012-doppelbestaetigung-und-betreiberrolle.md`.
+- Ausgeführte Befehle und Ergebnis: `make check` grün; Commit 4a84b89.
+- Versuche: 1
+- Auffälligkeiten / Mensch muss selbst lesen: **Besondere Vorsicht: Schema/Rechte – menschliches Review nötig** (Datenmodell, Sicherheitskonzept E-8).
+
+## 2026-12-07 14:20 · planner
+- Geänderte Dateien: `specs/F-37/spec.md`, `specs/F-37/log.md`.
+- Ausgeführte Befehle und Ergebnis: keine (nur Spec). Freigabe durch Orchestrator im Auftrag am 07.12.2026, menschliche Bestätigung offen.
+- Versuche: 1
+- Auffälligkeiten / Mensch muss selbst lesen: Herkunft ist Annahme bzw. Teamentscheidung, nicht validiert (Prüfung P6/P7).
+
+## 2026-12-07 17:50 · tester
+- Geänderte Dateien: `src/lib/venues/occupancy-calendar.test.ts`, `src/lib/data/local-occupancy.test.ts`, `supabase-venue-repository.test.ts` (Abschnitt F-37), `e2e/f-37-belegung.spec.ts`, Zuordnung in `spec.md`. Uhrzeit-/Tageshilfen (`addDays`, `toBerlinIso`, `readBerlinClock`) sind schon in F-36 getestet (`berlin-clock.test.ts`, Testnamen F-37 AK3).
+- Ausgeführte Befehle und Ergebnis: `npx eslint .` grün. `npx vitest run`: 3 Dateien / 7 Tests rot aus dem richtigen Grund (`occupancy-calendar` fehlt, `describeBlockDetail` fehlt, `listOccupancy` fehlt); 468 alte grün.
+- Versuche: 1
+
+## 2026-12-07 18:10 · coder
+- Geänderte Dateien: `src/lib/venues/occupancy-calendar.ts` (`buildOccupancyDays`, `describeSegmentState`, `describeDayRange`), `operator-view.ts` (`describeBlockDetail`, `toOccupancyBlocks`: öffentliche Sicht nur bestätigt ohne Details), `src/lib/data/` (venue-repository: `listOccupancy`; lokal und Supabase: Betreiberin liest `booking_requests` per RLS, alle anderen `list_venue_occupancy`), `src/components/venues/occupancy-calendar.tsx` (+ CSS, blätterbar, Hinweis zur Verfügbarkeit), Hallen-Seite; `supabase/migrations/0003_venue_booking_pilot.sql` (Teil F-37: `list_venue_occupancy`, auch für `anon`, nur Zeitspannen, höchstens 31 Tage).
+- Ausgeführte Befehle und Ergebnis: `make check` grün (ESLint 0, tsc 0, Vitest 484 bestanden/2 übersprungen). E2E `f-37-belegung.spec.ts` + `f-33-hallenanfrage.spec.ts`: 20 bestanden.
+- Versuche: 1
+- Auffälligkeiten / Mensch muss selbst lesen: **Besondere Vorsicht: Rechte – menschliches Review nötig** (`list_venue_occupancy` ist für Gäste freigegeben, liefert bewusst keine Personendaten). Zeitraumfilter der Betreibersicht nutzt `gte('ends_at', von)` (berührende Buchungen werden mitgeladen, fallen im Kalender aber heraus).
+
+## 2026-12-07 19:45 · reviewer
+- Geänderte Dateien: `specs/F-37/review.md`.
+- Ausgeführte Befehle und Ergebnis: `make check` grün (504/2 übersprungen), `npm run build` erfolgreich, `npx playwright test` 186 bestanden/2 übersprungen, `npx vitest run --coverage` (src/lib/venues 100 % Zeilen).
+- Versuche: 1
+- Auffälligkeiten / Mensch muss selbst lesen: **Besondere Vorsicht: Schema/Rechte – menschliches Review nötig** (Migration 0003, Seed). Ergebnis: Freigabe durch Agent; Freigabe durch Orchestrator im Auftrag am 07.12.2026, menschliche Bestätigung offen.

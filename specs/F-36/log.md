@@ -1,0 +1,48 @@
+# Protokoll F-36
+
+Freigaben in diesem Epic: Freigabe durch Orchestrator im Auftrag am 07.12.2026, menschliche Bestätigung offen
+(der Mensch hat autonomes Arbeiten erlaubt; Teamentscheidung „ganzer Pilot + Extras“ vom 07.12.2026).
+
+## 2026-12-07 14:05 · orchestrator
+- Geänderte Dateien: `docs/backlog.md` (E-8 hochgestuft, F-36–F-38 neu, Quelle „Teamentscheidung 07.12.2026 / Annahme (SIM-05 ist KI-Simulation, INT-03)“).
+- Ausgeführte Befehle und Ergebnis: Ausgangslage `npm run check` auf develop @92d070d grün (Vitest 308 bestanden, 2 übersprungen).
+- Versuche: 1
+- Auffälligkeiten / Mensch muss selbst lesen: Hochstufung ohne neue Nutzerevidenz (FB-28), siehe ADR-0011.
+
+## 2026-12-07 14:07 · architect
+- Geänderte Dateien: `docs/architecture.md` (Abschnitt „Erweiterung E-8“: Bausteine, Schnittstelle VenueRepository, RPCs, Sequenz Anfrage→Bestätigung, Zustandsdiagramm, Klassen- und ER-Erweiterung, Sicherheit), `docs/decisions/0011-hochstufung-buchungspilot.md`, `docs/decisions/0012-doppelbestaetigung-und-betreiberrolle.md`.
+- Ausgeführte Befehle und Ergebnis: `make check` grün; Commit 4a84b89.
+- Versuche: 1
+- Auffälligkeiten / Mensch muss selbst lesen: **Besondere Vorsicht: Schema/Rechte – menschliches Review nötig** (Datenmodell, Sicherheitskonzept E-8).
+
+## 2026-12-07 14:20 · planner
+- Geänderte Dateien: `specs/F-36/spec.md`, `specs/F-36/log.md`.
+- Ausgeführte Befehle und Ergebnis: keine (nur Spec). Freigabe durch Orchestrator im Auftrag am 07.12.2026, menschliche Bestätigung offen.
+- Versuche: 1
+- Auffälligkeiten / Mensch muss selbst lesen: Herkunft ist Annahme bzw. Teamentscheidung, nicht validiert (Prüfung P6/P7).
+
+## 2026-12-07 14:50 · tester
+- Geänderte Dateien: `tests/fixtures/sample-venues.ts`, `src/lib/venues/venue-validation.test.ts`, `berlin-clock.test.ts`, `venue-presentation.test.ts`, `src/lib/data/local-venue-repository.test.ts`, `venue-row-mapping.test.ts`, `supabase-venue-repository.test.ts`, `tests/integration/local-venue-flow.int.test.ts`, `e2e/f-36-halle-anbieten.spec.ts`, Zuordnungstabelle in `spec.md`.
+- Ausgeführte Befehle und Ergebnis: `npx eslint .` grün (0 Befunde). `npx vitest run`: 7 Dateien rot, alle aus dem richtigen Grund (Module `venue-validation`, `berlin-clock`, `venue-presentation`, `local-venue-repository`, `venue-row-mapping`, `supabase-venue-repository` fehlen; `services.venues` undefiniert); 308 alte Tests grün, 2 übersprungen. `tsc` erwartungsgemäß rot (fehlende Module), wie bei früheren Test-Commits (F-31).
+- Versuche: 1
+- Auffälligkeiten / Mensch muss selbst lesen: keine.
+
+## 2026-12-07 15:40 · tester (Korrektur)
+- Geänderte Dateien: `src/lib/venues/venue-validation.test.ts` (`as const` machte die Tabellenfälle `readonly`, tsc-Fehler → `satisfies`), `e2e/f-36-halle-anbieten.spec.ts` (AK2 lud `/entdecken` neu; im Demo-Modus gehen dabei angelegte Hallen verloren (ADR-0010) → Wechsel über die Hauptnavigation). Orakel unverändert.
+- Versuche: 1
+
+## 2026-12-07 15:45 · coder
+- Geänderte Dateien: `src/lib/venues/` (venue-model, venue-error, berlin-clock, venue-validation, venue-presentation, demo-venues), `src/lib/data/` (venue-repository, local-venue-repository, supabase-venue-repository, venue-row-mapping, data-services, supabase-error-translation: `translateVenueError`), `src/lib/events/failure-message.ts` (zeigt `VenueError`-Meldungen), `src/hooks/use-venue-query.ts`, `src/components/venues/` (Rollen-Schalter, Betreiberbereich, Hallenformular, Zeitfenster-Editor, Hallen-Seite, Hallen-Liste), `src/components/discover/` (Umschalter „Treffen | Hallen“, Hallen-Marker), `src/components/map/` (Marker-Art `venue`), Navigation, Routen `/hallen/[id]`, `/betreiber`, `/betreiber/halle`; `supabase/migrations/0003_venue_booking_pilot.sql` (Teil F-36: `profiles.is_operator`, `venues`, `venue_opening_hours`, RLS, `set_operator_role`, `save_venue`), `supabase/seed.sql` (zwei Testhallen „(Testdaten)“).
+- Ausgeführte Befehle und Ergebnis: `make check` grün (ESLint 0 Befunde, tsc 0 Fehler, Vitest 38 Dateien bestanden/1 übersprungen, 371 Tests bestanden/2 übersprungen). `npx playwright test e2e/f-36-halle-anbieten.spec.ts`: 12 bestanden (6 je Projekt), nach Testkorrektur.
+- Versuche: 2 (erster E2E-Lauf: AK2 rot wegen Neuladen im Test, siehe Korrektur)
+- Auffälligkeiten / Mensch muss selbst lesen: **Besondere Vorsicht: Schema/Rechte – menschliches Review nötig** (`0003`, `seed.sql`). Migration nicht angewendet. `failure-message.ts` in `src/lib/events` importiert jetzt `VenueError` (Abhängigkeit events → venues nur für die Fehlermeldung).
+
+## 2026-12-07 19:30 · orchestrator (Screenshots für die Präsentation)
+- Dateien: `specs/F-36/screenshots/mobil-390-betreiberbereich.png`, `mobil-390-halle-belegung-betreiber.png` (390 × 844, Faktor 2), `desktop-entdecken-hallen.png`, `desktop-halle-anfrage.png` (1440 × 900).
+- Erzeugt mit Playwright (Chromium) gegen `next dev` auf Port 3020 im Demo-Modus (Supabase-Variablen leer) mit Online-Karte (OpenFreeMap); Skript lag im Scratchpad, nicht im Repo. Inhalte sind Testdaten.
+
+## 2026-12-07 19:45 · reviewer
+- Geänderte Dateien: `specs/F-36/review.md`.
+- Ausgeführte Befehle und Ergebnis: `make check` grün (504/2 übersprungen), `npm run build` erfolgreich, `npx playwright test` 186 bestanden/2 übersprungen, `npx vitest run --coverage` (src/lib/venues 100 % Zeilen).
+- Versuche: 1
+- Auffälligkeiten / Mensch muss selbst lesen: **Besondere Vorsicht: Schema/Rechte – menschliches Review nötig** (Migration 0003, Seed). Ergebnis: Freigabe durch Agent; Freigabe durch Orchestrator im Auftrag am 07.12.2026, menschliche Bestätigung offen.

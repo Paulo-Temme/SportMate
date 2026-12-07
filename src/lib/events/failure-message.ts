@@ -1,5 +1,6 @@
 // Wählt die Meldung, die nach einer gescheiterten Aktion angezeigt wird: Fachfehler wörtlich, Technisches freundlich (F-22).
 import { AuthError } from '../auth/auth-error';
+import { VenueError } from '../venues/venue-error';
 import { EventError } from './event-error';
 
 /** Meldung für Netzwerk- und unerwartete Fehler; technische Rohtexte (englisch, Codes) erscheinen nie. */
@@ -7,10 +8,10 @@ export const connectionFailureMessage = 'Das hat nicht geklappt. Bitte prüfe de
 
 /**
  * Beschreibt einen Fehler für Nutzerinnen und Nutzer.
- * Eingaben: beliebiger gefangener Fehler. Rückgabe: Meldung von `EventError`/`AuthError`, sonst `connectionFailureMessage`.
- * Feature: F-22, F-17, F-01
+ * Eingaben: beliebiger gefangener Fehler. Rückgabe: Meldung von `EventError`/`AuthError`/`VenueError`, sonst `connectionFailureMessage`.
+ * Feature: F-22, F-17, F-01, F-36
  */
 export function describeActionFailure(error: unknown): string {
-  if (error instanceof EventError || error instanceof AuthError) return error.message;
+  if (error instanceof EventError || error instanceof AuthError || error instanceof VenueError) return error.message;
   return connectionFailureMessage;
 }

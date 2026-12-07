@@ -1,5 +1,5 @@
 -- =====================================================================================
--- SportMate · Seed · Demotreffen in Flensburg
+-- SportMate · Seed · Demotreffen und Testhallen (E-8) in Flensburg
 --
 -- BESONDERE VORSICHT: läuft als Datenbank-Owner (umgeht RLS). Nur auf Demo-/Testprojekten
 -- ausführen. Menschliches Review nötig.
@@ -129,5 +129,46 @@ insert into public.events (
   12, 6, 'Alle Niveaus', '',
   'Halle nicht verfügbar, deshalb abgesagt. Fiktives Beispieltreffen.', 5, 'cancelled', now()
 );
+
+-- -------------------------------------------------------------------------------------
+-- E-8 Buchungspilot (F-36): Testhallen. AUSDRÜCKLICH TESTDATEN – keine reale Halle ist buchbar.
+-- Voraussetzung: Migration 0003_venue_booking_pilot.sql ist angewendet.
+-- Wiederholbar: löscht zuerst alle Testhallen (is_demo = true); Anfragen an Testhallen werden
+-- dabei mitgelöscht (on delete cascade). Testhallen haben kein Betreiberkonto (operator_id NULL):
+-- Anfragen an sie bleiben "Angefragt". Für eine Vorführung im Supabase-Modus kann der Mensch einer
+-- Testhalle ein Testkonto als Betreiber zuordnen, z. B.:
+--   update public.venues set operator_id = '<uuid des Testkontos>', operator_name = null
+--    where name = 'Halle Demo (Testdaten)';
+-- Werte wie im Demo-Modus (src/lib/venues/demo-venues.ts); Koordinaten fiktiv.
+-- -------------------------------------------------------------------------------------
+delete from public.venues where is_demo;
+
+with inserted as (
+  insert into public.venues (
+    is_demo, operator_name, name, address, latitude, longitude, sports, capacity,
+    price_per_hour_cents, cancellation_terms, house_rules
+  ) values
+    (true, 'Demo-Betreiber (Testdaten)', 'Halle Demo (Testdaten)', 'Teststraße 1, 24937 Flensburg (Testdaten)',
+     54.7881, 9.4283, array['Fußball', 'Volleyball', 'Badminton', 'Basketball'], 30, 2500,
+     'Kostenlos stornierbar bis 48 Stunden vor Beginn, danach 50 % des Richtpreises. (Testdaten)',
+     'Nur Hallenschuhe mit heller Sohle. Halle nach der Nutzung besenrein verlassen. (Testdaten)'),
+    (true, 'Demo-Betreiber (Testdaten)', 'Sporthalle Nord (Testdaten)', 'Nordstraße 5, 24939 Flensburg (Testdaten)',
+     54.8052, 9.4231, array['Badminton', 'Tischtennis'], 16, 1800,
+     'Kostenlos stornierbar bis 24 Stunden vor Beginn. (Testdaten)',
+     'Schläger und Bälle bitte selbst mitbringen. (Testdaten)')
+  returning id, name
+)
+insert into public.venue_opening_hours (venue_id, weekday, opens_at, closes_at)
+select i.id, d.weekday, '08:00'::time, '22:00'::time
+  from inserted i cross join generate_series(1, 7) as d(weekday)
+ where i.name = 'Halle Demo (Testdaten)'
+union all
+select i.id, d.weekday, '17:00'::time, '22:00'::time
+  from inserted i cross join generate_series(1, 5) as d(weekday)
+ where i.name = 'Sporthalle Nord (Testdaten)'
+union all
+select i.id, 6, '10:00'::time, '14:00'::time
+  from inserted i
+ where i.name = 'Sporthalle Nord (Testdaten)';
 
 commit;

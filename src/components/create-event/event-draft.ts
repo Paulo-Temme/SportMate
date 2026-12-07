@@ -1,7 +1,8 @@
-// Formularwerte des Erstellen-Assistenten, Umwandlung in die Eingabe der Kernlogik und Prüfung je Schritt (F-17).
+// Formularwerte des Erstellen-Assistenten, Umwandlung in die Eingabe der Kernlogik, Prüfung je Schritt, Übernahme einer Hallenbuchung (F-17, F-38).
 import { EventError } from '@/lib/events/event-error';
 import type { AgeGroup, EventInput, Level, Sport } from '@/lib/events/event-model';
 import { findEventInputError } from '@/lib/events/event-validation';
+import type { EventLocationFromBooking } from '@/lib/venues/booking-link';
 
 /** Schritte des Assistenten. */
 export type WizardStep = 1 | 2 | 3;
@@ -24,6 +25,8 @@ export type EventDraft = {
   bringAlong: string;
   meetingPoint: string;
   description: string;
+  /** Gewählte bestätigte Hallenbuchung (F-38); fehlt ohne Halle. */
+  bookingId?: string;
 };
 
 /** Fehlermeldung je Feld. */
@@ -69,6 +72,29 @@ export function createEmptyDraft(now: Date): EventDraft {
   };
 }
 
+function toLocalTime(moment: Date): string {
+  return `${String(moment.getHours()).padStart(2, '0')}:${String(moment.getMinutes()).padStart(2, '0')}`;
+}
+
+/**
+ * Übernimmt Ort und Zeit einer Hallenbuchung in den Entwurf. Datum und Uhrzeit in der Zeitzone des Geräts, wie `buildEventInput`.
+ * Eingaben: Felder aus `buildEventLocationFromBooking`. Rückgabe: Änderungen für den Entwurf.
+ * Feature: F-38
+ */
+export function toBookingDraftPatch(location: EventLocationFromBooking): Partial<EventDraft> {
+  const start = new Date(location.startsAt);
+  return {
+    bookingId: location.bookingId,
+    locationName: location.locationName,
+    meetingPoint: location.meetingPoint,
+    latitude: location.latitude,
+    longitude: location.longitude,
+    date: toLocalDay(start),
+    startTime: toLocalTime(start),
+    endTime: toLocalTime(new Date(location.endsAt)),
+  };
+}
+
 function toIso(date: string, time: string): string {
   const moment = new Date(`${date}T${time}`);
   return Number.isFinite(moment.getTime()) ? moment.toISOString() : '';
@@ -102,6 +128,7 @@ export function buildEventInput(draft: EventDraft): EventInput {
     costCents: toCents(draft.cost),
     bringAlong: draft.bringAlong,
     description: draft.description,
+    ...(draft.bookingId ? { bookingId: draft.bookingId } : {}),
   };
 }
 

@@ -1,0 +1,59 @@
+// Integration im Demo-Modus: Anmeldung (Demo-Person), Hallen und Anfragen teilen dieselbe Sitzung (F-36, F-33, F-35, F-37, F-38).
+import { describe, expect, it } from 'vitest';
+import { buildLocalServices } from '../../src/lib/data/data-services';
+import { createMemoryStorage } from '../../src/lib/data/key-value-storage';
+import { validVenueInput } from '../fixtures/sample-venues';
+
+function createServices() {
+  return buildLocalServices({ events: createMemoryStorage(), persistent: createMemoryStorage() });
+}
+
+describe('F-36: Halle anbieten über die Dienste des Demo-Modus', () => {
+  it('F-36 AK2: Sam schaltet die Rolle ein, legt eine Halle an, sie ist für Gäste auffindbar', async () => {
+    const services = createServices();
+    await services.auth.signInAsDemo('sam');
+    await services.venues.setOperator(true);
+    const saved = await services.venues.saveVenue(validVenueInput);
+
+    expect((await services.venues.listOwnVenues()).map((venue) => venue.id)).toEqual([saved.id]);
+    await services.auth.signOut();
+    expect((await services.venues.listVenues()).map((venue) => venue.name)).toContain('Testhalle Sam (Testdaten)');
+    expect(await services.venues.getVenue(saved.id)).toMatchObject({ operatorName: 'Sam', isViewerOperator: false });
+  });
+
+  it('F-36 AK4: Nora sieht ihre beiden Demohallen als eigene', async () => {
+    const services = createServices();
+    await services.auth.signInAsDemo('nora');
+    expect((await services.venues.listOwnVenues()).map((venue) => venue.name)).toEqual(['Halle Demo (Testdaten)', 'Sporthalle Nord (Testdaten)']);
+  });
+});
+
+describe('F-35: Anfrage → Bestätigung → Stornierung über die Dienste des Demo-Modus', () => {
+  it('F-35 AK1/AK5: Lea fragt an, Nora bestätigt, Lea sieht "confirmed" und storniert', async () => {
+    const services = createServices();
+    await services.auth.signInAsDemo('lea');
+    const venue = (await services.venues.listVenues()).find((candidate) => candidate.name === 'Halle Demo (Testdaten)');
+    expect(venue).toBeDefined();
+    // Drei Tage nach heute, 10:00–11:00 Uhr Berliner Zeit: liegt sicher in der Zukunft und im Zeitfenster 08–22 Uhr.
+    const day = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Berlin' }).format(new Date(Date.now() + 3 * 86_400_000));
+    const startsAt = new Date(`${day}T10:00:00+01:00`).toISOString();
+    const endsAt = new Date(`${day}T11:00:00+01:00`).toISOString();
+    const created = await services.venues.requestBooking({
+      venueId: venue!.id,
+      sport: 'Badminton',
+      startsAt,
+      endsAt,
+      groupSize: 4,
+      responsibleName: 'Lea',
+      contact: 'lea@example.org',
+      rulesAccepted: true,
+    });
+
+    await services.auth.signInAsDemo('nora');
+    expect((await services.venues.decideRequest(created.id, 'confirm')).status).toBe('confirmed');
+
+    await services.auth.signInAsDemo('lea');
+    expect((await services.venues.listMyRequests()).find((request) => request.id === created.id)?.status).toBe('confirmed');
+    expect((await services.venues.cancelRequest(created.id)).status).toBe('cancelled');
+  });
+});
