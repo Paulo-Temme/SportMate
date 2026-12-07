@@ -6,7 +6,7 @@
 | Team | Julien, Renat, Paulo, Niklas |
 | Hauptverantwortlich | Niklas (Rolle „Management und Qualitätssicherung“ laut Präsentation 1 vom 30.09.2026; vom Team am 07.12.2026 bestätigt) |
 | Autorinnen und Autoren mit Anteil in % | |
-| Stand | Entwurf vom 23.11.2026 (Präsentation 5 „Qualität & Tests“), zusammengestellt von der Agentenrolle reporter; Zahlen aus dem Endlauf vom 23.11.2026, Commit `004a9fa`. 07.12.2026: Abbildungen T-1 (Testpyramide) und T-2 (CI-Pipeline), Nutzertest-Plan P6 und leere Ergebnisstruktur ergänzt |
+| Stand | Entwurf vom 23.11.2026 (Präsentation 5 „Qualität & Tests“), zusammengestellt von der Agentenrolle reporter; Zahlen aus dem Endlauf vom 23.11.2026, Commit `004a9fa`. 07.12.2026: Abbildungen T-1 (Testpyramide) und T-2 (CI-Pipeline), Nutzertest-Plan P6 und leere Ergebnisstruktur ergänzt; 07.12.2026 nach dem Merge des Hallenpilots: Endlauf auf Commit `7685d8a` (Abschnitt 4.2), Testzahlen, Coverage, E-8-Akzeptanztests (2.6), manuelle Supabase-Testfälle E-8 (3.1), Aufgabe A6 |
 | Repository | <https://github.com/Paulo-Temme/SportMate> (Branch `develop`); Testcode in `src/**/*.test.ts(x)`, `tests/`, `e2e/` |
 | Live-App | <https://sportmate-gamma.vercel.app> |
 
@@ -49,18 +49,19 @@ Komponententests und vor allem über Akzeptanztests je Akzeptanzkriterium geprü
 kann (RLS, Zeilensperre, Constraints), prüfen ausschließlich die Supabase-Integrationstests – ein gemockter Client
 hätte BUG-01 nicht gefunden.
 
-**Abbildung T-1: Testpyramide von SportMate (Stand Endlauf `004a9fa`).** Von unten nach oben werden die Tests weniger,
-langsamer und näher an der echten Nutzung. Die Zahlen sind die automatisch gezählten Testfälle aus Abschnitt 2; die
-Spitze (Nutzertest mit echten Personen) ist für P6 geplant und noch ohne Ergebnis. Die zweite Zeile jeder Ebene sagt, wo sie läuft.
+**Abbildung T-1: Testpyramide von SportMate (Stand Endlauf `7685d8a`, 07.12.2026).** Von unten nach oben werden die Tests
+weniger, langsamer und näher an der echten Nutzung. Die Zahlen sind die automatisch gezählten Testfälle aus Abschnitt 2
+bzw. 4.2 (JSON-Auswertung des Vitest-Laufs); die Spitze (Nutzertest mit echten Personen) ist für P6 geplant und noch ohne
+Ergebnis. Die zweite Zeile jeder Ebene sagt, wo sie läuft.
 
 ```mermaid
 flowchart TB
   NT["Nutzertest mit echten Personen<br/>geplant P6, Ergebnis offen"]
-  MAN["Manuell / explorativ: 10 Testfälle<br/>von Hand, vor Präsentationen"]
-  E2E["Akzeptanz / E2E (Playwright): 59 Tests × 2 Browserprojekte<br/>make e2e, lokal vor dem Merge (nicht in der CI)"]
-  INT["Integration (Vitest): 8 Fälle, davon 2 gegen die echte Supabase-DB<br/>make test und CI; Supabase-Teil nur von Hand"]
-  KOMP["Komponente (Vitest + Testing Library): 34 Fälle<br/>make test, make coverage, CI"]
-  UNIT["Unit (Vitest, Kernlogik src/lib): 243 Fälle<br/>make test, make coverage, CI"]
+  MAN["Manuell / explorativ: 10 durchgeführt + 9 für E-8 offen<br/>von Hand, vor Präsentationen"]
+  E2E["Akzeptanz / E2E (Playwright): 94 Tests × 2 Browserprojekte<br/>make e2e, lokal vor dem Merge (nicht in der CI)"]
+  INT["Integration (Vitest): 15 Fälle, davon 2 gegen die echte Supabase-DB<br/>make test und CI; Supabase-Teil nur von Hand"]
+  KOMP["Komponente (Vitest + Testing Library): 47 Fälle<br/>make test, make coverage, CI"]
+  UNIT["Unit (Vitest, Kernlogik src/lib): 444 Fälle<br/>make test, make coverage, CI"]
   NT --- MAN --- E2E --- INT --- KOMP --- UNIT
   classDef few fill:#fde7df,stroke:#c2431f
   classDef mid fill:#f5f4f0,stroke:#555b63
@@ -128,7 +129,29 @@ Vitest gesamt: 243 + 34 + 8 = 285 Fälle in 29 Dateien; im Standardlauf 283 best
 `SUPABASE_INTEGRATION=1`); mit echter DB 285/285 (Orchestrator, 23.11.2026). Hinweis: `sheet-snap.test.ts` und `map-theme.test.ts`
 liegen seit `ebe3eb4` unter `src/lib/ui` bzw. `src/lib/map` und zählen jetzt zu `src/lib` (im ersten Katalog unter Komponente).
 
-### 2.1 Unit-Tests: Anzahl je Datei
+**Stand 07.12.2026 (Commit `7685d8a`, nach Startseite F-31 und Hallenpilot E-8), gezählt aus dem Vitest-JSON-Bericht:**
+
+| Ebene | Fälle | Dateien | davon mit „F-33“ … „F-38“ im Testnamen |
+| --- | ---: | ---: | ---: |
+| Unit `src/lib` | 444 | 40 | 189 |
+| Komponente `src/components` | 47 | 7 | 0 |
+| Integration `tests/integration` | 15 (2 nur mit echter DB) | 5 | 7 |
+| **Vitest gesamt** | **506** (504 bestanden, 2 übersprungen) | **52** | **196** |
+| Akzeptanz / E2E `e2e` | 94 Tests × 2 Projekte = 188 Läufe | 15 | 22 Tests (44 Läufe) |
+
+Der Testfallkatalog `docs/testing/testfaelle.md` und der Testbericht `docs/testing/testbericht.md` enthalten die Tests seit
+`004a9fa` (F-31, E-8) noch nicht (offen); die Zuordnung AK → Test für E-8 steht in `specs/F-33/spec.md` … `specs/F-38/spec.md`
+und in den Reviews. Die E-8-Akzeptanztests stehen vollständig in Abschnitt 2.6.
+
+### 2.1 Unit-Tests: Anzahl je Datei (Stand `004a9fa`)
+
+Neu seit `004a9fa` für E-8 (Stand `7685d8a`): `src/lib/venues/` – `booking-validation.test.ts` 25, `venue-validation.test.ts` 25,
+`berlin-clock.test.ts` 13, `booking-decision.test.ts` 11, `booking-conflict.test.ts` 10, `booking-link.test.ts` 10,
+`booking-request.test.ts` 9, `occupancy-calendar.test.ts` 9, `venue-presentation.test.ts` 6, `booking-price.test.ts` 5;
+`src/lib/data/` – `supabase-venue-repository.test.ts` 30 (gemockter Client), `local-venue-repository.test.ts` 7,
+`local-booking-decisions.test.ts` 7, `local-booking-requests.test.ts` 6, `event-booking-mapping.test.ts` 6,
+`local-occupancy.test.ts` 5, `venue-row-mapping.test.ts` 3, `booking-row-mapping.test.ts` 2. Die Tabelle unten zeigt den
+Stand des Endlaufs vom 23.11.2026.
 
 | Datei | Tests | Gegenstand |
 | --- | ---: | --- |
@@ -304,6 +327,39 @@ Spalte „Vorbedingung“: „Entdecken“ = Startseite geöffnet, Erstbesuch-Hi
 | TC-A-58 | F-08 AK6 | Entdecken, Karte sichtbar | Klick auf erste Gruppe, dann „Alle Treffen auf der Karte zeigen“ | Gruppe trägt ihre Anzahl; danach jedes Mitglied als einzelner Marker sichtbar; zurück: Karte = Liste | `f-08-karte.spec.ts › F-08 AK6: Klick auf eine Gruppe mit Anzahl fächert ihre Treffen einzeln auf` |
 | TC-A-59 | F-24 AK4 | Lea angemeldet | Profil; dann Beitritt Basketball; Profil; „Deine Treffen ansehen“ | Zähler „dabei“ 0 → 1, „organisiert“ 2; Link führt zu `/meine-treffen` mit 1 Eintrag | `f-22-teilnahme.spec.ts › F-24 AK4: Profil zählt Treffen "dabei" und "organisiert" wie Meine Treffen und verlinkt dorthin` |
 
+### 2.6 Akzeptanztests Hallenpilot E-8 (vollständig, Stand `7685d8a`)
+
+Alle im lokalen Demo-Modus mit den Demo-Personen Lea, Tom, Kim (Anfragende) und Nora (Demo-Betreiberin) und der Testhalle
+„Halle Demo (Testdaten)“; jeder Test läuft in „Mobile Chrome“ und „Desktop Chrome“. Ergebnis im Endlauf 07.12.2026: alle
+44 Läufe bestanden.
+
+| Datei | Test (Titel = AK) |
+| --- | --- |
+| `f-33-hallenanfrage.spec.ts` | F-33 AK1: gesendete Anfrage steht unter „Meine Anfragen“ mit „Angefragt – noch keine verbindliche Buchung“ |
+| `f-33-hallenanfrage.spec.ts` | F-33 AK2: Ende vor Beginn wird am Feld gemeldet, nichts wird gesendet |
+| `f-33-hallenanfrage.spec.ts` | F-33 AK4: bei der Belegung steht „Verfügbarkeit nicht garantiert – der Betreiber bestätigt“ |
+| `f-33-hallenanfrage.spec.ts` | F-33 AK6: Gäste sehen statt des Formulars den Weg zur Anmeldung |
+| `f-33-hallenanfrage.spec.ts` | F-34 AK1: vor dem Absenden steht „Richtpreis 50 € – endgültiger Preis laut Angebot des Betreibers“ |
+| `f-33-hallenanfrage.spec.ts` | F-34 AK2: ohne Häkchen wird nicht gesendet und das Häkchen ist markiert |
+| `f-33-hallenanfrage.spec.ts` | F-34 AK3: Stornobedingungen und Hallenregeln stehen über dem Knopf „Anfrage senden“ |
+| `f-35-betreiber-entscheidet.spec.ts` | F-35 AK1: Nora bestätigt Toms Anfrage, sie steht als „Bestätigt – verbindlich gebucht“ |
+| `f-35-betreiber-entscheidet.spec.ts` | F-35 AK3: Kims überlappende Anfrage meldet den Konflikt und bleibt angefragt; AK2: Ablehnen |
+| `f-35-betreiber-entscheidet.spec.ts` | F-35 AK5: Lea storniert ihre bestätigte Buchung unter „Meine Anfragen“ |
+| `f-36-halle-anbieten.spec.ts` | F-36 AK1: Schalter im Profil zeigt und verbirgt den Betreiberbereich |
+| `f-36-halle-anbieten.spec.ts` | F-36 AK1: ohne Rolle erklärt der Betreiberbereich, wie man sie wählt |
+| `f-36-halle-anbieten.spec.ts` | F-36 AK2: angelegte Halle steht unter „Deine Hallen“ und in Entdecken unter „Hallen“ |
+| `f-36-halle-anbieten.spec.ts` | F-36 AK3: zu kurzer Name wird am Feld gemeldet und nichts gespeichert |
+| `f-36-halle-anbieten.spec.ts` | F-36 AK5: Bereich „Hallen“ in Entdecken zeigt Liste und Hallen-Marker, Klick öffnet die Halle |
+| `f-36-halle-anbieten.spec.ts` | F-36 Q2: Betreiberbereich und Formular ohne seitliches Scrollen auf 390 px |
+| `f-37-belegung.spec.ts` | F-37 AK5: Lea sieht „Belegt“, aber keine Namen anderer Gruppen |
+| `f-37-belegung.spec.ts` | F-37 AK5: Nora sieht „Angefragt“ und „Bestätigt“ mit verantwortlicher Person |
+| `f-37-belegung.spec.ts` | F-37 AK5: blättert um 7 Tage vor und zurück |
+| `f-38-treffen-mit-halle.spec.ts` | F-38 AK2/AK4: gebuchte Halle übernimmt Ort und Zeit, das Treffen zeigt „Halle gebucht“ |
+| `f-38-treffen-mit-halle.spec.ts` | F-38 AK6: ohne bestätigte Buchung gibt es keine Auswahl „Gebuchte Halle verwenden“ |
+| `f-38-treffen-mit-halle.spec.ts` | F-38 AK4: Treffen ohne Buchung zeigen „Halle gebucht“ nicht |
+
+Die AK-Nummern in den Titeln folgen den Specs (`specs/F-XX/spec.md`), die bei F-37 und F-38 mehr Kriterien haben als das Backlog.
+
 ## 3. Manuelle Testfälle und Ergebnisse
 
 Durchgeführt vom Orchestrator am 23.11.2026 im **Supabase-Modus** (Dev-Server mit echter DB, Browser mobil 375×812) bzw. per Skript
@@ -321,6 +377,28 @@ gegen die DB. Ergebnisse im Testbericht.
 | TC-M-08 | F-18 AK3 | Konto B ist nicht Organisator | RPC `cancel_event` | Fehler `NOT_ORGANIZER`, Treffen bleibt veröffentlicht | bestanden |
 | TC-M-09 | F-18 AK1 | Konto A ist Organisator | RPC `cancel_event` | Status `cancelled` | bestanden |
 | TC-M-10 | Sicherheit (S2) | anonymer Client | direktes `insert` in `events` | „permission denied“ | bestanden |
+
+### 3.1 Manuelle Supabase-Testfälle Hallenpilot E-8 – alle offen
+
+Quelle: Abschnitt „Manuelle Testfälle“ in `specs/F-33/spec.md` … `specs/F-38/spec.md`. Voraussetzung für alle: Migration
+`0003` und Seed auf einer Datenbank angewendet. Das ist am 07.12.2026 **nicht** der Fall; deshalb wurde keiner dieser Fälle
+ausgeführt, und die Datenbankseite des Hallenpilots (RLS, RPCs, Exclusion-Constraint) ist ungeprüft.
+
+| Spec | ID | AK | Schritte (Kurzform) | Erwartetes Ergebnis | Ergebnis |
+| --- | --- | --- | --- | --- | --- |
+| F-33 | M1 | AK1 | Supabase-Modus, Testkonto: „Halle Demo (Testdaten)“ anfragen wie AK1 | Zeile in `booking_requests` mit `status = requested`, `guide_price_cents = 5000` | offen |
+| F-33 | M2 | AK3, Q1 | Spalten von `booking_requests` ansehen | nur `responsible_name` und `contact` als Personendaten | offen |
+| F-34 | M1 | AK2 | `rpc('request_booking', { …, p_rules_accepted: false })` | Fehler `RULES_NOT_ACCEPTED`, keine Zeile | offen |
+| F-35 | M1 | AK6 | SQL-Editor: zwei überlappende Anfragen nacheinander auf `confirmed` setzen | zweite Anweisung scheitert am Exclusion-Constraint `booking_requests_no_double_confirmation` | offen |
+| F-35 | M2 | AK3 | Betreiberkonto mit Halle, zwei überlappende Anfragen im Betreiberbereich bestätigen | zweite: „In dieser Zeit ist die Halle bereits bestätigt vergeben.“ | offen |
+| F-36 | M1 | AK1, AK2 | Profil → Rolle einschalten → Halle anlegen | Zeile in `venues` mit `operator_id` = Konto; `profiles.is_operator = true` | offen |
+| F-36 | M2 | AK4 | zweites Konto mit Rolle: `rpc('save_venue', …)` für die Halle von Konto 1 | Fehler `NOT_VENUE_OPERATOR`, Zeile unverändert | offen |
+| F-37 | M1 | AK4 | als Gast `rpc('list_venue_occupancy', …)`; als fremdes Konto `select * from booking_requests` | Gast: nur Zeitspannen der bestätigten Buchung; Konto: keine fremden Zeilen | offen |
+| F-38 | M1 | AK3, AK4 | Treffen mit eigener Buchung erstellen; zweites Konto mit fremder `p_booking_id` | erstes: `events.booking_id` gesetzt; zweites: `BOOKING_NOT_OWN` | offen |
+
+Hinweis für die Durchführung: Testhallen im Seed haben kein Betreiberkonto; für F-35 M2 muss ein Mensch einer Testhalle ein
+Testkonto als Betreiber zuordnen (Anleitung im Kommentar von `supabase/seed.sql`) oder eine Halle mit einem Testkonto neu
+anlegen (F-36 M1).
 
 Alle Befunde aus den manuellen Tests (BUG-02, BUG-03) sind inzwischen behoben (Abschnitt 7).
 
@@ -374,7 +452,38 @@ Folge: Ein Fehler, der nur im Browser (E2E) oder nur gegen die echte Datenbank a
 (vgl. BUG-01, REV-02). Ob die CI auf GitHub für jeden Commit tatsächlich grün gelaufen ist, ist in diesem Dokument nicht
 belegt; die Läufe sind auf GitHub unter „Actions“ einsehbar (Nachweis offen).
 
-### 4.2 Letzter dokumentierter Lauf
+### 4.2 Letzter Lauf: Endlauf 07.12.2026 auf `7685d8a` (Hallenpilot gemergt)
+
+Durchgeführt von der Agentenrolle reporter am 07.12.2026 im Projektordner auf Branch `develop`, Commit `7685d8a`
+(Arbeitsbaum ohne Codeänderungen). Umgebung: Windows 11 Pro, Node.js 22.22.3, Vitest 5.1.1, Playwright 1.65.1 mit Chromium,
+Next.js 16 Dev-Server Port 3010 (von Playwright gestartet, lokaler Modus, Offline-Karte). Die Zahlen sind die Ausgaben der
+Befehle, nicht übernommen.
+
+| Ebene | Befehl | bestanden | fehlgeschlagen | übersprungen | Bemerkung (Ausgabe) |
+| --- | --- | ---: | ---: | ---: | --- |
+| Lint | `make check` (Teil `eslint .`) | – | 0 Befunde | – | keine Ausgabe, Exit 0 |
+| Typprüfung | `make check` (Teil `next typegen && tsc --noEmit`) | – | 0 Fehler | – | „✓ Types generated successfully“, Exit 0 |
+| Unit + Komponente + Integration (lokal) | `make check` (Teil `vitest run`) | 504 | 0 | 2 | „Test Files 51 passed \| 1 skipped (52) · Tests 504 passed \| 2 skipped (506)“, 2,83 s; übersprungen: 2 Supabase-Fälle ohne `SUPABASE_INTEGRATION=1` |
+| Coverage | `make coverage` (`vitest run --coverage`) | 504 | 0 | 2 | wie oben, 3,33 s; Werte in 4.3 |
+| Akzeptanz / E2E | `npx playwright test` | 186 | 0 | 2 | „Running 188 tests using 8 workers … 2 skipped, 186 passed (1.3m)“; übersprungen gewollt: `F-05 AK2 … in eine Zeile` (nur mobil) im Desktop-Projekt und `F-31 AK7 … Seitenleiste mit Logo` (nur Desktop) im Mobil-Projekt |
+| Integration gegen echte Supabase-DB | `SUPABASE_INTEGRATION=1 npx vitest run` | – | – | – | **nicht gelaufen** (keine Zugangsdaten in dieser Sitzung; für E-8 gibt es ohnehin noch keine Supabase-Integrationstests, Migration `0003` nicht angewendet) |
+
+Die Zahlen stimmen mit den Prüfläufen der Story-Reviews F-33 … F-38 auf Stand `4b72335` überein (Vitest 504/2, Playwright
+186/2, Coverage gesamt 94,96 % Zeilen).
+
+#### Vorher / Nachher (Endlauf `004a9fa` → Endlauf `7685d8a`)
+
+| Kennzahl | 23.11.2026 (`004a9fa`) | 07.12.2026 (`7685d8a`) |
+| --- | ---: | ---: |
+| Vitest bestanden / übersprungen | 283 / 2 | 504 / 2 |
+| Vitest-Dateien (bestanden + übersprungen) | 29 | 52 |
+| Akzeptanztests (Titel) / Läufe bestanden | 59 / 117 (+1 übersprungen) | 94 / 186 (+2 übersprungen) |
+| Coverage `src/lib` Zeilen / Zweige | 90,66 % / 85,31 % | 94,96 % / 87,46 % |
+| Coverage `src/lib/data` Zeilen / Zweige | 80,36 % / 72,44 % | 89,64 % / 77,93 % |
+| tsc / ESLint | 0 / 0 | 0 / 0 |
+| Vitest mit echter DB | 285/285 | nicht gemessen |
+
+### 4.2a Vorheriger dokumentierter Lauf (Endlauf 23.11.2026)
 
 Quelle: `docs/testing/testbericht.md`, Abschnitt „Endlauf 23.11.2026“. Umgebung: Windows 11 Pro, Node.js 22.22.3, Vitest 5,
 Playwright 1.65.1 mit Chromium, Next.js 16 Dev-Server Port 3010.
@@ -419,6 +528,27 @@ F-12 AK1 (Termin mit Dauer, 5 Unit-Tests), F-12 AK2 (FB-45, „Alter: offen für
 REV-04 (3), REV-05/06 (Fokusfalle 3 + 3 + 1), REV-12 (2), F-22 AK4 (Fehlertexte nie roh, 2). Einzelheiten: `docs/testing/testfaelle.md`.
 
 ### 4.3 Coverage
+
+**Stand 07.12.2026, `make coverage` auf `7685d8a`** (Messbereich `src/lib/**`, v8):
+
+| Bereich | Anweisungen | Zweige | Funktionen | Zeilen |
+| --- | ---: | ---: | ---: | ---: |
+| **gesamt = `src/lib`** | 92,82 % (1074/1157) | 87,46 % (698/798) | 97,14 % (408/420) | 94,96 % (868/914) |
+| `src/lib/events` | 100 % | 98,84 % | 100 % | 100 % |
+| `src/lib/venues` (E-8) | 98,41 % | 93,58 % | 98,98 % | 100 % |
+| `src/lib/data` | 86,47 % | 77,93 % | 93,96 % | 89,64 % |
+| `src/lib/map` | 92,78 % | 86 % | 100 % | 95,95 % |
+| `src/lib/ui` | 100 % | 100 % | 100 % | 100 % |
+| `src/lib/auth` | 100 % | 100 % | 100 % | 100 % |
+
+E-8-Dateien im Datenzugriff (Zeilen / Zweige): `local-venue-repository.ts` 100 % / 92,53 %, `supabase-venue-repository.ts`
+100 % / 75 % (nur gegen gemockten Client), `venue-row-mapping.ts` 100 % / 77,77 %, `booking-row-mapping.ts` 100 % / 100 %.
+Schwächste Zweigdeckung in `src/lib/venues`: `berlin-clock.ts` 68,75 %. Weiterhin schwach im Standardlauf:
+`supabase-event-repository.ts` 36,95 % / 32,43 %, `supabase-auth-gateway.ts` 71,42 % / 28,12 %, `supabase-client.ts` 75 % / 90 %,
+`data-services.ts` 84,61 % / 71,42 % (REV-02 offen). Die hohe Zeilen-Coverage von `supabase-venue-repository.ts` sagt nichts
+über die echte Datenbank: RLS, RPCs und Exclusion-Constraint sind ungetestet (Abschnitt 3.1).
+
+Stand 23.11.2026 (`004a9fa`) zum Vergleich:
 
 | Bereich | Anweisungen | Zweige | Funktionen | Zeilen |
 | --- | ---: | ---: | ---: | ---: |
@@ -492,6 +622,12 @@ Gesamt-Review vom 23.11.2026 über Commit `9f79927` (Rolle reviewer nach Leitfad
 Ergebnis: **0 blockierend, 6 wichtig, 9 Hinweise.** Sicherheitsmodell schlüssig; Freigabe für die Präsentation unter
 Vorbehalt des menschlichen Reviews der Migration und der Anmelde-/Datenzugriffsdateien.
 
+**Story-Reviews Hallenpilot E-8 (07.12.2026):** `specs/F-33/review.md` … `specs/F-38/review.md`, geprüft bei Commit `4b72335`
+auf `feature/E-8-hallenpilot`. Ergebnis je Story „Freigabe (Agenten-Review; menschliches Review offen)“, keine
+Verhaltensfehler, ein Befund „sollte“ (gegenseitige Modulabhängigkeit `lib/events` ↔ `lib/venues`, F-36), ein Betriebsrisiko
+„sollte“ (Migration `0003` vor dem Code bereitstellen, F-38), sonst Hinweise; F-35 AK6 (Exclusion-Constraint) „nicht geprüft“.
+Einzelheiten im Dokument „Implementierung“, Abschnitte 5 und 6.
+
 **Stand nach Nachprüfung auf `004a9fa`: 10 behoben (je Befund ein Commit), 5 offen.**
 
 Geprüfter Commit `004a9fa` (Branch `develop`). Status je Befund aus `git log` und Lesen des Codes; Prüfläufe siehe
@@ -554,7 +690,10 @@ mit Note 1–5, kein aufgabenbasierter Nutzertest (Details im Dokument „Feedba
 ### 8.1 Plan für P6
 
 Der vollständige Plan steht in `docs/testing/nutzertest-plan.md` (Ziele, Hypothesen H-2 und NFR-1, Zielgruppe, sechs
-Aufgaben inklusive Hallenanfrage, Messgrößen, SUS-Fragebogen, Einverständnis). Je Person wird ein Protokoll nach
+Aufgaben inklusive Hallenanfrage, Messgrößen, SUS-Fragebogen, Einverständnis). Aufgabe A6 prüft die Annahme hinter dem
+Hallenpilot (ADR-0011): Verstehen Gruppenverantwortliche „Angefragt – noch keine verbindliche Buchung“ und den Richtpreis?
+Sie ist in der Live-App nur möglich, wenn Migration `0003` und der E-8-Code dort bereitgestellt sind; sonst läuft A6 im
+lokalen Demo-Modus oder entfällt (Entscheidung offen, siehe Plan Abschnitt 4). Je Person wird ein Protokoll nach
 `docs/feedback/vorlage-nutzertest-protokoll.md` geführt und unter `docs/feedback/roh/` abgelegt; danach wertet `/feedback`
 die Aussagen ins Register aus.
 
@@ -565,7 +704,7 @@ die Aussagen ins Register aus.
 | A3 | Angaben prüfen (Kosten, Mitbringen, Niveau, freie Plätze) | F-12, F-13, H-4 |
 | A4 | Dem Treffen beitreten (inkl. Anmeldung) und Teilnahme zurückziehen | F-01, F-02, F-22, F-23, FB-42 |
 | A5 | Eigenes Treffen erstellen | F-17, NFR-2 |
-| A6 | Halle anfragen (Hallenpilot) | F-33, F-34 <!-- TODO E-8: Aufgabe an die umgesetzten Stories F-33 … F-38 anpassen --> |
+| A6 | Testhalle „Halle Demo (Testdaten)“ über Entdecken → „Hallen“ finden, Belegung ansehen, für Freitag 18–20 Uhr anfragen; danach erklären, ob die Halle fest gebucht ist | F-33, F-34, F-37 (Belegung), FB-24 – FB-27; F-35, F-36, F-38 nicht Teil der Aufgabe (Betreiberseite nur mit realer Betreiberin sinnvoll, FB-28) |
 
 ### 8.2 Nutzertest P6 – Ergebnisse folgen
 
@@ -636,6 +775,9 @@ vom Team nicht gefüllt, keine Aussage über den Umsetzungsstand.
   (zweites Netz), per Code-Review geprüft (`docs/testing/review-protokoll.md`); sequenzieller Vollstand ist getestet (TC-I-08, TC-M-06).
 - **Supabase-Integration nicht in CI:** braucht echte Zugangsdaten; läuft von Hand (zuletzt voller Lauf 285/285, Orchestrator 23.11.2026). Ohne Variablen werden die 2 Fälle übersprungen (REV-02).
 - **E2E nur im lokalen Modus und mit Offline-Karte;** Supabase-Modus und Online-Vektorkarte sind manuell geprüft (TC-M-01).
+- **Hallenpilot E-8 nur im Demo-Modus geprüft:** Migration `0003` ist nicht angewendet; es gibt keine Supabase-Integrationstests
+  für E-8 und die 9 manuellen Supabase-Testfälle (3.1) sind offen. Der Doppelbuchungsschutz ist in der Kernlogik getestet,
+  Zeilensperre und Exclusion-Constraint in der Datenbank nicht (NFR-6).
 - **Nur Chromium** (Mobile Chrome, Desktop Chrome); Safari/Firefox nicht automatisch.
 - **Barrierefreiheit** nur über Rollen/Beschriftungen in den Tests und Review; kein automatischer Audit (axe), kein Screenreader-Test.
 - **Kein realer Nutzertest bis P6.** Akzeptanztests prüfen die Spezifikation, nicht die Brauchbarkeit für echte Personen.
@@ -649,8 +791,10 @@ Siehe auch `abgabe/LUECKEN.md`.
 | Nutzertests | kein Test mit echten Personen; Plan, Protokollvorlage und leere Ergebnistabellen liegen vor (07.12.2026) | Nutzertest P6 mit 5 Personen durchführen, Protokolle in `docs/feedback/roh/`, Tabellen in 8.2 füllen |
 | CI-Umfang | E2E und Supabase-Integration nicht in `.github/workflows/ci.yml` (Abbildung T-2) | E2E in die CI aufnehmen oder Begründung; Nachweis grüner CI-Läufe (Actions) |
 | Fehlerbeschreibungen im Board | Bug-Tickets im Projekt-Board nicht verlinkt | Board-Link und Tickets zu BUG-01 … BUG-04 |
-| Reviews je Story | keine `specs/F-XX/review.md`; menschliches Review der Migration offen | Story-Reviews bzw. Pull-Request-Reviews nachweisen |
+| Reviews je Story | `specs/F-XX/review.md` nur für F-33 … F-38 (Agenten-Review); für Release 1 nur das Gesamt-Review; menschliches Review der Migrationen `0001` – `0003` offen | Story-Reviews bzw. Pull-Request-Reviews nachweisen; Migrationen von einem Menschen lesen lassen |
 | Qualität über die Zeit | zwei SE-Eval-Messungen (`8e4f171`, `004a9fa`); Mutation Score nur in der ersten, dort unbrauchbar | Mutation unter Linux/CI messen; weitere Messpunkte je Epic |
 | Paralleltest NFR-5 | kein automatischer Test auf den letzten Platz | Paralleltest gegen Supabase oder dokumentierter `psql`-Test (Anleitung in `supabase/README.md`) |
-| Offene Review-Befunde | REV-02 (Supabase-Tests nicht in CI), REV-09, REV-10, REV-13, REV-14 | beheben oder in `docs/tech-debt.md` eintragen; Endlauf-Zahlen gelten für `004a9fa`, spätere Commits ändern nur Dokumentation |
+| Offene Review-Befunde | REV-02 (Supabase-Tests nicht in CI), REV-09, REV-10, REV-13, REV-14 | beheben oder in `docs/tech-debt.md` eintragen |
+| Hallenpilot E-8 in der echten DB | Migration `0003` nicht angewendet; 9 manuelle Supabase-Testfälle offen (3.1, u. a. F-33 M1/M2, F-35 M1 Exclusion-Constraint); keine Supabase-Integrationstests für E-8 | nach menschlichem Review Migration einspielen, Testfälle durchführen und Ergebnis eintragen; Integrationstests ergänzen |
+| Katalog und Testbericht | `docs/testing/testfaelle.md` und `docs/testing/testbericht.md` ohne die Tests seit `004a9fa` (F-31, E-8) | Katalog und Bericht auf `7685d8a` nachziehen |
 | Quellen | ISTQB-Lehrplan ohne Version und Seite | Quelle belegen |

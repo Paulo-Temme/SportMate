@@ -6,8 +6,8 @@
 | Team | Julien, Renat, Paulo, Niklas |
 | Hauptverantwortlich | Paulo (Rolle „Implementierung“ laut Präsentation 1 vom 30.09.2026; vom Team am 07.12.2026 bestätigt) |
 | Autorinnen und Autoren mit Anteil in % | |
-| Stand | Entwurf vom 23.11.2026, zusammengestellt von der Agentenrolle reporter; 07.12.2026: offene Review-Befunde REV-02/-09/-10/-13/-14 vollständig aufgelistet (Abschnitt 6) |
-| Repository | <https://github.com/Paulo-Temme/SportMate> (Branch `develop`; Quellen gelesen auf Stand `4fd94ad`, Zählungen auf `d5d8a62`) |
+| Stand | Entwurf vom 23.11.2026, zusammengestellt von der Agentenrolle reporter; 07.12.2026: offene Review-Befunde REV-02/-09/-10/-13/-14 vollständig aufgelistet (Abschnitt 6); 07.12.2026 nach dem Merge des Hallenpilots (`7685d8a`): neue Module, Migration `0003` (2.1), Befunde der Story-Reviews F-33 … F-38, Zählungen neu |
+| Repository | <https://github.com/Paulo-Temme/SportMate> (Branch `develop`; Quellen gelesen auf Stand `4fd94ad`, E-8 auf `7685d8a`; Zählungen auf `7685d8a`) |
 | Live-App | <https://sportmate-gamma.vercel.app> |
 
 <div class="pagebreak"></div>
@@ -56,26 +56,41 @@ Die Ordner folgen den Bausteinen der Architektur (`docs/architecture.md`, Ordner
 
 | Ordner | Baustein | Inhalt |
 | --- | --- | --- |
-| `src/app/` | Seiten/Routen | Entdecken (`(entdecken)/page.tsx`), Detail (`(entdecken)/treffen/[id]`), `meine-treffen`, `erstellen`, `profil`, `anmelden`; `globals.css` mit Design-Tokens |
+| `src/app/` | Seiten/Routen | Entdecken (`(entdecken)/page.tsx`), Detail (`(entdecken)/treffen/[id]`), `meine-treffen`, `erstellen`, `profil`, `anmelden`; E-8: `hallen/[id]` (Halle mit Belegung und Anfrageformular), `meine-anfragen`, `betreiber`, `betreiber/halle` (Halle anlegen/bearbeiten); `globals.css` mit Design-Tokens |
 | `src/components/map/` | Kartenbühne | MapLibre-Karte, Marker, Ortswahl, Offline-Karte |
 | `src/components/sheet/` | Bottom Sheet | Rastpunkte, Gesten, Tastatur |
 | `src/components/discover/` | Entdecken | Suchleiste, Sportarten-Chips, Filterdialog, Trefferliste, Erstbesuch-Hinweis |
 | `src/components/event/` | Treffen | Trefferkarte, Detailansicht, Teilnehmen-Knopf, Bestätigungsdialog, Belegungsbalken |
-| `src/components/create-event/` | Erstellen-Assistent | drei Schritte, Feldfehler |
+| `src/components/create-event/` | Erstellen-Assistent | drei Schritte, Feldfehler; E-8: Auswahl „Gebuchte Halle verwenden“ (`booking-choice.tsx`) |
+| `src/components/venues/` (E-8) | Hallen-Bereich | Anfrageformular mit Richtpreis und Häkchen (`booking-request-form`), Belegungskalender, Meine Anfragen, Betreiberbereich mit Anfragen (`operator-dashboard`, `operator-requests`), Hallenformular mit Zeitfenster-Editor, Hallenliste in Entdecken, Rolle im Profil (`operator-role-section`) |
 | `src/components/auth/`, `profile/`, `my-events/`, `navigation/`, `app/` | weitere Oberfläche | Anmelden/Registrieren, Profil, Meine Treffen, Tab-Leiste, App-Rahmen, Toasts, Verdrahtung der Dienste |
 | `src/lib/events/` | Kernlogik (rein, ohne I/O) | Modell, Validierung, Erstellen, Suche/Filter, Teilnahmeregeln, Anzeige, Listenreihenfolge, Demodaten |
 | `src/lib/auth/` | Kernlogik Anmeldung | Prüfung der Anmeldedaten, Fehler- und Nutzertypen |
-| `src/lib/data/` | Datenzugriff | `EventRepository`, `AuthGateway` (Schnittstellen), lokale und Supabase-Umsetzungen, Fehlerübersetzung, Zeilenabbildung, `data-services` (Wahl lokal/Supabase) |
+| `src/lib/venues/` (E-8) | Kernlogik Hallenpilot (rein, ohne I/O) | Modell und Fehlertyp, Prüfung von Halle und Anfrage, Richtpreis, Zustandsübergänge, Konfliktprüfung `[Beginn, Ende)`, 7-Tage-Belegung, Berliner Uhrzeit, Kopplung Treffen ↔ Buchung, Betreibersicht ohne Konto-Kennung, Demohallen und -buchungen (15 Module) |
+| `src/lib/data/` | Datenzugriff | `EventRepository`, `AuthGateway`, seit E-8 `VenueRepository` (Schnittstellen), lokale und Supabase-Umsetzungen (`local-venue-repository`, `supabase-venue-repository`), Fehlerübersetzung, Zeilenabbildung (`venue-row-mapping`, `booking-row-mapping`), `data-services` (Wahl lokal/Supabase) |
 | `src/lib/map/`, `src/lib/ui/` | reine Hilfslogik | Kartenfarben, Rastpunkte des Sheets (testbar ohne DOM) |
 | `e2e/` | Akzeptanztests | Playwright, eine Datei je Story |
 | `tests/integration/`, `tests/fixtures/` | Integrationstests | lokal und gegen echte Supabase-DB |
-| `supabase/` | Datenbank | Migration `0001_initial_schema.sql`, `seed.sql`, Anleitung |
+| `supabase/` | Datenbank | Migrationen `0001_initial_schema.sql`, `0002_cost_limit.sql`, `0003_venue_booking_pilot.sql` (E-8, **nicht** live angewendet, siehe 2.1), `seed.sql` (mit Testhallen, setzt `0003` voraus), Anleitung |
 | `scripts/` | Werkzeuge | `trace.mjs` (Nachvollziehbarkeit), `stats.mjs` (Statistik) |
 | `docs/`, `specs/` | Dokumentation | Vision, Backlog, Architektur, ADRs, Tests, Prozess; Spec/Protokoll je Story |
 | `.claude/` | Agentenprozess | Rollen, Befehle, Schutz-Hook `hooks/guard.mjs` |
 
-Größe (gezählt am 23.11.2026 mit `git ls-files`, Commit `d5d8a62`): 251 versionierte Dateien, davon 140 unter `src/`;
-7.614 Zeilen in `src/**/*.ts(x)` einschließlich der Unit- und Komponententests.
+Größe (gezählt am 07.12.2026 mit `git ls-tree -r` auf Commit `7685d8a`): 429 versionierte Dateien, davon 227 unter `src/`;
+13.742 Zeilen in `src/**/*.ts(x)` einschließlich der Unit- und Komponententests. Zum Vergleich am 23.11.2026 (Commit
+`d5d8a62`): 251 Dateien, 140 unter `src/`, 7.614 Zeilen. Der Merge des Hallenpilots allein (`git diff --shortstat 7685d8a^1
+7685d8a`) änderte 116 Dateien mit 8.046 hinzugefügten und 67 entfernten Zeilen, davon in `src/`, `supabase/`, `e2e/`,
+`tests/` 88 Dateien, +6.530 / −48 Zeilen.
+
+### 2.1 Migration `0003` (Hallenpilot E-8) – Stand
+
+| | |
+| --- | --- |
+| Datei | `supabase/migrations/0003_venue_booking_pilot.sql` (646 Zeilen), Reihenfolge nach `0001` und `0002` |
+| Inhalt | Spalte `profiles.is_operator`; Tabellen `venues`, `venue_opening_hours`, `booking_requests` mit RLS (`venues_select_all`, `venue_opening_hours_select_all`, `booking_requests_select_involved`); RPCs `set_operator_role`, `save_venue`, `request_booking`, `decide_booking_request`, `cancel_booking_request`, `list_venue_occupancy` (auch `anon`), neues `create_event` mit `p_booking_id`; Spalte `events.booking_id`; Erweiterung `btree_gist` und Exclusion-Constraint `booking_requests_no_double_confirmation` (ADR-0012) |
+| Status | **Nicht auf der Live-Datenbank angewendet** und nicht gegen eine Datenbank ausgeführt (Kopfkommentar der Datei: „NICHT gegen eine Datenbank ausgeführt. Der Orchestrator wendet sie an.“). **Menschliches Review offen** (Pflicht laut CLAUDE.md „Besondere Vorsicht“; alle sechs Story-Reviews verlangen es). Supabase-Integrationstests für E-8 fehlen (`docs/tech-debt.md`). |
+| Reihenfolge beim Einspielen | **erst Migration, dann Code bereitstellen:** `eventRowColumns` (`src/lib/data/event-row-mapping.ts`) liest `booking_id`; ohne `0003` scheitert im Supabase-Modus schon das Laden der Treffen (Review F-38, Befund 1). Danach `supabase/seed.sql` (Testhallen). |
+| Folge für die Live-App | Solange `0003` fehlt, gibt es im Supabase-Modus keine Hallen; der Hallenpilot ist nur im lokalen Demo-Modus bedienbar. Testhallen im Seed haben kein Betreiberkonto; Anfragen an sie bleiben „Angefragt“, bis ein Mensch einer Testhalle ein Testkonto zuordnet (Anleitung im Seed-Kommentar). |
 
 ## 3. Coding-Standards mit Begründung und Durchsetzung
 
@@ -131,7 +146,7 @@ Review nach `docs/review-leitfaden.md` (Prüfpunkt in Klammern) · SE-Eval (Mess
 #### Schichten und Datenzugriff
 | Regel | Begründung | Durchgesetzt durch |
 | --- | --- | --- |
-| `src/lib/events` und `src/lib/auth` importieren nichts aus `src/lib/data`, `src/components`, `src/app`, `src/hooks` | Kernlogik bleibt rein und ohne Browser testbar; Mutation Testing zielt auf `src/lib` (ADR-0003) | Review (E2, Prüfbefehl im Leitfaden) |
+| `src/lib/events`, `src/lib/auth` und `src/lib/venues` importieren nichts aus `src/lib/data`, `src/components`, `src/app`, `src/hooks` | Kernlogik bleibt rein und ohne Browser testbar; Mutation Testing zielt auf `src/lib` (ADR-0003) | Review (E2, Prüfbefehl im Leitfaden); für `src/lib/venues` im Review F-33 … F-38 bestätigt |
 | Oberfläche nutzt Daten nur über `EventRepository`, `AuthGateway`, `data-services`; kein `@supabase/*` außerhalb `src/lib/data` | Lokaler Demo-Modus und Supabase bleiben austauschbar; Tabellen- und Fehlercodes bleiben verborgen | Review (E3) |
 | Fachlogik (Datum, Plätze, Teilnahme, Filter) nur in `src/lib/events`, nicht in Komponenten | Einmal schreiben, einmal testen, mit Mutation messen (Gegenbeispiel REV-04) | Review (E1, E6) |
 | Zeit wird übergeben (`now`), Kernlogik liest keine Uhr | Wiederholbare Tests mit festem Zeitpunkt, Zeitumstellung prüfbar | Review (E5), Unit-Tests mit festem `now` |
@@ -175,6 +190,10 @@ Nachweis der Einhaltung (Lauf am 23.11.2026, `npx tsc --noEmit` 0 Fehler, `npx e
 (Commit `4fd94ad` plus nicht committete Änderungen) war grün: Lint ohne Befund, Typprüfung ohne Fehler,
 262 Tests bestanden, 2 übersprungen.
 
+Erneuter Lauf am 07.12.2026 durch den reporter auf Commit `7685d8a` (Hallenpilot gemergt, Arbeitsbaum ohne Codeänderungen):
+`make check` grün – `eslint .` ohne Befund, `next typegen && tsc --noEmit` ohne Fehler, Vitest 51 Dateien bestanden /
+1 übersprungen, **504 Tests bestanden, 2 übersprungen**. Einzelheiten im Dokument „Testen“, Abschnitt 4.2.
+
 ## 4. Dokumentation im Code
 
 Regeln (`CLAUDE.md`, „Nachvollziehbarkeit“; `docs/coding-standards.md`, „Dokumentation im Code“):
@@ -216,7 +235,9 @@ nicht abgewiesen, damit die Oberfläche zur Anmeldung führen kann“).
 `participation.test.ts › F-00 AK2: verhindert Doppelteilnahme und Überbelegung, ohne die Eingabe zu ändern`.
 
 Zur Datenbank: Die Migration `supabase/migrations/0001_initial_schema.sql` kommentiert Rechte und Funktionen; ihr
-Kopfkommentar „NICHT gegen eine Datenbank ausgeführt“ ist laut Review überholt (REV-09).
+Kopfkommentar „NICHT gegen eine Datenbank ausgeführt“ ist laut Review überholt (REV-09). Bei `0003_venue_booking_pilot.sql`
+trifft derselbe Vermerk dagegen zu (Stand 07.12.2026); der Kopf nennt außerdem „BESONDERE VORSICHT: Schema/Rechte –
+menschliches Review nötig“ und die Reihenfolge „Muss VOR dem Deployment des zugehörigen Codes laufen“.
 
 ## 5. Übereinstimmung mit der Architektur
 
@@ -238,12 +259,22 @@ Bekannte bewusste Abweichungen laut Architektur: Teilnahmeregeln doppelt in Type
 Wertelisten doppelt (ADR-0009), Abhängigkeitsrichtung Datenzugriff → Kernlogik (ADR-0003), gespeicherter
 Belegungszähler (ADR-0006).
 
+**Hallenpilot E-8 (Story-Reviews vom 07.12.2026, `specs/F-33/review.md` … `specs/F-38/review.md`):** geprüft per
+`git diff develop...HEAD` bei Commit `4b72335` auf Branch `feature/E-8-hallenpilot`, Ergebnis je Story „Freigabe
+(Agenten-Review; menschliches Review offen)“, keine Verhaltensfehler. Bestätigt: Kernlogik in `src/lib/venues` ohne I/O,
+Zeit als Parameter; Datenzugriff nur über `VenueRepository`; keine Komponente importiert `@supabase/*`; Meldungstexte je
+einmal in `src/lib/venues`, von `supabase-error-translation.ts` wiederverwendet; Farben nur über Tokens; keine umgangenen
+Regeln (`any`, `@ts-ignore`, `eslint-disable`, `skip/only`). Abweichung: `src/lib/events/failure-message.ts` importiert
+`VenueError` – gegenseitige Abhängigkeit `events` ↔ `venues` innerhalb der Kernlogik (Schweregrad „sollte“, in
+`docs/tech-debt.md`). Der Diff des Epics ist mit über 7.000 Zeilen weit größer als die 400-Zeilen-Grenze des Leitfadens;
+der Review empfiehlt, das menschliche Review je Story-Commit zu führen.
+
 ## 6. Technische Schulden
 
-`docs/tech-debt.md` enthält noch keine Einträge (nur Kopfzeile). Das Review vom 23.11.2026 schlägt Einträge vor
-(`docs/testing/review-protokoll.md`, Abschnitte „Befunde“ und „Technische Schulden“); eingetragen hat sie der Orchestrator
-noch nicht. Die folgende Tabelle listet alle fünf offenen Befunde mit den Angaben aus dem Review-Protokoll; behoben sind
-REV-01, -03, -04, -05, -06, -07, -08, -11, -12, -15.
+`docs/tech-debt.md` enthält seit dem 07.12.2026 vier Einträge, alle zum Hallenpilot (Tabelle unten, zweiter Teil). Die
+Vorschläge aus dem Review vom 23.11.2026 (`docs/testing/review-protokoll.md`, Abschnitte „Befunde“ und „Technische
+Schulden“) hat der Orchestrator dort weiterhin nicht eingetragen. Die folgende Tabelle listet alle fünf offenen Befunde mit
+den Angaben aus dem Review-Protokoll; behoben sind REV-01, -03, -04, -05, -06, -07, -08, -11, -12, -15.
 
 | Befund | Stelle | Schweregrad | Was | Empfehlung des Reviews | Stand laut Review-Protokoll |
 | --- | --- | --- | --- | --- | --- |
@@ -256,8 +287,26 @@ REV-01, -03, -04, -05, -06, -07, -08, -11, -12, -15.
 Entscheidung über Eintrag in `docs/tech-debt.md` oder Behebung: offen (Orchestrator/Team). Hinweis für P6: REV-10 sollte
 laut Review vor dem Nutzertest mit echten Personen entschieden werden.
 
-<!-- TODO E-8: Nach dem Hallenpilot neue Ordner/Dateien (Hallen, Anfragen, Betreiberansicht, Migration) in Abschnitt 2
-ergänzen und neue Review-Befunde aus `specs/F-33` … `specs/F-38` hier nachtragen. -->
+**Hallenpilot E-8** – Einträge in `docs/tech-debt.md` (alle „offen“, Datum 07.12.2026):
+
+| Story | Was | Warum aufgeschoben | Folge, wenn es bleibt |
+| --- | --- | --- | --- |
+| F-33 – F-38 | Supabase-Integrationstests für den Buchungspilot (RLS, RPCs, Exclusion-Constraint) fehlen; nur manuelle Testfälle | Migration `0003` noch nicht angewendet | Rechte- und Konfliktschutz in der echten DB ungeprüft |
+| F-36 | `src/lib/events/failure-message.ts` importiert `VenueError` aus `src/lib/venues` (gegenseitige Modulabhängigkeit der Kernlogik) | einfachste Lösung für einheitliche Fehlermeldungen | Kopplung events ↔ venues; besser: gemeinsamer Fehlertyp in eigenem Modul |
+| F-36 | Gruppen-Marker sagt „Treffen“ auch im Bereich „Hallen“; Zeitfenster gleicher Tage nicht zusammengefasst | Darstellung, kein Fehlverhalten | kleine Unschärfe in der Oberfläche |
+| F-33 | Betreiberin sieht auf eigener Halle das Anfrageformular | nicht in der Spec geregelt | Selbstanfrage möglich, ohne Schaden |
+
+Weitere Hinweise aus den Story-Reviews (Schweregrad „Hinweis“, nicht in `docs/tech-debt.md`):
+
+| Story | Stelle | Hinweis |
+| --- | --- | --- |
+| F-33 | `src/lib/data/supabase-venue-repository.ts:75` | `requestBooking` prüft mit `new Date()` (wie `SupabaseEventRepository`); die Datenbank prüft erneut |
+| F-34 | `src/lib/venues/booking-price.ts:10` | Rundung in TS und SQL nur für negative Werte verschieden, die es nicht gibt |
+| F-35 | Migration `0003` (`decide_booking_request`) | Sperrreihenfolge `venues` → `booking_requests`, kein Zyklus erkennbar – **Mensch soll das bestätigen** |
+| F-35 | `supabase-venue-repository.ts` (`decideRequest`) | RPC-Rückgabe ohne Hallennamen; unsichtbar, weil die Oberfläche neu lädt |
+| F-36 | `location-picker.tsx` | Ortswahl heißt „Treffpunkt auf der Karte“ auch im Hallenformular |
+| F-37 | `supabase-venue-repository.ts` (`listOccupancy`) | berührende Buchungen werden geladen, im Kalender verworfen |
+| F-38 | `src/lib/data/event-row-mapping.ts:34` | **sollte (Betriebsrisiko):** `eventRowColumns` liest `booking_id` – Migration vor Deployment |
 
 ## 7. Einsatz von KI bei der Programmierung
 
@@ -268,6 +317,13 @@ Spec, Push und Merge frei. Sichtbar im Repository: getrennte Commits „Tests f�
 Auffälligkeiten. Bei Login, Rechten und Schema markiert der Agent „Mensch muss diesen Code selbst lesen“
 (z. B. `specs/F-01/log.md`).
 
+Beim Hallenpilot E-8 (07.12.2026) lief die Arbeit erstmals auf einem eigenen Branch `feature/E-8-hallenpilot` (ein Branch
+für das ganze Epic, nicht je Story) mit 18 Commits zwischen 14:07 und 14:54 Uhr, danach der Merge-Commit `7685d8a` in
+`develop` (laut `git log`). Reihenfolge je Story: Spec (planner, `71bc769`) → Test-Commit (tester) → ggf. „Tests korrigiert“
+(`1d4448f` F-36, `aade797` F-35, `1b20050` F-38; Orakel laut Review unverändert) → Umsetzung (coder) → Review (`37e553e`).
+F-33 und F-34 haben bewusst einen gemeinsamen Test- und einen gemeinsamen Umsetzungs-Commit. Schema und Rechte sind in den
+Protokollen und Reviews als „Mensch muss diesen Code selbst lesen“ markiert.
+
 ## 8. Lücken
 
 Siehe auch `abgabe/LUECKEN.md`.
@@ -275,7 +331,8 @@ Siehe auch `abgabe/LUECKEN.md`.
 | Bewertungskriterium | Was fehlt | Was das Team nachliefern muss |
 | --- | --- | --- |
 | Übereinstimmung mit der Architektur | 5 Befunde offen (REV-02, -09, -10, -13, -14); menschliches Review von Migration und Auth-Dateien steht aus | Befunde beheben oder als technische Schuld eintragen; Review vermerken |
-| Technische Schulden | `docs/tech-debt.md` leer | Vorschläge aus dem Review eintragen und entscheiden |
+| Technische Schulden | `docs/tech-debt.md` enthält nur die vier E-8-Einträge; REV-02/-09/-10/-13/-14 fehlen dort | Vorschläge aus dem Review eintragen und entscheiden |
 | Begründete Standards | einige Quellen „offen“ (`docs/management/praktiken.md`, Review-Leitfaden zur Größenbegrenzung) | Quellen prüfen und ergänzen |
 | Projektstruktur | `docs/architecture.md` nennt noch `repository-factory`, `auth-gateway (geplant)` | Ordnerstruktur in der Architektur aktualisieren |
-| Konfigurationsmanagement | Arbeit lief am 23.11.2026 auf `develop` in Einzelcommits, nicht als ein Branch und Pull Request je Story | erklären oder ab jetzt Branch/PR je Story nachweisen |
+| Konfigurationsmanagement | Arbeit lief am 23.11.2026 auf `develop` in Einzelcommits; E-8 am 07.12.2026 auf einem Branch je Epic mit Merge-Commit, aber ohne Pull Request und nicht je Story | erklären oder Branch/PR je Story nachweisen |
+| Datenbank E-8 | Migration `0003` nicht live angewendet, menschliches Review offen, keine Supabase-Integrationstests für E-8 | Review, dann erst Migration, dann Code bereitstellen; manuelle Supabase-Testfälle der Specs durchführen |

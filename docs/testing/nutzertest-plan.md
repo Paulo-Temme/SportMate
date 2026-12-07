@@ -1,6 +1,7 @@
 # Nutzertest P6 – Plan
 
-Stand: 07.12.2026, Entwurf der Agentenrolle reporter. Freigabe durch das Team: offen.
+Stand: 07.12.2026, Entwurf der Agentenrolle reporter; Aufgabe A6 und Testhalle nach dem Merge des Hallenpilots
+(`7685d8a`, F-33 … F-38) an die Umsetzung angepasst. Freigabe durch das Team: offen.
 Präsentation 6: 09.12.2026. Dieses Dokument enthält **keine Ergebnisse**. Ergebnisse stehen nur in den Protokollen
 (`docs/feedback/roh/`) und danach im Register (`docs/feedback.md`) sowie in `abgabe/testing.md` (Abschnitt 8.2) und
 `abgabe/feedback.md` (Abschnitt 7.1).
@@ -39,8 +40,8 @@ vorbereiteten Testkonto zählt zur Zeit; eine Registrierung mit eigener E-Mail-A
 - Nicht teilnehmen dürfen: Teammitglieder und Personen, die an der Entwicklung mitgewirkt haben. Personen aus früheren
   Runden (Interviews, Feedbackrunde MVP) sind möglich, werden im Protokoll aber gekennzeichnet, weil sie die App kennen
   könnten.
-- Für Aufgabe A6 wäre eine Person aus dem Betrieb einer Sportstätte wertvoll (H-3b); falls nicht verfügbar, wird A6 aus
-  Sicht einer Gruppenverantwortlichen durchgeführt.
+- Für Aufgabe A6 wäre eine Person aus dem Betrieb einer Sportstätte wertvoll (H-3b, FB-28); falls nicht verfügbar, wird A6 aus
+  Sicht einer Gruppenverantwortlichen durchgeführt. Nimmt eine reale Betreiberin teil, zusätzlich optional A6b (Abschnitt 5).
 - Rekrutierung: offen. Bei der Umfrage hinterließ niemand Kontakt für einen Prototyptest (FB-11).
 - Personen werden nur mit Kürzel (P-01 … P-05), Rolle und Altersgruppe geführt.
 
@@ -69,7 +70,23 @@ Umgebung:
   nicht in das Repository schreiben.
 - Vor jeder Sitzung prüfen: Es gibt mindestens ein kommendes Volleyball-Treffen mit freien Plätzen und eines, das
   ausgebucht ist (für die Beobachtung des „voll“-Falls); von Testsitzungen angelegte Treffen danach absagen.
-- Hallenpilot: Testhalle „Halle Demo (Testdaten)“ (Name aus F-33 AK1). <!-- TODO E-8: Name, Weg und Testdaten der Testhalle aus der Umsetzung übernehmen. -->
+- Hallenpilot (A6): Testhalle „Halle Demo (Testdaten)“, Teststraße 1, 24937 Flensburg (Testdaten); Sportarten Fußball,
+  Volleyball, Badminton, Basketball; Kapazität 30; Richtpreis 25 € pro Stunde (für 18–20 Uhr also „Richtpreis 50 € –
+  endgültiger Preis laut Angebot des Betreibers“); Zeitfenster täglich 08:00–22:00 Uhr; Stornobedingungen und Hallenregeln
+  mit dem Zusatz „(Testdaten)“. Weg in der App: Entdecken → Bereich „Hallen“ → „Halle Demo (Testdaten)“ → Belegungskalender
+  und Anfrageformular; Gäste werden zur Anmeldung geleitet (F-33 AK6), das Ergebnis steht danach unter „Meine Anfragen“.
+- **Voraussetzung für A6 in der Live-App:** Migration `0003` auf der Live-Datenbank angewendet, Seed mit Testhallen
+  ausgeführt und der Code vom 07.12.2026 bereitgestellt (in dieser Reihenfolge). Am 07.12.2026 ist die Migration **nicht**
+  angewendet. Ohne sie gibt es in der Live-App keine Hallen; dann A6 entweder auf einem Laptop im lokalen Demo-Modus
+  (`npm run dev` ohne Supabase-Variablen, Banner „Demo-Modus“, Anmeldung als Demo-Person) durchführen und das im Protokoll
+  vermerken, oder A6 streichen. Entscheidung vor dem Test: offen.
+- Im Supabase-Modus haben die Testhallen kein Betreiberkonto: Anfragen bleiben „Angefragt“. Für A6 genügt das (es geht um
+  das Verständnis von „Angefragt“). Von Testsitzungen angelegte Anfragen danach stornieren. Für A6b müsste ein Mensch einer
+  Testhalle ein Testkonto als Betreiber zuordnen (Anleitung im Kommentar von `supabase/seed.sql`); im Demo-Modus gibt es dafür
+  die Demo-Betreiberin „Nora“.
+- Im Demo-Modus gibt es für „morgen“ schon eine bestätigte Buchung (18–20 Uhr) und zwei Anfragen; der Freitag aus A6 ist
+  frei, außer „morgen“ ist ein Freitag – dann sieht die Person 18–20 Uhr als „Belegt“ (vor der Sitzung prüfen und ggf. einen
+  anderen Wochentag auf die Karte schreiben).
 
 ## 5. Aufgaben-Szenarien
 
@@ -82,7 +99,11 @@ Die Aufgaben werden als Karte vorgelesen und hingelegt. Sie nennen das Ziel, nic
 | A3 | „Bevor du zusagst: Was kostet es, was musst du mitbringen, für welches Niveau ist es, und wie viele Plätze sind noch frei?“ | alle vier Angaben richtig genannt | F-12, F-13, H-4 |
 | A4 | „Melde dich für dieses Treffen an. Danach ist dir etwas dazwischengekommen: Sag wieder ab.“ | Beitritt mit Meldung „Du bist dabei“ (Zeitmessung endet), danach Teilnahme zurückgezogen | F-01, F-02, F-22, F-23, FB-42 |
 | A5 | „Du suchst Leute für Badminton am Samstag um 10 Uhr. Stelle selbst ein Treffen ein.“ | Treffen veröffentlicht; Eingabeschritte gezählt | F-17, NFR-2, FB-54 |
-| A6 | „Eure Volleyballgruppe braucht für nächsten Freitag eine Halle. Frage die Testhalle für 18 bis 20 Uhr an. Ist die Halle danach fest gebucht?“ | Anfrage abgeschickt; Person erklärt, dass die Anfrage noch nicht bestätigt ist | F-33, F-34, FB-24 – FB-27 <!-- TODO E-8: an die umgesetzten Stories F-33 … F-38 anpassen --> |
+| A6 | „Eure Volleyballgruppe braucht für nächsten Freitag eine Halle. Frage die Testhalle für 18 bis 20 Uhr an. Ist die Halle danach fest gebucht?“ | Anfrage abgeschickt (Häkchen „Hallenregeln und Stornobedingungen gelesen“ gesetzt); Person erklärt, dass die Anfrage noch nicht bestätigt ist („Angefragt – noch keine verbindliche Buchung“) | F-33, F-34, F-37 (Belegung „Frei“/„Belegt“), FB-24 – FB-27; Annahme hinter ADR-0011 |
+| A6b (optional, nur mit realer Betreiberin) | „Du betreibst die Testhalle. Sieh dir die neue Anfrage an und entscheide.“ Danach: „Würdest du Anfragen so in einer App bestätigen?“ | Anfrage bestätigt oder abgelehnt; Antwort zur Frage wörtlich notiert | F-35, F-36, H-3b, FB-28 |
+
+Nicht Teil der Aufgaben: Halle anlegen (F-36) und Treffen an eine Buchung koppeln (F-38); beide sind nur mit Betreiberrolle
+bzw. bestätigter Buchung erreichbar und für die Fragen dieses Tests (H-2, Verständnis von „Angefragt“) nicht nötig.
 
 Beobachtungsschwerpunkte: Wird „Jetzt teilnehmen“ gefunden (FB-44)? Wird die Altersangabe richtig gelesen (FB-45)?
 Was passiert bei einem ausgebuchten Treffen? Wird nach der Anmeldung erneut auf „Jetzt teilnehmen“ gedrückt (die App

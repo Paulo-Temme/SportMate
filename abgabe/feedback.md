@@ -6,7 +6,7 @@
 | Team | Julien, Renat, Paulo, Niklas |
 | Hauptverantwortlich | Julien (Rolle „Anforderungen … Kundenfeedback dokumentieren“ laut Präsentation 1 vom 30.09.2026; vom Team am 07.12.2026 bestätigt) |
 | Autorinnen und Autoren mit Anteil in % | |
-| Stand | Entwurf vom 23.11.2026, zusammengestellt von der Agentenrolle reporter aus `docs/feedback.md` und `docs/feedback/roh/`; 07.12.2026: chronologische Übersicht mit Konsequenzen (2.1, 2.2) und vorbereiteter Ergebnisabschnitt Nutzertest P6 (7.1) |
+| Stand | Entwurf vom 23.11.2026, zusammengestellt von der Agentenrolle reporter aus `docs/feedback.md` und `docs/feedback/roh/`; 07.12.2026: chronologische Übersicht mit Konsequenzen (2.1, 2.2) und vorbereiteter Ergebnisabschnitt Nutzertest P6 (7.1); 07.12.2026 nach dem Merge des Hallenpilots (`7685d8a`): Stand von FB-24 – FB-28 im Produkt, Hochstufung von E-8 ohne neue Evidenz (ADR-0011), Prüfung im Nutzertest (A6) |
 | Repository | <https://github.com/Paulo-Temme/SportMate> (Branch `develop`) |
 | Live-App | <https://sportmate-gamma.vercel.app> |
 
@@ -65,9 +65,20 @@ Release-1-Version (Vercel, Supabase) gibt es noch kein ausgewertetes Feedback; d
 | R3 | spätestens 11.10.2026 | Interview INT-04 | Produktidee, Idee Hallenbuchung | 1 Studentin | real laut Teamentscheidung; Gesprächsdatum offen | FB-29 – FB-42 | stöbern ohne Konto; Testszenario für den Nutzertest (FB-42) |
 | – | 11.10.2026 | Interview SIM-05 (Hallenbetreiber Weber) | Idee Hallenbuchung | **keine reale Person – KI-Simulation** | **KI-Simulation, kein Feedback**; nur als „Annahme (SIM-05)“ genannt | – | keine eigene Konsequenz; dient nur als Annahme für E-8 |
 | R4 | spätestens 27.10.2026 | Feedbackrunde MVP-Demo | Next.js-Demo mit Demodaten | 4 (2 Studenten, 1 Berufstätige, 1 Organisator) | real; Gesprächsdaten offen | FB-43 – FB-58 | Button „Jetzt teilnehmen“, eindeutige Altersangabe, „x von y Plätzen frei“, Kosten/Mitbringen, Startseite |
-| R5 | vor P6 (09.12.2026), Termine offen | Nutzertest P6 | Release 1 live (<https://sportmate-gamma.vercel.app>), Hallenpilot in Arbeit | Ziel 5 Personen | läuft; Ergebnisse folgen | – | offen (Abschnitt 7.1) |
+| R5 | vor P6 (09.12.2026), Termine offen | Nutzertest P6 | Release 1 live (<https://sportmate-gamma.vercel.app>); Hallenpilot E-8 im Code (`7685d8a`), aber nur im Demo-Modus bedienbar, solange Migration `0003` nicht live ist | Ziel 5 Personen | läuft; Ergebnisse folgen | – | offen (Abschnitt 7.1); Aufgabe A6 prüft die Hallenanfrage |
 
-<!-- TODO E-8: Falls der Nutzertest die Hallenanfrage (Aufgabe A6) umfasst, Ergebnisse hier und in 7.1 nachtragen. -->
+Zur Hallenanfrage (Aufgabe A6 im Nutzertest, `docs/testing/nutzertest-plan.md`) liegen noch keine Ergebnisse vor; sie
+werden hier (Zeile R5) und in Abschnitt 7.1 eingetragen, sobald Protokolle in `docs/feedback/roh/` vorliegen.
+
+**Einordnung E-8 (07.12.2026):** Das Team hat den Hallenpilot am 07.12.2026 hochgestuft und vollständig umgesetzt
+(ADR-0011). Diese Entscheidung ist **keine Konsequenz aus Feedback**: Es gibt keine neue Nutzerevidenz, die einzige reale
+Betreiberin (INT-03) hat keine Kooperation zugesagt und will keinen zweiten Kalender pflegen (FB-28), SIM-05 ist eine
+KI-Simulation. Die Konsequenzen zu FB-07, FB-17, FB-28 und FB-39 („Buchungspilot nur Could“ bzw. „bleibt Could/Won't“)
+sind dadurch überholt, im Register aber noch nicht nachgezogen. **FB-28 bleibt offen:** Ob eine reale Betreiberin Anfragen
+in der App bestätigen würde, statt einen zweiten Kalender zu pflegen, ist ungeprüft; H-3b bleibt offen. Geprüft wird
+zunächst die Seite der Gruppenverantwortlichen im Nutzertest (A6: Wird „Angefragt“ als „noch nicht gebucht“ verstanden?),
+die Betreiberseite nur, wenn eine reale Betreiberin teilnimmt. Laut ADR-0011 entscheidet das Ergebnis, ob E-8 bleibt,
+zurückgestuft oder entfernt wird.
 
 ### 2.2 Konsequenzen über die Laufzeit
 
@@ -82,7 +93,8 @@ Team entscheidet.
 | R1 | Obergrenze, nur eine Zusage für den letzten Platz (FB-18, FB-19) | Kapazität, atomarer Beitritt | F-17, F-22, F-20 | umgesetzt (F-17); teilweise (F-20, F-22) |
 | R1 | Änderungen müssen Angemeldete erreichen (FB-20, FB-36) | In-App-Hinweis bei Änderung/Absage | F-26 | offen |
 | R1 | Leere Plattform ersetzt WhatsApp nicht, Link teilen (FB-21) | Link teilen, Filter | F-15, F-06 | umgesetzt (F-06); teilweise (F-15) |
-| R1 | Anfrage ist keine Buchung; Preis und Storno vorab (FB-24 – FB-27) | Hallenanfrage mit Status „Angefragt“, Preis/Storno vor dem Absenden | F-33, F-34 | offen laut Register; in Arbeit (E-8) <!-- TODO E-8: Stand nach dem Hallenpilot eintragen --> |
+| R1 | Anfrage ist keine Buchung; Preis und Storno vorab (FB-24 – FB-27) | Hallenanfrage mit Status „Angefragt“, Preis/Storno vor dem Absenden, keine Verfügbarkeitsgarantie, nur Name und Kontakt an den Betreiber | F-33, F-34, F-35, F-37 | teilweise (Stand 07.12.2026, Merge `7685d8a`): im Demo-Modus umgesetzt und per Test belegt – „Angefragt – noch keine verbindliche Buchung“ (F-33 AK1), „Verfügbarkeit nicht garantiert – der Betreiber bestätigt“ (F-33 AK4), Richtpreis und Häkchen vor dem Absenden (F-34), nur Name und Kontakt (F-33 AK3); Supabase-Modus offen (Migration `0003` nicht live). Register noch „offen“ |
+| R1 | Betreiberin pflegt keinen zweiten Kalender, keine Kooperationszusage (FB-28) | H-3b nicht bestätigt; Buchungspilot bleibt Could/Won't | F-33 – F-35 | **offen**: Team hat E-8 trotzdem hochgestuft (ADR-0011, Teamentscheidung, keine Evidenz); Prüfung im Nutzertest P6/P7, Betreiberseite nur mit realer Betreiberin |
 | R2 | Mitspieler finden ist schwer (FB-01) | Kernablauf Finden/Erstellen/Beitreten | F-05, F-17, F-22 | umgesetzt (F-05, F-17); teilweise (F-22) |
 | R2 | Alter und Niveau vor dem ersten Treffen wichtig (FB-03) | Filter und Anzeige Alter/Niveau | F-07, F-12 | umgesetzt (F-07); teilweise (F-12) |
 | R2 | Angst, dass niemand mitmacht (FB-06) | Mindestteilnehmerzahl mit Status | F-25, F-27 | umgesetzt (F-25); offen (F-27) |
@@ -143,7 +155,7 @@ Belegte Wirkungen stehen in den genannten Projektdokumenten; Vorschläge für da
 | H-1 | Bedarf: Sportinteressierte in Flensburg haben Schwierigkeiten, passende Mitspieler oder Treffen zu finden. | bestätigt (vorläufig, n = 4 Umfrage + Interviews) | FB-01, FB-02, FB-29, FB-12 |
 | H-2 | Bedienbarkeit: Neue Personen finden ohne Hilfe in höchstens 2 Minuten ein Treffen und treten bei (NFR-1). | offen; Gegenhinweise zur MVP-Version: Teilnahme-Weg und Zweck der Seite waren unklar | FB-44, FB-58, FB-54, FB-11 |
 | H-3a | Organisierende würden selbst ein Treffen einstellen. | bestätigt als Absicht (3 von 4 „Ja“, 1 „Vielleicht“); tatsächliches Verhalten offen | FB-05, FB-37, FB-53, FB-21 |
-| H-3b | Betreiber sind offen für einen Buchungstest über SportMate. | offen; Betreiberin will keine doppelte Datenpflege, keine Kooperationszusage (SIM-05 zählt nicht) | FB-24, FB-25, FB-28 |
+| H-3b | Betreiber sind offen für einen Buchungstest über SportMate. | offen; Betreiberin will keine doppelte Datenpflege, keine Kooperationszusage (SIM-05 zählt nicht). Der am 07.12.2026 gebaute Pilot (ADR-0011) ändert daran nichts, er macht die Hypothese nur prüfbar | FB-24, FB-25, FB-28 |
 | H-4 | Klare Angaben zu Niveau, Kosten, Mitbringen, Treffpunkt und Organisator senken die Hemmschwelle. | bestätigt durch mehrere unabhängige Aussagen | FB-03, FB-12, FB-15, FB-31, FB-49, FB-51 |
 | H-5 | Personen bleiben nur, wenn sie regelmäßig passende Treffen finden, die nicht ausfallen. | offen (im Semester nicht prüfbar) | FB-41, FB-21, FB-17 |
 
@@ -154,7 +166,9 @@ Widerlegt ist bisher keine Hypothese. Quelle: `docs/vision.md`, Abschnitt Hypoth
 Spalten „Aussage“ und „Konsequenz“ aus `docs/feedback.md` (Register, gekürzt auf Wer/Aussage/Konsequenz). Spalte
 „Stand im Produkt“: übernommen aus der Spalte „Umsetzung“ in `docs/feedback.md` (Stand nach dem Endlauf vom 23.11.2026, Story-Status aus
 `docs/backlog.md`: umgesetzt = jedes AK hat einen grünen Test; teilweise = einzelne AKs fehlen oder weichen ab; offen = nicht umgesetzt).
-Die Freigabe der Konsequenzen durch das Team ist weiterhin offen (alle „Vorschlag“).
+Die Freigabe der Konsequenzen durch das Team ist weiterhin offen (alle „Vorschlag“). Nachtrag 07.12.2026: Für die
+E-8-Einträge (FB-07, FB-17, FB-24 – FB-28, FB-39) steht in Klammern zusätzlich der Stand nach dem Merge des Hallenpilots
+(`7685d8a`, Backlog: „teilweise“); das Register in `docs/feedback.md` ist dafür noch nicht nachgezogen.
 
 | ID | Wer (Rolle) | Aussage | Konsequenz (Vorschlag) | Stories | Stand im Produkt |
 | --- | --- | --- | --- | --- | --- |
@@ -164,7 +178,7 @@ Die Freigabe der Konsequenzen durch das Team ist weiterhin offen (alle „Vorsch
 | FB-04 | 4 Studierende (U1–U4) | Entfernung für spontanes Treffen: bis 2 km 1×, bis 5 km 2×, bis 10 km 1×. | Umkreis 2/5/10/20 km, Standard 5 km | F-10 | offen |
 | FB-05 | 4 Studierende (U1–U4) | Würden ein Treffen in einer App einstellen: 3× „Ja“, 1× „Vielleicht“. | Treffen erstellen Must; stützt H-3a | F-17 | umgesetzt (F-17) |
 | FB-06 | Studentin/Student, 20–25 (U1) | Hinderungsgrund: „Die angst das niemand mit macht“. | Mindestteilnehmerzahl mit Status und Hinweis an Organisator | F-25, F-27 | umgesetzt (F-25); offen (F-27) |
-| FB-07 | 4 Studierende (U1–U4) | Was am meisten nervt: Mitspieler finden 2×, freien Platz finden/buchen 1×, gemeinsamen Termin finden 1×. | Buchung ist Nebenproblem (1/4): Buchungspilot nur Could | F-33 | offen |
+| FB-07 | 4 Studierende (U1–U4) | Was am meisten nervt: Mitspieler finden 2×, freien Platz finden/buchen 1×, gemeinsamen Termin finden 1×. | Buchung ist Nebenproblem (1/4): Buchungspilot nur Could | F-33 | offen (seit 07.12.2026: teilweise; Priorität per ADR-0011 trotzdem Should) |
 | FB-08 | 4 Studierende (U1–U4) | Platz zuletzt gebucht: 2× „noch nie“, 2× „länger her“; Bezahlung: 2× eine Person zahlt, andere schicken Geld (PayPal), 1× online beim Betreiber. | verworfen: Bezahlung/Kostenaufteilung in der App, weil bestehende Lösung genügt und kein Bedarf genannt wurde | – | – |
 | FB-09 | Studierende (U1, U4) | Haben bisher keine Apps/Websites zum Finden von Mitspielern genutzt („nein“, 2 ohne Angabe). | keine Änderung, kein Vorbild für Wettbewerb ableitbar | – | – |
 | FB-10 | Studentin/Student, 20–25 (U1) | App muss leisten: „das man wirklich leute kennen lernt und sich trifft“. | stützt Fokus auf Beitreten mit Fremden; H-5 | F-22 | teilweise (F-22) |
@@ -174,18 +188,18 @@ Die Freigabe der Konsequenzen durch das Team ist weiterhin offen (alle „Vorsch
 | FB-14 | Studentin (INT-01) | Will einen Stadtteil eingeben, ohne Standort freizugeben; nicht dauerhaft; andere sollen ihren Aufenthaltsort nicht sehen. | Ortssuche ohne Standort; Standort nur optional und nicht gespeichert (SM-R22) | F-10, F-11 | offen |
 | FB-15 | Studentin (INT-01) | Vor Anmeldung braucht sie Sportart, Niveau, Dauer, freie Plätze, Kosten, Mitbringen und wer organisiert. | Detailansicht mit allen Angaben | F-12, F-13, F-14 | teilweise (F-12, F-13, F-14) |
 | FB-16 | Studentin (INT-01) | Will sich wieder abmelden können, damit der Platz frei wird; Änderungen/Absagen in der App sehen. | Zurückziehen Must; Hinweis bei Änderung | F-23, F-26 | umgesetzt (F-23); offen (F-26) |
-| FB-17 | Studentin (INT-01) | Für den ersten Versuch reichen offene Treffen und einfache Anmeldung; Hallenbuchung später; Feed braucht sie nicht. | Social Feed verworfen (Nicht-Ziel); Buchung Could | F-33 | offen |
+| FB-17 | Studentin (INT-01) | Für den ersten Versuch reichen offene Treffen und einfache Anmeldung; Hallenbuchung später; Feed braucht sie nicht. | Social Feed verworfen (Nicht-Ziel); Buchung Could | F-33 | offen (seit 07.12.2026: F-33 teilweise, Should) |
 | FB-18 | Organisator offener Basketballtreffen (INT-02) | Braucht eindeutige Teilnehmerliste und Obergrenze; bei vollem Treffen klare Voll-Meldung; Warteliste erst später. | Kapazität, Ausgebucht-Zustand, Teilnehmerliste; Warteliste verworfen für Version 1, weil laut Aussage nicht nötig | F-17, F-20, F-22 | umgesetzt (F-17); teilweise (F-20, F-22) |
 | FB-19 | Organisator (INT-02) | Letzter Platz bei zwei gleichzeitigen Klicks: nur eine Zusage. Grenze erhöhen ja, unter die Zahl Angemeldeter senken nein. | atomarer Beitritt (NFR-5); Kapazitätsregel beim Bearbeiten | F-22, F-19 | teilweise (F-22); offen (F-19) |
 | FB-20 | Organisator (INT-02) | Bei Absage oder neuem Treffpunkt müssen die Angemeldeten es mitbekommen; Eintrag allein reicht nicht. | In-App-Hinweis; Benachrichtigung außerhalb der App als Could | F-26, F-29 | offen |
 | FB-21 | Organisator (INT-02) | „Für eine leere Karte wechselt meine Gruppe nicht von WhatsApp.“ Braucht teilbaren Link; Chat-Ersatz nicht nötig. | Link teilen; Leerzustand mit „Treffen erstellen“; kein Chat | F-15, F-06 | umgesetzt (F-06); teilweise (F-15) |
 | FB-22 | Organisator (INT-02) | Will Sportart, Niveau, Treffpunkt und Ausrüstung angeben; für den Prototyp sind nur öffentliche Treffen okay. | Felder beim Erstellen; private Treffen verworfen für Version 1 | F-17, F-13 | umgesetzt (F-17); teilweise (F-13) |
 | FB-23 | Organisator (INT-02) | Risiko: Wenn die Anmeldung zu aufwendig ist, schreiben Leute weiter „bin dabei“ in WhatsApp und er pflegt doppelt. | keine eigene Story; Beitritt mit einem Klick (F-22) und Test mit echter Gruppe offen | F-22 | teilweise (F-22) |
-| FB-24 | Betreiberin einer kleinen Sporthalle (INT-03) | „Eine Anfrage ist noch keine Zusage; verbindlich wird es erst nach unserer Bestätigung.“ | Status „Angefragt – noch keine verbindliche Buchung“ | F-33, F-35 | offen |
-| FB-25 | Betreiberin (INT-03) | Ohne Kalenderabgleich darf die App freie Zeiten nicht als garantiert anzeigen. | keine Verfügbarkeitsgarantie; Kalenderintegration verworfen (kein Partner) | F-33, F-35 | offen |
-| FB-26 | Betreiberin (INT-03) | Braucht Feld, Datum, Startzeit, Dauer, Sportart, Gruppengröße und eine verantwortliche Person; keine Daten aller Mitspielenden. | Pflichtangaben der Anfrage; NFR-7 | F-33 | offen |
-| FB-27 | Betreiberin (INT-03) | „Gesamtpreis und Stornobedingungen müssen vor dem Absenden der Anfrage sichtbar sein.“ | Konditionen vor Absenden | F-34 | offen |
-| FB-28 | Betreiberin (INT-03) | Pflegt keinen zweiten Kalender; höchstens Test mit wenigen Anfragen; keine Kooperationszusage. | H-3b nicht bestätigt; Buchungspilot bleibt Could/Won't | F-33, F-34, F-35 | offen |
+| FB-24 | Betreiberin einer kleinen Sporthalle (INT-03) | „Eine Anfrage ist noch keine Zusage; verbindlich wird es erst nach unserer Bestätigung.“ | Status „Angefragt – noch keine verbindliche Buchung“ | F-33, F-35 | offen (seit 07.12.2026: teilweise) |
+| FB-25 | Betreiberin (INT-03) | Ohne Kalenderabgleich darf die App freie Zeiten nicht als garantiert anzeigen. | keine Verfügbarkeitsgarantie; Kalenderintegration verworfen (kein Partner) | F-33, F-35 | offen (seit 07.12.2026: teilweise) |
+| FB-26 | Betreiberin (INT-03) | Braucht Feld, Datum, Startzeit, Dauer, Sportart, Gruppengröße und eine verantwortliche Person; keine Daten aller Mitspielenden. | Pflichtangaben der Anfrage; NFR-7 | F-33 | offen (seit 07.12.2026: teilweise) |
+| FB-27 | Betreiberin (INT-03) | „Gesamtpreis und Stornobedingungen müssen vor dem Absenden der Anfrage sichtbar sein.“ | Konditionen vor Absenden | F-34 | offen (seit 07.12.2026: teilweise) |
+| FB-28 | Betreiberin (INT-03) | Pflegt keinen zweiten Kalender; höchstens Test mit wenigen Anfragen; keine Kooperationszusage. | H-3b nicht bestätigt; Buchungspilot bleibt Could/Won't | F-33, F-34, F-35 | offen (Konsequenz durch ADR-0011 überholt; H-3b weiter offen) |
 | FB-29 | Studentin, 23, Volleyball, kein Verein (Mara, INT-04) | Volleyball scheiterte, weil nicht genug Leute zusammenkamen; WhatsApp-Gruppen werden unübersichtlich; Fremde findet man so nicht. | stützt H-1 und Wertversprechen | F-05, F-22 | umgesetzt (F-05); teilweise (F-22) |
 | FB-30 | Studentin (Mara, INT-04) | Möchte sehen, ob für Anfänger, Fortgeschrittene oder alle, und dass neue Leute willkommen sind. | Niveau inkl. „Alle Niveaus“; Hinweis „Neue willkommen“ | F-12, F-13 | teilweise (F-12, F-13) |
 | FB-31 | Studentin (Mara, INT-04) | Vor Anmeldung: Datum, Uhrzeit, genauer Treffpunkt, Dauer, wie viele schon dabei, was mitbringen, ob es etwas kostet. | Detailansicht inkl. Kosten und Mitbringen | F-12, F-13 | teilweise (F-12, F-13) |
@@ -196,7 +210,7 @@ Die Freigabe der Konsequenzen durch das Team ist weiterhin offen (alle „Vorsch
 | FB-36 | Studentin (Mara, INT-04) | Bei kurzfristiger Absage Benachrichtigung aufs Handy; bei Tagen Vorlauf reicht Info in der App. | In-App-Hinweis Should; E-Mail/Push Could | F-26, F-29 | offen |
 | FB-37 | Studentin (Mara, INT-04) | Würde kleines Treffen (6–8 Leute) erstellen: Sportart, Zeit, Ort, Maximalzahl; App soll automatisch zeigen, wer kommt und wie viele Plätze frei sind. | Erstellen, Teilnehmerliste, Meine Treffen; stützt H-3a | F-17, F-20, F-24 | umgesetzt (F-17, F-24); teilweise (F-20) |
 | FB-38 | Studentin (Mara, INT-04) | Über Teilnehmende reicht Name/Benutzername, evtl. Niveau; keine Wohnorte/Telefonnummern; Organisator soll erkennbar sein. | Teilnehmerliste nur mit Anzeigenamen; Organisator sichtbar | F-14, F-20, F-03 | teilweise (F-14, F-20); offen (F-03) |
-| FB-39 | Studentin (Mara, INT-04) | Hallenbuchung nur in der Gruppe praktisch; Kosten und echte Verfügbarkeit vorher sehen; richtige Bestätigung. | Buchungspilot Could, Konditionen vor Absenden | F-33, F-34 | offen |
+| FB-39 | Studentin (Mara, INT-04) | Hallenbuchung nur in der Gruppe praktisch; Kosten und echte Verfügbarkeit vorher sehen; richtige Bestätigung. | Buchungspilot Could, Konditionen vor Absenden | F-33, F-34 | offen (seit 07.12.2026: teilweise; Priorität Should) |
 | FB-40 | Studentin (Mara, INT-04) | Social-Media-Bereich und Chat braucht sie nicht (WhatsApp); wichtiger, dass Grundfunktionen gut funktionieren. **Widerspruch zu FB-56.** | Chat/Nachrichten Won't; Vorrang Kernabläufe | F-30 | offen |
 | FB-41 | Studentin (Mara, INT-04) | Hört auf, wenn es kaum Veranstaltungen gibt oder angemeldete Treffen ständig ausfallen. | H-5 (offen); Mindestzahl-Status zeigt Ausfallrisiko | F-25 | umgesetzt (F-25) |
 | FB-42 | Studentin (Mara, INT-04) | Testvorschlag: Volleyball-Treffen finden, Infos prüfen, anmelden, abmelden – ohne Erklärung. | Szenario für Nutzertest NFR-1/H-2 und E2E-Test | F-22, F-23 | umgesetzt (F-23); teilweise (F-22) |
@@ -247,7 +261,9 @@ Die Freigabe der Konsequenzen durch das Team ist weiterhin offen (alle „Vorsch
 - Nutzertest mit 5 realen Personen für NFR-1/H-2 (Präsentation 6) mit der Live-Version
   <https://sportmate-gamma.vercel.app>, Szenario aus FB-42: Volleyball-Treffen finden, Infos prüfen, anmelden,
   abmelden – ohne Erklärung. Erfolgskriterium: mindestens 4 von 5 in höchstens 2 Minuten ohne Hilfe.
-- Gespräch mit einem weiteren realen Betreiber, bevor der Buchungspilot über Could hinausgeht (H-3b).
+- Gespräch mit einem weiteren realen Betreiber (H-3b). Ursprünglich als Bedingung gedacht, bevor der Buchungspilot über
+  Could hinausgeht; das Team hat am 07.12.2026 ohne dieses Gespräch hochgestuft (ADR-0011). Das Gespräch bleibt nötig,
+  um FB-28 zu klären (offen).
 - Nach jeder Runde: `/feedback` mit dem Rohmaterial, Konsequenzen vom Team entscheiden lassen.
 - Plan, Aufgaben und SUS-Fragebogen: `docs/testing/nutzertest-plan.md`; Protokoll je Person:
   `docs/feedback/vorlage-nutzertest-protokoll.md`; Hinweise für knappe Antworten:
@@ -279,6 +295,7 @@ Hypothesen nach dem Test:
 | H-2 / NFR-1 | offen | offen | – |
 | H-4 | bestätigt | offen | – |
 | H-3b (nur falls ein realer Betreiber teilnimmt) | offen | offen | – |
+| Hallenanfrage verstanden („Angefragt“ ≠ gebucht, A6; Annahme hinter ADR-0011) | offen | offen | – |
 
 ## 8. Lücken
 
@@ -289,4 +306,6 @@ Siehe auch `abgabe/LUECKEN.md`.
 | Feedback zur lauffähigen Software (Release 1) | Nutzertest P6 läuft; Protokolle in `docs/feedback/roh/`, `/feedback`, Tabellen in 7.1 und 2.1 (R5) füllen |
 | Verifizierte Gesprächsdaten der Interviews INT-01 – INT-04 und der Feedbackrunde (Datum, Form, Dauer) | Daten nachtragen; Widerspruch zum Originalvermerk „KI-Simulation“ erklären und belegen |
 | Entschiedene Konsequenzen | alle 58 Einträge stehen auf „Vorschlag“; Team entscheidet und setzt Status „entschieden“/„umgesetzt“ |
+| Register nach E-8 | Konsequenzen FB-07, FB-17, FB-28, FB-39 durch ADR-0011 überholt, Spalte „Umsetzung“ für FB-24 – FB-28 noch „offen“; Register in `docs/feedback.md` nachziehen (Rolle analyst) |
+| Evidenz für den Hallenpilot | FB-28 offen: keine reale Betreiberin hat zugesagt; Nutzertest A6 und, wenn möglich, Gespräch mit einer realen Betreiberin auswerten |
 | Wirkung in Prototyp-Dokumenten (`FEEDBACK-01.md`, `LANDINGPAGE.md`, `Interviews/04_Interviewauswertung_und_Einfluss.md`) | liegen nicht im Repository; bei Bedarf als Anhang beilegen |

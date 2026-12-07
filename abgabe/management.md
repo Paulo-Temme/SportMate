@@ -6,7 +6,7 @@
 | Team | Julien, Renat, Paulo, Niklas |
 | Hauptverantwortlich | Niklas (Rolle „Management und Qualitätssicherung“ laut Präsentation 1 vom 30.09.2026; vom Team am 07.12.2026 bestätigt) |
 | Autorinnen und Autoren mit Anteil in % | |
-| Stand | Entwurf vom 23.11.2026, zusammengestellt von der Agentenrolle reporter; 07.12.2026: Prozessdiagramm mit Freigabepunkten (M-1), Vergleich mit Scrum und Wasserfall, Rollentabelle, Gantt-Zeitplan (M-2), Gliederung der Reflexion ergänzt |
+| Stand | Entwurf vom 23.11.2026, zusammengestellt von der Agentenrolle reporter; 07.12.2026: Prozessdiagramm mit Freigabepunkten (M-1), Vergleich mit Scrum und Wasserfall, Rollentabelle, Gantt-Zeitplan (M-2), Gliederung der Reflexion ergänzt; nach dem Merge des Hallenpilots (`7685d8a`): Zeitplan und Gantt mit tatsächlichem Zeitraum aus `git log`, Statistik neu gezählt, Risiko E-8 |
 | Repository | <https://github.com/Paulo-Temme/SportMate> (Branch `develop`) |
 | Projekt-Board | **Link offen** – Einladung zum Board vom Team zu verschicken und hier einzutragen |
 | Live-App | <https://sportmate-gamma.vercel.app> |
@@ -85,8 +85,10 @@ flowchart TD
 ```
 
 Wie oft die Freigabepunkte im Projekt tatsächlich durchlaufen wurden, ist nicht belegt: Vision, Architektur, Backlog und
-Specs tragen noch „Freigabe offen“, und alle Commits liegen direkt auf `develop` statt auf einem Branch je Story
-(Abschnitte 3.4 und 4). Das Diagramm beschreibt daher den vereinbarten Prozess, nicht einen nachgewiesenen Verlauf.
+Specs tragen noch „Freigabe offen“, und die Commits für Release 1 liegen direkt auf `develop` statt auf einem Branch je
+Story (Abschnitte 3.4 und 4). Der Hallenpilot E-8 lief am 07.12.2026 auf einem Branch für das ganze Epic
+(`feature/E-8-hallenpilot`) mit Merge-Commit `7685d8a`, aber ohne Pull Request. Das Diagramm beschreibt daher den
+vereinbarten Prozess, nicht einen nachgewiesenen Verlauf.
 
 Bezug zu Scrum/XP: Iterationen im Takt der Präsentationen, Backlog mit MoSCoW-Priorität, User Stories mit
 Akzeptanzkriterien, TDD, CI, Retrospektive je Sprint (`docs/management/praktiken.md`).
@@ -220,6 +222,11 @@ Beobachtbare Einhaltung (geprüft am 23.11.2026):
 - **Entscheidungsnotizen:** 10 ADRs in `docs/decisions/`.
 - **Protokolle der Agenten:** `specs/F-00`, `F-01`, `F-05`, `F-06`, `F-07`, `F-08`, `F-12`, `F-13`, `F-17`, `F-18`, `F-22`, `F-23`, `F-24`, `F-32` (`log.md`).
 - **Ausnahme Tests vor Code:** `ded1894` (BUG-04) enthält Test und Umsetzung in einem Commit.
+- **Hallenpilot E-8 (geprüft am 07.12.2026 aus `git log`):** 18 Commits auf `feature/E-8-hallenpilot`, alle mit Feature-ID
+  (F-33 bis F-38); je Story erst ein Test-Commit, dann die Umsetzung (z. B. `5569524` vor `068f881` für F-36, `1e1be58` vor
+  `1c978e0` für F-35); drei „Tests korrigiert“-Commits vor der jeweiligen Umsetzung; zwei neue ADRs (0011, 0012, jetzt 12 in
+  `docs/decisions/`); Spec, Protokoll und Review je Story (`specs/F-33` … `specs/F-38`); Merge in `develop` als eigener
+  Merge-Commit `7685d8a`. Nicht belegt: Pull Request, menschliches Review.
 - **Nicht eingehalten bzw. nicht belegt:** ein Branch und PR je Story (alle 55 Agenten-Commits liegen direkt auf `develop`,
   Branches im Repository nur `main` und `develop`); Retrospektiven (nur Vorlage); Zeiterfassung (leer).
 
@@ -247,14 +254,15 @@ Beobachtbare Einhaltung (geprüft am 23.11.2026):
 | 10.11.2026 | Repository angelegt („Initial commit“) | `git log` |
 | 23.11.2026 | Agentenvorlage übernommen, Next.js-Grundgerüst, Datenschicht, Release-1-Oberfläche, Tests, Testdokumentation, Präsentation 5, Behebung aller 4 Fehler und von 10 Review-Befunden, Endlauf (55 Commits bis `004a9fa`) | `git log`, `docs/testing/testbericht.md` |
 | P5, 25.11.2026 | Qualität und Tests | Release 1 auf Vercel |
-| 07.12.2026 | Hauptverantwortliche bestätigt; Hallen-Buchungspilot (E-8) in Arbeit; Nutzertest-Kit für P6 (`docs/testing/nutzertest-plan.md`) | Auftrag des Teams; <!-- TODO E-8: Commits und Ergebnis des Hallenpilots eintragen --> Ergebnis offen |
+| 07.12.2026 | Hauptverantwortliche bestätigt; Teamentscheidung zur Hochstufung des Hallen-Buchungspilots (ADR-0011); Hallenpilot E-8 (F-33 … F-38) gebaut: 18 Commits auf `feature/E-8-hallenpilot` von 14:07 bis 14:54 Uhr, Merge `7685d8a` um 14:55 Uhr; Nutzertest-Kit für P6 (`docs/testing/nutzertest-plan.md`) | `git log`; Ergebnis: alle sechs Stories „teilweise“ – im Demo-Modus alle automatischen AKs grün (Vitest 504/2 übersprungen, Playwright 186/2 übersprungen, Endlauf reporter auf `7685d8a`), Migration `0003` nicht live angewendet, menschliches Review offen |
 | P6, 09.12.2026 | Nutzertest mit echten Personen (NFR-1, H-2) | Ergebnis offen (Nutzertests laufen, Antworten stehen aus) |
 | P7, 16.12.2026 | Abschluss und Reflexion | offen |
 
 **Abbildung M-2: Gantt-Zeitplan der Präsentationen und belegten Projektabschnitte.** Rauten sind Präsentationstermine,
 Balken belegte Arbeitsabschnitte. P4 fehlt, weil sein Datum in den Unterlagen nicht steht (offen). Für die Feedbackrunde
-zur MVP-Demo ist nur das Enddatum (27.10.2026) bekannt; für Nutzertest P6 und Hallenpilot ist kein Beginn belegt, die
-Balken beginnen deshalb am Stand dieses Dokuments (07.12.2026).
+zur MVP-Demo ist nur das Enddatum (27.10.2026) bekannt; für den Nutzertest P6 ist kein Beginn belegt, der Balken beginnt
+deshalb am Stand dieses Dokuments (07.12.2026). Der Hallenpilot E-8 liegt laut `git log` vollständig am 07.12.2026
+(erster Commit 14:07 Uhr, Merge 14:55 Uhr); Mermaid zeigt ihn als Balken von einem Tag.
 
 ```mermaid
 gantt
@@ -276,14 +284,14 @@ gantt
   section Entwicklung
   Repository angelegt              :milestone, d0, 2026-11-10, 0d
   Agentenlauf Release 1            :done, d1, 2026-11-23, 1d
-  Hallenpilot E-8 (Beginn offen)   :active, d2, 2026-12-07, 2d
+  Hallenpilot E-8 (07.12., Merge)  :done, d2, 2026-12-07, 1d
 ```
-
-<!-- TODO E-8: Balken „Hallenpilot E-8“ mit tatsächlichem Zeitraum aus `git log` ersetzen, sobald der Pilot fertig ist. -->
 
 Sprints/Iterationen mit geplantem und erreichtem Umfang sind im Repository nicht dokumentiert (keine Retros, Board-Link
 fehlt). Für Release 1 waren 14 Stories geplant (`docs/backlog.md`); Akzeptanztests liegen für alle 14 vor, zusätzlich
-für Teile von F-09, F-14, F-15, F-25 und F-31 (siehe Dokument „Anforderungen“, Abschnitt 7.2).
+für Teile von F-09, F-14, F-15, F-25 und F-31 (siehe Dokument „Anforderungen“, Abschnitt 7.2). Für den Hallenpilot E-8 hat
+das Team am 07.12.2026 sechs Stories beschlossen (F-33 … F-38, ADR-0011); erreicht: alle sechs „teilweise“ (Demo-Modus grün,
+Supabase-Modus offen).
 
 ## 7. Was lief gut, was lief schlecht (Reflexion)
 
@@ -361,42 +369,59 @@ Antwort des Teams: offen (Nutzertest P6 läuft, Ergebnisse folgen).
 | Wenige reale Befragte, kein Nutzertest | Anforderungen nicht validiert (H-2, H-5) | Nutzertest P6, Rekrutierung offen | `docs/vision.md`, FB-11 |
 | Kritische Masse: leere Plattform | Gruppen bleiben bei WhatsApp (FB-21) | Link teilen (F-15), Seed-Treffen für Demo | `docs/vision.md` H-5 |
 | Code-Review nur durch Agenten | Sicherheitsfehler in Auth/RLS unentdeckt | menschliches Review der markierten Dateien (Freigabepunkt 6) | `docs/testing/review-protokoll.md` |
-| Arbeit konzentriert auf ein Git-Konto und einen Tag | Beiträge der Teammitglieder aus `git log` nicht ablesbar, Risiko für Bewertung „stetiger Fortschritt“ | Zeiterfassung und Board nachpflegen, künftig Commits/PRs je Person | Statistik unten |
+| Arbeit konzentriert auf ein Git-Konto und wenige Tage | Beiträge der Teammitglieder aus `git log` nicht ablesbar, Risiko für Bewertung „stetiger Fortschritt“ | Zeiterfassung und Board nachpflegen, künftig Commits/PRs je Person | Statistik unten |
+| Hallenpilot auf Annahmebasis (ADR-0011) | Aufwand in eine Funktion, die reale Betreiber evtl. nicht nutzen (FB-28); Migration `0003` ungeprüft in der echten DB; falsche Reihenfolge beim Bereitstellen bricht das Laden der Treffen | Prüfung im Nutzertest P6/P7; erst menschliches Review und Migration, dann Code bereitstellen | ADR-0011, Review F-38 |
 
 ## 10. Statistik
 
-Gezählt am 23.11.2026 aus `git log` des Branches `develop`, Stand Endlauf-Commit `004a9fa` (56 Commits). Danach folgten nur
-Dokumentations-Commits (Testberichte, Backlog, Architektur, Präsentation, Abgabe). `make stats` (`docs/management/statistik.md`)
-wurde nicht ausgeführt; die Zahlen unten stammen direkt aus `git log`. SE-Eval zählt für denselben Stand 55 Commits ohne Merges
-(ohne „Initial commit“ im Sprint), Commit-Größe Median 121 Zeilen, P90 1.028 Zeilen, 100 % mit KI-Co-Autor.
+Neu gezählt am 07.12.2026 aus `git log` des Branches `develop`, Stand Merge-Commit `7685d8a` (Hallenpilot gemergt):
+**94 Commits**, davon 93 ohne Merge und 1 Merge-Commit. Bis zum Endlauf-Commit `004a9fa` (23.11.2026) waren es 56; danach
+17 weitere Commits am 23.11.2026 (Dokumentation, Startseite F-31) und 20 am 07.12.2026 (2 auf `develop`, 18 auf
+`feature/E-8-hallenpilot`) plus der Merge. 93 der 94 Commit-Nachrichten enthalten „Co-Authored-By: Claude“ (alle außer dem
+„Initial commit“). `make stats` (`docs/management/statistik.md`) wurde nicht ausgeführt; die Zahlen stammen direkt aus
+`git log`. SE-Eval (letzte Messung auf `004a9fa`): 55 Commits ohne Merges (ohne „Initial commit“ im Sprint), Commit-Größe
+Median 121 Zeilen, P90 1.028 Zeilen, 100 % mit KI-Co-Autor; eine SE-Eval-Messung nach E-8 liegt nicht vor (offen).
 
 ### 10.1 Commits je Person und Woche
 
-| Git-Konto | Person (laut Git-Konto) | KW 46 (10.11.2026) | KW 48 (23.11.2026) | Summe |
-| --- | --- | ---: | ---: | ---: |
-| `Paulo-Temme` | Paulo | 1 | 0 | 1 |
-| `nife1060` | Niklas | 0 | 55 | 55 |
-| Julien, Renat | – | 0 | 0 | 0 |
+| Git-Konto | Person (laut Git-Konto) | KW 46 (10.11.2026) | KW 48 (23.11.2026) | KW 50 (07.12.2026) | Summe |
+| --- | --- | ---: | ---: | ---: | ---: |
+| `Paulo-Temme` | Paulo | 1 | 0 | 0 | 1 |
+| `nife1060` | Niklas | 0 | 72 | 20 (+1 Merge) | 92 (+1 Merge) |
+| Julien, Renat | – | 0 | 0 | 0 | 0 |
 
-Alle 55 Commits von `nife1060` stammen vom 23.11.2026 und wurden im Agentenprozess erzeugt. Die Commits zeigen daher,
-**über welches Konto** eingecheckt wurde, nicht, wer wie viel beigetragen hat. Arbeit vor dem 23.11.2026 (Erhebung,
-Präsentationen P1–P4, Prototyp aus P3) liegt außerhalb dieses Repositorys.
+Alle Commits von `nife1060` stammen vom 23.11.2026 bzw. 07.12.2026 und wurden im Agentenprozess erzeugt; auch der
+Merge-Commit `7685d8a` liegt auf diesem Konto. Die Commits zeigen daher, **über welches Konto** eingecheckt wurde, nicht,
+wer wie viel beigetragen hat. Arbeit vor dem 23.11.2026 (Erhebung, Präsentationen P1–P4, Prototyp aus P3) liegt außerhalb
+dieses Repositorys.
 
 ### 10.2 Commits je Story
 
-| Feature-ID | F-00 | F-01 | F-02 | F-05 | F-06 | F-08 | F-12 | F-13 | F-17 | F-18 | F-22 | F-24 | F-32 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Commits | 9 | 5 | 1 | 10 | 2 | 5 | 4 | 1 | 3 | 1 | 10 | 1 | 3 |
+Stand `7685d8a`, ohne Merge-Commit, gezählt nach dem Präfix der Commit-Nachricht (`F-00` steht für projektweite Arbeit wie
+Grundgerüst, Testberichte und Dokumentation):
+
+| Feature-ID | F-00 | F-01 | F-02 | F-05 | F-06 | F-08 | F-12 | F-13 | F-17 | F-18 | F-22 | F-24 | F-31 | F-32 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Commits | 20 | 5 | 1 | 10 | 2 | 6 | 4 | 1 | 3 | 1 | 10 | 1 | 7 | 3 |
+
+| Feature-ID (E-8) | F-33 | F-34 | F-35 | F-36 | F-37 | F-38 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Commits | 5 | 0 (gemeinsam mit F-33 unter Präfix F-33) | 3 | 4 | 3 | 3 |
+
+Dazu 1 „Initial commit“ ohne Feature-ID. Zum Vergleich auf `004a9fa`: F-00 9, F-08 5, F-31 0, E-8 0, sonst gleich.
 
 ### 10.3 Codezuwachs
 
 | | hinzugefügt | entfernt |
 | --- | ---: | ---: |
-| alle Textdateien (Binärdateien nicht gezählt) | 31.497 | 808 |
-| ohne `package-lock.json` | 23.161 | 808 |
+| alle Textdateien (Binärdateien nicht gezählt), Stand `7685d8a` | 45.363 | 2.987 |
+| ohne `package-lock.json`, Stand `7685d8a` | 37.027 | 2.987 |
+| davon Merge des Hallenpilots (`git diff --shortstat 7685d8a^1 7685d8a`) | 8.046 | 67 |
+| zum Vergleich: alle Textdateien, Stand `004a9fa` | 31.497 | 808 |
 
-Stand Commit `004a9fa`: 299 versionierte Dateien, davon 146 unter `src/`; 8.012 Zeilen in `src/**/*.ts(x)` (einschließlich Tests).
-SE-Eval misst 4.990 Codezeilen App (SLOC, ohne Tests) und 34,13 % Anteil Testcode.
+Stand Commit `7685d8a`: 429 versionierte Dateien, davon 227 unter `src/`; 13.742 Zeilen in `src/**/*.ts(x)` (einschließlich
+Tests). Stand `004a9fa`: 299 Dateien, 146 unter `src/`, 8.012 Zeilen. SE-Eval misst für `004a9fa` 4.990 Codezeilen App (SLOC,
+ohne Tests) und 34,13 % Anteil Testcode; für `7685d8a` gibt es keine SE-Eval-Messung (offen).
 
 ### 10.4 Hauptbeitragende je Datei
 
@@ -442,9 +467,9 @@ Siehe auch `abgabe/LUECKEN.md`.
 | --- | --- | --- |
 | Werkzeuge | Link und Einladung zum Projekt-Board | Board-Link eintragen, Einladung an die Lehrenden verschicken |
 | Statistik: Aufwand | Zeiterfassung leer | echte Stunden je Person und Tätigkeit nachtragen (nur tatsächliche Werte), danach `make stats` |
-| Stetiger Fortschritt | Commits nur an zwei Tagen, fast alle über ein Konto; Sprints nicht dokumentiert | Sprints/Iterationen mit geplant/erreicht (z. B. aus dem Board) beschreiben; Beiträge je Person erläutern |
+| Stetiger Fortschritt | Commits nur an drei Tagen (10.11., 23.11., 07.12.2026), fast alle über ein Konto; Sprints nicht dokumentiert | Sprints/Iterationen mit geplant/erreicht (z. B. aus dem Board) beschreiben; Beiträge je Person erläutern |
 | Reflexion | keine Retrospektive in `docs/management/retros/`; `probleme.md` leer; Gliederung mit Leitfragen liegt vor (Abschnitt 7) | Retros zu den bisherigen Iterationen und P7-Reflexion schreiben (`/retro`), Antworten in 7.1–7.5 eintragen |
 | Begründetes Modell | erledigt: Vergleich mit Scrum und Wasserfall (1.3) als Entwurf, vom Team zu bestätigen; offen: Vertretung in der Rollentabelle | Vergleich bestätigen; Vertretung festlegen; in `docs/management/praktiken.md` übernehmen |
-| Praktiken sichtbar eingehalten | kein Branch/PR je Story nachweisbar | erklären oder künftig einhalten |
+| Praktiken sichtbar eingehalten | kein Branch/PR je Story nachweisbar; E-8 auf einem Branch je Epic mit Merge-Commit, aber ohne PR | erklären oder künftig einhalten |
 | Literatur | mehrere „Quelle offen“ | Quellen ergänzen und prüfen |
 | Termine | erledigt: P6 09.12.2026, P7 16.12.2026; offen: Datum P4 | Datum P4 aus dem Kursplan eintragen |

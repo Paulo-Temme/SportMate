@@ -43,6 +43,10 @@ Erfolg: ✓ ohne Hilfe · H mit Hilfe · ✗ abgebrochen. Zeit in Sekunden.
 | A4 Beitreten und wieder absagen | | | | |
 | A5 Treffen erstellen (Eingabeschritte: __ ) | | | | |
 | A6 Halle anfragen | | | | |
+| A6b Anfrage entscheiden (optional, nur reale Betreiberin) | | | | |
+
+Umgebung für A6: Live-App / lokaler Demo-Modus (Zutreffendes unterstreichen; Demo-Modus nur, wenn Migration `0003` nicht
+live ist, siehe Plan Abschnitt 4).
 
 Zeit NFR-1 (Start A2 bis Meldung „Du bist dabei“): ___ s · ohne Hilfe: ja / nein
 
@@ -65,9 +69,20 @@ Je Aufgabe: was die Person tat (Klickweg), wo sie zögerte, was sie wörtlich sa
   - Tat:
   - Sagte:
 - **A6:** Erklärung der Person zum Status der Anfrage (wörtlich):
+  - Bereich „Hallen“ in Entdecken gefunden? ja / nein / mit Hilfe
+  - Belegungskalender angesehen? „Frei“/„Belegt“ richtig gelesen? Hinweis „Verfügbarkeit nicht garantiert – der Betreiber
+    bestätigt“ bemerkt? ja / nein
+  - Richtpreis („Richtpreis 50 € – endgültiger Preis laut Angebot des Betreibers“) bemerkt und richtig verstanden? ja / nein
+  - Häkchen „Hallenregeln und Stornobedingungen gelesen“ ohne Hilfe gesetzt? Stornobedingungen gelesen? ja / nein
+  - Feldmeldung aufgetreten (z. B. „Das Ende muss nach dem Beginn liegen“)? welche:
+  - Anfrage unter „Meine Anfragen“ gefunden? Status „Angefragt – noch keine verbindliche Buchung“ gelesen? ja / nein
+  - Antwort auf „Ist die Halle danach fest gebucht?“ richtig (= nein, erst nach Bestätigung des Betreibers)? ja / nein
   - Tat:
   - Sagte:
-  <!-- TODO E-8: Beobachtungspunkte an die umgesetzte Hallenanfrage anpassen. -->
+- **A6b (optional, nur reale Betreiberin):** Betreiberbereich gefunden? Bestätigt / abgelehnt? Antwort auf „Würdest du Anfragen
+  so in einer App bestätigen?“ (wörtlich, Bezug FB-28):
+  - Tat:
+  - Sagte:
 
 ## 4. SUS-Fragebogen (1 = stimme überhaupt nicht zu … 5 = stimme voll zu)
 

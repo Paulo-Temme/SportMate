@@ -1,6 +1,7 @@
 # Lücken für die Abgabe
 
-Stand: 07.12.2026 (zuvor 23.11.2026 nach dem Endlauf auf Commit `004a9fa`), zusammengestellt von der Agentenrolle reporter.
+Stand: 07.12.2026 nach dem Merge des Hallenpilots E-8 und dem Endlauf auf Commit `7685d8a` (zuvor 23.11.2026 nach dem
+Endlauf auf Commit `004a9fa`), zusammengestellt von der Agentenrolle reporter.
 Grundlage: Repository auf Branch `develop`, alte Unterlagen in `Dokumentationen/`, `P3 Neu/`,
 `SportMate_Praesentation_1.pptx`, `P4.pptx`. Was hier steht, darf nicht geschönt in die Dokumente; das Team liefert es nach
 oder streicht die Aussage.
@@ -18,37 +19,41 @@ oder streicht die Aussage.
 | A7 | **Nutzertest mit echten Personen (P6, 09.12.2026)** läuft, Ergebnisse stehen aus (NFR-1, H-2). Vorbereitet am 07.12.2026: `docs/testing/nutzertest-plan.md`, `docs/feedback/vorlage-nutzertest-protokoll.md`, `docs/testing/leitfaden-knappe-antworten.md`, leere Ergebnistabellen in `abgabe/testing.md` 8.2 und `abgabe/feedback.md` 7.1. Vor dem Test offen: REV-10 entscheiden, Testkonten anlegen, Messdefinition Zeit/NFR-2 und SUS-Zielwert festlegen | Testen, Feedback, Anforderungen | Protokolle in `docs/feedback/roh/`, `/feedback`, Tabellen nur mit echten Werten füllen |
 | A8 | **Feedback zur lauffähigen Software** fehlt (letzte Runde zur MVP-Demo bis 27.10.2026) | Feedback | Runde mit der Live-Version durchführen |
 | A9 | **Reflexion/Retrospektiven** fehlen (`docs/management/retros/` nur Vorlage, `probleme.md` leer); P7-Reflexion (16.12.2026) offen. Gliederung mit Leitfragen liegt in `abgabe/management.md` Abschnitt 7 | Management | `/retro` je Iteration; Antworten in 7.1–7.5 |
-| A10 | **Freigaben** fehlen: Vision, Architektur, ADR 0001–0010, Backlog (inkl. neuer AKs F-01 AK6, F-05 AK5, F-08 AK5/AK6, F-24 AK4 und geändertem F-08 AK1), Specs „Freigabe offen“; alle 58 Feedback-Konsequenzen „Vorschlag“ (Umsetzungsstand ist separat eingetragen) | alle | Freigaben mit Datum und Name eintragen; Konsequenzen entscheiden |
-| A11 | **Menschliches Review** der Migrationen `0001` und `0002` und der Dateien zu Login/Rechten steht aus (Review-Protokoll) | Testen, Implementierung | Review durchführen und vermerken |
+| A10 | **Freigaben** fehlen: Vision, Architektur (inkl. Erweiterung E-8), ADR 0001–0010 und 0012 („vorgeschlagen“), ADR-0011 („angenommen“, Bestätigung des Dokuments offen), Backlog (inkl. neuer AKs F-01 AK6, F-05 AK5, F-08 AK5/AK6, F-24 AK4, geändertem F-08 AK1 und E-8 mit F-33 … F-38), Specs „Freigabe offen“; alle 58 Feedback-Konsequenzen „Vorschlag“ (Umsetzungsstand ist separat eingetragen) | alle | Freigaben mit Datum und Name eintragen; Konsequenzen entscheiden |
+| A11 | **Menschliches Review** der Migrationen `0001`, `0002` und `0003` (E-8: Tabellen, RLS, sechs RPCs, neues `create_event`, Exclusion-Constraint, Sperrreihenfolge laut Review F-35) und der Dateien zu Login/Rechten steht aus (Review-Protokoll, `specs/F-33/review.md` … `F-38/review.md`) | Testen, Implementierung, Architektur | Review durchführen und vermerken; bei E-8 je Story-Commit (Diff > 7.000 Zeilen) |
 | A12 | Startanleitung nicht von einer Person außerhalb des Teams ausprobiert (Checkliste `docs/abgabe.md`) | Lauffähige Software | ausprobieren lassen, Ergebnis vermerken |
 | A13 | **F-12 AK1/AK2 Wortlaut** weicht von der Umsetzung ab (Termin „Do, 26.11., 18:00–20:00 Uhr · 2 Std.“ ohne Jahr; Alter ohne „(Wunsch des Organisators)“); F-13 AK2-Hinweis und AK4 ohne Test; F-22 AK4 ohne Paralleltest | Anforderungen, Testen | AK anpassen oder Umsetzung/Tests nachziehen; bis dahin bleiben die drei Stories „teilweise“ |
+| A14 | **Migration `0003` live einspielen und Supabase-Modus des Hallenpilots testen.** `0003_venue_booking_pilot.sql` ist nicht auf der Live-Datenbank angewendet und auf keiner Datenbank ausgeführt; die 9 manuellen Supabase-Testfälle der Specs (F-33 M1/M2, F-34 M1, F-35 M1/M2, F-36 M1/M2, F-37 M1, F-38 M1) sind offen; F-35 AK6 (Exclusion-Constraint) ungeprüft. **Reihenfolge: erst Migration, dann Code deployen** – der Code liest `events.booking_id`, ohne `0003` lädt die Live-App im Supabase-Modus keine Treffen mehr (Review F-38). Danach `seed.sql` (Testhallen setzen `0003` voraus). `btree_gist` beim Anwenden prüfen | Implementierung, Testen, Installation, Architektur, Anforderungen (E-8 bleibt sonst „teilweise“) | nach A11 einspielen, Seed ausführen, Testfälle durchführen und in `abgabe/testing.md` 3.1 eintragen; Kopfkommentar der Migration mit Datum aktualisieren; `supabase/README.md` um `0002`/`0003` ergänzen |
+| A15 | **Testhallen ohne Betreiberkonto:** Seed-Testhallen haben `operator_id` NULL; im Supabase-Modus bleiben Anfragen an sie für immer „Angefragt“, die Betreiberseite (F-35) ist dort ohne Zuordnung nicht vorführbar. Im Demo-Modus übernimmt die Demo-Betreiberin „Nora“ | Testen (F-35 M2), Nutzertest A6b, Präsentation | vor Vorführung bzw. Test einem Testkonto per SQL eine Testhalle zuordnen (Beispiel im Kommentar von `supabase/seed.sql`) oder Halle mit Testkonto neu anlegen; nach Tests Anfragen stornieren |
+| A16 | **Nutzertest A6 im Hallenpilot:** In der Live-App erst nach A14 möglich; sonst im lokalen Demo-Modus oder streichen | Testen, Feedback | vor P6 entscheiden und im Protokoll vermerken (`docs/testing/nutzertest-plan.md`, Abschnitt 4) |
 
 ## B. Inhaltliche Lücken je Dokument
 
 | Dokument | Lücke |
 | --- | --- |
-| Anforderungen | Specs nur für F-01 und F-22; Release 1: 11 umgesetzt, 3 teilweise (F-12, F-13, F-22, siehe A13); offene Entscheidungen Passwortlänge 8/12 (F04), Messdefinition NFR-2; `docs/traceability.md` (aus `make trace`) liegt nicht im Repo. Erledigt: Backlog-Status nach Endlauf, F-32 AK1 mit tatsächlichem Bannertext |
-| Architektur und Entwurf | ~~kein Aktivitätsdiagramm~~ erledigt 07.12.2026 (D-3); neu sichtbar: Paketzyklus `hooks` ↔ `components/app` ohne ADR (D-2); Supabase-Region und Vercel-Branch nicht belegt (D-12); Literatur für ADR-0002, 0007, 0008, 0009, 0010 fehlt; neue npm-Abhängigkeiten ohne ADR; REV-10 (öffentliche `organizer_id`) ohne Entscheidung. Erledigt: Klassendiagramm, Ordnerstruktur, Bausteine, Tabelle „Anforderung → Realisierung“ an den Code (`004a9fa`) angeglichen |
-| Implementierung | `docs/tech-debt.md` leer (offene Befunde REV-02, -09, -10, -13, -14 nicht eingetragen; in `abgabe/implementation.md` Abschnitt 6 seit 07.12.2026 vollständig aufgelistet, Entscheidung offen); kein Branch/PR je Story nachweisbar (alle Commits direkt auf `develop`); `ded1894` (BUG-04) Test und Code in einem Commit |
-| Lauffähige Software | ob Vercel von `main` oder `develop` baut, ist nicht dokumentiert; Produktion wird nach diesem Stand neu bereitgestellt (Orchestrator) |
-| Testen | CI ohne E2E und ohne Supabase-Integration (Abbildung T-2), Nachweis grüner CI-Läufe offen; Zahlen in `abgabe/testing.md` beziehen sich auf `004a9fa`, danach folgten Code-Commits zu F-31 (Startseite, bis `b98064f`), die im Testbericht, aber nicht im Abgabedokument nachgezogen sind; kein automatischer Paralleltest (NFR-5); Supabase-Integration nicht in CI (REV-02, von Hand 285/285); Mutation Score nicht verwertbar (Linux-Lauf offen); keine `specs/F-XX/review.md`; ISTQB-Quelle ohne Version. Erledigt: Endlauf auf dem Abgabestand (Vitest 283/2, Playwright 117/1, tsc 0, ESLint 0), Fehlerprotokoll 4/4 behoben, zweite SE-Eval-Messung |
-| Management | Vergleich mit Scrum und Wasserfall als Entwurf ergänzt (07.12.2026, vom Team zu bestätigen); Vertretung in der Rollentabelle offen; Sprints geplant/erreicht nicht dokumentiert; Termin P4 fehlt (P6 09.12., P7 16.12. eingetragen); Literatur zu den Alternativen (Scrum Guide 2020, Royce 1970) vom Team zu prüfen; „Quelle offen“ bei mehreren Praktiken; alle 55 Agenten-Commits über ein Git-Konto an einem Tag – Beiträge der anderen Personen müssen anders belegt werden (Zeiterfassung, Board) |
-| Feedback | Nutzertest P6 (R5) ohne Ergebnis; Bewertung von FB-58/F-31 nach den Startseiten-Commits nicht im Register nachgezogen; Wirkungsbelege aus dem Prototyp (`FEEDBACK-01.md`, `LANDINGPAGE.md`, `Interviews/04_Interviewauswertung_und_Einfluss.md`) liegen nicht im Repository; Freigabe der Konsequenzen offen |
+| Anforderungen | Specs nur für F-01, F-22 und F-33 … F-38; Release 1: 11 umgesetzt, 3 teilweise (F-12, F-13, F-22, siehe A13); E-8: 6 Stories teilweise (A14); Hochstufung E-8 ohne Nutzerevidenz (ADR-0011), Prüfung im Nutzertest; `docs/requirements/traceability.md` noch ohne Hochstufung; offene Entscheidungen Passwortlänge 8/12 (F04), Messdefinition NFR-2; `docs/traceability.md` (aus `make trace`) liegt nicht im Repo. Erledigt: Backlog-Status nach Endlauf, F-32 AK1 mit tatsächlichem Bannertext, E-8 in `abgabe/requirements.md` (07.12.2026) |
+| Architektur und Entwurf | ~~kein Aktivitätsdiagramm~~ erledigt 07.12.2026 (D-3); E-8-Diagramme D-13 … D-16 übernommen (07.12.2026); neu sichtbar: Paketzyklus `hooks` ↔ `components/app` ohne ADR (D-2) und Paketzyklus `lib/events` ↔ `lib/venues` (in `docs/tech-debt.md`, ohne ADR); ADR-0011/0012 ohne Literatur; Supabase-Region und Vercel-Branch nicht belegt (D-12); Literatur für ADR-0002, 0007, 0008, 0009, 0010 fehlt; neue npm-Abhängigkeiten ohne ADR; REV-10 (öffentliche `organizer_id`) ohne Entscheidung. Erledigt: Klassendiagramm, Ordnerstruktur, Bausteine, Tabelle „Anforderung → Realisierung“ an den Code (`004a9fa`) angeglichen |
+| Implementierung | `docs/tech-debt.md` enthält nur die vier E-8-Einträge (offene Befunde REV-02, -09, -10, -13, -14 nicht eingetragen; in `abgabe/implementation.md` Abschnitt 6 seit 07.12.2026 vollständig aufgelistet, Entscheidung offen); kein Branch/PR je Story nachweisbar (Release 1 direkt auf `develop`, E-8 auf einem Branch je Epic mit Merge `7685d8a`, ohne PR); `ded1894` (BUG-04) Test und Code in einem Commit; F-33/F-34 gemeinsamer Test- und Umsetzungs-Commit |
+| Lauffähige Software | ob Vercel von `main` oder `develop` baut, ist nicht dokumentiert; Produktion wird nach diesem Stand neu bereitgestellt (Orchestrator) – erst nach Migration `0003` (A14); ob die Live-App den E-8-Code schon enthält, ist nicht geprüft |
+| Testen | CI ohne E2E und ohne Supabase-Integration (Abbildung T-2), Nachweis grüner CI-Läufe offen; Endlauf auf `7685d8a` am 07.12.2026 im Abgabedokument (Vitest 504/2, Playwright 186/2, Coverage `src/lib` 94,96 % Zeilen); `docs/testing/testfaelle.md` und `testbericht.md` enthalten F-31/E-8 nicht; 9 manuelle Supabase-Testfälle E-8 offen (A14), keine Supabase-Integrationstests für E-8; kein automatischer Paralleltest (NFR-5); Supabase-Integration nicht in CI (REV-02, von Hand 285/285); Mutation Score nicht verwertbar (Linux-Lauf offen); keine `specs/F-XX/review.md`; ISTQB-Quelle ohne Version. Erledigt: Endlauf auf dem Abgabestand (Vitest 283/2, Playwright 117/1, tsc 0, ESLint 0), Fehlerprotokoll 4/4 behoben, zweite SE-Eval-Messung |
+| Management | Statistik am 07.12.2026 auf `7685d8a` neu gezählt (94 Commits, 3 Arbeitstage, ein Konto für 93 davon); SE-Eval-Messung nach E-8 fehlt; Vergleich mit Scrum und Wasserfall als Entwurf ergänzt (07.12.2026, vom Team zu bestätigen); Vertretung in der Rollentabelle offen; Sprints geplant/erreicht nicht dokumentiert; Termin P4 fehlt (P6 09.12., P7 16.12. eingetragen); Literatur zu den Alternativen (Scrum Guide 2020, Royce 1970) vom Team zu prüfen; „Quelle offen“ bei mehreren Praktiken; alle 55 Agenten-Commits über ein Git-Konto an einem Tag – Beiträge der anderen Personen müssen anders belegt werden (Zeiterfassung, Board) |
+| Feedback | Nutzertest P6 (R5) ohne Ergebnis, inklusive A6 (Hallenanfrage); FB-28 bleibt offen (keine reale Betreiberin, H-3b offen); Register `docs/feedback.md` nach E-8 nicht nachgezogen (Konsequenzen FB-07/-17/-28/-39 durch ADR-0011 überholt, Umsetzung FB-24 – FB-28 noch „offen“); Bewertung von FB-58/F-31 nach den Startseiten-Commits nicht im Register nachgezogen; Wirkungsbelege aus dem Prototyp (`FEEDBACK-01.md`, `LANDINGPAGE.md`, `Interviews/04_Interviewauswertung_und_Einfluss.md`) liegen nicht im Repository; Freigabe der Konsequenzen offen |
 
-## C. Nachzuziehen nach dem Hallen-Buchungspilot (E-8)
+## C. Hallen-Buchungspilot (E-8) – nachgezogen am 07.12.2026
 
-Der Hallenpilot (F-33 … F-38) wird parallel gebaut. Die Stellen, die danach ergänzt werden müssen, sind in den Dokumenten
-mit `<!-- TODO E-8 … -->` markiert (Suche: `grep -n "TODO E-8" abgabe/*.md docs/testing/*.md docs/feedback/*.md`):
+Der Hallenpilot (F-33 … F-38) ist mit `7685d8a` in `develop` gemergt. Alle Markierungen `<!-- TODO E-8 … -->` sind
+ersetzt (Prüfung: `grep -n "TODO E-8" abgabe/*.md docs/testing/*.md docs/feedback/*.md` findet nur noch diese Datei):
 
-| Datei | Was nachzuziehen ist |
+| Datei | Was nachgezogen wurde |
 | --- | --- |
-| `abgabe/requirements.md` | Abbildung A-1 (Story-IDs F-36 … F-38, Status „in Arbeit“), Abschnitt E-8, Tabelle 7.2 |
-| `abgabe/design.md` | D-1, D-2, neues Sequenz- und Zustandsdiagramm der Hallenanfrage, ER-Diagramm D-11, RLS 7.2, ADRs, Abschnitt 11 |
-| `abgabe/implementation.md` | neue Ordner in Abschnitt 2, neue Review-Befunde in Abschnitt 6 |
-| `abgabe/testing.md` | Aufgabe A6 im Nutzertest |
-| `abgabe/management.md` | Zeitplan (Tabelle und Gantt M-2) mit tatsächlichem Zeitraum |
-| `abgabe/feedback.md` | Runde R5 (A6), Konsequenzen FB-24 – FB-27 |
-| `docs/testing/nutzertest-plan.md`, `docs/feedback/vorlage-nutzertest-protokoll.md` | Testhalle, Aufgabe A6 und Beobachtungspunkte |
+| `abgabe/requirements.md` | Abbildung A-1 (F-35 … F-38, Akteur Betreiber als Mitglied, «extend» F-38), Abschnitt E-8 aus dem Backlog mit Hochstufung (ADR-0011), 6.2 NFR-6/NFR-7, 7.2, 7.3, 8 (Traceability FB → Story), 9, 10, Anhang A |
+| `abgabe/design.md` | D-1, D-2, D-12, Ordnerstruktur, Schnittstelle `VenueRepository`; neu D-13 (Sequenz Anfrage → Bestätigung), D-14 (Zustand Anfrage), D-15 (Klassen), D-16 (ER); RLS 7.2; neu 7.3 Doppelbuchungsschutz und Datenschutz; ADR-0011/0012; Abschnitte 9, 11, 12, 13 |
+| `abgabe/implementation.md` | neue Ordner, 2.1 Migration `0003` (nicht live, Review offen), Größe neu gezählt, Story-Reviews, `docs/tech-debt.md`, Branch des Epics |
+| `abgabe/testing.md` | Endlauf auf `7685d8a` (4.2), Zahlen je Ebene, Coverage, 2.6 E-8-Akzeptanztests, 3.1 manuelle Supabase-Testfälle (offen), Aufgabe A6 |
+| `abgabe/management.md` | Zeitplan und Gantt M-2 mit Zeitraum aus `git log`, Statistik neu gezählt, Risiko E-8, Einhaltung der Praktiken |
+| `abgabe/feedback.md` | R5 und A6, Konsequenzen FB-24 – FB-27, FB-28 bleibt offen, Register-Nachtrag, H-3b |
+| `abgabe/installation.md` | Rundgang Hallenpilot im Demo-Modus, Migrationsreihenfolge, „erst Migration, dann Code“, Testzahlen |
+| `docs/testing/nutzertest-plan.md`, `docs/feedback/vorlage-nutzertest-protokoll.md` | Testhalle mit Daten und Weg, Voraussetzung Migration, Aufgabe A6 und optional A6b, Beobachtungspunkte |
 
 ## D. Hinweise zur PDF-Erzeugung
 
@@ -61,8 +66,10 @@ mit `<!-- TODO E-8 … -->` markiert (Suche: `grep -n "TODO E-8" abgabe/*.md doc
 - Die Abschnitte, die wörtlich aus `docs/` übernommen sind (Backlog, Architektur, Teststrategie, Testfälle, Review,
   Feedback-Register), wurden beim Erstellen eingefügt. Ändern sich die Quellen, müssen diese Abschnitte in den
   Markdown-Dateien von Hand nachgezogen werden.
-- Zahlen (Tests, Coverage, Commits) beziehen sich auf den Endlauf-Commit `004a9fa`. Danach folgten Code-Commits zu F-31
-  (bis `b98064f`), und der Hallenpilot ändert den Code erneut: Endlauf und Zählungen vor der Abgabe wiederholen.
-- Diagramme (Stand 07.12.2026): Anforderungen 1 (A-1), Architektur 12 (D-1 … D-12), Testen 2 (T-1, T-2), Management 2
+- Zahlen (Tests, Coverage, Commits) beziehen sich auf den Endlauf vom 07.12.2026 auf Commit `7685d8a` (Hallenpilot gemergt;
+  `make check`, `make coverage`, `npx playwright test`, `git log`). Ändert sich danach Code, Endlauf und Zählungen vor der
+  Abgabe wiederholen. Historische Zahlen zu `004a9fa` stehen als Vergleich daneben.
+- Diagramme (Stand 07.12.2026): Anforderungen 1 (A-1), Architektur 16 (D-1 … D-16), Testen 2 (T-1, T-2), Management 2
   (M-1, M-2). Mermaid kennt keine Use-Case-, Paket-, Aktivitäts- und Verteilungsdiagramme; sie sind als Flowchart
-  nachgebildet, die Abbildungsregel steht jeweils unter dem Diagramm.
+  nachgebildet, die Abbildungsregel steht jeweils unter dem Diagramm. Die SVG-Dateien in `abgabe/diagramme/` sind nach
+  Reihenfolge im Dokument nummeriert; durch die neuen E-8-Abbildungen haben sich die Nummern in `design-*.svg` verschoben.

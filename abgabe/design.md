@@ -6,7 +6,7 @@
 | Team | Julien, Renat, Paulo, Niklas |
 | Hauptverantwortlich | Renat (Rolle „Architektur und Entwurf“ laut Präsentation 1 vom 30.09.2026; vom Team am 07.12.2026 bestätigt) |
 | Autorinnen und Autoren mit Anteil in % | |
-| Stand | Entwurf vom 23.11.2026, zusammengestellt von der Agentenrolle reporter aus `docs/architecture.md` und `docs/decisions/`; Abschnitte 4–6, 8, 11, 12 nach dem Abgleich mit Commit `004a9fa` neu übernommen. 07.12.2026: UML ergänzt (Paket-, Aktivitäts-, Sequenzdiagramm „Beitreten mit Platzprüfung“, Verteilungsdiagramm mit Demo-Modus), alle Diagramme nummeriert und gegen `src/` (Stand `92d070d`) geprüft |
+| Stand | Entwurf vom 23.11.2026, zusammengestellt von der Agentenrolle reporter aus `docs/architecture.md` und `docs/decisions/`; Abschnitte 4–6, 8, 11, 12 nach dem Abgleich mit Commit `004a9fa` neu übernommen. 07.12.2026: UML ergänzt (Paket-, Aktivitäts-, Sequenzdiagramm „Beitreten mit Platzprüfung“, Verteilungsdiagramm mit Demo-Modus), alle Diagramme nummeriert und gegen `src/` (Stand `92d070d`) geprüft. 07.12.2026 nach dem Merge des Hallenpilots (`7685d8a`): E-8 in D-1, D-2, D-12 und Ordnerstruktur ergänzt, neue Abbildungen D-13 bis D-16 aus `docs/architecture.md` (Abschnitt „Erweiterung E-8“), ADR-0011/0012, Doppelbuchungsschutz und Datenschutz (7.3) |
 | Repository | <https://github.com/Paulo-Temme/SportMate> (Branch `develop`) |
 | Live-App | <https://sportmate-gamma.vercel.app> |
 
@@ -23,7 +23,7 @@
 7. Datenmodell (ER-Diagramm) und Sicherheitskonzept
 8. Verteilungssicht
 9. Entwurfsprinzipien und wo sie im Code sichtbar sind
-10. Entscheidungen (ADR 0001–0010)
+10. Entscheidungen (ADR 0001–0012)
 11. Nachvollziehbarkeit Anforderung → Realisierung
 12. Risiken und offene Punkte
 13. Lücken
@@ -40,6 +40,11 @@ Demo-Modus vollständig im Browser.
 
 Status der Architektur: Entwurf vom 23.11.2026 (Rolle architect), Freigabe durch das Team offen. Übernommen und
 weiterentwickelt aus der Architektur von Präsentation 3 (27.10.2026) (`docs/architecture.md`, Abschnitt Änderungen).
+Am 07.12.2026 um den Sportstätten-Buchungspilot E-8 (F-33 … F-38) erweitert (ADR-0011, ADR-0012): neue Kernlogik
+`src/lib/venues`, neue Schnittstelle `VenueRepository`, Tabellen `venues`, `venue_opening_hours`, `booking_requests` und
+Spalte `events.booking_id` (Migration `0003`). Stil, Schichten und Datenmodi bleiben unverändert; die Architektur wird
+erweitert, nicht gebrochen. Migration `0003` ist **nicht** auf der Live-Datenbank angewendet und noch nicht von einem
+Menschen gelesen (Abschnitt 12).
 
 Alle Diagramme in Mermaid, damit sie im Repo versioniert und im Pull Request geprüft werden. Die Notation folgt UML 2;
 wo Mermaid eine UML-Diagrammart nicht kennt (Komponenten-, Paket-, Aktivitäts-, Verteilungs-, Anwendungsfalldiagramm),
@@ -52,7 +57,7 @@ wird sie mit einem Flussdiagramm nachgebildet und die Abbildungsregel unter dem 
 | Schichten und Ordner | Paketdiagramm | Flowchart, Pakete als Subgraphen, `«import»`-Kanten | zeigt die tatsächlichen Importbeziehungen zwischen den Ordnern und damit die Abhängigkeitsrichtung |
 | Ablauf aus Sicht der Nutzerin | Aktivitätsdiagramm | Flowchart mit Start-/Endknoten, Aktionen und Entscheidungen | zeigt Verzweigungen (Gast/angemeldet, voll/frei) und Fehlerwege in einem Ablauf |
 | Abläufe zwischen Bausteinen | Sequenzdiagramm | `sequenceDiagram` | zeigt Reihenfolge der Aufrufe über Modul- und Systemgrenzen, auch Nebenläufigkeit (`par`) |
-| Zustände eines Treffens | Zustandsdiagramm | `stateDiagram-v2` | ein Treffen hat gespeicherte und abgeleitete Zustände mit klaren Übergängen |
+| Zustände eines Treffens bzw. einer Hallenanfrage | Zustandsdiagramm | `stateDiagram-v2` | Treffen und Hallenanfragen haben gespeicherte Zustände mit klaren, rollenabhängigen Übergängen |
 | Struktur der Kernlogik | Klassendiagramm | `classDiagram` | zeigt Typen, Schnittstelle und Umsetzungen; Module ohne Klassen als `<<module>>` |
 | Daten | ER-Diagramm + Feldtabelle | `erDiagram` | Beziehungen und Kardinalitäten; Regeln stehen in der Tabelle |
 | Verteilung | Verteilungsdiagramm | Flowchart, Knoten (`«device»`, `«execution environment»`) als Subgraphen | zeigt Laufzeitknoten, Artefakte und Protokolle, getrennt für Produktion und Demo-Modus |
@@ -73,10 +78,13 @@ wird sie mit einem Flussdiagramm nachgebildet und die Abbildungsregel unter dem 
 | D-10 | Klassendiagramm: Kernlogik und Datenzugriff | 6 |
 | D-11 | ER-Diagramm: Datenmodell in Supabase | 7.1 |
 | D-12 | Verteilungsdiagramm: Produktion und Demo-Modus | 8 |
+| D-13 | Sequenzdiagramm: Halle anfragen und bestätigen (E-8) | 5.8 |
+| D-14 | Zustandsdiagramm: Hallenanfrage (E-8) | 5.9 |
+| D-15 | Klassendiagramm: Erweiterung Hallenpilot (E-8) | 6.1 |
+| D-16 | ER-Diagramm: Erweiterung Hallenpilot (E-8) | 7.1 |
 
-<!-- TODO E-8: Nach dem Hallen-Buchungspilot (F-33 … F-38) ergänzen: Bausteine/Pakete für Hallen und Anfragen (D-1, D-2),
-Sequenzdiagramm „Halle anfragen und bestätigen“, Zustandsdiagramm einer Hallenanfrage (Angefragt → Bestätigt/Abgelehnt),
-neue Tabellen im ER-Diagramm (D-11), RLS-Regeln für Betreiber (7.2), ADR-Zusammenfassung (10), Zeilen in Abschnitt 11. -->
+Die Abbildungen D-13 bis D-16 sind unverändert aus `docs/architecture.md`, Abschnitt „Erweiterung E-8“ (architect,
+07.12.2026) übernommen; D-1, D-2 und D-12 wurden um die E-8-Bausteine ergänzt und gegen `src/` auf Stand `7685d8a` geprüft.
 
 
 ## 2. Architekturtreiber und Randbedingungen
@@ -91,6 +99,9 @@ auf Basis von `docs/design.md`, den Vorgaben des Teams und der P3-Vorarbeit. Mit
 | 3. Sicherheit und Datenschutz | Nur eigene Teilnahmen lesbar; Fremde sehen Belegung, nicht Namen; keine E-Mail öffentlich; keine Demo-Identitäten auf dem Server | RLS je Tabelle, Schreiben nur per RPC mit `auth.uid()` (ADR-0002, ADR-0007); Profile nur mit Anzeigename |
 | 4. Wartbarkeit/Testbarkeit | Kernlogik per Mutation Testing prüfbar; Tests ohne Server und Netz; Agenten arbeiten parallel | Reine Kernlogik in `src/lib/events` ohne I/O; Repository-Schnittstelle mit lokaler Umsetzung (ADR-0003); kleine Dateien mit einer Aufgabe |
 | 5. Verfügbarkeit in der Demo | Präsentation funktioniert ohne Netz und ohne Supabase | Lokaler Demo-Modus, Karten-Fallback "Karte offline" |
+| E-8 Korrektheit (NFR-6) | Eine Hallenzeit ist nie zweimal „Bestätigt“, auch bei gleichzeitigen Bestätigungen | Prüfung in Kernlogik + Zeilensperre in `decide_booking_request` + Exclusion-Constraint (ADR-0012, Abschnitt 7.3) |
+| E-8 Datenschutz (NFR-7) | Betreiber erhält nur Name und Kontakt der verantwortlichen Person; Gruppen sehen fremde Buchungen nur als „Belegt“ | Anfrage speichert keine Teilnehmenden; `OperatorRequestView` ohne Konto-Kennung; `list_venue_occupancy` liefert nur Zeitspannen (Abschnitt 7.3) |
+| E-8 Ehrlichkeit (FB-24, FB-25) | „Angefragt“ ist keine Buchung; freie Zeiten sind nicht garantiert | Zustandsautomat mit getrenntem Status (D-14), fester Hinweistext in der Kernlogik |
 
 Quelle für Qualitätsmerkmale als Architekturtreiber: Len Bass, Paul Clements, Rick Kazman,
 "Software Architecture in Practice", 3. Auflage, 2012.
@@ -127,12 +138,13 @@ Schichten innerhalb der Next.js-App und die beiden externen Dienste. Gestrichelt
 ```mermaid
 flowchart TD
   subgraph UI["Oberfläche (src/app, src/components, src/hooks)"]
-    Pages["Seiten / Routen<br/>Startseite, Entdecken, Treffen-Detail, Meine Treffen, Erstellen, Profil, Anmelden"]
+    Pages["Seiten / Routen<br/>Startseite, Entdecken, Treffen-Detail, Meine Treffen, Erstellen, Profil, Anmelden,<br/>Halle, Meine Anfragen, Betreiberbereich (E-8)"]
+    VenueUI["Hallen-Bereich (E-8)<br/>components/venues"]
     MapStage["Kartenbühne<br/>components/map (MapLibre, Offline-Karte, Marker-/Gruppen-Pillen)"]
     Sheet["Bottom Sheet + Trefferliste + Detail<br/>components/sheet, discover, event"]
     Form["Erstellen-Assistent<br/>components/create-event"]
     Nav["Tab-Leiste / Seitenleiste<br/>components/navigation"]
-    Hooks["Hooks<br/>use-event-list, use-event-detail, use-participation, use-dialog-focus"]
+    Hooks["Hooks<br/>use-event-list, use-event-detail, use-participation, use-dialog-focus, use-venue-query"]
     Services["app-services<br/>stellt DataServices bereit"]
   end
   subgraph CORE["Kernlogik (src/lib/events, src/lib/auth, src/lib/map, src/lib/ui) – rein, ohne I/O"]
@@ -144,13 +156,14 @@ flowchart TD
     AuthCore["auth<br/>credential-validation, AuthError"]
     MapLogic["map<br/>map-theme, marker-grouping"]
     UiLogic["ui<br/>sheet-snap, focus-trap"]
+    VenueCore["venues (E-8)<br/>Hallen, Anfragen, Konflikt, Belegung"]
   end
   subgraph DATA["Datenzugriff (src/lib/data)"]
-    Port["EventRepository<br/>(Schnittstelle)"]
+    Port["EventRepository, VenueRepository (E-8)<br/>(Schnittstellen)"]
     AuthPort["AuthGateway<br/>(Schnittstelle)"]
     Factory["data-services<br/>Wahl lokal/Supabase"]
-    Local["LocalEventRepository + LocalAuthGateway<br/>Treffen im Arbeitsspeicher, Konten/Sitzung in localStorage (ADR-0010)"]
-    Remote["SupabaseEventRepository + SupabaseAuthGateway<br/>supabase-js, Fehlerübersetzung"]
+    Local["LocalEventRepository + LocalVenueRepository + LocalAuthGateway<br/>Treffen und Hallen im Arbeitsspeicher, Konten/Sitzung in localStorage (ADR-0010)"]
+    Remote["SupabaseEventRepository + SupabaseVenueRepository + SupabaseAuthGateway<br/>supabase-js, Fehlerübersetzung"]
   end
   Supa[("Supabase<br/>Auth + Postgres/RLS + RPC")]
   Tiles["OpenFreeMap<br/>Vektorkacheln + Stil"]
@@ -170,6 +183,10 @@ flowchart TD
   Remote -->|K3 HTTPS Auth| Supa
   MapStage -->|K4 HTTPS Kacheln| Tiles
   Validation & Search & Participation & Presentation --> Model
+  Pages --> VenueUI
+  VenueUI --> VenueCore
+  Local & Remote --> VenueCore
+  VenueCore --> Model
 ```
 
 Konnektoren: **K1** TypeScript-Aufruf über die Schnittstelle (asynchron, Promise); **K2** HTTPS zur
@@ -190,7 +207,10 @@ Supabase Data API (PostgREST: Tabellenlesen, `rpc()`), Nutzer-JWT im Header; **K
 | `EventRepository` / `AuthGateway` | Verträge für Treffen bzw. Anmeldung | Kernlogik-Typen | Speicherort |
 | `LocalEventRepository`, `LocalAuthGateway`, `LocalSession` | Demo-Modus: Treffen nur im Arbeitsspeicher (Neuladen = Ausgangszustand, ADR-0010), Demo-Konten und Sitzung in `localStorage`, Demopersonen | Kernlogik | Speicherschlüssel, JSON-Format |
 | `SupabaseEventRepository`, `SupabaseAuthGateway` | Supabase-Modus: Abfragen, RPC-Aufrufe, Abbildung Zeile ↔ `SportEvent` (`event-row-mapping`), Fehlercode → deutsche Meldung (`supabase-error-translation`) | Kernlogik, `@supabase/supabase-js` | Tabellen-/Spaltennamen, SQL-Fehlercodes |
-| `data-services` | Wahl lokal/Supabase anhand der Umgebungsvariablen; eine Instanz je Browser | beide Umsetzungen | Konfiguration |
+| `data-services` | Wahl lokal/Supabase anhand der Umgebungsvariablen; eine Instanz je Browser; seit E-8 zusätzlich `venues: VenueRepository` | beide Umsetzungen | Konfiguration |
+| Hallen-Bereich (`components/venues`, E-8) | Hallenseite mit Belegungskalender und Anfrageformular, Meine Anfragen, Betreiberbereich (Anfragen entscheiden, Hallen anlegen/bearbeiten), Hallenliste in Entdecken | `VenueRepository` (über `app-services`, Hook `use-venue-query`), `src/lib/venues` | Formularzustand |
+| `src/lib/venues` (E-8) | Fachregeln Hallenpilot: Halle und Anfrage prüfen, Richtpreis, Zustandsübergänge, Überlappung `[Beginn, Ende)`, 7-Tage-Belegung, Kopplung Treffen ↔ Buchung, Betreibersicht ohne Konto-Kennung, Demohallen | `src/lib/events` (Sportarten, Berliner Kalendertag, Terminformat) | Regeldetails, Meldungstexte |
+| `VenueRepository` mit `LocalVenueRepository`, `SupabaseVenueRepository` (E-8) | Vertrag für Hallen, Anfragen, Rolle und Belegung; lokal im Arbeitsspeicher (Rolle in `localStorage`), Supabase: Tabellen lesen, Schreiben per RPC (`venue-row-mapping`, `booking-row-mapping`) | `src/lib/venues`, `@supabase/supabase-js` | Tabellen, RPC-Namen, Fehlercodes |
 | Supabase (extern) | Konten, Sitzungen, Daten, RLS, atomare Fachoperationen | – | Passwörter, Sperren, Rechte |
 
 ### 4.2 Schnittstellen
@@ -242,12 +262,34 @@ Fehlerformat: supabase-js liefert `error.message === '<CODE>'` (SQLSTATE `P0001`
 zusätzlich `error.details`. Unbekannte Codes → allgemeine Meldung "Das hat nicht geklappt. Bitte später
 erneut versuchen." Die Abbildung Code → Meldung steht genau einmal in `SupabaseEventRepository`.
 
+#### VenueRepository (`src/lib/data/venue-repository.ts`, E-8)
+Alle Methoden asynchron. Fachfehler: `VenueError` mit deutscher Meldung (optional `field`); technische Fehler: `Error`.
+Quelle: `docs/architecture.md`, „Schnittstelle VenueRepository“.
+
+| Funktion (Signatur) | Vorbedingung | Nachbedingung | Fehlerfälle (Auswahl) |
+| --- | --- | --- | --- |
+| `listVenues()`, `getVenue(venueId)`, `listOwnVenues()` | – | Hallen nach Name / eine Halle oder `null` / eigene Hallen (Gäste: leer) | Netzfehler → `Error` |
+| `isOperator()`, `setOperator(enabled)` | angemeldet (nur `setOperator`) | Rolle gelesen/gesetzt | `AUTH_REQUIRED` |
+| `saveVenue(input, venueId?)` | Rolle Betreiber; beim Bearbeiten Eigentümer | Halle angelegt bzw. geändert, Zeitfenster ersetzt | `NOT_OPERATOR_ROLE`, `NOT_VENUE_OPERATOR`, `VENUE_NOT_FOUND`, `INVALID_INPUT` |
+| `requestBooking(input)` | angemeldet; `validateBookingInput` erfüllt | neue Anfrage `requested`, Richtpreis serverseitig berechnet | `RULES_NOT_ACCEPTED`, `SPORT_NOT_OFFERED`, `START_IN_PAST`, `OUTSIDE_OPENING_HOURS`, `INVALID_INPUT` |
+| `listMyRequests()`, `listOperatorRequests()` | – | eigene Anfragen / Anfragen zu eigenen Hallen ohne Konto-Kennung (NFR-7) | Netzfehler |
+| `decideRequest(requestId, 'confirm' \| 'decline')` | Betreiber der Halle | `confirmed` bzw. `declined` | `NOT_VENUE_OPERATOR`, `REQUEST_DECIDED`, `BOOKING_CONFLICT` → „In dieser Zeit ist die Halle bereits bestätigt vergeben.“, `BOOKING_STARTED` |
+| `cancelRequest(requestId)` | anfragende Person, vor Beginn | `cancelled`; verknüpfte Treffen verlieren „Halle gebucht“ | `NOT_REQUESTER`, `REQUEST_CLOSED`, `BOOKING_STARTED` |
+| `listOccupancy(venueId, fromIso, toIso)` | – | Betreiber: angefragt + bestätigt mit Kurzangabe; alle anderen: nur bestätigte Zeitspannen ohne Personendaten | Netzfehler |
+
+`EventRepository.createEvent` nimmt seit F-38 optional `bookingId` an (Fehler `BOOKING_NOT_FOUND`, `BOOKING_NOT_OWN`,
+`BOOKING_NOT_CONFIRMED`, `EVENT_OUTSIDE_BOOKING`). Neue RPCs in Migration `0003`: `set_operator_role`, `save_venue`,
+`request_booking`, `decide_booking_request`, `cancel_booking_request`, `list_venue_occupancy` (auch für `anon`, nur
+Zeitspannen) und `create_event` mit zusätzlichem Parameter `p_booking_id`; alle wie bisher `security definer`,
+`set search_path = ''`, Identität nur aus `auth.uid()`.
+
 ### 4.3 Ordnerstruktur
 
 ```
 src/
   app/                      Routen (App Router): (entdecken)/page.tsx = Entdecken, (entdecken)/treffen/[id]/ = Detail,
-                            meine-treffen/, erstellen/, profil/, anmelden/
+                            meine-treffen/, erstellen/, profil/, anmelden/;
+                            E-8: hallen/[id]/ (Halle, Belegung, Anfrage), meine-anfragen/, betreiber/, betreiber/halle/
   components/
     app/                    App-Rahmen, Seitenrahmen, Toasts, app-services (DataServices für die Oberfläche)
     auth/                   Anmelde-/Registrierformular, Rücksprungziel
@@ -259,7 +301,10 @@ src/
     navigation/             Tab-Leiste (mobil), Seitenleiste (Desktop)
     profile/                Profil mit Zählern „dabei“ / „organisiert“
     sheet/                  Bottom Sheet mit Rastpunkten
-  hooks/                    use-event-list, use-event-detail, use-participation, use-dialog-focus, use-media-query, use-stored-flag
+    venues/                 E-8: Anfrageformular, Belegungskalender, Meine Anfragen, Betreiberbereich, Hallenformular,
+                            Zeitfenster-Editor, Hallenliste, Rolle im Profil
+  hooks/                    use-event-list, use-event-detail, use-participation, use-dialog-focus, use-media-query, use-stored-flag,
+                            use-venue-query (E-8)
   lib/
     events/                 Kernlogik Treffen (rein): event-model, stored-event, event-validation, event-search,
                             participation, event-creation, event-presentation, list-order, viewer-events,
@@ -267,16 +312,22 @@ src/
     auth/                   credential-validation, auth-error, auth-user
     map/                    map-theme (Kartenfarben aus Tokens), marker-grouping (Gruppen, Auffächern, Offline-Projektion)
     ui/                     sheet-snap (Rastpunkte), focus-trap (Fokusfalle der Dialoge)
+    venues/                 Kernlogik Hallen und Anfragen (E-8, rein): venue-model, venue-error, venue-validation,
+                            venue-presentation, booking-validation, booking-creation, booking-price, booking-status,
+                            booking-conflict, booking-link, occupancy-calendar, berlin-clock, operator-view,
+                            demo-venues, demo-bookings
     data/                   Datenzugriff: event-repository und auth-gateway (Schnittstellen), local-event-repository,
                             local-auth-gateway, local-session, key-value-storage, supabase-event-repository,
-                            supabase-auth-gateway, supabase-client, event-row-mapping, supabase-error-translation, data-services
-e2e/                        Playwright-Akzeptanztests (lokaler Modus, Offline-Karte), 59 Tests × 2 Projekte
+                            supabase-auth-gateway, supabase-client, event-row-mapping, supabase-error-translation, data-services;
+                            E-8: venue-repository (Schnittstelle), local-venue-repository, supabase-venue-repository,
+                            venue-row-mapping, booking-row-mapping
+e2e/                        Playwright-Akzeptanztests (lokaler Modus, Offline-Karte), 94 Tests × 2 Projekte (Stand 7685d8a)
 tests/integration/          Vitest-Integrationstests (lokal; Supabase nur mit SUPABASE_INTEGRATION=1)
 supabase/
-  migrations/0001_initial_schema.sql, 0002_cost_limit.sql
-  seed.sql
+  migrations/0001_initial_schema.sql, 0002_cost_limit.sql, 0003_venue_booking_pilot.sql (E-8, nicht live angewendet)
+  seed.sql                  (Testhallen setzen 0003 voraus)
   README.md
-docs/decisions/             ADRs 0001–0010
+docs/decisions/             ADRs 0001–0012
 ```
 Mutation Testing (SE-Eval/Stryker) zielt auf `src/lib/`. `demo-events.ts`/`demo-people.ts` sind Daten
 und können dort ausgenommen werden (Vorschlag).
@@ -285,24 +336,26 @@ und können dort ausgenommen werden (Vorschlag).
 
 **Abbildung D-2: Paketdiagramm – Schichten und Importbeziehungen.** Jedes Paket entspricht einem Ordner unter `src/`;
 eine Kante `«import»` bedeutet, dass mindestens eine Datei (ohne Tests) aus dem Zielpaket importiert. Die Kanten sind aus
-den `import`-Anweisungen im Stand `92d070d` ausgezählt, nicht aus der Planung übernommen. Keine Kante zeigt von `lib`
-zurück in die Oberfläche; `lib/events` und `lib/auth` hängen von keinem Datenzugriff ab.
+den `import`-Anweisungen im Stand `92d070d` ausgezählt, nicht aus der Planung übernommen; die Kanten zu `lib/venues` (E-8)
+sind auf Stand `7685d8a` ausgezählt. Keine Kante zeigt von `lib` zurück in die Oberfläche; `lib/events`, `lib/auth` und
+`lib/venues` hängen von keinem Datenzugriff ab.
 
 ```mermaid
 flowchart TB
   subgraph OF["«layer» Oberfläche"]
     APP["«package»<br/>app<br/>Routen (App Router)"]
-    COMP["«package»<br/>components<br/>app, auth, create-event, discover, event,<br/>landing, map, my-events, navigation, profile, sheet"]
-    HOOKS["«package»<br/>hooks<br/>use-event-list, use-event-detail,<br/>use-participation, use-dialog-focus"]
+    COMP["«package»<br/>components<br/>app, auth, create-event, discover, event,<br/>landing, map, my-events, navigation, profile, sheet, venues"]
+    HOOKS["«package»<br/>hooks<br/>use-event-list, use-event-detail,<br/>use-participation, use-dialog-focus, use-venue-query"]
   end
   subgraph KL["«layer» Kernlogik (rein, ohne I/O)"]
     EV["«package»<br/>lib/events"]
     AU["«package»<br/>lib/auth"]
     MAP["«package»<br/>lib/map"]
     UI["«package»<br/>lib/ui"]
+    VEN["«package»<br/>lib/venues (E-8)"]
   end
   subgraph DZ["«layer» Datenzugriff"]
-    DATA["«package»<br/>lib/data<br/>EventRepository, AuthGateway,<br/>Local…, Supabase…, data-services"]
+    DATA["«package»<br/>lib/data<br/>EventRepository, AuthGateway, VenueRepository,<br/>Local…, Supabase…, data-services"]
   end
   EXT["«external»<br/>@supabase/supabase-js"]
 
@@ -314,12 +367,17 @@ flowchart TB
   COMP -->|«import»| UI
   HOOKS -->|«import»| EV
   HOOKS -->|«import»| UI
-  COMP -->|«import» nur app-services, auth-form| DATA
+  COMP -->|«import» app-services, auth-form, Typ in booking-choice| DATA
   DATA -->|«import»| EV
   DATA -->|«import»| AU
   EV -->|«import» AuthError| AU
   MAP -->|«import» Typen| EV
   DATA -->|«import»| EXT
+  COMP -->|«import»| VEN
+  HOOKS -->|«import» Typ VenueRepository| DATA
+  DATA -->|«import»| VEN
+  VEN -->|«import» Sportarten, Kalendertag, Terminformat| EV
+  EV -->|«import» VenueError| VEN
 ```
 
 Abweichungen von der einfachen Regel „Oberfläche → Kernlogik → Datenzugriff“ (`CLAUDE.md`): (1) Datenzugriff → Kernlogik
@@ -328,6 +386,12 @@ statt umgekehrt, damit die Kernlogik nichts von Speicherorten weiß (ADR-0003, F
 `components/app`, die Komponenten nutzen die Hooks. Das ist ein Zyklus auf Paketebene, nicht auf Dateiebene; er ist bisher
 in keiner Entscheidungsnotiz beschrieben (offen). (3) Nur zwei Oberflächendateien importieren `lib/data`
 (`components/app/app-services.tsx`, `components/auth/auth-form.tsx` für `AuthError`), keine importiert `@supabase/*`.
+Seit E-8 kommen zwei reine Typ-Importe von `VenueRepository` hinzu (`hooks/use-venue-query.ts`,
+`components/create-event/booking-choice.tsx`). (4) **Neu mit E-8:** `lib/events` und `lib/venues` importieren sich
+gegenseitig: `venues` nutzt Sportarten, Berliner Kalendertag und Terminformat aus `events` (laut Architektur erlaubt),
+`events/failure-message.ts` importiert `VenueError`, damit alle Fehlermeldungen an einer Stelle übersetzt werden. Das ist
+ein Zyklus auf Paketebene ohne Laufzeitzyklus; der Review von F-36 stuft ihn als „sollte“ ein, er steht in
+`docs/tech-debt.md` (Vorschlag: gemeinsamer Fehlertyp in eigenem Modul).
 
 ## 5. Verhalten (Aktivitäts-, Sequenz- und Zustandsdiagramme)
 
@@ -598,6 +662,81 @@ stateDiagram-v2
   end note
 ```
 
+### 5.8 Halle anfragen und bestätigen (E-8)
+
+**Abbildung D-13: Sequenzdiagramm – Halle anfragen und bestätigen (F-33, F-34, F-35, F-37).** Der Ablauf geht über zwei
+Personen, Browser und Datenbank; die Zeilensperre auf der Halle bestimmt die Reihenfolge gleichzeitiger Bestätigungen.
+Die Gruppenverantwortliche sieht vor dem Absenden nur bestätigte Zeitspannen („Belegt“), den Hinweis „Verfügbarkeit nicht
+garantiert“ und den Richtpreis; die Betreiberin entscheidet im Betreiberbereich. Im Demo-Modus übernimmt
+`LocalVenueRepository` die Rolle der Datenbank und prüft mit derselben Kernlogik (`booking-conflict`).
+
+```mermaid
+sequenceDiagram
+  actor G as Gruppenverantwortliche
+  actor B as Betreiberin
+  participant UI as Hallen-Seite / Betreiberbereich
+  participant K as Kernlogik venues
+  participant R as VenueRepository
+  participant DB as Postgres (RPC, RLS)
+  G->>UI: Halle öffnen, Belegung der nächsten 7 Tage
+  UI->>R: listOccupancy(venueId, von, bis)
+  R->>DB: rpc list_venue_occupancy
+  DB-->>R: nur bestätigte Zeitspannen
+  UI->>K: buildOccupancyDays(perspective public)
+  UI-->>G: Frei/Belegt + „Verfügbarkeit nicht garantiert – der Betreiber bestätigt“
+  G->>UI: Datum, Zeit, Sportart, Personen, Name, Kontakt, Häkchen Regeln
+  UI->>K: calculateGuidePriceCents, describeGuidePrice
+  UI-->>G: „Richtpreis 50 € – endgültiger Preis laut Angebot des Betreibers“
+  G->>UI: Anfrage senden
+  UI->>K: findBookingInputError(input, venue, now)
+  UI->>R: requestBooking(input)
+  R->>DB: rpc request_booking (prüft Regeln, Öffnungszeit, berechnet Richtpreis)
+  DB-->>R: Zeile status=requested
+  R-->>UI: BookingRequest
+  UI-->>G: Meine Anfragen: „Angefragt – noch keine verbindliche Buchung“
+  B->>UI: Betreiberbereich öffnen
+  UI->>R: listOperatorRequests()
+  R->>DB: select booking_requests (RLS: eigene Hallen)
+  R->>K: toOperatorRequestView (ohne Konto-Kennung, NFR-7)
+  B->>UI: Bestätigen
+  UI->>R: decideRequest(id, confirm)
+  R->>DB: rpc decide_booking_request
+  DB->>DB: select venues for update (serialisiert Bestätigungen)
+  alt keine überlappende bestätigte Buchung
+    DB->>DB: update status=confirmed (Exclusion-Constraint prüft)
+    DB-->>R: Zeile confirmed
+    UI-->>B: „Bestätigt – verbindlich gebucht“
+  else Überlappung
+    DB-->>R: BOOKING_CONFLICT
+    R-->>UI: VenueError „In dieser Zeit ist die Halle bereits bestätigt vergeben.“
+  end
+```
+
+### 5.9 Zustände einer Hallenanfrage (E-8)
+
+**Abbildung D-14: Zustandsdiagramm – Hallenanfrage (F-33, F-35, F-38).** Eine Anfrage hat einen gespeicherten Status mit
+rollenabhängigen Übergängen: Nur der Betreiber der Halle bestätigt oder lehnt ab, nur die anfragende Person storniert.
+
+```mermaid
+stateDiagram-v2
+  [*] --> Angefragt: request_booking (Häkchen Regeln, Öffnungszeit)
+  Angefragt --> Bestaetigt: Betreiber bestätigt, vor Beginn, keine Überlappung mit Bestätigt
+  Angefragt --> Abgelehnt: Betreiber lehnt ab
+  Angefragt --> Storniert: anfragende Person storniert
+  Bestaetigt --> Storniert: anfragende Person storniert vor Beginn
+  Abgelehnt --> [*]
+  Storniert --> [*]
+  Bestaetigt --> [*]: Termin vorbei
+  note right of Bestaetigt
+    höchstens eine Bestätigung je Halle und Zeit (NFR-6)
+    Treffen kann daran gekoppelt werden (F-38)
+  end note
+```
+
+Gespeichert: `requested`, `confirmed`, `declined`, `cancelled`. Anzeige: „Angefragt – noch keine verbindliche Buchung“,
+„Bestätigt – verbindlich gebucht“, „Abgelehnt“, „Storniert“ (Texte nur in `src/lib/venues/booking-status.ts`).
+Eine entschiedene Anfrage lässt sich nicht erneut entscheiden (`REQUEST_DECIDED`, F-35 AK4).
+
 ## 6. Detailentwurf (Klassendiagramm)
 
 **Abbildung D-10: Klassendiagramm – Kernlogik und Datenzugriff.** Die Schnittstellen `EventRepository` und
@@ -755,6 +894,142 @@ Die früher als „nötige Erweiterung“ genannten Felder (`participantCount`, 
 `bringAlong`, `organizerName`, `isDemo`) sind umgesetzt. Teilnehmende stehen nur in `StoredEvent` (lokaler Modus), nie in
 `SportEvent`; Namen liefert `listParticipants`.
 
+### 6.1 Erweiterung Hallenpilot (E-8)
+
+**Abbildung D-15: Klassendiagramm – Erweiterung Hallenpilot.** Wie bei den Treffen hat die Schnittstelle `VenueRepository`
+eine lokale und eine Supabase-Umsetzung; die Fachregeln liegen als Module ohne Klassen (`<<module>>`) in `src/lib/venues`.
+`OperatorRequestView` ist die Sicht des Betreibers auf eine Anfrage ohne Konto-Kennung (NFR-7).
+
+```mermaid
+classDiagram
+  class VenueInput {
+    <<type>>
+    +name, address, latitude, longitude
+    +sports: Sport[]
+    +capacity: number
+    +pricePerHourCents: number
+    +cancellationTerms, houseRules
+    +openingHours: OpeningSlot[]
+  }
+  class Venue {
+    <<type>>
+    +id, operatorId, operatorName
+    +isDemo, isViewerOperator: boolean
+  }
+  class OpeningSlot {
+    <<type>>
+    +weekday: 1..7
+    +opensAt: HH:MM
+    +closesAt: HH:MM
+  }
+  class BookingRequestInput {
+    <<type>>
+    +venueId, sport, startsAt, endsAt
+    +groupSize, responsibleName, contact
+    +rulesAccepted: boolean
+  }
+  class BookingRequest {
+    <<type>>
+    +id, venueName, requesterId
+    +guidePriceCents: number
+    +status: BookingStatus
+  }
+  class OperatorRequestView {
+    <<type>>
+    BookingRequest ohne requesterId
+  }
+  class OccupancyBlock {
+    <<type>>
+    +startsAt, endsAt
+    +status: requested or confirmed
+    +detail?: string
+  }
+  class VenueError {
+    +message: string
+    +field?: string
+  }
+  class VenueRepository {
+    <<interface>>
+    +listVenues() Promise~Venue[]~
+    +getVenue(id) Promise~Venue or null~
+    +listOwnVenues() Promise~Venue[]~
+    +isOperator() Promise~boolean~
+    +setOperator(enabled) Promise~void~
+    +saveVenue(input, venueId?) Promise~Venue~
+    +requestBooking(input) Promise~BookingRequest~
+    +listMyRequests() Promise~BookingRequest[]~
+    +listOperatorRequests() Promise~OperatorRequestView[]~
+    +decideRequest(id, decision) Promise~OperatorRequestView~
+    +cancelRequest(id) Promise~BookingRequest~
+    +listOccupancy(venueId, from, to) Promise~OccupancyBlock[]~
+  }
+  class LocalVenueRepository {
+    -storage: Arbeitsspeicher
+    -persistent: localStorage (Rollen)
+    +findBooking(id) BookingRequest or undefined
+  }
+  class SupabaseVenueRepository {
+    -client: SupabaseClient
+  }
+  class BookingValidation {
+    <<module>>
+    +findBookingInputError(input, venue, now) VenueError or null
+    +validateBookingInput(input, venue, now) void
+  }
+  class VenueValidation {
+    <<module>>
+    +findVenueInputError(input) VenueError or null
+    +validateVenueInput(input) void
+  }
+  class BookingStatusModule {
+    <<module booking-status>>
+    +describeBookingStatus(status) string
+    +confirmBooking(request, venue, bookings, actorId, now) BookingRequest
+    +declineBooking(request, venue, actorId) BookingRequest
+    +cancelBooking(request, actorId, now) BookingRequest
+  }
+  class BookingConflict {
+    <<module>>
+    +doTimesOverlap(a, b) boolean
+    +findConfirmedConflict(candidate, bookings) BookingRequest or undefined
+  }
+  class BookingPrice {
+    <<module>>
+    +calculateGuidePriceCents(pricePerHour, startsAt, endsAt) number
+    +describeGuidePrice(cents) string
+  }
+  class OccupancyCalendar {
+    <<module>>
+    +buildOccupancyDays(venue, blocks, startDay, perspective) OccupancyDay[]
+  }
+  class BookingLink {
+    <<module>>
+    +selectLinkableBookings(bookings, now) BookingRequest[]
+    +buildEventLocationFromBooking(booking, venue) EventLocation
+    +findBookingLinkError(times, booking, userId) string or null
+  }
+  class OperatorView {
+    <<module>>
+    +toOperatorRequestView(request) OperatorRequestView
+  }
+  Venue --|> VenueInput
+  VenueInput *-- OpeningSlot
+  BookingRequest --|> BookingRequestInput
+  VenueRepository <|.. LocalVenueRepository
+  VenueRepository <|.. SupabaseVenueRepository
+  LocalVenueRepository ..> BookingValidation
+  LocalVenueRepository ..> BookingStatusModule
+  LocalVenueRepository ..> VenueValidation
+  LocalVenueRepository ..> OperatorView
+  SupabaseVenueRepository ..> BookingValidation
+  SupabaseVenueRepository ..> OperatorView
+  BookingStatusModule ..> BookingConflict
+  BookingValidation ..> VenueError
+  BookingStatusModule ..> VenueError
+  OccupancyCalendar ..> OccupancyBlock
+  LocalEventRepository ..> BookingLink
+```
+
 ## 7. Datenmodell (ER-Diagramm) und Sicherheitskonzept
 
 ### 7.1 Datenmodell
@@ -840,6 +1115,80 @@ erDiagram
 Indizes: `events(starts_at) where status='published'` (Suche), `events(organizer_id)`,
 `participations(user_id)` (Meine Treffen).
 
+**Abbildung D-16: ER-Diagramm – Erweiterung Hallenpilot (Migration `0003`, E-8).** Drei neue Tabellen, eine neue Spalte in
+`profiles` (Rolle) und eine in `events` (Kopplung an eine bestätigte Buchung). Die Migration ist geschrieben, aber
+**nicht auf der Live-Datenbank angewendet** und nicht gegen eine Datenbank getestet; das menschliche Review steht aus.
+
+```mermaid
+erDiagram
+  PROFILES ||--o{ VENUES : "betreibt (operator_id, optional bei Testdaten)"
+  VENUES ||--|{ VENUE_OPENING_HOURS : "hat Zeitfenster"
+  VENUES ||--o{ BOOKING_REQUESTS : "erhält"
+  PROFILES ||--o{ BOOKING_REQUESTS : "fragt an (requester_id)"
+  BOOKING_REQUESTS |o--o{ EVENTS : "gekoppelt (events.booking_id)"
+  PROFILES {
+    boolean is_operator "neu, nur per RPC"
+  }
+  VENUES {
+    uuid id PK
+    uuid operator_id FK "null nur bei is_demo"
+    text operator_name "nur Testdaten"
+    boolean is_demo
+    text name
+    text address
+    float8 latitude
+    float8 longitude
+    text_array sports
+    smallint capacity
+    int price_per_hour_cents
+    text cancellation_terms
+    text house_rules
+  }
+  VENUE_OPENING_HOURS {
+    uuid venue_id PK "FK venues"
+    smallint weekday PK "1 = Montag"
+    time opens_at PK
+    time closes_at
+  }
+  BOOKING_REQUESTS {
+    uuid id PK
+    uuid venue_id FK
+    uuid requester_id FK
+    text sport
+    timestamptz starts_at
+    timestamptz ends_at
+    smallint group_size
+    text responsible_name
+    text contact
+    int guide_price_cents
+    timestamptz rules_accepted_at
+    text status
+    timestamptz decided_at
+    timestamptz cancelled_at
+  }
+  EVENTS {
+    uuid booking_id FK "neu, optional"
+  }
+```
+
+| Entität | Feld | Typ | Regel |
+| --- | --- | --- | --- |
+| profiles | is_operator | boolean | Standard `false`; nur `set_operator_role` ändert ihn |
+| venues | operator_id | uuid | FK `profiles`, `on delete cascade`; NULL nur bei `is_demo` mit `operator_name` |
+| venues | name / address | text | 3–80 / 5–200 Zeichen (getrimmt) |
+| venues | sports | text[] | 1–6 Einträge aus der Sportartenliste (wie `event-model.ts`) |
+| venues | capacity | smallint | 2–200 Personen |
+| venues | price_per_hour_cents | int | 0–50000 (Richtpreis je Stunde, 0 = kostenlos) |
+| venues | cancellation_terms / house_rules | text | 10–500 Zeichen / ≤ 500 Zeichen |
+| venue_opening_hours | weekday, opens_at, closes_at | smallint, time, time | 1–7 (ISO, Montag = 1); `closes_at > opens_at`; keine Überschneidung am selben Tag (geprüft in `save_venue`); mindestens ein Zeitfenster je Halle |
+| booking_requests | starts_at / ends_at | timestamptz | Ende nach Beginn; Beginn in der Zukunft und innerhalb eines Zeitfensters (Berliner Zeit, gleicher Tag; in `request_booking`) |
+| booking_requests | group_size | smallint | 1–200 und ≤ Kapazität der Halle (in `request_booking`) |
+| booking_requests | responsible_name / contact | text | 2–60 / 5–120 Zeichen; einzige Personendaten der Anfrage (NFR-7) |
+| booking_requests | guide_price_cents | int | ≥ 0; serverseitig = Richtpreis × Dauer, kaufmännisch gerundet |
+| booking_requests | status | text | `requested`, `confirmed`, `declined`, `cancelled` |
+| booking_requests | (Tabelle) | – | Exclusion-Constraint `booking_requests_no_double_confirmation` (ADR-0012) |
+| events | booking_id | uuid | FK `booking_requests`, `on delete set null`; beim Stornieren der Buchung auf NULL gesetzt |
+
 ### 7.2 Sicherheitskonzept
 
 Grundsatz: Der Browser ist nicht vertrauenswürdig. Schutz entsteht ausschließlich in Supabase durch
@@ -850,6 +1199,10 @@ Grants, RLS und geprüfte Funktionen (ADR-0007). Kernlogik im Browser ist nur Be
 | profiles | SELECT | SELECT; UPDATE nur Spalte `display_name` der eigenen Zeile | `profiles_select_all` (Organisatorname öffentlich, keine E-Mail); `profiles_update_own`: `id = auth.uid()` |
 | events | SELECT | SELECT | `events_select_all`: Karte ohne Anmeldung. Kein INSERT/UPDATE/DELETE-Recht; nur per RPC |
 | participations | – | SELECT eigene Zeilen | `participations_select_own`: `user_id = auth.uid()`. Teilnehmerliste fremder Personen nur per `list_event_participants` (nur Mitglieder) |
+| venues (E-8) | SELECT | SELECT | `venues_select_all`: Hallen sind öffentlich auffindbar. Schreiben nur per `save_venue` (Rolle Betreiber, Eigentum über `operator_id`) |
+| venue_opening_hours (E-8) | SELECT | SELECT | `venue_opening_hours_select_all` |
+| booking_requests (E-8) | – | SELECT eigene bzw. zu eigenen Hallen | `booking_requests_select_involved`: `requester_id = auth.uid()` oder die Halle gehört `auth.uid()`. Fremde sehen nur Zeitspannen über `list_venue_occupancy` |
+| profiles.is_operator (E-8) | wie profiles | wie profiles | Spalte öffentlich lesbar (ohne Kontaktdaten), ändern nur per `set_operator_role` |
 
 Weitere Regeln:
 - Tabellenrechte werden in der Migration ausdrücklich entzogen (`revoke all … from anon, authenticated`) und
@@ -866,6 +1219,38 @@ Weitere Regeln:
 - Datenschutz: kein Gerätestandort gespeichert; Kartenkacheln von OpenFreeMap übertragen IP und Ausschnitt
   (Hinweis in der App, offen). Konto löschen kaskadiert auf Profil, eigene Treffen und Teilnahmen.
 - Eingaben werden als Text gerendert (React escaped); keine HTML-Einbettung von Nutzertexten.
+- Hallenpilot (E-8): Testhallen im Seed haben kein Konto (`operator_id` NULL, `is_demo`, wie ADR-0008); Anfragen an sie
+  bleiben im Supabase-Modus „Angefragt“, bis ein Mensch einer Testhalle ein Testkonto als Betreiber zuordnet (Anleitung im
+  Kommentar von `supabase/seed.sql`). Die Demo-Betreiberin „Nora“ gibt es nur im Demo-Modus.
+
+### 7.3 Doppelbuchungsschutz und Datenschutz im Hallenpilot (E-8)
+
+**Doppelbuchungsschutz (NFR-6, F-35 AK3/AK6, ADR-0012).** Zwei Bestätigungen können gleichzeitig ankommen, z. B. aus zwei
+Browser-Tabs der Betreiberin. Der Schutz liegt deshalb wie bei der Teilnahme (ADR-0006) in der Datenbank, mit drei Netzen:
+
+1. **Kernlogik** `src/lib/venues/booking-conflict.ts` prüft Überlappung mit halboffenen Intervallen `[Beginn, Ende)`:
+   18:00–20:00 und 20:00–22:00 überlappen nicht, 18:00–20:00 und 19:00–21:00 schon. Das dient der Bedienung und dem
+   Demo-Modus.
+2. **Zeilensperre:** Die RPC `decide_booking_request` sperrt die Hallenzeile (`select … for update`) und prüft danach, ob es
+   eine überlappende bestätigte Buchung gibt (`BOOKING_CONFLICT`). Gleichzeitige Bestätigungen für dieselbe Halle laufen so
+   nacheinander.
+3. **Exclusion-Constraint** `booking_requests_no_double_confirmation`:
+   `exclude using gist (venue_id with =, tstzrange(starts_at, ends_at, '[)') with &&) where (status = 'confirmed')`
+   (Erweiterung `btree_gist`). PostgreSQL lehnt damit jede zweite Zeile ab, die für dieselbe Halle (`=`) einen
+   überlappenden Zeitraum (`&&`) im Status `confirmed` hätte – auch bei Codefehlern, späteren RPCs oder direktem SQL.
+
+Angefragte Zeiten dürfen sich bewusst überlappen: Eine Anfrage ist keine Buchung (FB-24), der Betreiber wählt aus. Geprüft
+ist Netz 1 durch Unit-Tests und Akzeptanztest (F-35 AK3, im Demo-Modus); Netze 2 und 3 sind entworfen und vom Agenten-Review
+gelesen, aber **nicht gegen eine Datenbank getestet** (manuelle Testfälle F-35 M1/M2 offen, weil Migration `0003` nicht
+angewendet ist).
+
+**Datenschutz (NFR-7, F-33 AK3, F-37 AK1/AK2).** Eine Anfrage enthält als Personendaten nur Name und Kontakt der
+verantwortlichen Person (`responsible_name`, `contact`); Teilnehmende werden nicht gespeichert (FB-26). Der Betreiber liest
+Anfragen zu eigenen Hallen über die RLS-Policy; die Oberfläche zeigt ihm die Sicht `OperatorRequestView`, die keine
+Konto-Kennung (`requesterId`) enthält (Unit-Test mit exakter Schlüsselliste). Gruppen sehen im Belegungskalender fremde
+Buchungen nur als „Belegt“: `list_venue_occupancy` liefert nur `starts_at`/`ends_at` bestätigter Buchungen, ohne Namen. Ein
+eigener Datenschutz-Endpunkt ist deshalb nicht nötig (ADR-0012). Offen: Prüfung von Tabelle und RLS in der echten
+Datenbank (F-33 M2, F-37 M1); die Spalte `is_operator` ist öffentlich lesbar, enthält aber keine Kontaktdaten.
 
 ## 8. Verteilungssicht
 
@@ -890,7 +1275,7 @@ flowchart LR
     subgraph Supabase["«execution environment» Supabase (Projekt des Teams)"]
       SAuth["«component» Supabase Auth"]
       API["«component» Data API (PostgREST)"]
-      PG[("«database» PostgreSQL<br/>Tabellen, RLS, RPC, Trigger")]
+      PG[("«database» PostgreSQL<br/>Tabellen, RLS, RPC, Trigger<br/>Migrationen 0001, 0002 angewendet;<br/>0003 (E-8) noch nicht")]
     end
     OFM["«external» OpenFreeMap<br/>Stil, Vektorkacheln, Schriften"]
     BrowserP -->|HTTPS: HTML, JS, CSS| Next
@@ -905,7 +1290,7 @@ flowchart LR
     subgraph Dev["«device» Rechner im Team"]
       NextDev["«execution environment» Node.js<br/>npm run dev bzw. Playwright-Webserver Port 3010"]
       subgraph BrowserD["«execution environment» Browser"]
-        Local["«artifact» gleiches Client-Bundle<br/>LocalEventRepository: Treffen im Arbeitsspeicher<br/>LocalAuthGateway: Demo-Konten in localStorage"]
+        Local["«artifact» gleiches Client-Bundle<br/>LocalEventRepository: Treffen im Arbeitsspeicher<br/>LocalVenueRepository (E-8): Hallen und Anfragen im Arbeitsspeicher, Rolle in localStorage<br/>LocalAuthGateway: Demo-Konten in localStorage"]
       end
     end
     BrowserD -->|HTTP localhost| NextDev
@@ -916,7 +1301,9 @@ flowchart LR
 Im Demo-Modus gibt es keine Verbindung zu Supabase; Neuladen stellt den Ausgangszustand her (ADR-0010). Die
 Akzeptanztests laufen in genau dieser Umgebung mit `NEXT_PUBLIC_MAP_MODE=offline`. In welcher Region das Supabase-Projekt
 liegt und ob Vercel aus `main` oder `develop` baut, ist im Repository nicht belegt (offen). Vercel führt keine eigene
-Fachlogik aus.
+Fachlogik aus. Der Code des Hallenpilots (`src/lib/venues` und `src/lib/data/*venue*` im Client-Bundle) liest im
+Supabase-Modus `events.booking_id`; **Migration `0003` muss deshalb vor dem Bereitstellen dieses Codes auf der
+Datenbank laufen**, sonst scheitert das Laden der Treffen in der Produktion (Review F-38, Befund 1).
 
 ## 9. Entwurfsprinzipien und wo sie im Code sichtbar sind
 
@@ -930,7 +1317,9 @@ Fachlogik aus.
 - **Bewusste Abweichungen:** (1) Fachregeln für Teilnahme doppelt in TS und SQL (ADR-0003, ADR-0006),
   abgesichert durch gleiche Fehlerfälle in Vertragstests. (2) Wertelisten doppelt in TS und SQL-Check
   (ADR-0009). (3) Abhängigkeitsrichtung Datenzugriff → Kernlogik (ADR-0003, Freigabe nötig).
-  (4) Belegungszähler als gespeicherte Ableitung (ADR-0006).
+  (4) Belegungszähler als gespeicherte Ableitung (ADR-0006). (5) Fachregeln des Hallenpilots (Überlappung, Öffnungszeiten,
+  Richtpreis) doppelt in TS und SQL, Meldungstexte einmal in `src/lib/venues` (ADR-0012). (6) Gegenseitige
+  Modulabhängigkeit `lib/events` ↔ `lib/venues` (Abschnitt 4.4, `docs/tech-debt.md`).
 
 Belege aus dem Review vom 23.11.2026 (`docs/testing/review-protokoll.md`, „Positive Feststellungen“):
 
@@ -946,11 +1335,12 @@ Im selben Review gefundene Verstöße, inzwischen behoben: doppelte „Heute/Mor
 12-Stunden-Regel nur in SQL (REV-01/BUG-04, jetzt auch in `event-validation.ts`, `ded1894`), Kostenobergrenze TS 5000 Cent vs.
 SQL 10000 Cent (REV-08, Migration `0002_cost_limit.sql`). Offen: REV-10 (öffentliche `organizer_id`), REV-13 (Zeilentypen).
 
-## 10. Entscheidungen (ADR 0001–0010)
+## 10. Entscheidungen (ADR 0001–0012)
 
-Format nach Michael Nygard, „Documenting Architecture Decisions“ (2011). Alle Notizen vom 23.11.2026 (0001–0009 Rolle
+Format nach Michael Nygard, „Documenting Architecture Decisions“ (2011). Notizen 0001–0010 vom 23.11.2026 (0001–0009 Rolle
 architect, 0010 Rolle coder im Auftrag des Orchestrators), Status „vorgeschlagen“, Freigabe durch das Team offen
-(`docs/decisions/README.md`).
+(`docs/decisions/README.md`). 0011 und 0012 vom 07.12.2026 (Rolle architect im Auftrag des Orchestrators): 0011 „angenommen
+(Teamentscheidung 07.12.2026), menschliche Bestätigung des Dokuments offen“, 0012 „vorgeschlagen“.
 
 | Nr. | Entscheidung | Wichtigste verworfene Alternativen | Begründung (Kurzfassung) | Quelle/Literatur |
 | --- | --- | --- | --- | --- |
@@ -964,10 +1354,13 @@ architect, 0010 Rolle coder im Auftrag des Orchestrators), Status „vorgeschlag
 | 0008 | Seed-Treffen ohne Konto (`organizer_id` NULL nur bei `is_demo`, `external_participants`) | fiktive Konten in `auth.users`; Seed-Konten per Admin-API; keine Seed-Daten | keine leere Karte in der Demo, keine Demo-Identitäten auf dem Server, kein `service_role`-Schlüssel | – |
 | 0009 | Suche und Filter in der Kernlogik (`searchEvents`) statt in der Datenbank | Filtern per SQL/PostgREST; PostGIS-Umkreissuche; technische Schlüssel + Mapping | beide Modi filtern identisch, Karte und Liste zeigen dasselbe; kleine Datenmenge | – |
 | 0010 | Demo-Modus hält Treffen nur im Arbeitsspeicher; Konten und Sitzung im `localStorage`; Produktion nutzt ausschließlich Supabase | Treffen in `localStorage` (ursprünglich ADR-0003); `sessionStorage`; Demo gegen eigenes Supabase-Projekt | jede Vorführung und jeder E2E-Test startet mit demselben Stand; Banner „Änderungen gehen beim Neuladen verloren“; präzisiert ADR-0003 | – |
+| 0011 | Hochstufung des Hallenpilots E-8 inklusive Betreiberseite: F-33/F-34/F-35 Should, neu F-36 Should, F-37/F-38 Could; Betreiberentscheidung in der App mit Konto; alles Sichtbare an Hallen ist Testdaten | bei Could/Won't bleiben (Stand P5, entspricht der Evidenz FB-07/FB-28); nur F-33/F-34 ohne Betreiberseite; Bestätigung per E-Mail-Link ohne Konto | Team will den Ablauf in P6/P7 vorführen und mit echten Personen prüfen; **keine neue Nutzerevidenz**, Hypothese H-3b bleibt offen; Risiko: Aufwand für eine Funktion, die echte Betreiber evtl. nicht nutzen (FB-28); Migration `0003` braucht menschliches Review | Teamentscheidung 07.12.2026 |
+| 0012 | Doppelbestätigung per Exclusion-Constraint (plus Kernlogik und Zeilensperre), Betreiberrolle als Profilspalte `is_operator` (nur per RPC), Eigentum über `venues.operator_id` | nur Trigger; nur Zeilensperre; feste Zeitraster als Zeilen; Rolle in Auth-Metadaten; eigene Tabelle `operators` | Constraint ist deklarativ und greift auch bei direktem SQL; `user_metadata` ist von Nutzenden selbst änderbar; eine Spalte genügt für den Piloten; Erweiterung `btree_gist` nötig | – (PostgreSQL-Dokumentation zu Exclusion Constraints wird nicht zitiert, offen) |
 
 Abweichungen gegenüber der Architektur aus Präsentation 3: MapLibre statt Leaflet (ADR-0004), Datenzugriff aus dem
 Browser statt Route Handler (ADR-0007), gespeicherter Belegungszähler statt reiner Ableitung (ADR-0006), Repository und
-Demo-Modus (ADR-0003). Zurückgestellt: Hinweise/Benachrichtigungen, Treffen bearbeiten, Buchungspilot, Profile mit Sportarten.
+Demo-Modus (ADR-0003). Zurückgestellt: Hinweise/Benachrichtigungen, Treffen bearbeiten, Profile mit Sportarten. Der
+Buchungspilot war bis 07.12.2026 zurückgestellt und ist seitdem als Pilot auf Annahmebasis umgesetzt (ADR-0011).
 
 ## 11. Nachvollziehbarkeit Anforderung → Realisierung
 
@@ -986,6 +1379,15 @@ Story-IDs aus `docs/backlog.md`, Status nach dem Endlauf vom 23.11.2026.
 | F-24 Meine Treffen, Profilzähler | Meine Treffen, Profil, viewer-events | `listEvents({ mine: true })`, `splitViewerEvents` | participations (eigene) |
 | F-32 Demo-Modus ohne Server | data-services, LocalEventRepository, LocalAuthGateway | `createDataServices`, `signInAsDemo` | Arbeitsspeicher (Treffen), localStorage (Konten, Sitzung) |
 | F-20 Teilnehmerliste | Detail | `listParticipants` → `list_event_participants` | participations, profiles |
+| F-33 Hallenanfrage (E-8) | Hallen-Seite, Meine Anfragen, `booking-validation`, `booking-status`, `operator-view` | `requestBooking` → `request_booking`, `listMyRequests` | booking_requests |
+| F-34 Preis und Storno vorab (E-8) | Hallen-Seite (Anfrageformular), `booking-price` | `calculateGuidePriceCents`, `describeGuidePrice` | venues.price_per_hour_cents, booking_requests.guide_price_cents, rules_accepted_at |
+| F-35 Betreiberentscheidung (E-8) | Betreiberbereich, `booking-status`, `booking-conflict` | `decideRequest` → `decide_booking_request`, `cancelRequest` → `cancel_booking_request` | booking_requests.status, Exclusion-Constraint |
+| F-36 Halle anbieten (E-8) | Profil (Rolle), Betreiberbereich, Hallenformular, Entdecken „Hallen“, `venue-validation` | `setOperator`, `saveVenue` → `save_venue`, `listVenues` | profiles.is_operator, venues, venue_opening_hours |
+| F-37 Belegungskalender (E-8) | Hallen-Seite, `occupancy-calendar`, `berlin-clock` | `listOccupancy` → `list_venue_occupancy` / RLS | booking_requests |
+| F-38 Treffen mit Halle (E-8) | Erstellen-Assistent, Detail („Halle gebucht“), `booking-link` | `createEvent({ bookingId })` → `create_event(p_booking_id)` | events.booking_id |
+
+E-8-Zeilen aus `docs/architecture.md` („Anforderung → Realisierung (E-8)“), Status aller sechs Stories „teilweise“
+(Demo-Modus grün, Supabase-Modus offen).
 
 ## 12. Risiken und offene Punkte
 
@@ -1002,7 +1404,14 @@ Story-IDs aus `docs/backlog.md`, Status nach dem Endlauf vom 23.11.2026.
 - **Passwortlänge** (8 vs. 12) und E-Mail-Bestätigung für echten Betrieb offen.
 - **Vision und Qualitätsziele** noch Vorlage; Treiber oben sind Annahmen.
 - Zurückgestellt (Stories offen): Treffen bearbeiten, Hinweise/Benachrichtigungen, Umkreissuche/GPS,
-  Profile mit Sportarten, Buchungspilot, Bewertungen.
+  Profile mit Sportarten, Bewertungen.
+- **Hallenpilot E-8 auf Annahmebasis:** kein realer Betreiber (FB-28), SIM-05 ist KI-Simulation; Prüfung in P6/P7 (ADR-0011).
+- **Migration `0003` nicht angewendet** und nicht gegen eine echte Datenbank getestet; menschliches Review offen
+  (Tabellen, RLS-Policy `booking_requests_select_involved`, sechs RPCs, neues `create_event`, Exclusion-Constraint). Reihenfolge:
+  **erst Migration, dann Code bereitstellen**, weil `eventRowColumns` `booking_id` liest. `btree_gist` muss im Projekt
+  aktivierbar sein (bei Supabase Standard, beim Anwenden prüfen).
+- **E-8 fachlich begrenzt:** Öffnungszeiten nur als Wochenmuster (keine Feiertage/Ausnahmen), keine Buchung über
+  Mitternacht, keine Benachrichtigung bei Entscheidung (Status beim Öffnen von „Meine Anfragen“).
 
 ## 13. Lücken
 
@@ -1017,3 +1426,4 @@ Siehe auch `abgabe/LUECKEN.md`.
 | Architekturtreiber | Treiber im Dokument noch als „Annahmen des architect“ markiert, obwohl die Vision inzwischen vorliegt | mit `docs/vision.md` abgleichen |
 | Menschliches Review | Migrationen `0001`/`0002` und Anmelde-/Datenzugriffsdateien laut Review-Protokoll noch nicht von einem Menschen gelesen | Review durchführen und vermerken |
 | Offene Entwurfsbefunde | REV-10 (`organizer_id` öffentlich lesbar, Entscheidung offen), REV-13 (Zeilentypen ohne Laufzeitprüfung) | ADR schreiben bzw. generierte Typen nutzen |
+| Hallenpilot E-8 | Migration `0003` nicht live angewendet und nicht menschlich gelesen; Netze 2 und 3 des Doppelbuchungsschutzes und die RLS ungetestet; Paketzyklus `lib/events` ↔ `lib/venues`; ADR-0011 nur „angenommen“, ADR-0012 „vorgeschlagen“, beide ohne Literatur | Review und Einspielen der Migration, manuelle Supabase-Testfälle, Zyklus auflösen oder entscheiden, ADRs bestätigen |

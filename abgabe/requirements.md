@@ -6,7 +6,7 @@
 | Team | Julien, Renat, Paulo, Niklas |
 | Hauptverantwortlich | Julien (Rolle „Anforderungen“ laut Präsentation 1 vom 30.09.2026; vom Team am 07.12.2026 bestätigt) |
 | Autorinnen und Autoren mit Anteil in % | |
-| Stand | Entwurf vom 23.11.2026, zusammengestellt von der Agentenrolle reporter aus den Projektdokumenten; 07.12.2026: Anwendungsfalldiagramm (Abbildung A-1) ergänzt |
+| Stand | Entwurf vom 23.11.2026, zusammengestellt von der Agentenrolle reporter aus den Projektdokumenten; 07.12.2026: Anwendungsfalldiagramm (Abbildung A-1) ergänzt; 07.12.2026 nach dem Merge des Hallenpilots (Commit `7685d8a`): E-8 mit F-33 … F-38, geänderter Priorisierung (ADR-0011), Abbildung A-1, Abschnitte 6.2, 7.2, 8, 9 und Anhang A nachgezogen |
 | Repository | <https://github.com/Paulo-Temme/SportMate> (Branch `develop`) |
 | Live-App | <https://sportmate-gamma.vercel.app> |
 
@@ -155,10 +155,12 @@ Zuordnung Kriterium → Ebene → Test → Datei.
 
 ### 5.0 Anwendungsfalldiagramm
 
-**Abbildung A-1: Anwendungsfalldiagramm SportMate (Release 1 und Hallenpilot).** Das Diagramm fasst die Stories als
+**Abbildung A-1: Anwendungsfalldiagramm SportMate (Release 1 und Hallenpilot E-8).** Das Diagramm fasst die Stories als
 Anwendungsfälle zusammen und ordnet sie den vier Akteuren zu. Innerhalb der Systemgrenze „SportMate“ steht oben, was in
-Release 1 umgesetzt oder teilweise umgesetzt ist (Status siehe Abschnitt 7.2), unten der Bereich „Release 2 / Hallenpilot“
-(E-8), der gerade gebaut wird. Die Story-IDs stehen im jeweiligen Anwendungsfall.
+Release 1 umgesetzt oder teilweise umgesetzt ist (Status siehe Abschnitt 7.2), unten der Hallenpilot (E-8, F-33 … F-38).
+Er ist seit dem 07.12.2026 im Code (Merge `7685d8a`) und im Demo-Modus vollständig bedienbar; alle sechs Stories stehen auf
+„teilweise“, weil die Datenbankmigration `0003` noch nicht auf der Live-Datenbank angewendet ist und die Supabase-Seite nur
+manuell prüfbar ist (Abschnitt E-8). Die Story-IDs stehen im jeweiligen Anwendungsfall.
 
 ```mermaid
 flowchart LR
@@ -168,6 +170,7 @@ flowchart LR
   Betreiber["«actor»<br/>Betreiber<br/>(Sportstätte)"]
   Mitglied -->|«generalisiert»| Gast
   Organisator -->|«generalisiert»| Mitglied
+  Betreiber -->|«generalisiert»| Mitglied
 
   subgraph SYS["Systemgrenze: SportMate"]
     subgraph R1["Release 1"]
@@ -183,12 +186,14 @@ flowchart LR
       UC10(("Treffen<br/>absagen<br/>F-18"))
       UC11(("Teilnehmerliste<br/>sehen<br/>F-20"))
     end
-    subgraph R2["Release 2 / Hallenpilot (E-8, in Arbeit)"]
+    subgraph R2["Hallenpilot E-8 (Pilot auf Annahmebasis, Status teilweise)"]
       UC12(("Halle<br/>anfragen<br/>F-33"))
       UC13(("Preis und Storno<br/>bestätigen<br/>F-34"))
-      UC14(("Halle<br/>anbieten"))
+      UC14(("Halle<br/>anbieten<br/>F-36"))
       UC15(("Anfrage bestätigen<br/>oder ablehnen<br/>F-35"))
-      UC16(("Belegungskalender<br/>ansehen"))
+      UC16(("Belegungskalender<br/>ansehen<br/>F-37"))
+      UC17(("Anfrage<br/>stornieren<br/>F-35"))
+      UC18(("Treffen mit gebuchter<br/>Halle erstellen<br/>F-38"))
     end
   end
 
@@ -202,6 +207,8 @@ flowchart LR
   Organisator --- UC10
   Organisator --- UC11
   Organisator --- UC12
+  Organisator --- UC17
+  Organisator --- UC16
   Betreiber --- UC14
   Betreiber --- UC15
   Betreiber --- UC16
@@ -210,6 +217,7 @@ flowchart LR
   UC3 -.->|«extend» Gast will beitreten| UC4
   UC8 -.->|«include»| UC9
   UC12 -.->|«include»| UC13
+  UC18 -.->|«extend» bestätigte Buchung vorhanden| UC8
 ```
 
 Abbildungsregeln, weil Mermaid keinen eigenen Diagrammtyp für Anwendungsfälle hat: Akteure sind Rechtecke mit dem
@@ -218,19 +226,19 @@ Subgraphen „Systemgrenze“; durchgezogene Linien sind Assoziationen; gestrich
 Basisfall auf den eingeschlossenen Fall, `«extend»` vom erweiternden Fall auf den Basisfall (UML 2). Die Generalisierung
 `«generalisiert»` bedeutet: Ein Mitglied kann alles, was ein Gast kann; ein Organisator alles, was ein Mitglied kann
 (wer ein Treffen erstellt, braucht ein Konto). „Anmelden“ erweitert „Treffen beitreten“, weil ein Gast beim Drücken von
-„Jetzt teilnehmen“ zur Anmeldung geführt wird (F-02, AK in Abschnitt E-1).
+„Jetzt teilnehmen“ zur Anmeldung geführt wird (F-02, AK in Abschnitt E-1). Der Betreiber ist ein Mitglied mit der Rolle
+„Betreiber“, die jede angemeldete Person im Profil ein- und ausschaltet (F-36 AK1). „Treffen mit gebuchter Halle
+erstellen“ erweitert „Treffen erstellen“, weil der Assistent die Auswahl „Gebuchte Halle verwenden“ nur anbietet, wenn eine
+eigene bestätigte Buchung vorliegt (F-38 AK1, AK6 der Spec). Den Belegungskalender sehen beide Seiten, aber verschieden:
+Gruppen nur „Frei“/„Belegt“, der Betreiber zusätzlich „Angefragt“ mit Kurzangaben (F-37 AK1/AK2).
 
 Was das Diagramm bewusst weglässt: offene Stories ohne Umsetzung (z. B. F-03 Profil, F-10 Umkreis, F-19 Bearbeiten,
 F-26 bis F-30 Hinweise) und die Startseite (F-31) sowie den Demo-Modus (F-32), die keine eigenen fachlichen
-Anwendungsfälle sind. Die Betreiber-Anwendungsfälle „Halle anbieten“ und „Belegungskalender ansehen“ haben im Backlog
-dieses Stands noch keine Story-ID; F-35 ist dort noch als Won't geführt (Abschnitt E-8).
+Anwendungsfälle sind; außerdem „Rolle Betreiber wählen“ (Teil von F-36) und „Meine Anfragen ansehen“ (Teil von F-33).
 
-<!-- TODO E-8: Nach dem Hallen-Buchungspilot Story-IDs F-36 … F-38 in Abbildung A-1 eintragen (Halle anbieten,
-Belegungskalender, ggf. weitere), Status in Abschnitt 7.2 nachziehen, Priorität von F-35 (bisher Won't) anpassen,
-Release-Bezeichnung „in Arbeit“ ersetzen. Abschnitt E-8 mit den neuen Stories und AKs aus `docs/backlog.md` übernehmen. -->
-
-Vollständig übernommen aus `docs/backlog.md` (Stand nach dem Endlauf vom 23.11.2026, Commit `004a9fa`). Specs mit zusätzlichem
-Szenario und Testzuordnung liegen für F-01 und F-22 vor (`specs/`). Status-Regel: „umgesetzt“ nur, wenn zu jedem AK ein Test
+Vollständig übernommen aus `docs/backlog.md` (Release 1: Stand nach dem Endlauf vom 23.11.2026, Commit `004a9fa`; Abschnitt
+E-8: Stand nach dem Merge des Hallenpilots am 07.12.2026, Commit `7685d8a`). Specs mit zusätzlichem Szenario und
+Testzuordnung liegen für F-01, F-22 und F-33 … F-38 vor (`specs/`). Status-Regel: „umgesetzt“ nur, wenn zu jedem AK ein Test
 existiert und im Endlauf grün war; „teilweise“, wenn einzelne AKs fehlen, abweichen oder ungetestet sind. Übersicht in Abschnitt 7.2.
 
 ### E-1 Konto und Anmeldung
@@ -555,34 +563,88 @@ Ziel: Z2.2. Kanal ist Annahme (FB-20, FB-36: In-App reicht nicht immer).
   - AK4: Gegeben Supabase-Konfiguration vorhanden. Wenn die App startet, dann erscheint kein Demo-Hinweis und Daten kommen aus Supabase.
 
 ### E-8 Sportstätten-Buchungspilot
-<!-- TODO E-8: Abschnitt nach Abschluss des Hallenpilots aus `docs/backlog.md` neu übernehmen (F-33 … F-38, Priorität, Status). -->
 Ziel: Z4 (optional). Hypothese H-3b offen. Grundlage: INT-03 (real laut Teamentscheidung) und SIM-05 (KI-Simulation, nur Annahme).
 Kein realer Betreiber hat eine Kooperation zugesagt (FB-28), nur 1 von 4 Befragten nennt Platzsuche als Hauptproblem (FB-07).
-Deshalb höchstens Could; die Betreiberseite ist Won't.
+Bis zum 07.12.2026 galt deshalb: höchstens Could, die Betreiberseite (F-35) Won't.
+
+**Hochstufung am 07.12.2026 (Teamentscheidung, ADR-0011):** Das Team hat „ganzer Pilot + Extras“ gewählt. F-33/F-34 von Could auf
+Should, F-35 von Won't auf Should; neu F-36 (Should), F-37 und F-38 (Could). Die Betreiberseite stützt sich weiter nur auf eine
+**Annahme**: kein realer Betreiber hat zugesagt (FB-28), SIM-05 ist eine KI-Simulation. Die Hochstufung ist eine
+Produktentscheidung des Teams, kein Ergebnis aus neuem Feedback. Deshalb wird der Pilot in den Nutzertests P6/P7 mit echten
+Personen geprüft (Gruppenverantwortliche und, wenn möglich, eine Betreiberin); bis dahin gilt H-3b als offen. Das Ergebnis
+entscheidet laut ADR-0011, ob E-8 bleibt, zurückgestuft oder entfernt wird. Bestätigen/Ablehnen läuft in der App mit Konto
+(Rolle „Betreiber“), nicht per E-Mail-Link (DR-5.3.1 bleibt Won't, DR-5.1.3 offen). Alles Sichtbare an Hallen sind Testdaten
+(„Halle Demo (Testdaten)“, „Sporthalle Nord (Testdaten)“); keine reale Halle ist buchbar.
+Besondere Vorsicht: Rechte (RLS) und Schema (Migration `0003`) – im Protokoll markiert, Mensch liest selbst.
+
+Stand 07.12.2026 (Branch `feature/E-8-hallenpilot`, in `develop` gemergt mit `7685d8a`): alle automatischen AKs grün (Endlauf
+des reporters auf `7685d8a`: Vitest 504 bestanden / 2 übersprungen, Playwright 186 bestanden / 2 übersprungen, Dokument
+„Testen“ Abschnitt 4.2). Alle sechs Stories stehen auf „teilweise“, weil Migration `0003` **nicht** auf der Live-Datenbank
+angewendet ist, die Supabase-Seite nur manuell prüfbar ist (9 manuelle Testfälle in den Specs, alle offen, z. B. F-35 AK6)
+und das menschliche Review sowie die Freigabe fehlen.
 
 #### F-33 Hallenanfrage mit Status „Angefragt“
 - **User Story:** Als Gruppenverantwortliche möchte ich eine Halle mit allen nötigen Angaben anfragen und sehen, dass sie noch nicht bestätigt ist, damit wir nicht vor einer belegten Halle stehen.
-- **Quelle:** DR-5.1.1, DR-5.1.2, DR-5.2.1, SM-R16, NFR-7; FB-24, FB-25, FB-26, FB-39; Annahme (SIM-05).
-- **Priorität / Größe / Release 1:** Could / L / nein · **Status:** offen
-- **Akzeptanzkriterien:**
-  - AK1: Gegeben Testhalle „Halle Demo (Testdaten)“. Wenn Datum 2026-12-05, 18:00–20:00, Volleyball, 10 Personen, verantwortlich `Lea`, Kontakt `lea@example.org` abgesendet werden, dann steht die Anfrage mit „Angefragt – noch keine verbindliche Buchung“ unter „Meine Anfragen“.
+- **Quelle:** DR-5.1.1, DR-5.1.2, DR-5.2.1, SM-R16, NFR-7; FB-24, FB-25, FB-26, FB-39; Annahme (SIM-05); Teamentscheidung 07.12.2026.
+- **Priorität / Größe / Release 1:** Should (vorher Could) / L / nein · **Status:** teilweise (Demo-Modus: alle AKs grün; Supabase-Modus erst nach Anwenden von Migration 0003, manuelle Testfälle offen)
+- **Akzeptanzkriterien:** (Datum von 2026-12-05 auf 2026-12-10 verschoben, weil der 05.12. vor dem Umsetzungstag liegt; Einzelheiten in `specs/F-33/spec.md`)
+  - AK1: Gegeben Testhalle „Halle Demo (Testdaten)“. Wenn Datum 2026-12-10, 18:00–20:00, Volleyball, 10 Personen, verantwortlich `Lea`, Kontakt `lea@example.org` abgesendet werden, dann steht die Anfrage mit „Angefragt – noch keine verbindliche Buchung“ unter „Meine Anfragen“.
   - AK2: Gegeben Ende 17:00 vor Beginn 18:00. Wenn abgesendet wird, dann erscheint „Das Ende muss nach dem Beginn liegen“ und nichts wird gespeichert.
   - AK3: Gegeben eine gesendete Anfrage. Wenn ihr Inhalt für den Betreiber erzeugt wird, dann enthält er nur Name und Kontakt der verantwortlichen Person, keine Daten weiterer Teilnehmender (NFR-7).
   - AK4: Gegeben eine angezeigte freie Zeit. Wenn sie angezeigt wird, dann steht dabei „Verfügbarkeit nicht garantiert – der Betreiber bestätigt“.
+  - AK5 und AK6 (neu, siehe Spec): außerhalb der Öffnungszeiten bzw. mehr Personen als die Kapazität wird abgelehnt; Gäste werden zur Anmeldung geleitet.
 
 #### F-34 Preis und Stornobedingungen vor dem Absenden
 - **User Story:** Als Gruppenverantwortlicher möchte ich Preis und Stornobedingungen vor dem Absenden sehen, damit es später keine Überraschung gibt.
-- **Quelle:** DR-5.4.1, DR-5.4.2, SM-R15; FB-27, FB-39.
-- **Priorität / Größe / Release 1:** Could / S / nein · **Status:** offen
+- **Quelle:** DR-5.4.1, DR-5.4.2, SM-R15; FB-27, FB-39; Teamentscheidung 07.12.2026.
+- **Priorität / Größe / Release 1:** Should (vorher Could) / S / nein · **Status:** teilweise (Demo-Modus grün, Supabase-Modus offen)
 - **Akzeptanzkriterien:**
   - AK1: Gegeben Richtpreis 25 € pro Stunde für 2 Stunden. Wenn die Anfrage vorbereitet wird, dann steht vor dem Absenden „Richtpreis 50 € – endgültiger Preis laut Angebot des Betreibers“.
   - AK2: Gegeben Stornobedingungen sind hinterlegt. Wenn „Anfrage senden“ ohne bestätigtes Häkchen „Hallenregeln und Stornobedingungen gelesen“ gewählt wird, dann wird nicht gesendet.
+  - AK3 (neu): Hallenregeln und Stornobedingungen stehen auf der Seite der Halle vor dem Formular.
 
 #### F-35 Betreiber bestätigt oder lehnt ab, keine Doppelbestätigung
 - **User Story:** Als Betreiber möchte ich Anfragen bestätigen oder ablehnen, damit nur von mir bestätigte Termine verbindlich sind.
-- **Quelle:** DR-5.2.2, DR-5.3.1, SM-R17, SM-R18, SM-R19, SM-R20, SM-R29, NFR-6; FB-24, FB-28. **Won't (Version 1)**, weil kein realer Betreiber als Partner zugesagt hat, kein E-Mail-Versand mit sicheren Aktionslinks festgelegt ist und die Betreiberin keinen zweiten Kalender pflegen will.
-- **Priorität / Größe / Release 1:** Won't / L / nein · **Status:** offen
-- **Akzeptanzkriterien:** werden erst bei Aufnahme formuliert (Orientierung: NFR-6, SM-R18).
+- **Quelle:** DR-5.2.2, SM-R17, SM-R18, SM-R19, SM-R29, NFR-6, NFR-7; FB-24, FB-28; Teamentscheidung 07.12.2026 / Annahme (SIM-05 ist KI-Simulation, INT-03). Bisher Won't (kein realer Partner, kein E-Mail-Dienst); hochgestuft mit Bestätigung in der App statt per E-Mail-Link (ADR-0011). DR-5.3.1 (E-Mail-Link ohne Konto) bleibt Won't.
+- **Priorität / Größe / Release 1:** Should (vorher Won't) / L / nein · **Status:** teilweise (Demo-Modus grün, Supabase-Modus offen)
+- **Akzeptanzkriterien:** (neu formuliert am 07.12.2026, Einzelheiten und Werte in `specs/F-35/spec.md`)
+  - AK1: Gegeben eine Anfrage „Angefragt“ für eine eigene Halle. Wenn der Betreiber „Bestätigen“ wählt, dann steht sie bei ihm und unter „Meine Anfragen“ der anfragenden Person als „Bestätigt – verbindlich gebucht“.
+  - AK2: Gegeben eine Anfrage „Angefragt“. Wenn der Betreiber „Ablehnen“ wählt, dann steht sie als „Abgelehnt“.
+  - AK3: Gegeben eine bestätigte Buchung 18:00–20:00. Wenn eine überlappende Anfrage (19:00–21:00) bestätigt werden soll, dann erscheint „In dieser Zeit ist die Halle bereits bestätigt vergeben.“ und sie bleibt „Angefragt“; 20:00–22:00 lässt sich bestätigen (NFR-6, SM-R18).
+  - AK4: Nur der Betreiber der Halle entscheidet; eine bereits entschiedene Anfrage lässt sich nicht erneut entscheiden.
+  - AK5: Die anfragende Person kann eine angefragte oder bestätigte Buchung vor Beginn stornieren („Storniert“), danach ist die Zeit wieder frei (SM-R19, SM-R29).
+  - AK6: Die Datenbank verhindert eine zweite überlappende Bestätigung auch ohne die App (Exclusion-Constraint, manueller Test). **Offen:** nicht geprüft, weil Migration 0003 nicht angewendet ist (`specs/F-35/review.md`).
+
+#### F-36 Betreiber bietet Halle an
+- **User Story:** Als Hallenbetreiberin möchte ich meine Halle mit Ort, Sportarten, Kapazität, Richtpreis, Regeln und buchbaren Zeitfenstern anlegen und bearbeiten, damit Gruppen sie finden und anfragen können.
+- **Quelle:** Teamentscheidung 07.12.2026 / Annahme (SIM-05 ist KI-Simulation, INT-03); SM-R15. Kein realer Betreiber hat zugesagt (FB-28), Prüfung in P6/P7.
+- **Priorität / Größe / Release 1:** Should / M / nein · **Status:** teilweise (Demo-Modus grün, Supabase-Modus offen)
+- **Akzeptanzkriterien:** (Einzelheiten in `specs/F-36/spec.md`)
+  - AK1: Im Profil lässt sich die Rolle „Betreiber“ ein- und ausschalten; nur mit Rolle gibt es den Betreiberbereich und das Anlegen von Hallen.
+  - AK2: Eine angelegte Halle mit Name, Adresse, Kartenpunkt, Sportarten, Kapazität, Richtpreis/Std., Stornobedingungen, Hallenregeln und Zeitfenstern erscheint unter „Deine Hallen“ und für alle unter „Hallen“.
+  - AK3: Ungültige Angaben werden am Feld gemeldet und nicht gespeichert.
+  - AK4: Nur der Betreiber einer Halle kann sie bearbeiten.
+  - AK5: Hallen sind in Entdecken über den Bereich „Hallen“ als Liste und als eigene Marker-Art auf der Karte auffindbar.
+
+#### F-37 Belegungskalender je Halle
+- **User Story:** Als Gruppenverantwortliche möchte ich sehen, wann eine Halle frei oder belegt ist, und als Betreiberin, welche Zeiten angefragt oder bestätigt sind, damit Anfragen zu freien Zeiten passen.
+- **Quelle:** Teamentscheidung 07.12.2026 / Annahme (SIM-05 ist KI-Simulation, INT-03); FB-25 (keine Garantie), NFR-7.
+- **Priorität / Größe / Release 1:** Could / M / nein · **Status:** teilweise (Demo-Modus grün, Supabase-Modus offen)
+- **Akzeptanzkriterien:** (Einzelheiten in `specs/F-37/spec.md`)
+  - AK1: Gruppen sehen je Tag der nächsten 7 Tage nur „Frei“ und „Belegt“ (bestätigte Buchungen), ohne Namen.
+  - AK2: Der Betreiber sieht „Frei“, „Angefragt“ und „Bestätigt“ mit verantwortlicher Person, Gruppengröße und Sportart.
+  - AK3: Tage ohne Zeitfenster stehen als „Geschlossen“; der Kalender lässt sich um 7 Tage vor- und zurückblättern.
+
+#### F-38 Treffen an bestätigte Hallenbuchung koppeln
+- **User Story:** Als Organisatorin möchte ich beim Erstellen eines Treffens meine bestätigte Hallenbuchung als Ort wählen, damit Ort und Zeit stimmen und Teilnehmende sehen, dass die Halle gebucht ist.
+- **Quelle:** Teamentscheidung 07.12.2026 / Annahme (SIM-05 ist KI-Simulation, INT-03); SM-R20.
+- **Priorität / Größe / Release 1:** Could / M / nein · **Status:** teilweise (Demo-Modus grün, Supabase-Modus offen)
+- **Akzeptanzkriterien:** (Einzelheiten in `specs/F-38/spec.md`)
+  - AK1: Zur Auswahl stehen nur eigene, bestätigte, noch nicht begonnene Buchungen.
+  - AK2: Die Wahl übernimmt Hallenname, Adresse, Kartenpunkt, Datum, Beginn und Ende.
+  - AK3: Fremde, nicht bestätigte Buchungen oder ein Treffen außerhalb der Buchungszeit werden abgelehnt.
+  - AK4: Das Treffen zeigt „Halle gebucht“.
+  - AK5: Wird die Buchung storniert, zeigt das Treffen „Halle gebucht“ nicht mehr.
 
 ## 6. Qualitätsanforderungen und Randbedingungen
 
@@ -605,8 +667,8 @@ Deshalb höchstens Could; die Betreiberseite ist Won't.
 | NFR-3 | Kompatibilität | Alle Kernabläufe ab 360 px Breite ohne horizontales Scrollen bedienbar. | Playwright mit 360-px-Viewport | Akzeptanztests F-08 AK4 und F-17 AK5 vorhanden |
 | NFR-4 | Performance | Karte mit bis zu 100 Treffen über 4G in höchstens 3 Sekunden geladen. | Lighthouse | offen, nicht gemessen |
 | NFR-5 | Zuverlässigkeit | Ein Platz wird auch bei gleichzeitigem Beitritt nie doppelt vergeben. | Paralleltest mit 2 Clients gegen Supabase | durch Zeilensperre und Check-Constraint entworfen und im Review geprüft; automatischer Paralleltest fehlt |
-| NFR-6 | Zuverlässigkeit | Eine Hallenzeit hat nie zweimal den Status „Bestätigt“. | nur bei Buchungspilot | Won't |
-| NFR-7 | Datenschutz | An Betreiber gehen nur Name und Kontakt der verantwortlichen Person. | Inhalt der Anfrage prüfen | nur bei Buchungspilot |
+| NFR-6 | Zuverlässigkeit | Eine Hallenzeit hat nie zweimal den Status „Bestätigt“. | Unit/E2E im Demo-Modus; Exclusion-Constraint manuell gegen die DB | Stand 07.12.2026: in drei Netzen entworfen (Kernlogik `booking-conflict`, Zeilensperre in `decide_booking_request`, Exclusion-Constraint, ADR-0012); im Demo-Modus getestet (F-35 AK3); Datenbankseite offen (F-35 AK6, Migration 0003 nicht angewendet) |
+| NFR-7 | Datenschutz | An Betreiber gehen nur Name und Kontakt der verantwortlichen Person. | Inhalt der Anfrage prüfen | Stand 07.12.2026: im Demo-Modus getestet (F-33 AK3, exakte Schlüsselliste der Betreibersicht; F-37 AK1 ohne Namen); Prüfung der Tabelle und der RLS in der echten DB offen (manuelle Testfälle F-33 M2, F-37 M1) |
 | NFR-8 | Wartbarkeit | Jede Must-Story hat mindestens einen automatisierten Test. | CI-Bericht | Akzeptanztests für alle Release-1-Must-Stories vorhanden (`docs/testing/testfaelle.md`) |
 | SM-R25 | Zugänglichkeit | Suchen, Details, Anmelden, Absagen per Tastatur mit sichtbarem Fokus. | Playwright-Tastaturtest | offen; Fokusfalle in Dialogen fehlt (REV-05) |
 | SM-R22 | Datenschutz | Suchkoordinaten werden nur für die aktuelle Suche verarbeitet, nicht im Konto gespeichert. | Code-Review, Integrationstest | offen (Umkreissuche F-10 nicht umgesetzt) |
@@ -635,7 +697,9 @@ grundlegenden Sachen gut funktionieren“). Bei Zeitnot wird zuerst Could, dann 
 ### 7.2 Übersicht mit Umsetzungsstand
 
 Spalten aus `docs/backlog.md`. Release 1: 11 von 14 Stories umgesetzt, 3 teilweise (F-12, F-13, F-22); außerhalb von Release 1
-vorgezogen: F-09, F-25 umgesetzt, F-14, F-15, F-20, F-31 teilweise.
+vorgezogen: F-09, F-25 umgesetzt, F-14, F-15, F-20, F-31 teilweise. Hallenpilot E-8 (seit 07.12.2026, ADR-0011): F-33 … F-38
+teilweise (Demo-Modus grün, Supabase-Modus offen). Die Spalte „Status“ der E-8-Zeilen bezieht sich auf den Merge `7685d8a`
+vom 07.12.2026, nicht auf den Endlauf vom 23.11.2026.
 
 | Epic | Story | Priorität | Release 1 | Status (Endlauf 23.11.2026) | Begründung / Tests |
 | --- | --- | --- | --- | --- | --- |
@@ -671,18 +735,20 @@ vorgezogen: F-09, F-25 umgesetzt, F-14, F-15, F-20, F-31 teilweise.
 | E-6 | F-30 Nachricht an alle Teilnehmenden | Won't | nein | offen | – |
 | E-7 Einstieg und Betrieb | F-31 Startseite mit Erklärung und zwei Einstiegen | Should | nein | teilweise | als Erstbesuch-Hinweis auf Entdecken umgesetzt (E2E AK1/AK2 grün), keine eigene Startseite unter `/` |
 | E-7 | F-32 Lokaler Demo-Modus ohne Server | Must | ja | umgesetzt | AK1 E2E, AK2–AK4 Unit grün; AK4 zusätzlich manuell (TC-M-01) |
-| E-8 Sportstätten-Buchungspilot | F-33 Hallenanfrage mit Status „Angefragt“ | Could | nein | offen | – |
-| E-8 | F-34 Preis und Stornobedingungen vor dem Absenden | Could | nein | offen | – |
-| E-8 | F-35 Betreiber bestätigt oder lehnt ab, keine Doppelbestätigung | Won't | nein | offen | – |
-
-<!-- TODO E-8: Zeilen F-33 … F-38 mit Status nach dem Hallenpilot ergänzen. -->
+| E-8 Sportstätten-Buchungspilot | F-33 Hallenanfrage mit Status „Angefragt“ | Should (vorher Could) | nein | teilweise (07.12.2026) | AK1–AK6 Unit/Repository/E2E grün im Demo-Modus; Supabase-Testfälle M1/M2 offen |
+| E-8 | F-34 Preis und Stornobedingungen vor dem Absenden | Should (vorher Could) | nein | teilweise (07.12.2026) | AK1–AK4 Unit/E2E grün; serverseitige Prüfung (M1, `RULES_NOT_ACCEPTED`) offen |
+| E-8 | F-35 Betreiber bestätigt oder lehnt ab, keine Doppelbestätigung | Should (vorher Won't) | nein | teilweise (07.12.2026) | AK1–AK5 grün; AK6 (Exclusion-Constraint in der DB) nicht geprüft, M1/M2 offen |
+| E-8 | F-36 Betreiber bietet Halle an | Should (neu) | nein | teilweise (07.12.2026) | AK1–AK5 grün; Supabase-Testfälle M1/M2 offen |
+| E-8 | F-37 Belegungskalender je Halle | Could (neu) | nein | teilweise (07.12.2026) | AK1–AK5 der Spec grün; echte RLS (M1) offen |
+| E-8 | F-38 Treffen an bestätigte Hallenbuchung koppeln | Could (neu) | nein | teilweise (07.12.2026) | AK1–AK6 der Spec grün (AK5 nur lokal); M1 offen |
 
 ### 7.3 Nicht-Ziele (bewusst nicht gebaut)
 
 | Was | Begründung | Quelle |
 | --- | --- | --- |
-| Bezahlung, Kostenaufteilung, direkte Hallenbuchung | bestehende Lösung per PayPal genügt, kein Bedarf genannt | FB-08, Präsentation 1/2 |
-| Verbindliche Hallenreservierung, Kalenderintegration | Betreiberin: „Anfrage ist keine Zusage“, kein zweiter Kalender | FB-24, FB-25, FB-28 |
+| Bezahlung, Kostenaufteilung, direkte Hallenbuchung | bestehende Lösung per PayPal genügt, kein Bedarf genannt; auch der Hallenpilot E-8 ist eine Anfrage, keine Direktbuchung, und zeigt nur einen Richtpreis | FB-08, Präsentation 1/2 |
+| Kalenderintegration, verbindliche Reservierung ohne Bestätigung des Betreibers | Betreiberin: „Anfrage ist keine Zusage“, kein zweiter Kalender. Seit 07.12.2026 gibt es im Piloten eine verbindliche Bestätigung, aber nur durch den Betreiber selbst in der App (F-35, ADR-0011); ein Abgleich mit einem fremden Kalender bleibt Nicht-Ziel | FB-24, FB-25, FB-28 |
+| Bestätigen per E-Mail-Link ohne Konto, E-Mail an Betreiber | kein E-Mail-Dienst, sichere Einmal-Links wären neue Sicherheitsfläche | DR-5.3.1 (Won't), DR-5.1.3 (offen), ADR-0011 |
 | Chat, Gruppennachrichten, Social Feed | WhatsApp bleibt; Grundfunktionen wichtiger; Gegenwunsch FB-56 bewusst zurückgestellt | FB-40, FB-17, FB-21 |
 | Bewertungen von Personen | 0 von 4 Nennungen in der Umfrage | FB-03 |
 | Private Treffen, Warteliste in Version 1 | laut Organisator für den Prototyp nicht nötig | FB-22, FB-18 |
@@ -694,7 +760,12 @@ Jede Feedback-Aussage hat eine vorgeschlagene Konsequenz und die betroffenen Sto
 Eine automatisch erzeugte Datei `docs/traceability.md` (Kriterium → Test, `make trace`) liegt im Repository nicht vor;
 die Zuordnung Kriterium → Test steht im Testfallkatalog `docs/testing/testfaelle.md`.
 
-| ID | Konsequenz (Vorschlag, Freigabe offen) | Stories | Umsetzung (Stand 23.11.2026) |
+Hinweis zu E-8: Die Konsequenzen zu FB-07, FB-17, FB-28 und FB-39 lauten im Register noch „Buchungspilot nur Could“ bzw.
+„bleibt Could/Won't“. Das Team hat am 07.12.2026 bewusst anders entschieden (ADR-0011); die Register-Konsequenzen sind dadurch
+überholt, aber im Register (`docs/feedback.md`) noch nicht nachgezogen (offen). Die Spalte „Umsetzung“ der E-8-Zeilen zeigt den
+Stand nach dem Merge `7685d8a` vom 07.12.2026.
+
+| ID | Konsequenz (Vorschlag, Freigabe offen) | Stories | Umsetzung (Stand 23.11.2026; E-8: 07.12.2026) |
 | --- | --- | --- | --- |
 | FB-01 | Kernumfang Finden, Erstellen, Beitreten bleibt Must; stützt H-1 | F-05, F-17, F-22 | umgesetzt (F-05, F-17); teilweise (F-22) |
 | FB-02 | keine Änderung, stützt H-1 | – | – |
@@ -702,7 +773,7 @@ die Zuordnung Kriterium → Test steht im Testfallkatalog `docs/testing/testfael
 | FB-04 | Umkreis 2/5/10/20 km, Standard 5 km | F-10 | offen |
 | FB-05 | Treffen erstellen Must; stützt H-3a | F-17 | umgesetzt (F-17) |
 | FB-06 | Mindestteilnehmerzahl mit Status und Hinweis an Organisator | F-25, F-27 | umgesetzt (F-25); offen (F-27) |
-| FB-07 | Buchung ist Nebenproblem (1/4): Buchungspilot nur Could | F-33 | offen |
+| FB-07 | Buchung ist Nebenproblem (1/4): Buchungspilot nur Could (überholt durch ADR-0011) | F-33 | teilweise (F-33) |
 | FB-08 | verworfen: Bezahlung/Kostenaufteilung in der App, weil bestehende Lösung genügt und kein Bedarf genannt wurde | – | – |
 | FB-09 | keine Änderung, kein Vorbild für Wettbewerb ableitbar | – | – |
 | FB-10 | stützt Fokus auf Beitreten mit Fremden; H-5 | F-22 | teilweise (F-22) |
@@ -712,18 +783,18 @@ die Zuordnung Kriterium → Test steht im Testfallkatalog `docs/testing/testfael
 | FB-14 | Ortssuche ohne Standort; Standort nur optional und nicht gespeichert (SM-R22) | F-10, F-11 | offen |
 | FB-15 | Detailansicht mit allen Angaben | F-12, F-13, F-14 | teilweise (F-12, F-13, F-14) |
 | FB-16 | Zurückziehen Must; Hinweis bei Änderung | F-23, F-26 | umgesetzt (F-23); offen (F-26) |
-| FB-17 | Social Feed verworfen (Nicht-Ziel); Buchung Could | F-33 | offen |
+| FB-17 | Social Feed verworfen (Nicht-Ziel); Buchung Could (überholt durch ADR-0011) | F-33 | teilweise (F-33) |
 | FB-18 | Kapazität, Ausgebucht-Zustand, Teilnehmerliste; Warteliste verworfen für Version 1, weil laut Aussage nicht nötig | F-17, F-20, F-22 | umgesetzt (F-17); teilweise (F-20, F-22) |
 | FB-19 | atomarer Beitritt (NFR-5); Kapazitätsregel beim Bearbeiten | F-22, F-19 | teilweise (F-22); offen (F-19) |
 | FB-20 | In-App-Hinweis; Benachrichtigung außerhalb der App als Could | F-26, F-29 | offen |
 | FB-21 | Link teilen; Leerzustand mit „Treffen erstellen“; kein Chat | F-15, F-06 | umgesetzt (F-06); teilweise (F-15) |
 | FB-22 | Felder beim Erstellen; private Treffen verworfen für Version 1 | F-17, F-13 | umgesetzt (F-17); teilweise (F-13) |
 | FB-23 | keine eigene Story; Beitritt mit einem Klick (F-22) und Test mit echter Gruppe offen | F-22 | teilweise (F-22) |
-| FB-24 | Status „Angefragt – noch keine verbindliche Buchung“ | F-33, F-35 | offen |
-| FB-25 | keine Verfügbarkeitsgarantie; Kalenderintegration verworfen (kein Partner) | F-33, F-35 | offen |
-| FB-26 | Pflichtangaben der Anfrage; NFR-7 | F-33 | offen |
-| FB-27 | Konditionen vor Absenden | F-34 | offen |
-| FB-28 | H-3b nicht bestätigt; Buchungspilot bleibt Could/Won't | F-33, F-34, F-35 | offen |
+| FB-24 | Status „Angefragt – noch keine verbindliche Buchung“ | F-33, F-35 | teilweise (F-33, F-35; Text im Demo-Modus per E2E geprüft) |
+| FB-25 | keine Verfügbarkeitsgarantie; Kalenderintegration verworfen (kein Partner) | F-33, F-35, F-37 | teilweise (F-33 AK4 Hinweis am Kalender; F-37) |
+| FB-26 | Pflichtangaben der Anfrage; NFR-7 | F-33 | teilweise (F-33) |
+| FB-27 | Konditionen vor Absenden | F-34 | teilweise (F-34) |
+| FB-28 | H-3b nicht bestätigt; Buchungspilot bleibt Could/Won't (überholt durch ADR-0011; H-3b weiter offen, Prüfung im Nutzertest) | F-33, F-34, F-35 | teilweise (F-33 … F-35); ob eine reale Betreiberin Anfragen in der App bestätigen würde: offen |
 | FB-29 | stützt H-1 und Wertversprechen | F-05, F-22 | umgesetzt (F-05); teilweise (F-22) |
 | FB-30 | Niveau inkl. „Alle Niveaus“; Hinweis „Neue willkommen“ | F-12, F-13 | teilweise (F-12, F-13) |
 | FB-31 | Detailansicht inkl. Kosten und Mitbringen | F-12, F-13 | teilweise (F-12, F-13) |
@@ -734,7 +805,7 @@ die Zuordnung Kriterium → Test steht im Testfallkatalog `docs/testing/testfael
 | FB-36 | In-App-Hinweis Should; E-Mail/Push Could | F-26, F-29 | offen |
 | FB-37 | Erstellen, Teilnehmerliste, Meine Treffen; stützt H-3a | F-17, F-20, F-24 | umgesetzt (F-17, F-24); teilweise (F-20) |
 | FB-38 | Teilnehmerliste nur mit Anzeigenamen; Organisator sichtbar | F-14, F-20, F-03 | teilweise (F-14, F-20); offen (F-03) |
-| FB-39 | Buchungspilot Could, Konditionen vor Absenden | F-33, F-34 | offen |
+| FB-39 | Buchungspilot Could, Konditionen vor Absenden (Priorität überholt durch ADR-0011) | F-33, F-34 | teilweise (F-33, F-34) |
 | FB-40 | Chat/Nachrichten Won't; Vorrang Kernabläufe | F-30 | offen |
 | FB-41 | H-5 (offen); Mindestzahl-Status zeigt Ausfallrisiko | F-25 | umgesetzt (F-25) |
 | FB-42 | Szenario für Nutzertest NFR-1/H-2 und E2E-Test | F-22, F-23 | umgesetzt (F-23); teilweise (F-22) |
@@ -766,6 +837,7 @@ die Zuordnung Kriterium → Test steht im Testfallkatalog `docs/testing/testfael
 | bis 27.10.2026 (P4) | Button „Jetzt teilnehmen“, eindeutige Altersangabe, „x von y Plätzen frei“, Ausgebuchte zuletzt, Startseite | Feedbackrunde MVP (FB-43 – FB-58) | `project/docs/architecture/FEEDBACK-01.md`, `LANDINGPAGE.md` (laut `docs/feedback.md`) |
 | 23.11.2026 | Neues Backlog mit 35 Stories: F-13 neu (Kosten, Mitbringen, „Was erwartet dich?“), F-31 Startseite, F-30 Nachricht an alle als Won't, Buchungspilot höchstens Could; Profil Should statt Must (FB-35) | Feedbackrunde MVP, Interviews | `docs/backlog.md`, `docs/requirements/traceability.md` |
 | 23.11.2026 | Karte als Startbildschirm (Vektorkarte statt Rasterkarte) | Kritik am Prototyp, `docs/design.md` | ADR-0004, ADR-0005 |
+| 07.12.2026 | Hallenpilot E-8 hochgestuft: F-33/F-34 Could → Should, F-35 Won't → Should (Bestätigung in der App mit Konto statt E-Mail-Link), neu F-36 (Should), F-37, F-38 (Could); AKs von F-33 (Datum, AK5/AK6), F-34 (AK3) und F-35 (AK1–AK6) neu formuliert; umgesetzt bis Status „teilweise“ (Merge `7685d8a`) | Teamentscheidung („ganzer Pilot + Extras“), **keine neue Nutzerevidenz**; Annahme (SIM-05 ist KI-Simulation, INT-03) | ADR-0011, ADR-0012, `docs/backlog.md` Abschnitt E-8 |
 
 ## 10. Lücken
 
@@ -779,6 +851,8 @@ Siehe auch `abgabe/LUECKEN.md`.
 | Freigaben | Vision, Backlog, Specs „Freigabe offen“ | Freigaben mit Datum und Name eintragen |
 | Konsistenz | erledigt: Backlog-Status nach Endlauf gesetzt. Offen: F-12 AK1/AK2 Wortlaut weicht von der Umsetzung ab (Termin ohne Jahr, Alter ohne „Wunsch des Organisators“) | Team entscheidet: AK anpassen oder Umsetzung nachziehen |
 | Offene Entscheidungen | Passwortlänge 8 oder 12 (F04), Messdefinition NFR-2 | Teamentscheidung |
+| Begründung E-8 | Hochstufung des Hallenpilots (ADR-0011) beruht auf einer Teamentscheidung, nicht auf Nutzerevidenz; ADR-0011 „angenommen“, Bestätigung des Dokuments offen; Register-Konsequenzen FB-07/-17/-28/-39 und `docs/requirements/traceability.md` noch auf altem Stand | Nutzertest P6/P7 zur Hallenanfrage auswerten; ADR-0011 bestätigen; Register und Traceability nachziehen |
+| Prüfung E-8 im Supabase-Modus | Migration `0003` nicht auf der Live-Datenbank, 9 manuelle Supabase-Testfälle der Specs offen | Migration nach menschlichem Review einspielen, Testfälle durchführen (siehe `abgabe/LUECKEN.md`, A14) |
 
 <div class="pagebreak"></div>
 
@@ -825,14 +899,14 @@ Vollständig aus `docs/requirements/traceability.md` (Quelle der Altanforderunge
 | DR-4.1.4 | Keine Mehrfachteilnahme | F-22 | übernommen |
 | DR-4.2.1 | Absage gibt Platz frei und informiert Ersteller | F-23, F-27 | Zurückziehen Must; Organisator-Hinweis Could |
 | DR-4.3.1 | Organisator binnen 60s über Beitritt informieren | F-27 | übernommen als Could; 60-Sekunden-Ziel offen |
-| DR-5.1.1 | Nur vollständige Hallenanfrage absenden | F-33 | Could (Buchungspilot) |
-| DR-5.1.2 | Anfrage-Ende nach Beginn | F-33 | Could |
-| DR-5.1.3 | Betreiber erhält Anfrage-E-Mail | – | bewusst offen: E-Mail an Betreiber erst mit realem Partner und E-Mail-Dienst (F-35 Won't) |
-| DR-5.2.1 | Angefragt ist keine verbindliche Buchung | F-33 | Could |
-| DR-5.2.2 | Nur Betreiber bestätigt | F-35 | Won't: kein realer Betreiber (FB-28) |
-| DR-5.3.1 | Bestätigen/Ablehnen per E-Mail-Link ohne Konto | F-35 | Won't: keine sicheren Aktionslinks/E-Mail-Dienst |
-| DR-5.4.1 | Richtpreis mit Angebotsvorbehalt | F-34 | Could |
-| DR-5.4.2 | Hallen-/Stornoregeln vor Absenden bestätigen | F-34 | Could |
+| DR-5.1.1 | Nur vollständige Hallenanfrage absenden | F-33 | Should seit 07.12.2026 (vorher Could, ADR-0011) |
+| DR-5.1.2 | Anfrage-Ende nach Beginn | F-33 | Should seit 07.12.2026 (vorher Could) |
+| DR-5.1.3 | Betreiber erhält Anfrage-E-Mail | – | bewusst offen: kein E-Mail-Dienst; Betreiber sieht Anfragen in der App (F-35, ADR-0011) |
+| DR-5.2.1 | Angefragt ist keine verbindliche Buchung | F-33 | Should seit 07.12.2026 (vorher Could) |
+| DR-5.2.2 | Nur Betreiber bestätigt | F-35 | Should seit 07.12.2026 (vorher Won't: kein realer Betreiber, FB-28); Bestätigung in der App mit Konto |
+| DR-5.3.1 | Bestätigen/Ablehnen per E-Mail-Link ohne Konto | F-35 | Won't: keine sicheren Aktionslinks/E-Mail-Dienst (bestätigt in ADR-0011) |
+| DR-5.4.1 | Richtpreis mit Angebotsvorbehalt | F-34 | Should seit 07.12.2026 (vorher Could) |
+| DR-5.4.2 | Hallen-/Stornoregeln vor Absenden bestätigen | F-34 | Should seit 07.12.2026 (vorher Could) |
 
 ### Qualitätsanforderungen (NFR)
 
@@ -843,8 +917,8 @@ Vollständig aus `docs/requirements/traceability.md` (Quelle der Altanforderunge
 | NFR-3 | Alle Kernabläufe müssen ab 360 px Bildschirmbreite ohne horizontales Scrollen bedienbar sein. | alle Stories mit Oberfläche (AK in F-08, F-17) | Definition of Done: Playwright 360 px |
 | NFR-4 | Die Karte mit bis zu 100 Treffen muss über 4G in höchstens 3 Sekunden geladen sein. | F-08 | Qualitätsziel, Messung offen |
 | NFR-5 | Ein Platz in einem Treffen darf auch bei gleichzeitigem Beitritt nie doppelt vergeben werden. | F-22 (AK4) | übernommen, Integrationstest gegen Supabase |
-| NFR-6 | Eine Hallenzeit darf nie zweimal den Status Bestätigt haben. | F-35 | Won't mit Buchungspilot |
-| NFR-7 | An Betreiber dürfen nur Name und Kontakt der verantwortlichen Person gehen, keine Daten weiterer Teilnehmender. | F-33 (AK3) | nur bei Buchungspilot |
+| NFR-6 | Eine Hallenzeit darf nie zweimal den Status Bestätigt haben. | F-35 (AK3, AK6) | übernommen seit 07.12.2026 (vorher Won't); Exclusion-Constraint, ADR-0012 |
+| NFR-7 | An Betreiber dürfen nur Name und Kontakt der verantwortlichen Person gehen, keine Daten weiterer Teilnehmender. | F-33 (AK3), F-35, F-37 | übernommen mit dem Buchungspilot (07.12.2026) |
 | NFR-8 | Jede Must-Story muss durch mindestens einen automatisierten Test (Vitest oder Playwright) abgedeckt sein. | alle Must-Stories | Definition of Done |
 
 ### Ergänzende Systemanforderungen (SM-R)
@@ -865,12 +939,12 @@ Vollständig aus `docs/requirements/traceability.md` (Quelle der Altanforderunge
 | SM-R12 | Teilnahme absagen | F-23 | übernommen |
 | SM-R13 | Teilnehmerliste | F-20 | übernommen (Should) |
 | SM-R14 | Änderungshinweise | F-26 | übernommen (Should) |
-| SM-R15 | Sportstätten und Konditionen | F-34 | Could |
-| SM-R16 | Buchungsanfrage senden | F-33 | Could |
-| SM-R17 | Betreiberentscheidung | F-35 | Won't |
-| SM-R18 | Buchungskonflikte | F-35 | Won't |
-| SM-R19 | Anfrage zurückziehen | F-35 | Won't: Rücknahme erst mit Betreiberablauf sinnvoll |
-| SM-R20 | Event mit Buchung verknüpfen | F-35 | Won't: Verknüpfung Treffen–Buchung erst mit bestätigten Buchungen |
+| SM-R15 | Sportstätten und Konditionen | F-34, F-36 | Should seit 07.12.2026 (vorher Could) |
+| SM-R16 | Buchungsanfrage senden | F-33 | Should seit 07.12.2026 (vorher Could) |
+| SM-R17 | Betreiberentscheidung | F-35 | Should seit 07.12.2026 (vorher Won't) |
+| SM-R18 | Buchungskonflikte | F-35 | Should seit 07.12.2026 (vorher Won't) |
+| SM-R19 | Anfrage zurückziehen | F-35 (AK5) | Should seit 07.12.2026 (vorher Won't) |
+| SM-R20 | Event mit Buchung verknüpfen | F-38 | Could seit 07.12.2026 (vorher Won't bei F-35) |
 | SM-R21 | Serverseitige Berechtigungen | F-18, F-19, F-02 | als AK (RLS) in den betroffenen Stories, keine eigene Story |
 | SM-R22 | Standortdatensparsamkeit | F-10, F-11 | übernommen (AK4 bzw. AK3) |
 | SM-R23 | Eingaben und sichere Ausgabe | F-17, F-13 | als AK (serverseitige Prüfung, Ausgabe als Text) |
@@ -879,7 +953,7 @@ Vollständig aus `docs/requirements/traceability.md` (Quelle der Altanforderunge
 | SM-R26 | Fehler und Wiederholung | – | bewusst offen als Querschnitt: Fehlermeldung/Wiederholung je Story im Zustand „Fehler“ der Spec; keine eigene Story |
 | SM-R27 | Eventlink teilen | F-15, F-02 | Link teilen Should; Rücksprung nach Anmeldung in F-02 |
 | SM-R28 | Keine Treffer | F-06 | übernommen (AK4) |
-| SM-R29 | Bestätigte Buchung stornieren | F-35 | Won't |
+| SM-R29 | Bestätigte Buchung stornieren | F-35 (AK5) | Should seit 07.12.2026 (vorher Won't) |
 | SM-R30 | Reproduzierbarer Start | F-32 | Startanleitung und Demodaten; Abgabe-Anleitung beim reporter |
 
 ### Stories ohne Altanforderung
@@ -894,10 +968,14 @@ Vollständig aus `docs/requirements/traceability.md` (Quelle der Altanforderunge
 | F-30 Nachricht an alle (Won't) | neu aus FB-56 |
 | F-31 Startseite | neu aus FB-58 |
 | F-32 Demo-Modus | Randbedingung C-2, Ziel Z5 |
+| F-36 Halle anbieten, F-37 Belegungskalender | Teamentscheidung 07.12.2026 / Annahme (SIM-05 ist KI-Simulation, INT-03); F-36 teilweise SM-R15, F-37 stützt NFR-7 und FB-25 |
 
 ### Zusammenfassung
 
 - 81 Altanforderungen, alle zugeordnet. Bewusst offen ohne Story: DR-5.1.3, SM-R24, SM-R26 (Querschnitt).
-- Won't (Buchungspilot Betreiberseite, F-35): DR-5.2.2, DR-5.3.1, NFR-6, SM-R17–R20, SM-R29.
+- Won't: nur noch DR-5.3.1 (Bestätigen per E-Mail-Link ohne Konto). Bis 07.12.2026 waren auch DR-5.2.2, NFR-6, SM-R17–R20 und
+  SM-R29 Won't; mit der Hochstufung von E-8 (ADR-0011) sind sie F-35 bzw. F-38 zugeordnet.
+- Die Quelle `docs/requirements/traceability.md` zeigt noch den Stand vor der Hochstufung (offen); diese Tabelle folgt
+  `docs/backlog.md` vom 07.12.2026.
 - Querschnitt über Definition of Done statt eigener Story: NFR-3, NFR-8, SM-R25; RLS (SM-R21) und Eingabeprüfung (SM-R23) als AK in den Stories.
 
