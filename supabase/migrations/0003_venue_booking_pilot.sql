@@ -385,4 +385,126 @@ revoke all on function public.request_booking(uuid, text, timestamptz, timestamp
 grant execute on function public.request_booking(uuid, text, timestamptz, timestamptz, integer, text, text, boolean)
   to authenticated;
 
+-- -------------------------------------------------------------------------------------
+-- F-35 / NFR-6: keine zwei überlappenden Bestätigungen je Halle (ADR-0012, drittes Netz)
+-- Halboffene Zeitspannen [Beginn, Ende): 18–20 und 20–22 sind erlaubt.
+-- btree_gist liefert den Gleichheitsoperator für uuid im GiST-Index.
+-- -------------------------------------------------------------------------------------
+create extension if not exists btree_gist with schema extensions;
+
+alter table public.booking_requests
+  add constraint booking_requests_no_double_confirmation
+  exclude using gist (venue_id with =, tstzrange(starts_at, ends_at, '[)') with &&)
+  where (status = 'confirmed');
+
+-- -------------------------------------------------------------------------------------
+-- RPC decide_booking_request: Betreiber bestätigt ('confirm') oder lehnt ab ('decline') (F-35)
+-- Sperrt die Hallenzeile: gleichzeitige Bestätigungen derselben Halle laufen nacheinander.
+-- Fehler: AUTH_REQUIRED, PROFILE_MISSING, REQUEST_NOT_FOUND, NOT_VENUE_OPERATOR, REQUEST_DECIDED,
+--         BOOKING_STARTED, BOOKING_CONFLICT, INVALID_INPUT (detail = decision)
+-- -------------------------------------------------------------------------------------
+create function public.decide_booking_request(p_request_id uuid, p_decision text)
+returns public.booking_requests
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_user_id uuid := private.require_profile();
+  v_request public.booking_requests;
+  v_venue   public.venues;
+begin
+  if p_decision is null or p_decision not in ('confirm', 'decline') then
+    raise exception 'INVALID_INPUT' using errcode = 'P0001', detail = 'decision';
+  end if;
+  select * into v_request from public.booking_requests where id = p_request_id;
+  if not found then
+    raise exception 'REQUEST_NOT_FOUND' using errcode = 'P0001';
+  end if;
+  select * into v_venue from public.venues where id = v_request.venue_id for update;
+  if v_venue.operator_id is distinct from v_user_id then
+    raise exception 'NOT_VENUE_OPERATOR' using errcode = 'P0001';
+  end if;
+  -- Nach der Sperre neu lesen: eine parallele Entscheidung kann den Status geändert haben.
+  select * into v_request from public.booking_requests where id = p_request_id for update;
+  if v_request.status <> 'requested' then
+    raise exception 'REQUEST_DECIDED' using errcode = 'P0001';
+  end if;
+
+  if p_decision = 'decline' then
+    update public.booking_requests
+       set status = 'declined', decided_at = clock_timestamp()
+     where id = p_request_id
+    returning * into v_request;
+    return v_request;
+  end if;
+
+  if v_request.starts_at <= clock_timestamp() then
+    raise exception 'BOOKING_STARTED' using errcode = 'P0001';
+  end if;
+  if exists (
+    select 1 from public.booking_requests other
+     where other.venue_id = v_request.venue_id
+       and other.id <> v_request.id
+       and other.status = 'confirmed'
+       and other.starts_at < v_request.ends_at
+       and v_request.starts_at < other.ends_at
+  ) then
+    raise exception 'BOOKING_CONFLICT' using errcode = 'P0001';
+  end if;
+
+  begin
+    update public.booking_requests
+       set status = 'confirmed', decided_at = clock_timestamp()
+     where id = p_request_id
+    returning * into v_request;
+  exception
+    when exclusion_violation then
+      raise exception 'BOOKING_CONFLICT' using errcode = 'P0001';
+  end;
+  return v_request;
+end;
+$$;
+
+-- -------------------------------------------------------------------------------------
+-- RPC cancel_booking_request: anfragende Person storniert vor Beginn (F-35, SM-R19, SM-R29)
+-- Fehler: AUTH_REQUIRED, PROFILE_MISSING, REQUEST_NOT_FOUND, NOT_REQUESTER, REQUEST_CLOSED, BOOKING_STARTED
+-- -------------------------------------------------------------------------------------
+create function public.cancel_booking_request(p_request_id uuid)
+returns public.booking_requests
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_user_id uuid := private.require_profile();
+  v_request public.booking_requests;
+begin
+  select * into v_request from public.booking_requests where id = p_request_id for update;
+  if not found then
+    raise exception 'REQUEST_NOT_FOUND' using errcode = 'P0001';
+  end if;
+  if v_request.requester_id is distinct from v_user_id then
+    raise exception 'NOT_REQUESTER' using errcode = 'P0001';
+  end if;
+  if v_request.status in ('declined', 'cancelled') then
+    raise exception 'REQUEST_CLOSED' using errcode = 'P0001';
+  end if;
+  if v_request.starts_at <= clock_timestamp() then
+    raise exception 'BOOKING_STARTED' using errcode = 'P0001';
+  end if;
+
+  update public.booking_requests
+     set status = 'cancelled', cancelled_at = clock_timestamp()
+   where id = p_request_id
+  returning * into v_request;
+  return v_request;
+end;
+$$;
+
+revoke all on function public.decide_booking_request(uuid, text) from public, anon, authenticated;
+revoke all on function public.cancel_booking_request(uuid)       from public, anon, authenticated;
+grant execute on function public.decide_booking_request(uuid, text) to authenticated;
+grant execute on function public.cancel_booking_request(uuid)       to authenticated;
+
 commit;

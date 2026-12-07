@@ -2,13 +2,16 @@
 import type { Metadata } from 'next';
 import { PageFrame } from '@/components/app/page-frame';
 import { OperatorDashboard } from '@/components/venues/operator-dashboard';
+import { OperatorRequests } from '@/components/venues/operator-requests';
 
 export const metadata: Metadata = { title: 'Betreiberbereich' };
 
 export default function OperatorPage() {
   return (
     <PageFrame narrow>
-      <OperatorDashboard />
+      <OperatorDashboard>
+        <OperatorRequests />
+      </OperatorDashboard>
     </PageFrame>
   );
 }

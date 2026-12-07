@@ -1,8 +1,10 @@
-// Hallen und Anfragen über Supabase: Lesen aus Tabellen (RLS), Schreiben nur per RPC (F-36, F-33, ADR-0007, ADR-0012).
+// Hallen und Anfragen über Supabase: Lesen aus Tabellen (RLS), Schreiben nur per RPC (F-36, F-33, F-35, ADR-0007, ADR-0012).
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { bookingMessages } from '../venues/booking-status';
 import { validateBookingInput } from '../venues/booking-validation';
 import { VenueError, venueAccessMessages } from '../venues/venue-error';
-import type { BookingRequest, BookingRequestInput, Venue, VenueInput } from '../venues/venue-model';
+import type { BookingDecision, BookingRequest, BookingRequestInput, OperatorRequestView, Venue, VenueInput } from '../venues/venue-model';
+import { toOperatorRequestView } from '../venues/operator-view';
 import { validateVenueInput } from '../venues/venue-validation';
 import { bookingRowColumns, mapBookingRow, toRequestBookingParams, type BookingRow } from './booking-row-mapping';
 import { translateVenueError } from './supabase-error-translation';
@@ -87,6 +89,28 @@ export class SupabaseVenueRepository implements VenueRepository {
     const { data, error } = await this.client.from('booking_requests').select(bookingRowColumns).eq('requester_id', viewerId).order('starts_at');
     if (error) throw new Error(requestsFailedMessage);
     return (data as unknown as BookingRow[]).map((row) => mapBookingRow(row));
+  }
+
+  async listOperatorRequests(): Promise<OperatorRequestView[]> {
+    const ownVenueIds = (await this.listOwnVenues()).map((venue) => venue.id);
+    if (ownVenueIds.length === 0) return [];
+    const { data, error } = await this.client.from('booking_requests').select(bookingRowColumns).in('venue_id', ownVenueIds).order('starts_at');
+    if (error) throw new Error(requestsFailedMessage);
+    return (data as unknown as BookingRow[]).map((row) => toOperatorRequestView(mapBookingRow(row)));
+  }
+
+  async decideRequest(requestId: string, decision: BookingDecision): Promise<OperatorRequestView> {
+    await this.requireUserId();
+    const { data, error } = await this.client.rpc('decide_booking_request', { p_request_id: requestId, p_decision: decision });
+    if (error) throw translateVenueError(error, { NOT_VENUE_OPERATOR: bookingMessages.notOperator });
+    return toOperatorRequestView(mapBookingRow(data as BookingRow));
+  }
+
+  async cancelRequest(requestId: string): Promise<BookingRequest> {
+    await this.requireUserId();
+    const { data, error } = await this.client.rpc('cancel_booking_request', { p_request_id: requestId });
+    if (error) throw translateVenueError(error);
+    return mapBookingRow(data as BookingRow);
   }
 
   private async readUserId(): Promise<string | null> {

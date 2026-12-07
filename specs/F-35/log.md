@@ -26,3 +26,12 @@ Freigaben in diesem Epic: Freigabe durch Orchestrator im Auftrag am 07.12.2026, 
 - Ausgeführte Befehle und Ergebnis: `npx eslint .` grün. `npx vitest run`: 5 Dateien / 31 Tests rot, alle aus dem richtigen Grund (`booking-conflict` fehlt; `confirmBooking`, `declineBooking`, `cancelBooking`, `listOperatorRequests`, `decideRequest`, `cancelRequest` fehlen; Demoanfragen von Tom/Kim fehlen). 427 alte Tests grün.
 - Versuche: 1
 - Auffälligkeiten / Mensch muss selbst lesen: AK6 nur manuell (Datenbank).
+
+## 2026-12-07 17:30 · tester (Korrektur)
+- `e2e/f-35-betreiber-entscheidet.spec.ts`: Der vorhandene `ConfirmDialog` hat `role="alertdialog"`, der Test suchte `dialog`. Orakel (Titel „Anfrage stornieren?“, Ergebnis „Storniert“) unverändert.
+
+## 2026-12-07 17:35 · coder
+- Geänderte Dateien: `src/lib/venues/booking-conflict.ts`, `booking-status.ts` (Übergänge `confirmBooking`, `declineBooking`, `cancelBooking`, Meldungen `bookingMessages`), `demo-bookings.ts` (Lea bestätigt 18–20, Tom angefragt 20–22, Kim angefragt 19–21, jeweils morgen), `src/lib/data/` (venue-repository, local-venue-repository: `listOperatorRequests`, `decideRequest`, `cancelRequest`, `findBooking`; supabase-venue-repository; supabase-error-translation: neue Codes, Kontextmeldung für `NOT_VENUE_OPERATOR` beim Entscheiden), `src/components/venues/operator-requests.tsx`, `my-requests-view.tsx` (Stornieren mit Dialog), Route `/betreiber`; `supabase/migrations/0003_venue_booking_pilot.sql` (Teil F-35: `btree_gist`, Exclusion-Constraint `booking_requests_no_double_confirmation`, `decide_booking_request` mit Sperre auf `venues`, `cancel_booking_request`).
+- Ausgeführte Befehle und Ergebnis: `make check` grün (ESLint 0, tsc 0, Vitest 468 bestanden/2 übersprungen). E2E `f-35-betreiber-entscheidet.spec.ts` 6 bestanden, `f-33-hallenanfrage.spec.ts` 14 bestanden.
+- Versuche: 2 (Übersetzung von `NOT_VENUE_OPERATOR` brauchte die Kontextmeldung; E2E-Testkorrektur)
+- Auffälligkeiten / Mensch muss selbst lesen: **Besondere Vorsicht: Schema/Rechte – menschliches Review nötig** (Exclusion-Constraint, Sperrreihenfolge in `decide_booking_request`: erst `venues`, dann `booking_requests`). AK6 nur manuell prüfbar, Migration nicht angewendet.

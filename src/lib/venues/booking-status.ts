@@ -1,5 +1,7 @@
-// Zustände einer Hallenanfrage und ihre Anzeigetexte (F-33, F-35).
-import type { BookingStatus } from './venue-model';
+// Zustände einer Hallenanfrage, ihre Anzeigetexte und die erlaubten Übergänge (F-33, F-35; Zustandsdiagramm in docs/architecture.md).
+import { findConfirmedConflict } from './booking-conflict';
+import { VenueError, venueAccessMessages } from './venue-error';
+import type { BookingRequest, BookingStatus, Venue } from './venue-model';
 
 const statusLabels: Readonly<Record<BookingStatus, string>> = {
   requested: 'Angefragt – noch keine verbindliche Buchung',
@@ -8,6 +10,17 @@ const statusLabels: Readonly<Record<BookingStatus, string>> = {
   cancelled: 'Storniert',
 };
 
+/** Meldungen zu Entscheidung und Stornierung. Einzige Stelle für diese Texte (auch für Datenbankcodes). */
+export const bookingMessages = {
+  notOperator: 'Nur der Betreiber dieser Halle darf Anfragen bestätigen oder ablehnen.',
+  alreadyDecided: 'Diese Anfrage wurde bereits entschieden.',
+  conflict: 'In dieser Zeit ist die Halle bereits bestätigt vergeben.',
+  started: 'Der Termin hat bereits begonnen.',
+  notRequester: 'Nur die anfragende Person darf die Anfrage stornieren.',
+  closed: 'Diese Anfrage ist bereits abgeschlossen.',
+  notFound: 'Diese Anfrage gibt es nicht.',
+} as const;
+
 /**
  * Beschreibt den Zustand einer Anfrage. „Angefragt“ sagt ausdrücklich, dass noch nichts gebucht ist (FB-24).
  * Eingaben: gespeicherter Zustand. Rückgabe: Anzeigetext.
@@ -15,4 +28,55 @@ const statusLabels: Readonly<Record<BookingStatus, string>> = {
  */
 export function describeBookingStatus(status: BookingStatus): string {
   return statusLabels[status];
+}
+
+function requireOpenDecision(request: BookingRequest, venue: Pick<Venue, 'operatorId'>, actorId: string): void {
+  if (actorId === '') throw new VenueError(venueAccessMessages.authRequired);
+  if (venue.operatorId !== actorId) throw new VenueError(bookingMessages.notOperator);
+  if (request.status !== 'requested') throw new VenueError(bookingMessages.alreadyDecided);
+}
+
+/**
+ * Bestätigt eine Anfrage. Nur die Betreiberin der Halle, nur „Angefragt“, nur vor Beginn, nie überlappend mit einer
+ * anderen bestätigten Buchung (NFR-6).
+ * Eingaben: Anfrage, Halle, alle Anfragen der Halle, handelnde Person, aktueller Zeitpunkt.
+ * Rückgabe: neue Anfrage mit Status `confirmed`. Fehler: `VenueError` mit Meldung aus `bookingMessages`.
+ * Feature: F-35
+ */
+export function confirmBooking(
+  request: BookingRequest,
+  venue: Pick<Venue, 'operatorId'>,
+  bookings: readonly BookingRequest[],
+  actorId: string,
+  now: Date,
+): BookingRequest {
+  requireOpenDecision(request, venue, actorId);
+  if (Date.parse(request.startsAt) <= now.getTime()) throw new VenueError(bookingMessages.started);
+  if (findConfirmedConflict(request, bookings)) throw new VenueError(bookingMessages.conflict);
+  return { ...request, status: 'confirmed', decidedAt: now.toISOString() };
+}
+
+/**
+ * Lehnt eine Anfrage ab.
+ * Eingaben: Anfrage, Halle, handelnde Person, aktueller Zeitpunkt. Rückgabe: neue Anfrage mit Status `declined`.
+ * Fehler: `VenueError` (nicht Betreiberin, bereits entschieden).
+ * Feature: F-35
+ */
+export function declineBooking(request: BookingRequest, venue: Pick<Venue, 'operatorId'>, actorId: string, now: Date): BookingRequest {
+  requireOpenDecision(request, venue, actorId);
+  return { ...request, status: 'declined', decidedAt: now.toISOString() };
+}
+
+/**
+ * Storniert eine angefragte oder bestätigte Buchung durch die anfragende Person vor Beginn (SM-R19, SM-R29).
+ * Eingaben: Anfrage, handelnde Person, aktueller Zeitpunkt. Rückgabe: neue Anfrage mit Status `cancelled`.
+ * Fehler: `VenueError` (andere Person, bereits abgeschlossen, begonnen).
+ * Feature: F-35
+ */
+export function cancelBooking(request: BookingRequest, actorId: string, now: Date): BookingRequest {
+  if (actorId === '') throw new VenueError(venueAccessMessages.authRequired);
+  if (request.requesterId !== actorId) throw new VenueError(bookingMessages.notRequester);
+  if (request.status === 'declined' || request.status === 'cancelled') throw new VenueError(bookingMessages.closed);
+  if (Date.parse(request.startsAt) <= now.getTime()) throw new VenueError(bookingMessages.started);
+  return { ...request, status: 'cancelled' };
 }

@@ -1,5 +1,5 @@
 // Schnittstelle des Datenzugriffs auf Hallen und Hallenanfragen. Oberfläche kennt nur diese Schnittstelle (F-33 bis F-38).
-import type { BookingRequest, BookingRequestInput, Venue, VenueInput } from '../venues/venue-model';
+import type { BookingDecision, BookingRequest, BookingRequestInput, OperatorRequestView, Venue, VenueInput } from '../venues/venue-model';
 
 /**
  * Speicher für Hallen, Betreiberrolle und Anfragen. Umsetzungen: Demo-Modus (`LocalVenueRepository`) und Supabase.
@@ -30,4 +30,13 @@ export interface VenueRepository {
 
   /** Eigene Anfragen, aufsteigend nach Beginn; Gäste: leere Liste (F-33). */
   listMyRequests(): Promise<BookingRequest[]>;
+
+  /** Anfragen zu eigenen Hallen, ohne Konto-Kennung der anfragenden Person (F-35, NFR-7). Gäste/ohne Hallen: leer. */
+  listOperatorRequests(): Promise<OperatorRequestView[]>;
+
+  /** Bestätigt oder lehnt eine Anfrage zu einer eigenen Halle ab. Fehler: Gast, fremde Halle, bereits entschieden, begonnen, Konflikt (F-35). */
+  decideRequest(requestId: string, decision: BookingDecision): Promise<OperatorRequestView>;
+
+  /** Storniert eine eigene Anfrage oder Buchung vor Beginn. Fehler: Gast, fremde Anfrage, abgeschlossen, begonnen (F-35). */
+  cancelRequest(requestId: string): Promise<BookingRequest>;
 }

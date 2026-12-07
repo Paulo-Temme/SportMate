@@ -4,6 +4,7 @@ import { EventError } from '../events/event-error';
 import type { EventInput } from '../events/event-model';
 import { describeFieldRule, maxDurationMessage } from '../events/event-validation';
 import { fullEventMessage } from '../events/participation';
+import { bookingMessages } from '../venues/booking-status';
 import { bookingInputMessages } from '../venues/booking-validation';
 import { VenueError, venueAccessMessages } from '../venues/venue-error';
 import type { VenueInput } from '../venues/venue-model';
@@ -110,6 +111,12 @@ const venueMessages: Record<string, string> = {
   SPORT_NOT_OFFERED: bookingInputMessages.sportNotOffered,
   START_IN_PAST: bookingInputMessages.startInPast,
   OUTSIDE_OPENING_HOURS: bookingInputMessages.outsideOpeningHours,
+  REQUEST_NOT_FOUND: bookingMessages.notFound,
+  REQUEST_DECIDED: bookingMessages.alreadyDecided,
+  BOOKING_CONFLICT: bookingMessages.conflict,
+  BOOKING_STARTED: bookingMessages.started,
+  NOT_REQUESTER: bookingMessages.notRequester,
+  REQUEST_CLOSED: bookingMessages.closed,
 };
 
 // Constraint-Namen der Anfragen → Feld und Meldung (Migration 0003).
@@ -147,11 +154,13 @@ function translateVenueInvalidInput(details: string | null | undefined): VenueEr
 
 /**
  * Übersetzt einen Fehler der Datenbankfunktionen des Buchungspilots in einen `VenueError`.
- * Eingaben: Fehler mit Code in `message`, bei INVALID_INPUT der Constraint in `details`.
+ * Eingaben: Fehler mit Code in `message`, bei INVALID_INPUT der Constraint in `details`; optional Meldungen je Code,
+ * die im Zusammenhang genauer sind (z. B. NOT_VENUE_OPERATOR beim Entscheiden statt beim Bearbeiten).
  * Rückgabe: `VenueError` mit deutscher Meldung; unbekannte Codes ergeben eine allgemeine Meldung.
- * Feature: F-36
+ * Feature: F-36, F-35
  */
-export function translateVenueError(error: DatabaseError): VenueError {
+export function translateVenueError(error: DatabaseError, contextMessages: Readonly<Record<string, string>> = {}): VenueError {
   if (error.message === 'INVALID_INPUT') return translateVenueInvalidInput(error.details);
-  return new VenueError(Object.hasOwn(venueMessages, error.message) ? venueMessages[error.message] : unexpectedMessage);
+  const messages = { ...venueMessages, ...contextMessages };
+  return new VenueError(Object.hasOwn(messages, error.message) ? messages[error.message] : unexpectedMessage);
 }

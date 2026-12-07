@@ -1,8 +1,11 @@
-// Hallen, Betreiberrolle und Anfragen im Demo-Modus: Hallen und Anfragen im Arbeitsspeicher, Rollen im dauerhaften Speicher (F-36, F-33, F-32).
+// Hallen, Betreiberrolle und Anfragen im Demo-Modus: Hallen und Anfragen im Arbeitsspeicher, Rollen im dauerhaften Speicher (F-36, F-33, F-35, F-32).
 import { createBookingRequest } from '../venues/booking-creation';
+import { bookingMessages, cancelBooking, confirmBooking, declineBooking } from '../venues/booking-status';
+import { createDemoBookings } from '../venues/demo-bookings';
 import { createDemoVenues, demoOperatorIds, toViewerVenue, type StoredVenue } from '../venues/demo-venues';
 import { VenueError, venueAccessMessages } from '../venues/venue-error';
-import type { BookingRequest, BookingRequestInput, Venue, VenueInput } from '../venues/venue-model';
+import type { BookingDecision, BookingRequest, BookingRequestInput, OperatorRequestView, Venue, VenueInput } from '../venues/venue-model';
+import { toOperatorRequestView } from '../venues/operator-view';
 import { validateVenueInput } from '../venues/venue-validation';
 import { createMemoryStorage, readJson, type KeyValueStorage } from './key-value-storage';
 import { LocalSession } from './local-session';
@@ -130,6 +133,57 @@ export class LocalVenueRepository implements VenueRepository {
       .sort(byStart);
   }
 
+  async listOperatorRequests(): Promise<OperatorRequestView[]> {
+    const viewerId = this.readViewerId();
+    if (!viewerId) return [];
+    const state = this.readState();
+    const ownVenueIds = new Set(state.venues.filter((venue) => venue.operatorId === viewerId).map((venue) => venue.id));
+    return state.requests
+      .filter((request) => ownVenueIds.has(request.venueId))
+      .sort(byStart)
+      .map(toOperatorRequestView);
+  }
+
+  async decideRequest(requestId: string, decision: BookingDecision): Promise<OperatorRequestView> {
+    const viewer = this.requireViewer();
+    const state = this.readState();
+    const request = this.findRequest(state, requestId);
+    const venue = state.venues.find((candidate) => candidate.id === request.venueId);
+    if (!venue) throw new VenueError(venueAccessMessages.venueNotFound);
+    const decided =
+      decision === 'confirm'
+        ? confirmBooking(request, venue, state.requests, viewer.id, this.now())
+        : declineBooking(request, venue, viewer.id, this.now());
+    this.replaceRequest(state, decided);
+    return toOperatorRequestView(decided);
+  }
+
+  async cancelRequest(requestId: string): Promise<BookingRequest> {
+    const viewer = this.requireViewer();
+    const state = this.readState();
+    const cancelled = cancelBooking(this.findRequest(state, requestId), viewer.id, this.now());
+    this.replaceRequest(state, cancelled);
+    return cancelled;
+  }
+
+  /**
+   * Liefert eine gespeicherte Anfrage für die Kopplung an Treffen (F-38), ohne Rechteprüfung; die Prüfung macht `booking-link`.
+   * Eingaben: Kennung. Rückgabe: Anfrage oder `undefined`.
+   */
+  findBooking(requestId: string): BookingRequest | undefined {
+    return this.readState().requests.find((request) => request.id === requestId);
+  }
+
+  private findRequest(state: StoredState, requestId: string): BookingRequest {
+    const request = state.requests.find((candidate) => candidate.id === requestId);
+    if (!request) throw new VenueError(bookingMessages.notFound);
+    return request;
+  }
+
+  private replaceRequest(state: StoredState, changed: BookingRequest): void {
+    this.writeState({ ...state, requests: state.requests.map((request) => (request.id === changed.id ? changed : request)) });
+  }
+
   /** Angemeldete Person oder `VenueError` „Bitte zuerst anmelden.“ */
   private requireViewer(): { id: string; displayName: string } {
     const user = this.session.getUser();
@@ -144,7 +198,7 @@ export class LocalVenueRepository implements VenueRepository {
   private readState(): StoredState {
     const stored = readJson(this.storage, stateKey, isStoredState);
     if (stored) return stored;
-    const fresh: StoredState = { version: 2, venues: createDemoVenues(), requests: [] };
+    const fresh: StoredState = { version: 2, venues: createDemoVenues(), requests: createDemoBookings(this.now()) };
     this.writeState(fresh);
     return fresh;
   }
