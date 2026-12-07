@@ -4,6 +4,7 @@ import { EventError } from '../events/event-error';
 import type { EventInput } from '../events/event-model';
 import { describeFieldRule, maxDurationMessage } from '../events/event-validation';
 import { fullEventMessage } from '../events/participation';
+import { bookingLinkMessages } from '../venues/booking-link';
 import { bookingMessages } from '../venues/booking-status';
 import { bookingInputMessages } from '../venues/booking-validation';
 import { VenueError, venueAccessMessages } from '../venues/venue-error';
@@ -63,6 +64,14 @@ const authCodes: Record<string, { message: string; field?: AuthField }> = {
 
 const unexpectedMessage = 'Das hat nicht geklappt. Bitte später erneut versuchen.';
 
+// Kopplung Treffen ↔ Hallenbuchung (F-38): Meldung am Feld Beginn.
+const bookingLinkCodes: Record<string, string> = {
+  BOOKING_NOT_FOUND: bookingLinkMessages.notFound,
+  BOOKING_NOT_OWN: bookingLinkMessages.notOwn,
+  BOOKING_NOT_CONFIRMED: bookingLinkMessages.notConfirmed,
+  EVENT_OUTSIDE_BOOKING: bookingLinkMessages.outside,
+};
+
 function translateInvalidInput(details: string | null | undefined): EventError {
   const field = details ? constraintFields[details] : undefined;
   const specific = details && Object.hasOwn(constraintMessages, details) ? constraintMessages[details] : null;
@@ -74,11 +83,12 @@ function translateInvalidInput(details: string | null | undefined): EventError {
  * Übersetzt einen Fehler der Datenbankfunktionen in einen `EventError`.
  * Eingaben: Fehler mit Code in `message`. Rückgabe: `EventError` mit deutscher Meldung, bei Eingabefehlern mit Feld;
  * unbekannte Codes ergeben eine allgemeine Meldung.
- * Feature: F-17, F-18, F-22, F-23
+ * Feature: F-17, F-18, F-22, F-23, F-38
  */
 export function translateEventError(error: DatabaseError): EventError {
   if (error.message === 'START_IN_PAST') return new EventError('Der Termin muss in der Zukunft liegen.', 'startsAt');
   if (error.message === 'INVALID_INPUT') return translateInvalidInput(error.details);
+  if (Object.hasOwn(bookingLinkCodes, error.message)) return new EventError(bookingLinkCodes[error.message], 'startsAt');
   return new EventError(Object.hasOwn(eventMessages, error.message) ? eventMessages[error.message] : unexpectedMessage);
 }
 

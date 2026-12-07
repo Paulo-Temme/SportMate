@@ -1,4 +1,4 @@
-// Fachliches Datenmodell eines Sporttreffens: erlaubte Werte, Typen und leere Filter (F-00).
+// Fachliches Datenmodell eines Sporttreffens: erlaubte Werte, Typen und leere Filter (F-00, F-38).
 
 /** Sportarten, die ein Treffen haben kann. */
 export const sports = ['Fußball', 'Volleyball', 'Badminton', 'Basketball', 'Laufen', 'Tischtennis'] as const;
@@ -36,6 +36,8 @@ export type EventInput = GeoPoint & {
   /** Was Teilnehmende mitbringen sollen. Leer = nichts Besonderes. */
   bringAlong: string;
   description: string;
+  /** Gekoppelte, bestätigte Hallenbuchung (F-38). Fehlt bei Treffen ohne gebuchte Halle. */
+  bookingId?: string;
 };
 
 /**

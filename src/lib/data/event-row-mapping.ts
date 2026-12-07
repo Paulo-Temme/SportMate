@@ -1,4 +1,4 @@
-// Übersetzt zwischen Tabellenzeilen von Supabase (snake_case) und dem Modell der App. Reine Funktionen (F-01, F-17).
+// Übersetzt zwischen Tabellenzeilen von Supabase (snake_case) und dem Modell der App. Reine Funktionen (F-01, F-17, F-38).
 import type { AgeGroup, EventInput, EventStatus, Level, Sport, SportEvent } from '../events/event-model';
 
 /** Zeile aus `events` mit dem eingebetteten Anzeigenamen des Organisators aus `profiles`. */
@@ -26,13 +26,15 @@ export type EventRow = {
   external_participants: number;
   status: EventStatus;
   organizer: { display_name: string } | null;
+  /** Gekoppelte Hallenbuchung (Migration 0003, F-38). */
+  booking_id?: string | null;
 };
 
 /** Spaltenauswahl für `EventRow`, inklusive Organisatorname über den Fremdschlüssel. */
 export const eventRowColumns =
   'id, organizer_id, organizer_name, is_demo, sport, title, description, meeting_point, location_name, latitude, longitude, ' +
   'starts_at, ends_at, capacity, min_participants, level, age_group, cost_cents, bring_along, participant_count, ' +
-  'external_participants, status, organizer:profiles!events_organizer_id_fkey(display_name)';
+  'external_participants, status, booking_id, organizer:profiles!events_organizer_id_fkey(display_name)';
 
 /** Wer liest: angemeldete Person (oder `null`) und die Treffen, an denen sie teilnimmt. */
 export type EventViewer = { userId: string | null; participatingIds: ReadonlySet<string> };
@@ -67,13 +69,14 @@ export function mapEventRow(row: EventRow, viewer: EventViewer): SportEvent {
     status: row.status,
     isViewerParticipant: viewer.participatingIds.has(row.id),
     isViewerOrganizer: viewer.userId !== null && row.organizer_id === viewer.userId,
+    ...(row.booking_id ? { bookingId: row.booking_id } : {}),
   };
 }
 
 /**
  * Baut die Parameter für die Datenbankfunktion `create_event`.
- * Eingaben: Formularwerte. Rückgabe: Objekt mit `p_`-Schlüsseln, Zeiten als ISO-Text in UTC.
- * Feature: F-17
+ * Eingaben: Formularwerte. Rückgabe: Objekt mit `p_`-Schlüsseln, Zeiten als ISO-Text in UTC; `p_booking_id` nur mit Buchung.
+ * Feature: F-17, F-38
  */
 export function toCreateEventParams(input: EventInput): Record<string, string | number> {
   return {
@@ -92,5 +95,7 @@ export function toCreateEventParams(input: EventInput): Record<string, string | 
     p_location_name: input.locationName,
     p_cost_cents: input.costCents,
     p_bring_along: input.bringAlong,
+    // Nur mit gewählter Buchung senden: so bleibt der Aufruf ohne Buchung wie vor Migration 0003 (F-38).
+    ...(input.bookingId ? { p_booking_id: input.bookingId } : {}),
   };
 }

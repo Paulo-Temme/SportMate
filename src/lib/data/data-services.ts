@@ -44,7 +44,7 @@ export function buildLocalServices(storages: LocalStorages): DataServices {
   const session = new LocalSession(storages.persistent);
   const venues = new LocalVenueRepository({ storage: storages.events, persistent: storages.persistent, session });
   return {
-    events: new LocalEventRepository({ storage: storages.events, session }),
+    events: new LocalEventRepository({ storage: storages.events, session, findBooking: (bookingId) => venues.findBooking(bookingId) }),
     venues,
     auth: new LocalAuthGateway({ session, storage: storages.persistent }),
     mode: 'local',

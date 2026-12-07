@@ -1,4 +1,4 @@
-// Treffen im Browser speichern, mit Demodaten befüllt. Voll nutzbar ohne Server (F-00, F-32).
+// Treffen im Browser speichern, mit Demodaten befüllt, optional an Hallenbuchungen gekoppelt. Voll nutzbar ohne Server (F-00, F-32, F-38).
 import { createDemoEvents } from '../events/demo-events';
 import { createEvent as buildEvent } from '../events/event-creation';
 import { EventError } from '../events/event-error';
@@ -6,6 +6,8 @@ import { emptyFilters, type EventFilters, type EventInput, type ParticipantEntry
 import { searchEvents, toBerlinDay } from '../events/event-search';
 import { addParticipant, cancelEvent, removeParticipant } from '../events/participation';
 import { listVisibleParticipants, toViewerEvent, type EventMember, type StoredEvent } from '../events/stored-event';
+import { findBookingLinkError, isBookingLinkActive } from '../venues/booking-link';
+import type { BookingRequest } from '../venues/venue-model';
 import type { EventRepository } from './event-repository';
 import { createMemoryStorage, readJson, type KeyValueStorage } from './key-value-storage';
 import { LocalSession } from './local-session';
@@ -16,6 +18,8 @@ export type LocalEventRepositoryOptions = {
   session?: LocalSession;
   now?: () => Date;
   createId?: () => string;
+  /** Liefert eine Hallenbuchung für die Kopplung (F-38); ohne Angabe gibt es keine Buchungen. */
+  findBooking?: (bookingId: string) => BookingRequest | undefined;
 };
 
 /** Gespeicherter Stand. `seededOn` ist der Berliner Tag, an dem die Demotreffen erzeugt wurden. */
@@ -41,12 +45,14 @@ export class LocalEventRepository implements EventRepository {
   private readonly session: LocalSession;
   private readonly now: () => Date;
   private readonly createId: () => string;
+  private readonly findBooking: (bookingId: string) => BookingRequest | undefined;
 
   constructor(options: LocalEventRepositoryOptions = {}) {
     this.storage = options.storage ?? createMemoryStorage();
     this.session = options.session ?? new LocalSession();
     this.now = options.now ?? (() => new Date());
     this.createId = options.createId ?? (() => crypto.randomUUID());
+    this.findBooking = options.findBooking ?? (() => undefined);
   }
 
   async getCurrentUserId(): Promise<string | null> {
@@ -55,21 +61,22 @@ export class LocalEventRepository implements EventRepository {
 
   async listEvents(filters: EventFilters = emptyFilters): Promise<SportEvent[]> {
     const viewerId = await this.getCurrentUserId();
-    const events = this.readState().events.map((event) => toViewerEvent(event, viewerId));
+    const events = this.readState().events.map((event) => this.toLinkedViewerEvent(event, viewerId));
     return searchEvents(events, filters, this.now());
   }
 
   async getEvent(eventId: string): Promise<SportEvent | null> {
     const stored = this.findStored(eventId);
-    return stored ? toViewerEvent(stored, await this.getCurrentUserId()) : null;
+    return stored ? this.toLinkedViewerEvent(stored, await this.getCurrentUserId()) : null;
   }
 
   async createEvent(input: EventInput): Promise<SportEvent> {
     const state = this.readState();
     const viewer = this.readViewer();
     const created = buildEvent(input, viewer, this.createId(), this.now());
+    this.requireBookingLink(input, viewer.id);
     this.writeState({ ...state, events: [...state.events, created] });
-    return toViewerEvent(created, viewer.id);
+    return this.toLinkedViewerEvent(created, viewer.id);
   }
 
   async joinEvent(eventId: string): Promise<SportEvent> {
@@ -107,7 +114,23 @@ export class LocalEventRepository implements EventRepository {
     const updated = change(current, viewer);
     const events = state.events.map((event) => (event.id === eventId ? updated : event));
     this.writeState({ ...state, events });
-    return toViewerEvent(updated, viewer.id);
+    return this.toLinkedViewerEvent(updated, viewer.id);
+  }
+
+  /** Prüft die Kopplung an eine Hallenbuchung (F-38). Fehler: `EventError` am Feld Beginn. */
+  private requireBookingLink(input: EventInput, viewerId: string): void {
+    if (!input.bookingId) return;
+    const message = findBookingLinkError(input, this.findBooking(input.bookingId), viewerId);
+    if (message) throw new EventError(message, 'startsAt');
+  }
+
+  /** Sicht einer Person; eine stornierte oder unbekannte Buchung gilt nicht mehr als gekoppelt (F-38 AK5). */
+  private toLinkedViewerEvent(event: StoredEvent, viewerId: string | null): SportEvent {
+    const viewed = toViewerEvent(event, viewerId);
+    if (!viewed.bookingId || isBookingLinkActive(this.findBooking(viewed.bookingId))) return viewed;
+    const withoutBooking = { ...viewed };
+    delete withoutBooking.bookingId;
+    return withoutBooking;
   }
 
   private readState(): StoredState {
