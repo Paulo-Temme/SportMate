@@ -24,6 +24,15 @@ export function describeHourlyPrice(pricePerHourCents: number): string {
 }
 
 /**
+ * Kurzer Richtpreis für die geschlossene Hallenzeile.
+ * Eingaben: Cent je Stunde (≥ 0). Rückgabe: "25 € / Std." oder "Kostenlos" bei 0. Fehlerfälle: keine.
+ * Feature: F-37
+ */
+export function describeHourlyPriceShort(pricePerHourCents: number): string {
+  return pricePerHourCents === 0 ? 'Kostenlos' : `${formatEuro(pricePerHourCents)} / Std.`;
+}
+
+/**
  * Fasst Zeitfenster je Wochentag zu Zeilen zusammen, Wochentage und Zeiten sortiert.
  * Eingaben: Zeitfenster. Rückgabe: Zeilen wie "Mo 08:00–12:00, 19:00–22:00"; Tage ohne Fenster entfallen.
  * Feature: F-37
