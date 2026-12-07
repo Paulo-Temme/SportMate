@@ -1,6 +1,6 @@
 # Konsistenzbericht
 
-Stand: `a6f4724` · Umfang: F-37 Fassung 2 (Hallen aufklappen, Zeile mit Preis, Kalender sofort, Branch `feature/F-37-hallen-aufklappen`): Backlog, Spec, Use Case 7.1, design-29, Architektur, Abgabetexte requirements/design/testing, Traceability · Prüfbefehle: `make check`, `make trace`, `make diagrams`, `npm run docs-check`, `grep` nach altem Wortlaut
+Stand: `08a1b1a` · Umfang: F-49 Fassung 2 (Raster, Anfragenliste) und F-37 Fassung 2 (Hallen aufklappen, Zeile mit Preis, Kalender sofort, Branch `feature/F-37-hallen-aufklappen`): Backlog, Spec, Use Case 7.1, design-29, Architektur, Abgabetexte requirements/design/testing, Traceability · Prüfbefehle: `make check`, `make trace`, `make diagrams`, `npm run docs-check`, `grep` nach altem Wortlaut
 
 Diese Datei schreibt nur der auditor (`/audit`, `/sync`, `/abgabe`). Dieser Lauf (07.12.2026, abends) wurde im Auftrag des Orchestrators für F-37 durchgeführt und prüft die Änderung
 gezielt, nicht die gesamte Doku vollständig. Die Befunde K-01 bis K-03 des vorigen Laufs bleiben bestehen.
