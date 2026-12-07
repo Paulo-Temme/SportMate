@@ -69,6 +69,12 @@ Neue Dateien: `src/lib/venues/venue-model.ts`, `venue-error.ts`, `venue-validati
 ## Zuordnung Kriterium → Ebene → Test → Datei
 | Kriterium | Ebene | Test | Datei |
 | --- | --- | --- | --- |
-| AK1 | Unit, Komponente, E2E | wird vom tester eingetragen | |
+| AK1 | Unit, E2E | `F-36 AK1: ohne Rolle …`, `… Rolle lässt sich ein- und ausschalten …`, `… setzt die Rolle per RPC …`, `F-36 AK1: Schalter im Profil …` | `src/lib/data/local-venue-repository.test.ts`, `src/lib/data/supabase-venue-repository.test.ts`, `e2e/f-36-halle-anbieten.spec.ts` |
+| AK2 | Unit, Integration, E2E | `F-36 AK2: eine angelegte Halle steht unter "Deine Hallen" …`, `… Sam schaltet die Rolle ein …`, Zeilenabbildung | `local-venue-repository.test.ts`, `tests/integration/local-venue-flow.int.test.ts`, `venue-row-mapping.test.ts`, `supabase-venue-repository.test.ts`, `e2e/f-36-halle-anbieten.spec.ts` |
+| AK3 | Unit, E2E | `F-36 AK3: lehnt … ab` (20 Fälle), Randwerte, Uhrzeiten | `src/lib/venues/venue-validation.test.ts`, `src/lib/venues/berlin-clock.test.ts`, `e2e/f-36-halle-anbieten.spec.ts` |
+| AK4 | Unit, Integration | `F-36 AK4: Nora ändert ihre Demohalle, Sam darf sie nicht bearbeiten`, Übersetzung `NOT_VENUE_OPERATOR` | `local-venue-repository.test.ts`, `supabase-venue-repository.test.ts`, `tests/integration/local-venue-flow.int.test.ts` |
+| AK5 | Unit, E2E | `F-36 AK5: Bereich "Hallen" in Entdecken …`, Anzeigetexte | `src/lib/venues/venue-presentation.test.ts`, `e2e/f-36-halle-anbieten.spec.ts` |
+
+Hinweis tester: AK5 wird statt mit einem Komponententest per E2E geprüft (Liste, Marker und Navigation hängen an Seite und Karte).
 
 ## Änderungen

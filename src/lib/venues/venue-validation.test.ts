@@ -1,0 +1,90 @@
+import { describe, expect, it } from 'vitest';
+import { validVenueInput } from '../../../tests/fixtures/sample-venues';
+import { describeVenueFieldRule, findVenueInputError, validateVenueInput } from './venue-validation';
+import { VenueError } from './venue-error';
+
+describe('F-36 AK3: Prüfung der Hallenangaben', () => {
+  it('F-36 AK3: nimmt eine vollständige Halle an', () => {
+    expect(findVenueInputError(validVenueInput)).toBeNull();
+    expect(() => validateVenueInput(validVenueInput)).not.toThrow();
+  });
+
+  it.each([
+    ['Name mit 2 Zeichen', { name: 'Ha' }, 'name', 'Bitte einen Namen mit 3–80 Zeichen angeben.'],
+    ['Name mit 81 Zeichen', { name: 'H'.repeat(81) }, 'name', 'Bitte einen Namen mit 3–80 Zeichen angeben.'],
+    ['Name nur aus Leerzeichen', { name: '     ' }, 'name', 'Bitte einen Namen mit 3–80 Zeichen angeben.'],
+    ['Adresse mit 4 Zeichen', { address: 'Weg1' }, 'address', 'Bitte eine Adresse mit 5–200 Zeichen angeben.'],
+    ['Breite außerhalb', { latitude: 91 }, 'latitude', 'Bitte den Ort auf der Karte wählen.'],
+    ['Länge außerhalb', { longitude: -181 }, 'latitude', 'Bitte den Ort auf der Karte wählen.'],
+    ['keine Sportart', { sports: [] }, 'sports', 'Bitte mindestens eine Sportart wählen.'],
+    ['Kapazität 1', { capacity: 1 }, 'capacity', 'Bitte 2 bis 200 Personen angeben.'],
+    ['Kapazität 201', { capacity: 201 }, 'capacity', 'Bitte 2 bis 200 Personen angeben.'],
+    ['Kapazität 2,5', { capacity: 2.5 }, 'capacity', 'Bitte 2 bis 200 Personen angeben.'],
+    ['Richtpreis −1 Cent', { pricePerHourCents: -1 }, 'pricePerHourCents', 'Bitte einen Richtpreis zwischen 0 und 500 € pro Stunde angeben.'],
+    ['Richtpreis 50001 Cent', { pricePerHourCents: 50001 }, 'pricePerHourCents', 'Bitte einen Richtpreis zwischen 0 und 500 € pro Stunde angeben.'],
+    ['Richtpreis unlesbar', { pricePerHourCents: Number.NaN }, 'pricePerHourCents', 'Bitte einen Richtpreis zwischen 0 und 500 € pro Stunde angeben.'],
+    ['Stornobedingungen mit 9 Zeichen', { cancellationTerms: 'Storno 48' }, 'cancellationTerms', 'Bitte Stornobedingungen mit 10–500 Zeichen angeben.'],
+    ['Stornobedingungen mit 501 Zeichen', { cancellationTerms: 'S'.repeat(501) }, 'cancellationTerms', 'Bitte Stornobedingungen mit 10–500 Zeichen angeben.'],
+    ['Hallenregeln mit 501 Zeichen', { houseRules: 'R'.repeat(501) }, 'houseRules', 'Hallenregeln dürfen höchstens 500 Zeichen haben.'],
+    ['kein Zeitfenster', { openingHours: [] }, 'openingHours', 'Bitte mindestens ein buchbares Zeitfenster angeben.'],
+    [
+      'Zeitfenster endet vor Beginn',
+      { openingHours: [{ weekday: 1, opensAt: '18:00', closesAt: '17:00' }] },
+      'openingHours',
+      'Ein Zeitfenster muss nach seinem Beginn enden.',
+    ],
+    [
+      'Zeitfenster mit unlesbarer Uhrzeit',
+      { openingHours: [{ weekday: 1, opensAt: '25:00', closesAt: '26:00' }] },
+      'openingHours',
+      'Bitte Uhrzeiten im Format HH:MM angeben.',
+    ],
+    [
+      'überschneidende Zeitfenster am selben Tag',
+      {
+        openingHours: [
+          { weekday: 2, opensAt: '17:00', closesAt: '20:00' },
+          { weekday: 2, opensAt: '19:00', closesAt: '22:00' },
+        ],
+      },
+      'openingHours',
+      'Zeitfenster am selben Tag dürfen sich nicht überschneiden.',
+    ],
+  ] as const)('F-36 AK3: lehnt %s ab', (_label, patch, field, message) => {
+    const error = findVenueInputError({ ...validVenueInput, ...patch });
+    expect(error?.message).toBe(message);
+    expect(error?.field).toBe(field);
+    expect(() => validateVenueInput({ ...validVenueInput, ...patch })).toThrow(VenueError);
+  });
+
+  it('F-36 AK3: Randwerte 2 und 200 Personen, Preis 0 und 500 €, Name 80 Zeichen werden angenommen', () => {
+    expect(findVenueInputError({ ...validVenueInput, capacity: 2, pricePerHourCents: 0 })).toBeNull();
+    expect(findVenueInputError({ ...validVenueInput, capacity: 200, pricePerHourCents: 50000, name: 'H'.repeat(80) })).toBeNull();
+    expect(findVenueInputError({ ...validVenueInput, houseRules: '' })).toBeNull();
+  });
+
+  it('F-36 AK3: angrenzende Zeitfenster 17:00–19:00 und 19:00–22:00 sowie gleiche Zeiten an verschiedenen Tagen sind erlaubt', () => {
+    expect(
+      findVenueInputError({
+        ...validVenueInput,
+        openingHours: [
+          { weekday: 1, opensAt: '17:00', closesAt: '19:00' },
+          { weekday: 1, opensAt: '19:00', closesAt: '22:00' },
+          { weekday: 2, opensAt: '17:00', closesAt: '22:00' },
+        ],
+      }),
+    ).toBeNull();
+  });
+
+  it('F-36 AK3: lehnt eine unbekannte Sportart und einen ungültigen Wochentag ab', () => {
+    expect(findVenueInputError({ ...validVenueInput, sports: ['Schach' as never] })?.message).toBe('Bitte mindestens eine Sportart wählen.');
+    expect(findVenueInputError({ ...validVenueInput, openingHours: [{ weekday: 8 as never, opensAt: '17:00', closesAt: '22:00' }] })?.message).toBe(
+      'Bitte Uhrzeiten im Format HH:MM angeben.',
+    );
+  });
+
+  it('F-36 AK3: liefert die Feldregel für die Übersetzung von Datenbankfehlern', () => {
+    expect(describeVenueFieldRule('capacity')).toBe('Bitte 2 bis 200 Personen angeben.');
+    expect(describeVenueFieldRule('openingHours')).toBe('Bitte mindestens ein buchbares Zeitfenster angeben.');
+  });
+});

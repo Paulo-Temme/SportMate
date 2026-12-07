@@ -1,0 +1,115 @@
+import { describe, expect, it } from 'vitest';
+import { validVenueInput } from '../../../tests/fixtures/sample-venues';
+import { createMemoryStorage } from './key-value-storage';
+import { LocalSession } from './local-session';
+import { LocalVenueRepository } from './local-venue-repository';
+import { toVenueInput } from '../venues/venue-model';
+
+const now = new Date('2026-12-07T09:00:00Z');
+const sam = { id: 'sam', displayName: 'Sam', email: null };
+const nora = { id: 'nora', displayName: 'Nora', email: null };
+
+function setup() {
+  const session = new LocalSession();
+  const persistent = createMemoryStorage();
+  let counter = 0;
+  const repository = new LocalVenueRepository({
+    storage: createMemoryStorage(),
+    persistent,
+    session,
+    now: () => now,
+    createId: () => `halle-neu-${++counter}`,
+  });
+  return { session, persistent, repository };
+}
+
+describe('F-36: Hallen im Demo-Modus', () => {
+  it('F-36 AK1: ohne Rolle wird nichts gespeichert, Gäste müssen sich anmelden', async () => {
+    const { session, repository } = setup();
+    await expect(repository.saveVenue(validVenueInput)).rejects.toThrow('Bitte zuerst anmelden.');
+    await expect(repository.setOperator(true)).rejects.toThrow('Bitte zuerst anmelden.');
+    expect(await repository.isOperator()).toBe(false);
+
+    session.setUser(sam);
+    expect(await repository.isOperator()).toBe(false);
+    await expect(repository.saveVenue(validVenueInput)).rejects.toThrow('Bitte zuerst im Profil die Rolle Betreiber wählen.');
+    expect((await repository.listVenues()).map((venue) => venue.name)).not.toContain('Testhalle Sam (Testdaten)');
+  });
+
+  it('F-36 AK1: die Rolle lässt sich ein- und ausschalten und bleibt im dauerhaften Speicher', async () => {
+    const { session, persistent, repository } = setup();
+    session.setUser(sam);
+    await repository.setOperator(true);
+    expect(await repository.isOperator()).toBe(true);
+
+    const reloaded = new LocalVenueRepository({ storage: createMemoryStorage(), persistent, session, now: () => now });
+    expect(await reloaded.isOperator()).toBe(true);
+
+    await repository.setOperator(false);
+    expect(await repository.isOperator()).toBe(false);
+  });
+
+  it('F-36 AK1: die Demo-Betreiberin Nora hat die Rolle von Anfang an', async () => {
+    const { session, repository } = setup();
+    session.setUser(nora);
+    expect(await repository.isOperator()).toBe(true);
+  });
+
+  it('F-36 AK2: eine angelegte Halle steht unter "Deine Hallen" und für alle in der Liste', async () => {
+    const { session, repository } = setup();
+    session.setUser(sam);
+    await repository.setOperator(true);
+    const saved = await repository.saveVenue(validVenueInput);
+    expect(saved).toMatchObject({
+      id: 'halle-neu-1',
+      name: 'Testhalle Sam (Testdaten)',
+      operatorId: 'sam',
+      operatorName: 'Sam',
+      isDemo: false,
+      isViewerOperator: true,
+      capacity: 24,
+      pricePerHourCents: 3000,
+      openingHours: [{ weekday: 1, opensAt: '17:00', closesAt: '22:00' }],
+    });
+    expect((await repository.listOwnVenues()).map((venue) => venue.id)).toEqual(['halle-neu-1']);
+
+    session.setUser(null);
+    const names = (await repository.listVenues()).map((venue) => venue.name);
+    expect(names).toEqual(['Halle Demo (Testdaten)', 'Sporthalle Nord (Testdaten)', 'Testhalle Sam (Testdaten)']);
+    expect(await repository.listOwnVenues()).toEqual([]);
+    expect((await repository.getVenue('halle-neu-1'))?.isViewerOperator).toBe(false);
+  });
+
+  it('F-36 AK2: speichert getrimmte Texte und prüft die Eingaben vor dem Speichern', async () => {
+    const { session, repository } = setup();
+    session.setUser(sam);
+    await repository.setOperator(true);
+    const saved = await repository.saveVenue({ ...validVenueInput, name: '  Testhalle Sam (Testdaten)  ' });
+    expect(saved.name).toBe('Testhalle Sam (Testdaten)');
+    await expect(repository.saveVenue({ ...validVenueInput, capacity: 201 })).rejects.toThrow('Bitte 2 bis 200 Personen angeben.');
+  });
+
+  it('F-36 AK4: Nora ändert ihre Demohalle, Sam darf sie nicht bearbeiten', async () => {
+    const { session, repository } = setup();
+    const demo = (await repository.listVenues()).find((venue) => venue.name === 'Halle Demo (Testdaten)');
+    expect(demo).toBeDefined();
+    const id = demo!.id;
+    const input = toVenueInput(demo!);
+
+    session.setUser(nora);
+    const changed = await repository.saveVenue({ ...input, pricePerHourCents: 2800 }, id);
+    expect(changed.pricePerHourCents).toBe(2800);
+    expect((await repository.getVenue(id))?.pricePerHourCents).toBe(2800);
+
+    session.setUser(sam);
+    await repository.setOperator(true);
+    await expect(repository.saveVenue({ ...input, pricePerHourCents: 100 }, id)).rejects.toThrow('Nur der Betreiber dieser Halle darf sie bearbeiten.');
+    expect((await repository.getVenue(id))?.pricePerHourCents).toBe(2800);
+    await expect(repository.saveVenue(input, 'gibt-es-nicht')).rejects.toThrow('Diese Halle gibt es nicht.');
+  });
+
+  it('F-36 AK2: unbekannte Halle ergibt null', async () => {
+    const { repository } = setup();
+    expect(await repository.getVenue('gibt-es-nicht')).toBeNull();
+  });
+});

@@ -20,3 +20,9 @@ Freigaben in diesem Epic: Freigabe durch Orchestrator im Auftrag am 07.12.2026, 
 - Ausgeführte Befehle und Ergebnis: keine (nur Spec). Freigabe durch Orchestrator im Auftrag am 07.12.2026, menschliche Bestätigung offen.
 - Versuche: 1
 - Auffälligkeiten / Mensch muss selbst lesen: Herkunft ist Annahme bzw. Teamentscheidung, nicht validiert (Prüfung P6/P7).
+
+## 2026-12-07 14:50 · tester
+- Geänderte Dateien: `tests/fixtures/sample-venues.ts`, `src/lib/venues/venue-validation.test.ts`, `berlin-clock.test.ts`, `venue-presentation.test.ts`, `src/lib/data/local-venue-repository.test.ts`, `venue-row-mapping.test.ts`, `supabase-venue-repository.test.ts`, `tests/integration/local-venue-flow.int.test.ts`, `e2e/f-36-halle-anbieten.spec.ts`, Zuordnungstabelle in `spec.md`.
+- Ausgeführte Befehle und Ergebnis: `npx eslint .` grün (0 Befunde). `npx vitest run`: 7 Dateien rot, alle aus dem richtigen Grund (Module `venue-validation`, `berlin-clock`, `venue-presentation`, `local-venue-repository`, `venue-row-mapping`, `supabase-venue-repository` fehlen; `services.venues` undefiniert); 308 alte Tests grün, 2 übersprungen. `tsc` erwartungsgemäß rot (fehlende Module), wie bei früheren Test-Commits (F-31).
+- Versuche: 1
+- Auffälligkeiten / Mensch muss selbst lesen: keine.
