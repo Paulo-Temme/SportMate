@@ -138,7 +138,11 @@ Erzeugt von `make trace`. Nicht von Hand ändern.
 | F-50 | Teamentscheidung 07.12.2026 (ADR-0011) / Annahme (SIM-05 ist KI-Simulation, INT-03), SM-R20 | nein | AK4 | Integration + E2E | src/lib/data/event-booking-mapping.test.ts<br>tests/integration/event-booking-link.int.test.ts<br>e2e/f-50-treffen-mit-halle.spec.ts |
 | F-50 | Teamentscheidung 07.12.2026 (ADR-0011) / Annahme (SIM-05 ist KI-Simulation, INT-03), SM-R20 | nein | AK5 | Integration | src/lib/venues/booking-link.test.ts<br>tests/integration/event-booking-link.int.test.ts |
 | F-50 | Teamentscheidung 07.12.2026 (ADR-0011) / Annahme (SIM-05 ist KI-Simulation, INT-03), SM-R20 | nein | AK6 | E2E | e2e/f-50-treffen-mit-halle.spec.ts |
-| F-42 | Z4, DR-5.2.2, NFR-7, FB-26 | nein | – | – | – |
+| F-42 | Z4, DR-5.2.2, NFR-7, FB-26 | nein | AK1 | Unit + Integration | src/lib/data/local-venue-repository.test.ts<br>src/lib/data/supabase-venue-repository.test.ts<br>tests/integration/local-venue-flow.int.test.ts |
+| F-42 | Z4, DR-5.2.2, NFR-7, FB-26 | nein | AK2 | Unit + E2E | src/lib/data/local-venue-repository.test.ts<br>src/lib/data/supabase-venue-repository.test.ts<br>e2e/f-43-halle-pflegen.spec.ts |
+| F-42 | Z4, DR-5.2.2, NFR-7, FB-26 | nein | AK3 | manuell, Datenbank | manueller Testfall in der Spec |
+| F-42 | Z4, DR-5.2.2, NFR-7, FB-26 | nein | AK4 | Unit + Integration + E2E | src/lib/data/local-venue-repository.test.ts<br>src/lib/data/supabase-venue-repository.test.ts<br>tests/integration/migration-operator-role.int.test.ts<br>e2e/f-43-halle-pflegen.spec.ts |
+| F-42 | Z4, DR-5.2.2, NFR-7, FB-26 | nein | AK5 | Unit + E2E | – |
 | F-43 | FB-26, FB-27, FB-28, SM-R15 | nein | AK1 | Unit + Integration | src/lib/data/local-venue-repository.test.ts |
 | F-43 | FB-26, FB-27, FB-28, SM-R15 | nein | AK2 | Unit + E2E | src/lib/data/supabase-venue-repository.test.ts<br>src/lib/venues/venue-validation.test.ts<br>e2e/f-43-halle-pflegen.spec.ts |
 | F-43 | FB-26, FB-27, FB-28, SM-R15 | nein | AK3 | Unit | src/lib/venues/venue-validation.test.ts |
@@ -262,9 +266,6 @@ Erzeugt von `make trace`. Nicht von Hand ändern.
 - F-02 AK2: Test verweist auf ein Kriterium, das in keiner Spec steht.
 - F-20 AK1: Test verweist auf ein Kriterium, das in keiner Spec steht.
 - F-20 AK2: Test verweist auf ein Kriterium, das in keiner Spec steht.
-- F-42 AK2: Test verweist auf ein Kriterium, das in keiner Spec steht.
-- F-42 AK4: Test verweist auf ein Kriterium, das in keiner Spec steht.
-- F-42 AK1: Test verweist auf ein Kriterium, das in keiner Spec steht.
 - F-00 AK6: Test verweist auf ein Kriterium, das in keiner Spec steht.
 - F-00 AK1: Test verweist auf ein Kriterium, das in keiner Spec steht.
 - F-00 AK4: Test verweist auf ein Kriterium, das in keiner Spec steht.

@@ -13,9 +13,12 @@ docs/feedback/roh/ bzw. docs/feedback.md gefuellt werden – dafuer den Block ER
 Skript neu laufen lassen. Nichts schaetzen, nichts erfinden.
 
 Quellen der Zahlen (vorher nachgeprueft):
-- specs/F-33 … F-38/log.md, Reviewer-Eintraege 07.12.2026: make check gruen (Vitest 504 bestanden / 2 uebersprungen,
-  ESLint 0, tsc 0), npx playwright test 186 bestanden / 2 uebersprungen, src/lib/venues 100 % Zeilen.
-- docs/backlog.md: Release 1 = 14 Stories, 11 umgesetzt, 3 teilweise (F-12, F-13, F-22); E-8 F-33 … F-38 "teilweise"
+- Laeufe nach dem ID-Abgleich (07.12.2026, Stand de30622): make check gruen (Vitest 506 bestanden / 2 uebersprungen,
+  ESLint 0, tsc 0), npx playwright test 186 bestanden / 2 uebersprungen. src/lib/venues 100 % Zeilen laut
+  Reviewer-Eintraegen in specs/F-33, F-34, F-35, F-43, F-49, F-50/log.md (Stand 7685d8a).
+- ID-Abgleich mit Renats Backlog-Gliederung E-7/E-8: docs/decisions/0013-id-abgleich-hallenpilot.md
+  (Pilot F-36 -> F-42/F-43, F-37 -> F-49, F-38 -> F-50).
+- docs/backlog.md: Release 1 = 14 Stories, 11 umgesetzt, 3 teilweise (F-12, F-13, F-22); E-7/E-8: F-33, F-34, F-35, F-37, F-39, F-40, F-42, F-43, F-49, F-50 "teilweise", F-38 und F-41 offen
   (Demo-Modus gruen, Migration 0003 nicht angewendet, menschliche Freigabe fehlt); FB-28, SIM-05, H-3b.
 - docs/testing/nutzertest-plan.md: Aufgaben A1–A6, Messgroessen, SUS, Ziel 5 Personen, NFR-1 ≤ 120 s.
 - docs/tech-debt.md: 4 offene Eintraege vom 07.12.2026.
@@ -33,24 +36,24 @@ from pptx.util import Inches, Pt
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent.parent
 SHOTS = REPO / "docs" / "testing" / "screenshots"
-SHOTS_E8 = REPO / "specs" / "F-36" / "screenshots"
+SHOTS_E8 = REPO / "specs" / "F-43" / "screenshots"
 OUT = HERE / "SportMate_P6_kompakt.pptx"
 
 # ---------------------------------------------------------------- ZAHLEN
 STAND = "07.12.2026"
-COMMIT = "7685d8a"                         # Merge E-8 in develop
+COMMIT = "de30622"                         # develop nach Merge origin/develop und ID-Abgleich (ADR-0013)
 DATUM_PRAES = "09.12.2026"
 DATUM_ABGABE = "16.12.2026"
 LIVE_URL = "sportmate-gamma.vercel.app"
 TEAM = ["Julien", "Renat", "Paulo", "Niklas"]
 
-VITEST_OK, VITEST_SKIP = 504, 2            # make check, specs/F-3x/log.md (reviewer)
+VITEST_OK, VITEST_SKIP = 506, 2            # make check nach dem ID-Abgleich
 E2E_OK, E2E_SKIP = 186, 2                  # npx playwright test, ebd.
 COV_VENUES_ZEILEN = "100 %"                # src/lib/venues, Zeilen
 TSC_FEHLER, ESLINT_BEFUNDE = 0, 0
 VITEST_VOR_E8 = 308                        # Ausgangslage develop @92d070d (specs/F-33/log.md)
 R1_STORIES, R1_UMGESETZT, R1_TEILWEISE = 14, 11, 3
-E8_STORIES = 6
+E8_STORIES = 10                            # E-7/E-8 nach Renats Gliederung: teilweise (F-38, F-41 offen)
 TECH_DEBT_OFFEN = 4                        # docs/tech-debt.md, Status "offen"
 NUTZERTEST_ZIEL_PERSONEN = 5               # nutzertest-plan.md, Abschnitt 3 (Ziel, kein Ergebnis)
 
@@ -228,17 +231,17 @@ Wir zeigen vier Dinge: erstens, wie wir mit realen Personen getestet haben, zwei
 drittens die laufende App online unter {LIVE_URL}, und viertens, wie weit wir sind und was bis zur Abgabe am {DATUM_ABGABE} noch fehlt.
 Rechts seht ihr das Neueste seit P5: den Betreiberbereich des Hallen-Buchungspiloten.
 
-Hintergrund: Alle Zahlen stammen aus den Prüfläufen vom {STAND} (Reviewer-Einträge in specs/F-33 … F-38/log.md), Stand develop nach Merge {COMMIT}.
+Hintergrund: Alle Zahlen stammen aus den Prüfläufen vom {STAND} (make check und Playwright nach dem ID-Abgleich), Stand develop {COMMIT}.
 """)
 
 # ================================================================ FOLIE 2 Seit P5
-s = base(2, "Seit P5 haben wir den Hallen-Buchungspilot in sechs Stories gebaut")
+s = base(2, "Seit P5 haben wir den Hallen-Buchungspilot gebaut")
 stories = [("F-33", "Halle anfragen", "Status „Angefragt“"),
            ("F-34", "Preis & Storno", "vor dem Absenden"),
            ("F-35", "Betreiber entscheidet", "nur einmal bestätigt"),
-           ("F-36", "Halle anbieten", "Rolle „Betreiber“"),
-           ("F-37", "Kalender", "Belegung je Halle"),
-           ("F-38", "Treffen + Halle", "an Buchung gekoppelt")]
+           ("F-42/43", "Halle anbieten", "Rolle vergibt das Team"),
+           ("F-49", "Kalender", "Belegung je Halle"),
+           ("F-50", "Treffen + Halle", "an Buchung gekoppelt")]
 cw, cg, cy, chh = 1.78, 0.21, 2.45, 1.65
 for i, (fid, name, sub) in enumerate(stories):
     xx = M + i * (cw + cg)
@@ -256,24 +259,27 @@ for i, (zahl, lab, sub) in enumerate(kz):
     text(s, xx, 4.5, colw, 0.95, zahl, size=56, bold=True, spacing=0.9)
     text(s, xx, 5.45, colw, 0.4, lab, size=20, bold=True)
     text(s, xx, 5.85, colw, 0.4, sub, size=16, color=INK2)
-text(s, M, 6.55, W - 2 * M, 0.4, "Status „teilweise“: im Demo-Modus alles grün, die Datenbank-Migration ist noch nicht live.",
+text(s, M, 6.55, W - 2 * M, 0.4, "Status „teilweise“: Tests im Demo-Modus grün, einzelne Kriterien weichen ab, die Migration ist noch nicht live.",
      size=16, color=WARN, bold=True)
 notes(s, 2, f"""
 Kriterium 4: Fortschritt seit P5 ist klar.
 
 Redetext (ca. 1 Minute):
-Seit P5 haben wir das Epic E-8, den Sportstätten-Buchungspilot, umgesetzt: sechs Stories, F-33 bis F-38.
+Seit P5 haben wir den Sportstätten-Buchungspilot umgesetzt, gebaut in sechs Paketen. Nach dem Abgleich mit unserer Backlog-Gliederung
+(E-7 Hallen finden und anfragen, E-8 Hallen anbieten; ADR-0013) verteilt sich das auf {E8_STORIES} Stories, alle „teilweise“.
 Eine Gruppe fragt eine Halle an und sieht den Status „Angefragt – noch keine verbindliche Buchung“ (F-33),
 Preis und Stornobedingungen stehen vor dem Absenden da (F-34). Die Betreiberin bestätigt oder lehnt ab, eine Zeit kann nur einmal bestätigt werden (F-35).
-Sie legt ihre Hallen selbst an (F-36), jede Halle hat einen Belegungskalender (F-37), und ein Treffen lässt sich an eine bestätigte Buchung koppeln (F-38).
-Entschieden hat das Team das am 07.12.2026 (ADR-0011): F-33 bis F-36 sind Should, F-37 und F-38 Could.
+Hallen erscheinen in Entdecken auf Karte und Liste (F-37), eigene Anfragen stehen unter „Meine Anfragen“ (F-40).
+Betreiber pflegen ihre Hallen (F-43); die Betreiberrolle vergibt nur das Team, im Demo-Modus gibt es dafür einen gekennzeichneten Umschalter (F-42).
+Jede Halle hat einen Belegungskalender (F-49), und ein Treffen lässt sich an eine bestätigte Buchung koppeln (F-50).
+Entschieden hat das Team das am 07.12.2026 (ADR-0011). Abweichungen von einzelnen Akzeptanzkriterien stehen im Backlog, z. B. fehlt der Ablehnungsgrund (F-35).
 
 Zahlen aus dem Reviewer-Lauf vom {STAND}: make check grün mit {VITEST_OK} bestandenen Vitest-Tests und {VITEST_SKIP} übersprungenen
 (vor E-8 waren es {VITEST_VOR_E8}), ESLint {ESLINT_BEFUNDE} Befunde, tsc {TSC_FEHLER} Fehler. Playwright: {E2E_OK} bestanden, {E2E_SKIP} übersprungen, auf Handy- und Desktop-Profil.
 Die neue Kernlogik in src/lib/venues ist zu {COV_VENUES_ZEILEN} der Zeilen abgedeckt.
 
-Ehrlich: Im Backlog stehen alle sechs Stories auf „teilweise“. Im Demo-Modus sind alle automatischen Akzeptanzkriterien grün,
-aber die Datenbank-Migration 0003 ist noch nicht in Supabase eingespielt, die Supabase-Seite ist nur manuell prüfbar (F-35 AK6),
+Ehrlich: Im Backlog stehen alle {E8_STORIES} Stories auf „teilweise“. Im Demo-Modus sind alle automatischen Akzeptanzkriterien grün,
+aber die Datenbank-Migration 0003 ist noch nicht in Supabase eingespielt, die Supabase-Seite ist nur manuell prüfbar (F-35 AK5),
 und die menschliche Freigabe von Schema und Rechten fehlt.
 """)
 
@@ -459,7 +465,7 @@ Die Screenshots auf der Folie stammen aus dem Demo-Modus (Testdaten) und dienen 
 s = base(7, "Reifegrad: Release 1 steht, der Hallenpilot braucht noch die Datenbank")
 cards = [("RELEASE 1", f"{R1_UMGESETZT} von {R1_STORIES}", "Stories umgesetzt",
           f"{R1_TEILWEISE} teilweise: F-12, F-13, F-22 – Wortlaut der Kriterien oder ein Test fehlt."),
-         ("HALLENPILOT E-8", f"{E8_STORIES} teilweise", "Stories F-33 bis F-38",
+         ("HALLENPILOT E-7/E-8", f"{E8_STORIES} teilweise", "Stories, F-38 und F-41 offen",
           "Demo-Modus grün. Offen: Migration 0003, Supabase-Tests, Freigabe."),
          ("AUTOMATISCHE PRÜFUNG", f"{VITEST_OK} + {E2E_OK}", "Tests + Klickpfade grün",
           f"tsc {TSC_FEHLER} Fehler, ESLint {ESLINT_BEFUNDE} Befunde, je {VITEST_SKIP} bewusst übersprungen.")]
@@ -488,7 +494,7 @@ Redetext (ca. 1 Minute):
 Wie reif ist SportMate? Release 1, also der Umfang für P5, hat {R1_STORIES} Stories: {R1_UMGESETZT} umgesetzt, {R1_TEILWEISE} teilweise.
 Bei F-12 und F-13 weicht der Wortlaut der Akzeptanzkriterien von der Umsetzung ab oder ein Test fehlt, bei F-22 fehlt ein echter Paralleltest
 für zwei Personen, die gleichzeitig den letzten Platz nehmen.
-Der Hallenpilot: alle {E8_STORIES} Stories „teilweise“. Im Demo-Modus sind alle automatischen Kriterien grün, aber die Migration 0003
+Der Hallenpilot: {E8_STORIES} Stories „teilweise“, F-38 (Filter) und F-41 (Hinweis bei Entscheidung) offen. Im Demo-Modus sind alle automatischen Kriterien grün, aber die Migration 0003
 ist nicht eingespielt, deshalb fehlen die Supabase-Tests für Row Level Security, die RPC-Funktionen und den Schutz vor Doppelbuchung.
 Das ist auch der wichtigste offene Eintrag bei den technischen Schulden.
 

@@ -447,6 +447,11 @@ Befehle, nicht übernommen.
 Die Zahlen stimmen mit den Prüfläufen der Story-Reviews des Hallenpilots (`specs/F-33`, `F-34`, `F-35`, `F-43`, `F-49`, `F-50`) auf Stand `4b72335` überein (Vitest 504/2, Playwright
 186/2, Coverage gesamt 94,96 % Zeilen).
 
+**Lauf nach dem Merge von `origin/develop` und dem ID-Abgleich (07.12.2026, Stand `de30622`, ADR-0013):** `make check`
+grün (ESLint 0, tsc 0, Vitest „Test Files 52 passed | 1 skipped (53) · Tests 506 passed | 2 skipped (508)“; neu sind zwei
+statische Prüfungen zu F-42 AK4 in `tests/integration/migration-operator-role.int.test.ts`), `npm run build` grün,
+`npx playwright test` „2 skipped, 186 passed (1.4m)“. Coverage wurde nicht neu gemessen.
+
 #### Vorher / Nachher (Endlauf `004a9fa` → Endlauf `7685d8a`)
 
 | Kennzahl | 23.11.2026 (`004a9fa`) | 07.12.2026 (`7685d8a`) |

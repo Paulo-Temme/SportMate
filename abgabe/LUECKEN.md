@@ -74,6 +74,27 @@ ersetzt (Prüfung: `grep -n "TODO E-8" abgabe/*.md docs/testing/*.md docs/feedba
   nachgebildet, die Abbildungsregel steht jeweils unter dem Diagramm. Die SVG-Dateien in `abgabe/diagramme/` sind nach
   Reihenfolge im Dokument nummeriert; durch die neuen E-8-Abbildungen haben sich die Nummern in `design-*.svg` verschoben.
 
+## F. Abweichungen der Umsetzung von den AKs (Abgleich 07.12.2026, ADR-0013)
+
+Beim Merge von `origin/develop` gilt Renats Backlog-Gliederung (E-7/E-8, 06.12.2026). Die im Hallenpilot gebaute Umsetzung
+wurde den AKs zugeordnet; die Pilot-IDs sind umgezogen (F-36 → F-42/F-43, F-37 → F-49, F-38 → F-50, F-35 AK5 → F-40 AK2;
+Tabelle in `docs/decisions/0013-id-abgleich-hallenpilot.md`). Korrigiert wurde nur F-42 AK4 (keine Selbstvergabe der
+Betreiberrolle). Alle anderen Abweichungen sind dokumentiert, nicht umgebaut; Details im Status je Story in `docs/backlog.md`.
+
+| Story | Abweichung von Renats AKs | Zu entscheiden |
+| --- | --- | --- |
+| F-33 | AK1: Tests nutzen den 10.12.2026 statt des 05.12.2026 (lag vor dem Umsetzungstag) | – |
+| F-35 | AK2 Ablehnen ohne Grund; AK3 (Grund Pflicht) fehlt; AK4 „Bestätigen“ nicht vorab gesperrt, Meldung erst beim Versuch; AK5 nur Exclusion-Constraint, manueller Test nicht ausgeführt; AK6 „Storniert“ statt „Anfrage wurde zurückgezogen“ | Ablehnungsgrund bauen? |
+| F-37 | AK1 zwei statt drei Testhallen, Adresse statt Stadtteil, „Richtpreis 25 € pro Stunde“ statt „ab 25 €“; AK3 Kennzeichnung nicht wörtlich; AK4, AK5, AK6 ohne Test | Testdaten oder AKs anpassen |
+| F-38 | offen (kein Filter) | – |
+| F-39 | keine Spec; Mindestdauer, Mindestpreis, Ausstattung, „Preis auf Anfrage“ fehlen; kein Test nennt F-39 | – |
+| F-40 | „Stornieren“/„Storniert“ statt „Zurückziehen“/„Zurückgezogen“; kein Ablehnungsgrund (AK1); AK3 nicht erfüllt: bestätigte Buchungen lassen sich stornieren (Pilotentscheidung, SM-R29); AK4 nur manuell; AK5 ohne Test | Stornieren bestätigter Buchungen streichen? |
+| F-41 | offen | – |
+| F-42 | AK1 Einstieg „Betreiberbereich“ im Profil statt Menü „Mein Betrieb“, Route `/betreiber` statt `/betrieb`, Demo-Betreiberin „Nora“; AK3 nur manuell; AK4 seit `de30622` erfüllt (im Demo-Modus Umschalter „Demo: als Betreiber ansehen“) | Route und Menüpunkt |
+| F-43 | Meldungen je Feld statt „Pflichtfeld“ (AK2–AK4); Öffnungszeiten als Zeitfenster je Wochentag; Ausstattung und Mindestdauer fehlen; AK6 gegen die Datenbank nur manuell | – |
+| F-49 | neu (vorher Pilot-F-37), keine Entsprechung in Renats Gliederung; zeigt nur die aus Anfragen abgeleitete Belegung, keine Pflege (passt zu FB-28 bei F-43: „keine Belegung pflegen“) | Story behalten? |
+| F-50 | neu (vorher Pilot-F-38), keine Entsprechung in Renats Gliederung; Priorität Could | Story behalten? |
+
 ## E. Lücken je Dokument (aus den Abgabedokumenten hierher verschoben)
 
 Diese Abschnitte standen bis zum 07.12.2026 am Ende der Abgabedokumente (Stand nach dem Merge des Hallenpilots). Interne

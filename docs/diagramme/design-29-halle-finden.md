@@ -1,6 +1,6 @@
 # Design-29: Systemsequenz Passende Halle finden (Use Case 7.1, geplant)
 
-- Art: Systemsequenzdiagramm (geplant, F-37, F-38, F-39 offen)
+- Art: Systemsequenzdiagramm (F-37 und F-39 teilweise umgesetzt im Hallenpilot, Filter F-38 offen)
 - Zweck: Wie findet eine Gruppe eine Halle, die zu Sportart und Zeit passt, und erfährt die Kosten?
 - Notation: Systemsequenzdiagramm: SportMate erscheint als ein Kasten, weil die inneren Bausteine erst beim Entwurf der Story festgelegt werden (Spec, architect); so wird nichts erfunden.
 - Quellen: `docs/requirements/use-cases.md` (Use Case 7.1), `docs/backlog.md` (F-37, F-38, F-39, Akzeptanzkriterien)
