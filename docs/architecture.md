@@ -181,122 +181,35 @@ erneut versuchen." Die Abbildung Code → Meldung steht genau einmal in `Supabas
 
 ## Verhalten
 
-### Treffen suchen (Entdecken)
-```mermaid
-sequenceDiagram
-  actor N as Nutzerin
-  participant P as Seite Entdecken
-  participant R as EventRepository
-  participant S as event-search (Kernlogik)
-  participant DB as Supabase (nur Supabase-Modus)
-  participant M as Kartenbühne
-  participant L as Bottom Sheet
-  N->>P: App öffnen
-  P->>R: listEvents(filters)
-  alt Supabase-Modus
-    R->>DB: select events veröffentlicht, Beginn in Zukunft, max. 500
-    DB-->>R: Zeilen (RLS: öffentlich lesbar)
-    R->>DB: select eigene participations (falls angemeldet)
-    DB-->>R: eigene Zeilen
-    R->>R: Zeilen auf SportEvent abbilden
-  else Lokaler Modus
-    R->>R: Treffen aus dem Arbeitsspeicher lesen (ADR-0010)
-  end
-  R->>S: searchEvents(events, filters, userId, now)
-  S-->>R: gefilterte, sortierte Treffer
-  R-->>P: SportEvent[]
-  par gleiche Treffer an beide Ansichten
-    P->>M: Marker setzen, überlappende zu Gruppen mit Anzahl (marker-grouping)
-  and
-    P->>L: Liste "12 Treffen in der Nähe"
-  end
-  N->>L: Sportart-Chip wählen
-  L->>P: filters geändert
-  P->>R: listEvents(neue filters)
-  Note over P,L: Auswahl eines Treffens: Sheet zeigt Detail, Karte fliegt zum Treffpunkt
-```
+Die Sequenzdiagramme stehen im Diagrammkatalog, je Use Case eines (Stand 06.12.2026). Umgesetzte Use Cases: Sequenzdiagramm
+mit den echten Bausteinen; geplante: Systemsequenzdiagramm, das nach der Umsetzung ersetzt wird.
 
-### Treffen erstellen
-```mermaid
-sequenceDiagram
-  actor O as Organisator
-  participant F as Erstellen-Assistent
-  participant V as event-validation
-  participant R as EventRepository
-  participant DB as Supabase create_event
-  O->>F: Schritt 1-3 ausfüllen
-  F->>V: findEventInputError(input, now) je Feld
-  V-->>F: null oder EventError(field)
-  F-->>O: Fehler direkt am Feld
-  O->>F: Veröffentlichen
-  F->>R: createEvent(input)
-  alt Supabase-Modus
-    R->>DB: rpc create_event(...)
-    DB->>DB: auth.uid() und Profil prüfen, Start in Zukunft
-    DB->>DB: insert events (Constraints), insert participations (Organisator)
-    DB->>DB: Trigger: participant_count = 1
-    DB-->>R: events-Zeile
-  else Lokaler Modus
-    R->>R: createEvent aus Kernlogik, im Arbeitsspeicher ablegen
-  end
-  R-->>F: SportEvent
-  F-->>O: Detailansicht, Karte fliegt zum Treffpunkt
-  Note over R,DB: Fehlercode, z. B. START_IN_PAST, wird zu EventError mit field
-```
-
-### Teilnehmen inkl. Konkurrenzfall "letzter Platz"
-```mermaid
-sequenceDiagram
-  actor A as Person A
-  actor B as Person B
-  participant RA as Repository (Browser A)
-  participant RB as Repository (Browser B)
-  participant DB as Postgres join_event
-  Note over A,B: Treffen 7 von 8 belegt, beide sehen "Noch 1 Platz"
-  par gleichzeitig
-    A->>RA: Teilnehmen
-    RA->>DB: rpc join_event(id) mit JWT A
-  and
-    B->>RB: Teilnehmen
-    RB->>DB: rpc join_event(id) mit JWT B
-  end
-  DB->>DB: Transaktion A: select events for update (Sperre erhalten)
-  DB->>DB: Transaktion B: select events for update (wartet auf A)
-  DB->>DB: A: Status, Beginn, nicht schon dabei, 7 von 8 belegt
-  DB->>DB: A: insert participations, Trigger participant_count = 8
-  DB-->>RA: events-Zeile (8 von 8), Commit, Sperre frei
-  RA-->>A: "Du bist dabei", Zähler zählt hoch
-  DB->>DB: B: liest neuen Stand 8 von 8
-  DB-->>RB: Fehler EVENT_FULL
-  RB-->>B: EventError "Leider gerade ausgebucht.", Liste neu laden
-  Note over DB: Zweites Netz: Check events_not_overbooked verhindert Überbuchung auch bei Codefehler
-```
-
-### Anmeldung (Supabase-Modus; Demo-Modus: Demoperson wählen)
-```mermaid
-sequenceDiagram
-  actor N as Nutzer
-  participant P as Seite Anmelden
-  participant G as AuthGateway
-  participant SA as Supabase Auth
-  participant DB as Postgres
-  alt Registrieren
-    N->>P: Anzeigename, E-Mail, Passwort
-    P->>G: signUp(email, password, displayName)
-    G->>SA: auth.signUp mit options.data.display_name
-    SA->>DB: insert auth.users
-    DB->>DB: Trigger on_auth_user_created: insert profiles
-    SA-->>G: Sitzung (E-Mail-Bestätigung für Demo aus)
-  else Anmelden
-    N->>P: E-Mail, Passwort
-    P->>G: signIn(email, password)
-    G->>SA: auth.signInWithPassword
-    SA-->>G: Sitzung mit JWT oder Fehler
-  end
-  G-->>P: aktuelle Person oder Meldung "E-Mail oder Passwort falsch"
-  P-->>N: zurück zur vorherigen Ansicht (z. B. Teilnehmen)
-  Note over G,SA: JWT liegt im Browser, supabase-js sendet es bei jeder Anfrage mit
-```
+| Use Case | Diagramm |
+| --- | --- |
+| 1.1, 1.2 | [Sequenz Registrieren, Anmelden und zurück zum Treffen (Use Case 1.1 und 1.2)](diagramme/design-07-anmelden.md) |
+| 1.3 | [Systemsequenz Passwort zurücksetzen (Use Case 1.3, geplant)](diagramme/design-21-passwort-zuruecksetzen.md) |
+| 1.4 | [Systemsequenz Profil pflegen (Use Case 1.4, geplant)](diagramme/design-22-profil-pflegen.md) |
+| 1.5 | [Systemsequenz Konto löschen (Use Case 1.5, geplant)](diagramme/design-23-konto-loeschen.md) |
+| 2.1 | [Sequenz Treffen in der Liste finden und filtern (Use Case 2.1)](diagramme/design-04-treffen-suchen.md) |
+| 2.2 | [Sequenz Treffen auf der Karte finden (Use Case 2.2)](diagramme/design-20-karte.md) |
+| 2.3 | [Systemsequenz Treffen in der Nähe eines Ortes suchen (Use Case 2.3, geplant)](diagramme/design-24-umkreissuche.md) |
+| 3.1, 3.2 | [Sequenz Treffendetails ansehen und Link öffnen (Use Case 3.1, 3.2, 4.4)](diagramme/design-16-treffendetails.md) |
+| 4.1 | [Sequenz Treffen erstellen (Use Case 4.1)](diagramme/design-05-treffen-erstellen.md) |
+| 4.2 | [Systemsequenz Treffen bearbeiten (Use Case 4.2, geplant)](diagramme/design-25-treffen-bearbeiten.md) |
+| 4.3 | [Sequenz Treffen absagen (Use Case 4.3)](diagramme/design-17-treffen-absagen.md) |
+| 4.4 | [Systemsequenz Teilnehmende aus eigenem Treffen entfernen (Use Case 4.4, geplant)](diagramme/design-28-teilnehmende-entfernen.md) |
+| 5.1 | [Sequenz Einem Treffen beitreten inkl. letzter Platz (Use Case 5.1)](diagramme/design-06-teilnehmen.md) |
+| 5.2 | [Sequenz Teilnahme zurückziehen (Use Case 5.2)](diagramme/design-08-zurueckziehen.md) |
+| 5.3 | [Sequenz Eigene Treffen überblicken (Use Case 5.3)](diagramme/design-18-meine-treffen.md) |
+| 6.1 | [Systemsequenz Über Änderung oder Absage informiert werden (Use Case 6.1, geplant)](diagramme/design-26-hinweis-aenderung-absage.md) |
+| 6.2 | [Systemsequenz Organisator über Zusagen, Absagen und fehlende Mindestzahl informieren (Use Case 6.2, geplant)](diagramme/design-27-hinweis-organisator.md) |
+| 7.1 | [Systemsequenz Passende Halle finden (Use Case 7.1, geplant)](diagramme/design-29-halle-finden.md) |
+| 7.2 | [Systemsequenz Halle anfragen (Use Case 7.2, geplant)](diagramme/design-30-halle-anfragen.md) |
+| 7.3 | [Systemsequenz Anfrage verfolgen und zurückziehen (Use Case 7.3, geplant)](diagramme/design-31-anfrage-verfolgen.md) |
+| 8.1 | [Systemsequenz Halle pflegen (Use Case 8.1, geplant)](diagramme/design-32-halle-pflegen.md) |
+| 8.2 | [Systemsequenz Anfrage entscheiden (Use Case 8.2, geplant)](diagramme/design-33-anfrage-entscheiden.md) |
+| 9.1 | [Sequenz SportMate kennenlernen und Demo-Modus (Use Case 9.1)](diagramme/design-19-start-demo.md) |
+| 9.2 | [Systemsequenz Mit Fehlern und Wartezeiten umgehen (Use Case 9.2, geplant)](diagramme/design-34-fehler-und-laden.md) |
 
 ### Zustände eines Treffens
 Gespeichert sind nur `published` und `cancelled`. Alle anderen Zustände leitet `event-presentation`

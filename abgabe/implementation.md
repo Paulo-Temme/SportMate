@@ -1,28 +1,5 @@
 # SportMate – Implementierung
 
-| | |
-| --- | --- |
-| Projekt | SportMate – Hochschul-Softwareprojekt, Wintersemester 2026/27 |
-| Team | Julien, Renat, Paulo, Niklas |
-| Hauptverantwortlich | Paulo (Rolle „Implementierung“ laut Präsentation 1 vom 30.09.2026; vom Team am 07.12.2026 bestätigt) |
-| Autorinnen und Autoren mit Anteil in % | |
-| Stand | Entwurf vom 23.11.2026, zusammengestellt von der Agentenrolle reporter; 07.12.2026: offene Review-Befunde REV-02/-09/-10/-13/-14 vollständig aufgelistet (Abschnitt 6); 07.12.2026 nach dem Merge des Hallenpilots (`7685d8a`): neue Module, Migration `0003` (2.1), Befunde der Story-Reviews F-33 … F-38, Zählungen neu |
-| Repository | <https://github.com/Paulo-Temme/SportMate> (Branch `develop`; Quellen gelesen auf Stand `4fd94ad`, E-8 auf `7685d8a`; Zählungen auf `7685d8a`) |
-| Live-App | <https://sportmate-gamma.vercel.app> |
-
-<div class="pagebreak"></div>
-
-## Inhalt
-
-1. Repository, gehostete Version, Start und Installation
-2. Aufbau des Projekts
-3. Coding-Standards mit Begründung und Durchsetzung
-4. Dokumentation im Code
-5. Übereinstimmung mit der Architektur
-6. Technische Schulden
-7. Einsatz von KI bei der Programmierung
-8. Lücken
-
 ## 1. Repository, gehostete Version, Start und Installation
 
 | | |
@@ -323,16 +300,3 @@ für das ganze Epic, nicht je Story) mit 18 Commits zwischen 14:07 und 14:54 Uhr
 (`1d4448f` F-36, `aade797` F-35, `1b20050` F-38; Orakel laut Review unverändert) → Umsetzung (coder) → Review (`37e553e`).
 F-33 und F-34 haben bewusst einen gemeinsamen Test- und einen gemeinsamen Umsetzungs-Commit. Schema und Rechte sind in den
 Protokollen und Reviews als „Mensch muss diesen Code selbst lesen“ markiert.
-
-## 8. Lücken
-
-Siehe auch `abgabe/LUECKEN.md`.
-
-| Bewertungskriterium | Was fehlt | Was das Team nachliefern muss |
-| --- | --- | --- |
-| Übereinstimmung mit der Architektur | 5 Befunde offen (REV-02, -09, -10, -13, -14); menschliches Review von Migration und Auth-Dateien steht aus | Befunde beheben oder als technische Schuld eintragen; Review vermerken |
-| Technische Schulden | `docs/tech-debt.md` enthält nur die vier E-8-Einträge; REV-02/-09/-10/-13/-14 fehlen dort | Vorschläge aus dem Review eintragen und entscheiden |
-| Begründete Standards | einige Quellen „offen“ (`docs/management/praktiken.md`, Review-Leitfaden zur Größenbegrenzung) | Quellen prüfen und ergänzen |
-| Projektstruktur | `docs/architecture.md` nennt noch `repository-factory`, `auth-gateway (geplant)` | Ordnerstruktur in der Architektur aktualisieren |
-| Konfigurationsmanagement | Arbeit lief am 23.11.2026 auf `develop` in Einzelcommits; E-8 am 07.12.2026 auf einem Branch je Epic mit Merge-Commit, aber ohne Pull Request und nicht je Story | erklären oder Branch/PR je Story nachweisen |
-| Datenbank E-8 | Migration `0003` nicht live angewendet, menschliches Review offen, keine Supabase-Integrationstests für E-8 | Review, dann erst Migration, dann Code bereitstellen; manuelle Supabase-Testfälle der Specs durchführen |

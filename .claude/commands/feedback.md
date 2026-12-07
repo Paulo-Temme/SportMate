@@ -16,3 +16,4 @@ Du bist der Orchestrator. Du deutest das Feedback nicht selbst.
    - Geänderte Story: Backlog anpassen; gibt es schon eine Spec, dort unter "Änderungen" datiert vermerken.
    - Betroffene Hypothese in `docs/vision.md` als bestätigt oder widerlegt markieren, mit `FB-XX`.
 5. Führe `make trace` aus und nenne mir Feedback ohne Konsequenz und Stories ohne Quelle.
+6. Führe `/sync` aus, damit Anforderungs- und Feedback-Dokument der Abgabe die neuen Einträge enthalten.

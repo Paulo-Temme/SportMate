@@ -1,38 +1,5 @@
 # SportMate – Projektmanagement
 
-| | |
-| --- | --- |
-| Projekt | SportMate – Hochschul-Softwareprojekt, Wintersemester 2026/27 |
-| Team | Julien, Renat, Paulo, Niklas |
-| Hauptverantwortlich | Niklas (Rolle „Management und Qualitätssicherung“ laut Präsentation 1 vom 30.09.2026; vom Team am 07.12.2026 bestätigt) |
-| Autorinnen und Autoren mit Anteil in % | |
-| Stand | Entwurf vom 23.11.2026, zusammengestellt von der Agentenrolle reporter; 07.12.2026: Prozessdiagramm mit Freigabepunkten (M-1), Vergleich mit Scrum und Wasserfall, Rollentabelle, Gantt-Zeitplan (M-2), Gliederung der Reflexion ergänzt; nach dem Merge des Hallenpilots (`7685d8a`): Zeitplan und Gantt mit tatsächlichem Zeitraum aus `git log`, Statistik neu gezählt, Risiko E-8 |
-| Repository | <https://github.com/Paulo-Temme/SportMate> (Branch `develop`) |
-| Projekt-Board | **Link offen** – Einladung zum Board vom Team zu verschicken und hier einzutragen |
-| Live-App | <https://sportmate-gamma.vercel.app> |
-
-<div class="pagebreak"></div>
-
-## Inhalt
-
-1. Lebenszyklusmodell und Vorgehen
-2. Rollen im Team
-3. Arbeit mit KI-Agenten: Rollen, Freigabepunkte, was der Mensch entscheidet
-4. Praktiken mit Nachweis im Repository
-5. Werkzeuge
-6. Zeitplan und Verlauf (P1–P7)
-7. Was lief gut, was lief schlecht
-8. Probleme und ihre Lösungen
-9. Risiken
-10. Statistik
-11. Verbesserungsideen
-12. Literatur
-13. Lücken
-
-Abkürzungen: **P1–P7** = Präsentationstermine des Kurses · **CI** = Continuous Integration, automatische Prüfung bei
-jedem Pull Request · **PR** = Pull Request · **ADR** = Entscheidungsnotiz · **DoD** = Definition of Done ·
-**TDD** = Test-Driven Development (Tests vor dem Code).
-
 ## 1. Lebenszyklusmodell und Vorgehen
 
 ### 1.1 Geplant (Präsentation 1, 30.09.2026)
@@ -52,7 +19,7 @@ Echtes Feedback und die Vision speisen das Backlog; je Epic werden Stories zerle
 Code und Review in fester Reihenfolge durch KI-Agenten. Ein Mensch gibt an sechs Stellen frei und führt Push und Merge
 selbst aus. Nach jedem Epic folgen Messung (SE-Eval), Retrospektive und eine Feedbackrunde mit der neuen Version.
 
-**Abbildung M-1: Prozessdiagramm – Agentenrollen und Freigabepunkte.** Rechtecke sind Arbeitsschritte mit der
+Rechtecke sind Arbeitsschritte mit der
 ausführenden Agentenrolle, Sechsecke die sechs Freigabepunkte (FP) des Menschen aus `docs/prozess.md`. Ohne Freigabe geht
 der Orchestrator nicht weiter; ein blockierender Review-Befund schickt die Story einmal zurück an den coder, nach drei
 gescheiterten Versuchen stoppt der Orchestrator und berichtet (`CLAUDE.md`).
@@ -83,6 +50,9 @@ flowchart TD
   classDef gate fill:#fde7df,stroke:#c2431f
   class FP1,FP2,FP3,FP4,FP5,FP6 gate
 ```
+
+Abbildung: Prozessdiagramm – Agentenrollen und Freigabepunkte
+
 
 Wie oft die Freigabepunkte im Projekt tatsächlich durchlaufen wurden, ist nicht belegt: Vision, Architektur, Backlog und
 Specs tragen noch „Freigabe offen“, und die Commits für Release 1 liegen direkt auf `develop` statt auf einem Branch je
@@ -258,7 +228,7 @@ Beobachtbare Einhaltung (geprüft am 23.11.2026):
 | P6, 09.12.2026 | Nutzertest mit echten Personen (NFR-1, H-2) | Ergebnis offen (Nutzertests laufen, Antworten stehen aus) |
 | P7, 16.12.2026 | Abschluss und Reflexion | offen |
 
-**Abbildung M-2: Gantt-Zeitplan der Präsentationen und belegten Projektabschnitte.** Rauten sind Präsentationstermine,
+Rauten sind Präsentationstermine,
 Balken belegte Arbeitsabschnitte. P4 fehlt, weil sein Datum in den Unterlagen nicht steht (offen). Für die Feedbackrunde
 zur MVP-Demo ist nur das Enddatum (27.10.2026) bekannt; für den Nutzertest P6 ist kein Beginn belegt, der Balken beginnt
 deshalb am Stand dieses Dokuments (07.12.2026). Der Hallenpilot E-8 liegt laut `git log` vollständig am 07.12.2026
@@ -286,6 +256,9 @@ gantt
   Agentenlauf Release 1            :done, d1, 2026-11-23, 1d
   Hallenpilot E-8 (07.12., Merge)  :done, d2, 2026-12-07, 1d
 ```
+
+Abbildung: Gantt-Zeitplan der Präsentationen und belegten Projektabschnitte
+
 
 Sprints/Iterationen mit geplantem und erreichtem Umfang sind im Repository nicht dokumentiert (keine Retros, Board-Link
 fehlt). Für Release 1 waren 14 Stories geplant (`docs/backlog.md`); Akzeptanztests liegen für alle 14 vor, zusätzlich
@@ -458,18 +431,3 @@ Quellen, die in den Projektdokumenten genannt werden (vom Team vor der Abgabe zu
 
 Quelle offen laut `docs/management/praktiken.md`: kleine Schritte/Branch je Story, Continuous Integration, kontinuierliches
 Kundenfeedback, Retrospektive, Entwicklung mit KI-Agenten. ISTQB-Lehrplan ohne Version und Seite (`docs/teststrategie.md`).
-
-## 13. Lücken
-
-Siehe auch `abgabe/LUECKEN.md`.
-
-| Bewertungskriterium | Was fehlt | Was das Team nachliefern muss |
-| --- | --- | --- |
-| Werkzeuge | Link und Einladung zum Projekt-Board | Board-Link eintragen, Einladung an die Lehrenden verschicken |
-| Statistik: Aufwand | Zeiterfassung leer | echte Stunden je Person und Tätigkeit nachtragen (nur tatsächliche Werte), danach `make stats` |
-| Stetiger Fortschritt | Commits nur an drei Tagen (10.11., 23.11., 07.12.2026), fast alle über ein Konto; Sprints nicht dokumentiert | Sprints/Iterationen mit geplant/erreicht (z. B. aus dem Board) beschreiben; Beiträge je Person erläutern |
-| Reflexion | keine Retrospektive in `docs/management/retros/`; `probleme.md` leer; Gliederung mit Leitfragen liegt vor (Abschnitt 7) | Retros zu den bisherigen Iterationen und P7-Reflexion schreiben (`/retro`), Antworten in 7.1–7.5 eintragen |
-| Begründetes Modell | erledigt: Vergleich mit Scrum und Wasserfall (1.3) als Entwurf, vom Team zu bestätigen; offen: Vertretung in der Rollentabelle | Vergleich bestätigen; Vertretung festlegen; in `docs/management/praktiken.md` übernehmen |
-| Praktiken sichtbar eingehalten | kein Branch/PR je Story nachweisbar; E-8 auf einem Branch je Epic mit Merge-Commit, aber ohne PR | erklären oder künftig einhalten |
-| Literatur | mehrere „Quelle offen“ | Quellen ergänzen und prüfen |
-| Termine | erledigt: P6 09.12.2026, P7 16.12.2026; offen: Datum P4 | Datum P4 aus dem Kursplan eintragen |

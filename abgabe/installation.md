@@ -1,13 +1,5 @@
 # SportMate – Lauffähige Software: Zugang, Start und Installation
 
-| | |
-| --- | --- |
-| Projekt | SportMate – Hochschul-Softwareprojekt, Wintersemester 2026/27 |
-| Team | Julien, Renat, Paulo, Niklas |
-| Hauptverantwortlich | Paulo (Rolle „Implementierung“ laut Präsentation 1 vom 30.09.2026; vom Team am 07.12.2026 bestätigt) |
-| Autorinnen und Autoren mit Anteil in % | |
-| Stand | Entwurf vom 23.11.2026, zusammengestellt von der Agentenrolle reporter aus `README.md`, `supabase/README.md`, `docs/einstieg.md`; 07.12.2026 nach dem Merge des Hallenpilots (`7685d8a`): Rundgang Hallenpilot, Migration `0003` und Reihenfolge beim Bereitstellen, Testzahlen |
-
 ## 1. Gehostete Version (ohne Installation)
 
 **<https://sportmate-gamma.vercel.app>** – im Browser öffnen, am besten auf dem Smartphone oder im mobilen Ansichtsmodus.
@@ -146,10 +138,3 @@ Playwright 117/1. Für den Hallenpilot gibt es noch keine Supabase-Integrationst
 - Hallenpilot E-8: nur Testhallen; Öffnungszeiten nur als Wochenmuster (keine Feiertage), keine Buchung über Mitternacht,
   keine Benachrichtigung bei Bestätigung oder Ablehnung (Status beim Öffnen von „Meine Anfragen“). Im Supabase-Modus erst
   nach Migration `0003`.
-
-## 6. Lücken
-
-- Die Startanleitung wurde noch nicht von einer Person außerhalb des Teams ausprobiert (Checkliste in `docs/abgabe.md`).
-- Ob Vercel automatisch bei Merge auf `main` baut oder vom Branch `develop`, ist im Repository nicht dokumentiert.
-- Migration `0003` (Hallenpilot) ist nicht auf der Live-Datenbank angewendet und nicht menschlich gelesen; `supabase/README.md`
-  beschreibt `0002` und `0003` noch nicht. Ob die Live-App den E-8-Code enthält, ist nicht geprüft.

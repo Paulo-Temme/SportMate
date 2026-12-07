@@ -30,3 +30,6 @@ npm-debug.log*
 
 # Abgabe-Archive werden lokal erzeugt
 abgabe/pdf/**/*.zip
+
+# Spec-Entwürfe aus /aenderung, landen erst auf dem Story-Branch im Repo
+specs/_entwurf/

@@ -1,35 +1,5 @@
 # SportMate – Testen und Qualitätssicherung
 
-| | |
-| --- | --- |
-| Projekt | SportMate – Hochschul-Softwareprojekt, Wintersemester 2026/27 |
-| Team | Julien, Renat, Paulo, Niklas |
-| Hauptverantwortlich | Niklas (Rolle „Management und Qualitätssicherung“ laut Präsentation 1 vom 30.09.2026; vom Team am 07.12.2026 bestätigt) |
-| Autorinnen und Autoren mit Anteil in % | |
-| Stand | Entwurf vom 23.11.2026 (Präsentation 5 „Qualität & Tests“), zusammengestellt von der Agentenrolle reporter; Zahlen aus dem Endlauf vom 23.11.2026, Commit `004a9fa`. 07.12.2026: Abbildungen T-1 (Testpyramide) und T-2 (CI-Pipeline), Nutzertest-Plan P6 und leere Ergebnisstruktur ergänzt; 07.12.2026 nach dem Merge des Hallenpilots: Endlauf auf Commit `7685d8a` (Abschnitt 4.2), Testzahlen, Coverage, E-8-Akzeptanztests (2.6), manuelle Supabase-Testfälle E-8 (3.1), Aufgabe A6 |
-| Repository | <https://github.com/Paulo-Temme/SportMate> (Branch `develop`); Testcode in `src/**/*.test.ts(x)`, `tests/`, `e2e/` |
-| Live-App | <https://sportmate-gamma.vercel.app> |
-
-<div class="pagebreak"></div>
-
-## Inhalt
-
-1. Teststrategie: Ebenen, Werkzeuge, Regeln
-2. Testfälle je Ebene
-3. Manuelle Testfälle und Ergebnisse
-4. Ausführung, Ergebnis des letzten Laufs, Coverage
-5. Leitfaden für Reviews und Inspektionen
-6. Ergebnisse der Reviews
-7. Gefundene Fehler
-8. Nutzertests mit echten Personen
-9. Qualität über die Zeit (SE-Eval)
-10. Grenzen
-11. Lücken
-
-Abkürzungen: **E2E** = End-to-End-Test durch die laufende App · **AK** = Akzeptanzkriterium · **TC** = Testfall
-(TC-U Unit, TC-K Komponente, TC-I Integration, TC-A Akzeptanz, TC-M manuell) · **REV** = Review-Befund · **BUG** = Fehler ·
-**RLS** = Row Level Security · **RPC** = Postgres-Funktion · **SE-Eval** = externes Messwerkzeug für Softwarequalität.
-
 ## 1. Teststrategie: Ebenen, Werkzeuge, Regeln
 
 Quelle: `docs/teststrategie.md` (Stand 23.11.2026).
@@ -49,7 +19,7 @@ Komponententests und vor allem über Akzeptanztests je Akzeptanzkriterium geprü
 kann (RLS, Zeilensperre, Constraints), prüfen ausschließlich die Supabase-Integrationstests – ein gemockter Client
 hätte BUG-01 nicht gefunden.
 
-**Abbildung T-1: Testpyramide von SportMate (Stand Endlauf `7685d8a`, 07.12.2026).** Von unten nach oben werden die Tests
+Von unten nach oben werden die Tests
 weniger, langsamer und näher an der echten Nutzung. Die Zahlen sind die automatisch gezählten Testfälle aus Abschnitt 2
 bzw. 4.2 (JSON-Auswertung des Vitest-Laufs); die Spitze (Nutzertest mit echten Personen) ist für P6 geplant und noch ohne
 Ergebnis. Die zweite Zeile jeder Ebene sagt, wo sie läuft.
@@ -70,6 +40,9 @@ flowchart TB
   class E2E,INT mid
   class KOMP,UNIT many
 ```
+
+Abbildung: Testpyramide von SportMate (Stand Endlauf `7685d8a`, 07.12.2026)
+
 
 Mermaid kennt keine Pyramidenform; die Ebenen sind deshalb als Stapel dargestellt, die Farbe zeigt die Menge
 (grün = viele, schnelle Tests; rot = wenige, aufwendige). Die Verteilung entspricht der klassischen Testpyramide
@@ -423,7 +396,7 @@ Vorbereitung einmalig: `npm ci` und `npx playwright install chromium`. Playwrigh
 Port 3010 im Demo-Modus mit Offline-Karte. Läuft bereits `npm run dev`, diesen vorher beenden (Next.js 16 erlaubt nur
 einen Dev-Server je Projektordner).
 
-**Abbildung T-2: CI-Pipeline und Prüfungen außerhalb der CI.** Die Pipeline steht in `.github/workflows/ci.yml` und läuft
+Die Pipeline steht in `.github/workflows/ci.yml` und läuft
 bei jedem Pull Request und bei jedem Push auf `main` und `develop` auf `ubuntu-latest` mit Node.js 22, ohne
 Supabase-Variablen (also im lokalen Modus). Jeder Schritt bricht bei einem Fehler ab; nur `make trace` ist laut
 Schrittname nicht blockierend. Akzeptanztests und Supabase-Integration laufen nicht in der CI, sondern von Hand vor dem
@@ -447,6 +420,9 @@ flowchart TB
   L1 -.-> OK
   L2 -.-> OK
 ```
+
+Abbildung: CI-Pipeline und Prüfungen außerhalb der CI
+
 
 Folge: Ein Fehler, der nur im Browser (E2E) oder nur gegen die echte Datenbank auftritt, wird von der CI nicht gefunden
 (vgl. BUG-01, REV-02). Ob die CI auf GitHub für jeden Commit tatsächlich grün gelaufen ist, ist in diesem Dokument nicht
@@ -781,20 +757,3 @@ vom Team nicht gefüllt, keine Aussage über den Umsetzungsstand.
 - **Nur Chromium** (Mobile Chrome, Desktop Chrome); Safari/Firefox nicht automatisch.
 - **Barrierefreiheit** nur über Rollen/Beschriftungen in den Tests und Review; kein automatischer Audit (axe), kein Screenreader-Test.
 - **Kein realer Nutzertest bis P6.** Akzeptanztests prüfen die Spezifikation, nicht die Brauchbarkeit für echte Personen.
-
-## 11. Lücken
-
-Siehe auch `abgabe/LUECKEN.md`.
-
-| Bewertungskriterium | Was fehlt | Was das Team nachliefern muss |
-| --- | --- | --- |
-| Nutzertests | kein Test mit echten Personen; Plan, Protokollvorlage und leere Ergebnistabellen liegen vor (07.12.2026) | Nutzertest P6 mit 5 Personen durchführen, Protokolle in `docs/feedback/roh/`, Tabellen in 8.2 füllen |
-| CI-Umfang | E2E und Supabase-Integration nicht in `.github/workflows/ci.yml` (Abbildung T-2) | E2E in die CI aufnehmen oder Begründung; Nachweis grüner CI-Läufe (Actions) |
-| Fehlerbeschreibungen im Board | Bug-Tickets im Projekt-Board nicht verlinkt | Board-Link und Tickets zu BUG-01 … BUG-04 |
-| Reviews je Story | `specs/F-XX/review.md` nur für F-33 … F-38 (Agenten-Review); für Release 1 nur das Gesamt-Review; menschliches Review der Migrationen `0001` – `0003` offen | Story-Reviews bzw. Pull-Request-Reviews nachweisen; Migrationen von einem Menschen lesen lassen |
-| Qualität über die Zeit | zwei SE-Eval-Messungen (`8e4f171`, `004a9fa`); Mutation Score nur in der ersten, dort unbrauchbar | Mutation unter Linux/CI messen; weitere Messpunkte je Epic |
-| Paralleltest NFR-5 | kein automatischer Test auf den letzten Platz | Paralleltest gegen Supabase oder dokumentierter `psql`-Test (Anleitung in `supabase/README.md`) |
-| Offene Review-Befunde | REV-02 (Supabase-Tests nicht in CI), REV-09, REV-10, REV-13, REV-14 | beheben oder in `docs/tech-debt.md` eintragen |
-| Hallenpilot E-8 in der echten DB | Migration `0003` nicht angewendet; 9 manuelle Supabase-Testfälle offen (3.1, u. a. F-33 M1/M2, F-35 M1 Exclusion-Constraint); keine Supabase-Integrationstests für E-8 | nach menschlichem Review Migration einspielen, Testfälle durchführen und Ergebnis eintragen; Integrationstests ergänzen |
-| Katalog und Testbericht | `docs/testing/testfaelle.md` und `docs/testing/testbericht.md` ohne die Tests seit `004a9fa` (F-31, E-8) | Katalog und Bericht auf `7685d8a` nachziehen |
-| Quellen | ISTQB-Lehrplan ohne Version und Seite | Quelle belegen |

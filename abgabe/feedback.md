@@ -1,31 +1,5 @@
 # SportMate – Feedback-Dokumentation
 
-| | |
-| --- | --- |
-| Projekt | SportMate – Hochschul-Softwareprojekt, Wintersemester 2026/27 |
-| Team | Julien, Renat, Paulo, Niklas |
-| Hauptverantwortlich | Julien (Rolle „Anforderungen … Kundenfeedback dokumentieren“ laut Präsentation 1 vom 30.09.2026; vom Team am 07.12.2026 bestätigt) |
-| Autorinnen und Autoren mit Anteil in % | |
-| Stand | Entwurf vom 23.11.2026, zusammengestellt von der Agentenrolle reporter aus `docs/feedback.md` und `docs/feedback/roh/`; 07.12.2026: chronologische Übersicht mit Konsequenzen (2.1, 2.2) und vorbereiteter Ergebnisabschnitt Nutzertest P6 (7.1); 07.12.2026 nach dem Merge des Hallenpilots (`7685d8a`): Stand von FB-24 – FB-28 im Produkt, Hochstufung von E-8 ohne neue Evidenz (ADR-0011), Prüfung im Nutzertest (A6) |
-| Repository | <https://github.com/Paulo-Temme/SportMate> (Branch `develop`) |
-| Live-App | <https://sportmate-gamma.vercel.app> |
-
-<div class="pagebreak"></div>
-
-## Inhalt
-
-1. Grundsätze und Status der Quellen
-2. Feedback-Runden über die Laufzeit
-3. Ergebnisse und Konsequenzen je Runde
-4. Hypothesen: bestätigt, widerlegt, offen
-5. Register: Aussage, Konsequenz, Story und Stand im Produkt
-6. Widersprüche und Feedback ohne oder mit verworfener Konsequenz
-7. Laufende Runde: Nutzertest P6
-8. Lücken
-
-Abkürzungen: **FB-xx** = Eintrag im Feedback-Register · **F-xx** = Story · **H-x** = Hypothese aus der Vision ·
-**MVP** = erste vorführbare Version (Minimum Viable Product) · **INT** = Interview · **U** = Umfrage · **M** = Feedbackrunde MVP.
-
 ## 1. Grundsätze und Status der Quellen
 
 - Als Feedback zählen nur Aussagen echter Personen außerhalb des Teams (`CLAUDE.md`, „Ehrlichkeit“). Jede Aussage
@@ -296,16 +270,3 @@ Hypothesen nach dem Test:
 | H-4 | bestätigt | offen | – |
 | H-3b (nur falls ein realer Betreiber teilnimmt) | offen | offen | – |
 | Hallenanfrage verstanden („Angefragt“ ≠ gebucht, A6; Annahme hinter ADR-0011) | offen | offen | – |
-
-## 8. Lücken
-
-Siehe auch `abgabe/LUECKEN.md`.
-
-| Was fehlt | Was das Team nachliefern muss |
-| --- | --- |
-| Feedback zur lauffähigen Software (Release 1) | Nutzertest P6 läuft; Protokolle in `docs/feedback/roh/`, `/feedback`, Tabellen in 7.1 und 2.1 (R5) füllen |
-| Verifizierte Gesprächsdaten der Interviews INT-01 – INT-04 und der Feedbackrunde (Datum, Form, Dauer) | Daten nachtragen; Widerspruch zum Originalvermerk „KI-Simulation“ erklären und belegen |
-| Entschiedene Konsequenzen | alle 58 Einträge stehen auf „Vorschlag“; Team entscheidet und setzt Status „entschieden“/„umgesetzt“ |
-| Register nach E-8 | Konsequenzen FB-07, FB-17, FB-28, FB-39 durch ADR-0011 überholt, Spalte „Umsetzung“ für FB-24 – FB-28 noch „offen“; Register in `docs/feedback.md` nachziehen (Rolle analyst) |
-| Evidenz für den Hallenpilot | FB-28 offen: keine reale Betreiberin hat zugesagt; Nutzertest A6 und, wenn möglich, Gespräch mit einer realen Betreiberin auswerten |
-| Wirkung in Prototyp-Dokumenten (`FEEDBACK-01.md`, `LANDINGPAGE.md`, `Interviews/04_Interviewauswertung_und_Einfluss.md`) | liegen nicht im Repository; bei Bedarf als Anhang beilegen |

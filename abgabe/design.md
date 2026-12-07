@@ -1,50 +1,18 @@
 # SportMate – Architektur und Entwurf
 
-| | |
-| --- | --- |
-| Projekt | SportMate – Hochschul-Softwareprojekt, Wintersemester 2026/27 |
-| Team | Julien, Renat, Paulo, Niklas |
-| Hauptverantwortlich | Renat (Rolle „Architektur und Entwurf“ laut Präsentation 1 vom 30.09.2026; vom Team am 07.12.2026 bestätigt) |
-| Autorinnen und Autoren mit Anteil in % | |
-| Stand | Entwurf vom 23.11.2026, zusammengestellt von der Agentenrolle reporter aus `docs/architecture.md` und `docs/decisions/`; Abschnitte 4–6, 8, 11, 12 nach dem Abgleich mit Commit `004a9fa` neu übernommen. 07.12.2026: UML ergänzt (Paket-, Aktivitäts-, Sequenzdiagramm „Beitreten mit Platzprüfung“, Verteilungsdiagramm mit Demo-Modus), alle Diagramme nummeriert und gegen `src/` (Stand `92d070d`) geprüft. 07.12.2026 nach dem Merge des Hallenpilots (`7685d8a`): E-8 in D-1, D-2, D-12 und Ordnerstruktur ergänzt, neue Abbildungen D-13 bis D-16 aus `docs/architecture.md` (Abschnitt „Erweiterung E-8“), ADR-0011/0012, Doppelbuchungsschutz und Datenschutz (7.3) |
-| Repository | <https://github.com/Paulo-Temme/SportMate> (Branch `develop`) |
-| Live-App | <https://sportmate-gamma.vercel.app> |
-
-<div class="pagebreak"></div>
-
-## Inhalt
-
-1. Überblick und Notation
-2. Architekturtreiber und Randbedingungen
-3. Architekturstil, Begründung und verworfene Alternativen
-4. Bausteine und Schnittstellen (Komponentensicht)
-5. Verhalten (Aktivitäts-, Sequenz- und Zustandsdiagramme)
-6. Detailentwurf (Klassendiagramm)
-7. Datenmodell (ER-Diagramm) und Sicherheitskonzept
-8. Verteilungssicht
-9. Entwurfsprinzipien und wo sie im Code sichtbar sind
-10. Entscheidungen (ADR 0001–0012)
-11. Nachvollziehbarkeit Anforderung → Realisierung
-12. Risiken und offene Punkte
-13. Lücken
-
-Abkürzungen: **ADR** = Architecture Decision Record (Entscheidungsnotiz) · **RLS** = Row Level Security, Zugriffsregeln
-je Tabellenzeile in PostgreSQL · **RPC** = Remote Procedure Call, hier: Postgres-Funktion, die die App über Supabase
-aufruft · **JWT** = JSON Web Token, Anmeldenachweis im Browser · **UI** = Oberfläche · **SSR** = serverseitiges Rendern.
-
 ## 1. Überblick und Notation
 
 SportMate ist eine mobile Web-App (Next.js) mit Supabase als verwaltetem Backend. Die Karte ist der Startbildschirm,
 die Trefferliste liegt in einem Bottom Sheet darüber. Ohne Supabase-Konfiguration läuft dieselbe App im lokalen
 Demo-Modus vollständig im Browser.
 
-Status der Architektur: Entwurf vom 23.11.2026 (Rolle architect), Freigabe durch das Team offen. Übernommen und
-weiterentwickelt aus der Architektur von Präsentation 3 (27.10.2026) (`docs/architecture.md`, Abschnitt Änderungen).
-Am 07.12.2026 um den Sportstätten-Buchungspilot E-8 (F-33 … F-38) erweitert (ADR-0011, ADR-0012): neue Kernlogik
-`src/lib/venues`, neue Schnittstelle `VenueRepository`, Tabellen `venues`, `venue_opening_hours`, `booking_requests` und
-Spalte `events.booking_id` (Migration `0003`). Stil, Schichten und Datenmodi bleiben unverändert; die Architektur wird
-erweitert, nicht gebrochen. Migration `0003` ist **nicht** auf der Live-Datenbank angewendet und noch nicht von einem
-Menschen gelesen (Abschnitt 12).
+Die Architektur baut auf dem Entwurf aus Präsentation 3 (27.10.2026) auf und wurde bis zum 23.11.2026 weiterentwickelt;
+Freigabe durch das Team offen (`docs/architecture.md`, Abschnitt Änderungen). Am 07.12.2026 kam der Hallenpilot dazu
+(Stories F-33, F-34, F-35, F-37, F-39, F-40, F-42, F-43, F-49, F-50; ADR-0011, ADR-0012, ID-Abgleich ADR-0013): neue
+Kernlogik `src/lib/venues`, neue Schnittstelle `VenueRepository`, Tabellen `venues`, `venue_opening_hours`,
+`booking_requests` und Spalte `events.booking_id` (Migration `0003`). Stil, Schichten und Datenmodi bleiben unverändert; die
+Architektur wird erweitert, nicht gebrochen. Migration `0003` ist **nicht** auf der Live-Datenbank angewendet und noch nicht
+von einem Menschen gelesen (Abschnitt 12).
 
 Alle Diagramme in Mermaid, damit sie im Repo versioniert und im Pull Request geprüft werden. Die Notation folgt UML 2;
 wo Mermaid eine UML-Diagrammart nicht kennt (Komponenten-, Paket-, Aktivitäts-, Verteilungs-, Anwendungsfalldiagramm),
@@ -52,7 +20,7 @@ wird sie mit einem Flussdiagramm nachgebildet und die Abbildungsregel unter dem 
 
 | Sicht | UML-Diagrammart | Umsetzung in Mermaid | Warum diese |
 | --- | --- | --- | --- |
-| Anforderungen aus Nutzersicht | Anwendungsfalldiagramm | Flowchart, Systemgrenze als Subgraph (Dokument „Anforderungen“, Abbildung A-1) | zeigt Akteure, Anwendungsfälle und `«include»`/`«extend»` auf einen Blick |
+| Anforderungen aus Nutzersicht | Anwendungsfalldiagramm | Flowchart, Systemgrenze als Subgraph (Dokument „Anforderungen“, Abschnitt 5.0) | zeigt Akteure, Anwendungsfälle und `«include»`/`«extend»` auf einen Blick |
 | Bausteine und Abhängigkeiten | Komponentendiagramm | Flowchart mit Subgraphen je Schicht | zeigt Module, Schnittstellen und Konnektoren |
 | Schichten und Ordner | Paketdiagramm | Flowchart, Pakete als Subgraphen, `«import»`-Kanten | zeigt die tatsächlichen Importbeziehungen zwischen den Ordnern und damit die Abhängigkeitsrichtung |
 | Ablauf aus Sicht der Nutzerin | Aktivitätsdiagramm | Flowchart mit Start-/Endknoten, Aktionen und Entscheidungen | zeigt Verzweigungen (Gast/angemeldet, voll/frei) und Fehlerwege in einem Ablauf |
@@ -62,30 +30,11 @@ wird sie mit einem Flussdiagramm nachgebildet und die Abbildungsregel unter dem 
 | Daten | ER-Diagramm + Feldtabelle | `erDiagram` | Beziehungen und Kardinalitäten; Regeln stehen in der Tabelle |
 | Verteilung | Verteilungsdiagramm | Flowchart, Knoten (`«device»`, `«execution environment»`) als Subgraphen | zeigt Laufzeitknoten, Artefakte und Protokolle, getrennt für Produktion und Demo-Modus |
 
-### Abbildungsverzeichnis
-
-| Nr. | Titel | Abschnitt |
-| --- | --- | --- |
-| D-1 | Komponentendiagramm: Bausteine und Konnektoren | 4.1 |
-| D-2 | Paketdiagramm: Schichten und Importbeziehungen | 4.4 |
-| D-3 | Aktivitätsdiagramm: Treffen finden und beitreten | 5.1 |
-| D-4 | Sequenzdiagramm: Treffen suchen (Entdecken) | 5.2 |
-| D-5 | Sequenzdiagramm: Treffen erstellen | 5.3 |
-| D-6 | Sequenzdiagramm: Beitreten mit Platzprüfung | 5.4 |
-| D-7 | Sequenzdiagramm: Konkurrenzfall „letzter Platz“ | 5.5 |
-| D-8 | Sequenzdiagramm: Anmeldung | 5.6 |
-| D-9 | Zustandsdiagramm: Treffen | 5.7 |
-| D-10 | Klassendiagramm: Kernlogik und Datenzugriff | 6 |
-| D-11 | ER-Diagramm: Datenmodell in Supabase | 7.1 |
-| D-12 | Verteilungsdiagramm: Produktion und Demo-Modus | 8 |
-| D-13 | Sequenzdiagramm: Halle anfragen und bestätigen (E-8) | 5.8 |
-| D-14 | Zustandsdiagramm: Hallenanfrage (E-8) | 5.9 |
-| D-15 | Klassendiagramm: Erweiterung Hallenpilot (E-8) | 6.1 |
-| D-16 | ER-Diagramm: Erweiterung Hallenpilot (E-8) | 7.1 |
-
-Die Abbildungen D-13 bis D-16 sind unverändert aus `docs/architecture.md`, Abschnitt „Erweiterung E-8“ (architect,
-07.12.2026) übernommen; D-1, D-2 und D-12 wurden um die E-8-Bausteine ergänzt und gegen `src/` auf Stand `7685d8a` geprüft.
-
+Die Diagramme zum Hallenpilot (Sequenz „Halle anfragen und bestätigen“, Zustände einer Hallenanfrage, Klassen- und
+ER-Erweiterung) sind aus `docs/architecture.md`, Abschnitt „Erweiterung E-8“, übernommen; Komponenten-, Paket- und
+Verteilungsdiagramm wurden um die Bausteine des Hallenpilots ergänzt und gegen `src/` auf Stand `7685d8a` geprüft. Die
+Diagramme je Use Case in Kapitel 5 stammen aus dem Diagrammkatalog `docs/diagramme/`. Die Nummern der Abbildungen vergibt
+die PDF-Erzeugung.
 
 ## 2. Architekturtreiber und Randbedingungen
 
@@ -101,7 +50,7 @@ auf Basis von `docs/design.md`, den Vorgaben des Teams und der P3-Vorarbeit. Mit
 | 5. Verfügbarkeit in der Demo | Präsentation funktioniert ohne Netz und ohne Supabase | Lokaler Demo-Modus, Karten-Fallback "Karte offline" |
 | E-8 Korrektheit (NFR-6) | Eine Hallenzeit ist nie zweimal „Bestätigt“, auch bei gleichzeitigen Bestätigungen | Prüfung in Kernlogik + Zeilensperre in `decide_booking_request` + Exclusion-Constraint (ADR-0012, Abschnitt 7.3) |
 | E-8 Datenschutz (NFR-7) | Betreiber erhält nur Name und Kontakt der verantwortlichen Person; Gruppen sehen fremde Buchungen nur als „Belegt“ | Anfrage speichert keine Teilnehmenden; `OperatorRequestView` ohne Konto-Kennung; `list_venue_occupancy` liefert nur Zeitspannen (Abschnitt 7.3) |
-| E-8 Ehrlichkeit (FB-24, FB-25) | „Angefragt“ ist keine Buchung; freie Zeiten sind nicht garantiert | Zustandsautomat mit getrenntem Status (D-14), fester Hinweistext in der Kernlogik |
+| E-8 Ehrlichkeit (FB-24, FB-25) | „Angefragt“ ist keine Buchung; freie Zeiten sind nicht garantiert | Zustandsautomat mit getrenntem Status (Zustandsdiagramm „Hallenanfrage“), fester Hinweistext in der Kernlogik |
 
 Quelle für Qualitätsmerkmale als Architekturtreiber: Len Bass, Paul Clements, Rick Kazman,
 "Software Architecture in Practice", 3. Auflage, 2012.
@@ -131,7 +80,7 @@ Martin Fowler, "Patterns of Enterprise Application Architecture" (2002).
 
 ### 4.1 Bausteine
 
-**Abbildung D-1: Komponentendiagramm – Bausteine und Konnektoren.** Die Abbildung zeigt die Bausteine der drei
+Die Abbildung zeigt die Bausteine der drei
 Schichten innerhalb der Next.js-App und die beiden externen Dienste. Gestrichelte Kanten bedeuten „implementiert“
 (Realisierung einer Schnittstelle), K1–K4 sind die Konnektoren, die unter dem Diagramm beschrieben sind.
 
@@ -188,6 +137,9 @@ flowchart TD
   Local & Remote --> VenueCore
   VenueCore --> Model
 ```
+
+Abbildung: Komponentendiagramm – Bausteine und Konnektoren
+
 
 Konnektoren: **K1** TypeScript-Aufruf über die Schnittstelle (asynchron, Promise); **K2** HTTPS zur
 Supabase Data API (PostgREST: Tabellenlesen, `rpc()`), Nutzer-JWT im Header; **K3** HTTPS zu Supabase Auth
@@ -277,7 +229,7 @@ Quelle: `docs/architecture.md`, „Schnittstelle VenueRepository“.
 | `cancelRequest(requestId)` | anfragende Person, vor Beginn | `cancelled`; verknüpfte Treffen verlieren „Halle gebucht“ | `NOT_REQUESTER`, `REQUEST_CLOSED`, `BOOKING_STARTED` |
 | `listOccupancy(venueId, fromIso, toIso)` | – | Betreiber: angefragt + bestätigt mit Kurzangabe; alle anderen: nur bestätigte Zeitspannen ohne Personendaten | Netzfehler |
 
-`EventRepository.createEvent` nimmt seit F-38 optional `bookingId` an (Fehler `BOOKING_NOT_FOUND`, `BOOKING_NOT_OWN`,
+`EventRepository.createEvent` nimmt seit F-50 optional `bookingId` an (Fehler `BOOKING_NOT_FOUND`, `BOOKING_NOT_OWN`,
 `BOOKING_NOT_CONFIRMED`, `EVENT_OUTSIDE_BOOKING`). Neue RPCs in Migration `0003`: `set_operator_role`, `save_venue`,
 `request_booking`, `decide_booking_request`, `cancel_booking_request`, `list_venue_occupancy` (auch für `anon`, nur
 Zeitspannen) und `create_event` mit zusätzlichem Parameter `p_booking_id`; alle wie bisher `security definer`,
@@ -334,7 +286,7 @@ und können dort ausgenommen werden (Vorschlag).
 
 ### 4.4 Paketdiagramm der Schichten
 
-**Abbildung D-2: Paketdiagramm – Schichten und Importbeziehungen.** Jedes Paket entspricht einem Ordner unter `src/`;
+Jedes Paket entspricht einem Ordner unter `src/`;
 eine Kante `«import»` bedeutet, dass mindestens eine Datei (ohne Tests) aus dem Zielpaket importiert. Die Kanten sind aus
 den `import`-Anweisungen im Stand `92d070d` ausgezählt, nicht aus der Planung übernommen; die Kanten zu `lib/venues` (E-8)
 sind auf Stand `7685d8a` ausgezählt. Keine Kante zeigt von `lib` zurück in die Oberfläche; `lib/events`, `lib/auth` und
@@ -380,6 +332,9 @@ flowchart TB
   EV -->|«import» VenueError| VEN
 ```
 
+Abbildung: Paketdiagramm – Schichten und Importbeziehungen
+
+
 Abweichungen von der einfachen Regel „Oberfläche → Kernlogik → Datenzugriff“ (`CLAUDE.md`): (1) Datenzugriff → Kernlogik
 statt umgekehrt, damit die Kernlogik nichts von Speicherorten weiß (ADR-0003, Freigabe offen). (2) `hooks` und
 `components/app` importieren sich gegenseitig: Die Hooks holen die `DataServices` über `app-services` aus
@@ -390,14 +345,14 @@ Seit E-8 kommen zwei reine Typ-Importe von `VenueRepository` hinzu (`hooks/use-v
 `components/create-event/booking-choice.tsx`). (4) **Neu mit E-8:** `lib/events` und `lib/venues` importieren sich
 gegenseitig: `venues` nutzt Sportarten, Berliner Kalendertag und Terminformat aus `events` (laut Architektur erlaubt),
 `events/failure-message.ts` importiert `VenueError`, damit alle Fehlermeldungen an einer Stelle übersetzt werden. Das ist
-ein Zyklus auf Paketebene ohne Laufzeitzyklus; der Review von F-36 stuft ihn als „sollte“ ein, er steht in
+ein Zyklus auf Paketebene ohne Laufzeitzyklus; der Review von F-43 stuft ihn als „sollte“ ein, er steht in
 `docs/tech-debt.md` (Vorschlag: gemeinsamer Fehlertyp in eigenem Modul).
 
 ## 5. Verhalten (Aktivitäts-, Sequenz- und Zustandsdiagramme)
 
-### 5.1 Aktivitätsdiagramm: Treffen finden und beitreten
+### Aktivitätsdiagramm: Treffen finden und beitreten
 
-**Abbildung D-3: Aktivitätsdiagramm – Treffen finden und beitreten (F-05, F-06, F-12, F-02, F-22).** Der Ablauf zeigt den
+Der Ablauf zeigt den
 Kernweg einer neuen Person von der Startseite bis „Du bist dabei“. Die Entscheidung „Button-Zustand“ trifft
 `resolveJoinAction` mit `checkJoinAvailability` im Browser; die verbindliche Platzprüfung macht danach das Repository
 (Supabase: `join_event` mit Zeilensperre, lokal: `addParticipant`). Deshalb gibt es zwei „voll“-Wege: vorab (Button
@@ -437,204 +392,1037 @@ flowchart TD
   A16 --> D5
 ```
 
+Abbildung: Aktivitätsdiagramm – Treffen finden und beitreten (F-05, F-06, F-12, F-02, F-22)
+
+
 Abbildung in Mermaid: Start- und Endknoten als Doppelkreis, Aktionen als Rechtecke, Entscheidungen als Rauten mit
 beschrifteten Ausgängen (Wächterbedingungen). Nach der Anmeldung muss die Person „Jetzt teilnehmen“ erneut drücken; der
 Beitritt wird nicht automatisch nachgeholt (`src/hooks/use-participation.ts`, `src/components/auth/return-path.ts`).
 
-### 5.2 Treffen suchen (Entdecken)
+### Diagramme je Use Case
 
-**Abbildung D-4: Sequenzdiagramm – Treffen suchen.** Die Seite lädt alle Treffer einmal über das Repository und gibt
-dieselbe Liste an Karte und Bottom Sheet (`par`). Gefiltert wird in beiden Modi in der Kernlogik (`searchEvents`,
-ADR-0009), deshalb zeigen Karte und Liste immer dieselben Treffen.
+Zu jedem Use Case aus den Anforderungen (requirements, Kapitel 6) gibt es hier ein Diagramm. Umgesetzte Use Cases zeigen
+ein **Sequenzdiagramm** mit den echten Bausteinen aus dem Code: Oberfläche (Komponenten und Hooks), Kernlogik
+(`src/lib/events`), Datenzugriff (`EventRepository`, `AuthGateway`) und Supabase. `alt`-Blöcke zeigen Fehler- und
+Sonderfälle, `opt` Optionales, `par` Gleichzeitiges. Geplante Use Cases zeigen ein **Systemsequenzdiagramm**: SportMate
+erscheint als ein Kasten, weil die inneren Bausteine erst beim Entwurf der jeweiligen Story festgelegt werden. Alle
+Diagramme stehen im Diagrammkatalog `docs/diagramme/` und sind hier unverändert übernommen.
+
+Tabelle: Diagramme je Use Case
+
+| Use Case | Diagramm | Art | Stand |
+| --- | --- | --- | --- |
+| 1.1, 1.2 | Registrieren, Anmelden und zurück zum Treffen (Use Case 1.1 und 1.2) | Sequenz | umgesetzt |
+| 1.3 | Passwort zurücksetzen (Use Case 1.3, geplant) | Systemsequenz (geplant) | geplant |
+| 1.4 | Profil pflegen (Use Case 1.4, geplant) | Systemsequenz (geplant) | geplant |
+| 1.5 | Konto löschen (Use Case 1.5, geplant) | Systemsequenz (geplant) | geplant |
+| 2.1 | Treffen in der Liste finden und filtern (Use Case 2.1) | Sequenz | umgesetzt |
+| 2.2 | Treffen auf der Karte finden (Use Case 2.2) | Sequenz | umgesetzt |
+| 2.3 | Treffen in der Nähe eines Ortes suchen (Use Case 2.3, geplant) | Systemsequenz (geplant) | geplant |
+| 3.1, 3.2 | Treffendetails ansehen und Link öffnen (Use Case 3.1, 3.2, 4.4) | Sequenz | umgesetzt |
+| 4.1 | Treffen erstellen (Use Case 4.1) | Sequenz | umgesetzt |
+| 4.2 | Treffen bearbeiten (Use Case 4.2, geplant) | Systemsequenz (geplant) | geplant |
+| 4.3 | Treffen absagen (Use Case 4.3) | Sequenz | umgesetzt |
+| 4.4 | Teilnehmende aus eigenem Treffen entfernen (Use Case 4.4, geplant) | Systemsequenz (geplant) | geplant |
+| 5.1 | Einem Treffen beitreten inkl. letzter Platz (Use Case 5.1) | Sequenz | umgesetzt |
+| 5.2 | Teilnahme zurückziehen (Use Case 5.2) | Sequenz | umgesetzt |
+| 5.3 | Eigene Treffen überblicken (Use Case 5.3) | Sequenz | umgesetzt |
+| 6.1 | Über Änderung oder Absage informiert werden (Use Case 6.1, geplant) | Systemsequenz (geplant) | geplant |
+| 6.2 | Organisator über Zusagen, Absagen und fehlende Mindestzahl informieren (Use Case 6.2, geplant) | Systemsequenz (geplant) | geplant |
+| 7.1 | Passende Halle finden (Use Case 7.1, geplant) | Systemsequenz (geplant) | geplant |
+| 7.2 | Halle anfragen (Use Case 7.2, geplant) | Systemsequenz (geplant) | geplant |
+| 7.3 | Anfrage verfolgen und zurückziehen (Use Case 7.3, geplant) | Systemsequenz (geplant) | geplant |
+| 8.1 | Halle pflegen (Use Case 8.1, geplant) | Systemsequenz (geplant) | geplant |
+| 8.2 | Anfrage entscheiden (Use Case 8.2, geplant) | Systemsequenz (geplant) | geplant |
+| 9.1 | SportMate kennenlernen und Demo-Modus (Use Case 9.1) | Sequenz | umgesetzt |
+| 9.2 | Mit Fehlern und Wartezeiten umgehen (Use Case 9.2, geplant) | Systemsequenz (geplant) | geplant |
+
+### Epic 1: Konto und Profil
+
+#### Registrieren, Anmelden und zurück zum Treffen (Use Case 1.1 und 1.2)
 
 ```mermaid
 sequenceDiagram
-  actor N as Nutzerin
-  participant P as Seite Entdecken
-  participant R as EventRepository
-  participant S as event-search (Kernlogik)
-  participant DB as Supabase (nur Supabase-Modus)
-  participant M as Kartenbühne
-  participant L as Bottom Sheet
-  N->>P: App öffnen
-  P->>R: listEvents(filters)
-  alt Supabase-Modus
-    R->>DB: select events veröffentlicht, Beginn in Zukunft, max. 500
-    DB-->>R: Zeilen (RLS: öffentlich lesbar)
-    R->>DB: select eigene participations (falls angemeldet)
-    DB-->>R: eigene Zeilen
-    R->>R: Zeilen auf SportEvent abbilden
-  else Lokaler Modus
-    R->>R: Treffen aus dem Arbeitsspeicher lesen (ADR-0010)
+  autonumber
+  actor G as Gast
+  participant A as DetailAction
+  participant U as useParticipation
+  participant F as AuthForm
+  participant V as credential-validation
+  participant W as AuthGateway
+  participant SA as Supabase Auth
+  participant DB as Postgres
+  participant C as AppServicesProvider
+  G->>A: „Jetzt teilnehmen“
+  A->>U: join(event)
+  U->>U: user ist null
+  U->>F: router.push(/anmelden?weiter=/treffen/id)
+  F->>F: resolveReturnPath(weiter) – nur interne Pfade
+  F-->>G: „Melde dich an, um mitzumachen …“
+  alt Registrieren
+    G->>F: Anzeigename, E-Mail, Passwort
+    F->>W: signUp(input)
+    W->>V: validateSignUp(input)
+    alt Eingabe ungültig
+      V-->>F: AuthError(field), z. B. „Mindestens 8 Zeichen.“
+      F-->>G: Fehler direkt am Feld, kein Konto
+    else gültig
+      W->>SA: auth.signUp(email, password, display_name)
+      SA->>DB: insert auth.users
+      DB->>DB: Trigger on_auth_user_created: insert profiles
+      alt E-Mail schon vergeben
+        SA-->>W: user ohne identities
+        W-->>F: AuthError „Diese E-Mail wird bereits verwendet.“
+      else neu
+        SA-->>W: Sitzung mit JWT
+      end
+    end
+  else Anmelden
+    G->>F: E-Mail, Passwort
+    F->>W: signIn(input)
+    W->>SA: auth.signInWithPassword
+    alt falsch
+      SA-->>W: Fehler
+      W-->>F: AuthError „E-Mail oder Passwort falsch.“
+    else richtig
+      SA-->>W: Sitzung mit JWT
+    end
+  else Demo-Modus
+    G->>F: Demo-Person wählen
+    F->>W: signInAsDemo(id) (nur LocalAuthGateway)
   end
-  R->>S: searchEvents(events, filters, userId, now)
-  S-->>R: gefilterte, sortierte Treffer
-  R-->>P: SportEvent[]
-  par gleiche Treffer an beide Ansichten
-    P->>M: Marker setzen, überlappende zu Gruppen mit Anzahl (marker-grouping)
-  and
-    P->>L: Liste "12 Treffen in der Nähe"
+  W->>DB: select display_name from profiles
+  W-->>F: AuthUser
+  SA-->>C: onAuthChange(user)
+  C->>C: setUser(user), dataVersion + 1 (Listen laden neu)
+  F->>F: Toast „Angemeldet als Lea“
+  F->>A: router.replace(/treffen/id)
+  Note over F,A: F-02 AK3: zurück zu den Details, die Teilnahme wird nicht automatisch ausgelöst
+  opt später abmelden
+    G->>W: signOut() über ProfileView
+    W-->>G: Toast „Abgemeldet“, Person ist wieder Gast
   end
-  N->>L: Sportart-Chip wählen
-  L->>P: filters geändert
-  P->>R: listEvents(neue filters)
-  Note over P,L: Auswahl eines Treffens: Sheet zeigt Detail, Karte fliegt zum Treffpunkt
 ```
 
-### 5.3 Treffen erstellen
+Abbildung: Sequenz Registrieren, Anmelden und zurück zum Treffen (Use Case 1.1 und 1.2)
 
-**Abbildung D-5: Sequenzdiagramm – Treffen erstellen (F-17).** Der Assistent prüft jedes Feld schon im Browser mit
-`findEventInputError`; die Datenbank prüft danach dieselben Regeln noch einmal (Constraints, Start in der Zukunft) und trägt
-den Organisator als ersten Teilnehmenden ein.
+Ein Gast kann ohne Konto stöbern; erst beim Mitmachen fragt SportMate nach der Anmeldung.
+Das Rücksprungziel steht in der Adresse und wird geprüft, damit niemand auf fremde Seiten umgeleitet wird. Passwörter
+verwaltet Supabase Auth, das Profil mit Anzeigenamen legt ein Datenbank-Trigger an.
+
+#### Passwort zurücksetzen (Use Case 1.3, geplant)
 
 ```mermaid
 sequenceDiagram
-  actor O as Organisator
-  participant F as Erstellen-Assistent
-  participant V as event-validation
-  participant R as EventRepository
-  participant DB as Supabase create_event
-  O->>F: Schritt 1-3 ausfüllen
-  F->>V: findEventInputError(input, now) je Feld
-  V-->>F: null oder EventError(field)
-  F-->>O: Fehler direkt am Feld
-  O->>F: Veröffentlichen
-  F->>R: createEvent(input)
-  alt Supabase-Modus
-    R->>DB: rpc create_event(...)
-    DB->>DB: auth.uid() und Profil prüfen, Start in Zukunft
-    DB->>DB: insert events (Constraints), insert participations (Organisator)
-    DB->>DB: Trigger: participant_count = 1
-    DB-->>R: events-Zeile
-  else Lokaler Modus
-    R->>R: createEvent aus Kernlogik, im Arbeitsspeicher ablegen
+  autonumber
+  actor G as Gast
+  participant S as SportMate (geplant)
+  participant M as E-Mail-Versand (Dienst offen)
+  G->>S: „Passwort vergessen“, E-Mail eingeben
+  alt Demo-Modus
+    S-->>G: „Im Demo-Modus nicht verfügbar“
+  else Konto existiert
+    S->>M: Link (60 Minuten gültig, einmal nutzbar)
+    S-->>G: „Wenn ein Konto zu dieser E-Mail existiert, haben wir dir einen Link geschickt“
+  else kein Konto
+    S-->>G: dieselbe Meldung, keine E-Mail
   end
-  R-->>F: SportEvent
-  F-->>O: Detailansicht, Karte fliegt zum Treffpunkt
-  Note over R,DB: Fehlercode, z. B. START_IN_PAST, wird zu EventError mit field
-```
-
-### 5.4 Beitreten mit Platzprüfung
-
-**Abbildung D-6: Sequenzdiagramm – Beitreten mit Platzprüfung (F-02, F-22).** Das Diagramm zeigt den Weg einer einzelnen
-Person durch die Oberflächenbausteine. Die Vorabprüfung `checkJoinAvailability` steuert nur den Button; verbindlich prüft
-erst das Repository. Gäste werden vor jedem Datenzugriff zur Anmeldung umgeleitet.
-
-```mermaid
-sequenceDiagram
-  actor N as Nutzerin
-  participant D as DetailAction / EventCard
-  participant J as resolveJoinAction + checkJoinAvailability
-  participant H as useParticipation
-  participant R as EventRepository
-  participant DB as Supabase join_event (nur Supabase-Modus)
-  N->>D: Detail oder Trefferkarte ansehen
-  D->>J: resolveJoinAction(event, now)
-  J-->>D: join / full / joined / organizer / cancelled / closed
-  alt full
-    D-->>N: Button "Ausgebucht" (deaktiviert)
-  else join
-    D-->>N: Button "Jetzt teilnehmen"
-    N->>D: Jetzt teilnehmen
-    D->>H: join(event)
-    alt Gast (kein user)
-      H-->>N: router.push(/anmelden?weiter=/treffen/id)
-    else angemeldet
-      H->>R: joinEvent(eventId)
-      alt Supabase-Modus
-        R->>DB: rpc join_event(p_event_id), JWT
-        DB->>DB: select events for update, Status, Beginn, schon dabei?, Belegung unter Kapazität
-        alt Platz frei
-          DB->>DB: insert participations, Trigger zählt hoch
-          DB-->>R: events-Zeile
-        else voll
-          DB-->>R: Fehler EVENT_FULL
-        end
-      else Lokaler Modus
-        R->>R: addParticipant(event, viewer, now) prüft Kapazität
-      end
-      alt Erfolg
-        R-->>H: SportEvent
-        H-->>N: Toast "Du bist dabei", notifyDataChanged()
-      else EventError
-        R-->>H: EventError "Leider gerade ausgebucht."
-        H-->>N: Toast als Fehler (describeActionFailure), notifyDataChanged()
-      end
+  G->>S: Link aus der E-Mail öffnen
+  alt älter als 60 Minuten oder schon benutzt
+    S-->>G: „Der Link ist abgelaufen – fordere einen neuen an“
+  else gültig
+    G->>S: neues Passwort
+    alt kürzer als 8 Zeichen
+      S-->>G: „Mindestens 8 Zeichen“
+    else
+      S->>S: Passwort speichern, altes ungültig
+      S-->>G: Anmeldung mit neuem Passwort möglich
     end
   end
 ```
 
-### 5.5 Konkurrenzfall „letzter Platz“
+Abbildung: Systemsequenz Passwort zurücksetzen (Use Case 1.3, geplant)
 
-**Abbildung D-7: Sequenzdiagramm – zwei Personen wollen gleichzeitig den letzten Platz (NFR-5).** Die Zeilensperre
-`select … for update` in `join_event` serialisiert die beiden Transaktionen; die zweite liest nach dem Warten den neuen
-Stand und erhält `EVENT_FULL`. Der Check-Constraint `events_not_overbooked` ist das zweite Netz. Ein automatischer
-Paralleltest dazu fehlt (Dokument „Testen“, Grenzen).
+Die Meldung nach dem Absenden ist immer gleich, damit niemand fremde E-Mail-Adressen ausprobieren kann. Welcher E-Mail-Dienst den Link verschickt, ist noch offen. Meldungstexte stammen aus den Akzeptanzkriterien. Sobald die Story umgesetzt ist,
+ersetzt ein Sequenzdiagramm mit den echten Bausteinen dieses Diagramm.
+
+#### Profil pflegen (Use Case 1.4, geplant)
 
 ```mermaid
 sequenceDiagram
-  actor A as Person A
-  actor B as Person B
-  participant RA as Repository (Browser A)
-  participant RB as Repository (Browser B)
+  autonumber
+  actor P as Person
+  participant S as SportMate (geplant)
+  actor A as andere Personen
+  P->>S: „Profil“ öffnen
+  P->>S: Anzeigename, Sportarten mit Niveau, Altersgruppe
+  alt Anzeigename kürzer als 2 oder länger als 40 Zeichen
+    S-->>P: „2–40 Zeichen“, nichts gespeichert
+  else gültig
+    S->>S: Profil speichern
+    S-->>P: gespeichert
+  end
+  A->>S: Profil von P ansehen
+  S-->>A: Anzeigename, Sportarten mit Niveau, Altersgruppe
+  Note over S,A: keine E-Mail, kein Geburtsdatum (C-1)
+```
+
+Abbildung: Systemsequenz Profil pflegen (Use Case 1.4, geplant)
+
+Das Profil ist freiwillig; ein leeres Profil hindert niemanden am Beitreten. Andere sehen nur die öffentlichen Angaben. Meldungstexte stammen aus den Akzeptanzkriterien. Sobald die Story umgesetzt ist,
+ersetzt ein Sequenzdiagramm mit den echten Bausteinen dieses Diagramm.
+
+#### Konto löschen (Use Case 1.5, geplant)
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor P as Person
+  participant S as SportMate (geplant)
+  P->>S: „Konto löschen“
+  S-->>P: Bestätigung abfragen
+  P->>S: bestätigen
+  alt organisiert noch ein kommendes Treffen
+    S-->>P: „Sage zuerst deine Treffen ab“, nichts gelöscht
+  else
+    S->>S: Konto und Teilnahmen entfernen, Plätze werden frei
+    S-->>P: abgemeldet
+    P->>S: Anmeldung mit alten Zugangsdaten
+    S-->>P: „E-Mail oder Passwort falsch.“
+  end
+```
+
+Abbildung: Systemsequenz Konto löschen (Use Case 1.5, geplant)
+
+Wer noch ein kommendes Treffen organisiert, muss es zuerst absagen. Danach entfernt SportMate Konto und Teilnahmen vollständig (C-1 DSGVO). Meldungstexte stammen aus den Akzeptanzkriterien. Sobald die Story umgesetzt ist,
+ersetzt ein Sequenzdiagramm mit den echten Bausteinen dieses Diagramm.
+
+### Epic 2: Treffen entdecken
+
+#### Treffen in der Liste finden und filtern (Use Case 2.1)
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor P as Person
+  participant D as DiscoverScreen
+  participant F as SearchBar / SportChips / FilterPanel
+  participant H as useEventList
+  participant R as EventRepository
+  participant S as event-search
+  participant DB as Supabase (Postgres)
+  participant L as ResultList
+  P->>D: /entdecken öffnen
+  D->>H: useEventList(filters)
+  H->>R: listEvents(filters)
+  alt Supabase-Modus
+    R->>DB: select participations (nur eigene, falls angemeldet)
+    DB-->>R: eigene Teilnahmen (RLS)
+    R->>DB: select events where status = published and starts_at > jetzt
+    DB-->>R: Zeilen, nach Beginn sortiert
+    R->>R: mapEventRow(row, viewer)
+  else Demo-Modus
+    R->>R: Treffen aus dem Speicher, Demotreffen je Tag neu erzeugt
+  end
+  R->>S: searchEvents(events, filters, now)
+  S-->>R: passende Treffen (Sportarten ODER, Gruppen UND)
+  R-->>H: SportEvent[]
+  H->>H: orderEventCards(list, available-first)
+  Note right of H: F-05 AK4: Ausgebuchte zuletzt
+  H-->>D: status ready, events
+  D->>L: ResultList(state)
+  L-->>P: Karten mit „5 von 10 Plätzen frei“
+  P->>F: Sportart, Zeitraum, Niveau, Alter oder Suchwort wählen
+  F->>D: onChange(filters)
+  D->>H: useEventList(neue filters)
+  Note over H,S: Schritte 3 bis 13 laufen erneut
+  alt keine Treffer
+    L-->>P: „Keine Treffen gefunden“, „Filter zurücksetzen“, „Selbst ein Treffen erstellen“
+    opt Filter zurücksetzen
+      P->>L: „Filter zurücksetzen“
+      L->>D: onResetFilters()
+      D->>H: useEventList(emptyFilters)
+    end
+  else Ladefehler und noch keine Liste
+    R-->>H: Error
+    H-->>L: status error
+    L-->>P: „Treffen konnten nicht geladen werden …“
+  end
+```
+
+Abbildung: Sequenz Treffen in der Liste finden und filtern (Use Case 2.1)
+
+Die Oberfläche fragt nie selbst die Datenbank, sondern immer über die Schnittstelle
+`EventRepository`. Im Supabase-Modus liest sie Tabellen, im Demo-Modus den Browserspeicher; gefiltert wird in beiden
+Fällen von derselben Kernlogik `searchEvents`. Jede Filteränderung löst denselben Ablauf erneut aus.
+
+#### Treffen auf der Karte finden (Use Case 2.2)
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor P as Person
+  participant D as DiscoverScreen
+  participant E as EventMap
+  participant M as MaplibreMap
+  participant G as marker-grouping
+  participant T as OpenFreeMap (Kacheln)
+  participant O as OfflineMap
+  D->>D: toMarker(event) für dieselbe Trefferliste wie die Liste
+  D->>E: EventMap(markers, cameraRequest)
+  E->>E: useCanRenderMap()
+  alt WebGL und Netz vorhanden
+    E->>M: MaplibreMap(markers)
+    M->>T: Vektorkacheln laden (HTTPS)
+    T-->>M: Kacheln
+    M->>G: buildDisplayItems → groupOverlappingMarkers()
+    G-->>M: einzelne Markierungen und Gruppen mit Anzahl
+    D->>M: cameraRequest fit (alle Treffer über dem Sheet)
+    M-->>P: Karte mit Markierungen
+    alt Person wählt eine Gruppe
+      P->>M: Gruppe antippen
+      M->>G: canSpreadGroup(members)
+      G-->>M: true
+      M->>M: zoomToCluster(), Treffen erscheinen einzeln
+    else Person wählt eine Markierung
+      P->>M: Markierung antippen
+      M->>D: onSelectMarker(id)
+      D->>D: router.push(/treffen/id)
+      Note over D: Details öffnen sich im Sheet (design-16), Karte fliegt zum Treffpunkt
+    end
+  else Kacheln laden nicht oder kein WebGL
+    M-->>E: onUnavailable()
+    E->>O: OfflineMap(markers)
+    O-->>P: „Karte nicht verfügbar, die Liste zeigt alle Treffer.“
+    Note over O: F-08 AK3: Liste bleibt vollständig bedienbar
+    opt Gruppe in der Offline-Karte aufgefächert
+      P->>O: „Alle Treffen auf der Karte zeigen“
+      O->>O: Gesamtansicht wiederherstellen
+    end
+  end
+```
+
+Abbildung: Sequenz Treffen auf der Karte finden (Use Case 2.2)
+
+Karte und Liste bekommen dieselben Treffer, deshalb zeigen sie immer dasselbe (F-08 AK1).
+Überlappende Markierungen fasst die Kernlogik `marker-grouping` zu Gruppen zusammen. Fällt der Kartendienst aus,
+übernimmt eine einfache Offline-Karte ohne Kacheln.
+
+#### Treffen in der Nähe eines Ortes suchen (Use Case 2.3, geplant)
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor P as Person
+  participant S as SportMate (geplant)
+  participant B as Browser (Standortfreigabe)
+  alt Ort eingeben
+    P->>S: Stadtteil, z. B. „Weiche“
+  else „Meinen Standort verwenden“
+    S->>B: Standort anfragen
+    alt verweigert
+      B-->>S: abgelehnt
+      S-->>P: „Standort nicht freigegeben – gib einen Ort ein“
+    else freigegeben
+      B-->>S: Koordinaten
+    end
+  end
+  P->>S: Umkreis 2, 5, 10 oder 20 km (vorausgewählt 5 km)
+  S->>S: Treffen im Umkreis filtern
+  S-->>P: Karte auf den Ort zentriert, nur Treffen im Umkreis
+  Note over S: Suchort wird weder im Konto noch in der Datenbank gespeichert (SM-R22)
+```
+
+Abbildung: Systemsequenz Treffen in der Nähe eines Ortes suchen (Use Case 2.3, geplant)
+
+Die Suche funktioniert auch ohne Standortfreigabe über einen eingegebenen Ort. Der Suchort gilt nur für die aktuelle Suche. Meldungstexte stammen aus den Akzeptanzkriterien. Sobald die Story umgesetzt ist,
+ersetzt ein Sequenzdiagramm mit den echten Bausteinen dieses Diagramm.
+
+### Epic 3: Treffen-Details
+
+#### Treffendetails ansehen und Link öffnen (Use Case 3.1, 3.2, 4.4)
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor P as Person
+  participant D as DiscoverScreen
+  participant E as EventDetail
+  participant H as useEventDetail
+  participant R as EventRepository
+  participant DB as Supabase (Postgres)
+  participant X as event-presentation
+  P->>D: /treffen/id öffnen (aus Liste, Karte oder geteiltem Link)
+  D->>E: EventDetail(eventId)
+  E->>H: useEventDetail(eventId)
+  par Treffen laden
+    H->>R: getEvent(eventId)
+    R->>DB: select events where id = eventId
+    DB-->>R: Zeile oder keine
+  and Teilnehmende laden
+    H->>R: listParticipants(eventId)
+    alt Gast
+      R-->>H: leere Liste
+    else angemeldet
+      R->>DB: rpc list_event_participants(id)
+      alt Person ist dabei oder organisiert
+        DB-->>R: Anzeigenamen, Organisator zuerst
+      else nicht dabei
+        DB-->>R: NOT_PARTICIPANT
+        R-->>H: leere Liste
+      end
+    end
+  end
+  alt Treffen unbekannt
+    H-->>E: status missing
+    E-->>P: „Treffen nicht gefunden“, Link „Zur Übersicht“
+    Note over E: F-15 AK3
+  else Netzfehler
+    H-->>E: status error
+    E-->>P: „Treffen konnte nicht geladen werden“
+  else gefunden
+    H-->>E: status ready, event, participants
+    E->>X: summarizePlaces, describeEventStatus, formatEventSchedule
+    E->>X: describeAgeGroup, describeCost, describeBringAlong
+    X-->>E: Anzeigetexte, z. B. „Alter: offen für alle“, „Kostenlos“
+    E->>E: resolveJoinAction(event, now)
+    E-->>P: Details mit Treffpunkt, Niveau, Kosten, „Organisiert von Lea“
+    alt Teilnehmende oder Organisator
+      E-->>P: Liste der Anzeigenamen ohne E-Mail
+    else alle anderen
+      E-->>P: „7 Teilnehmende · Namen sehen nur Teilnehmende“
+    end
+  end
+```
+
+Abbildung: Sequenz Treffendetails ansehen und Link öffnen (Use Case 3.1, 3.2, 4.4)
+
+Treffen und Teilnehmerliste werden gleichzeitig geladen. Ob jemand Namen sieht, entscheidet die
+Datenbank in der Funktion `list_event_participants`, nicht die Oberfläche. Alle Anzeigetexte entstehen in der
+Kernlogik `event-presentation`, damit Liste und Details gleich formulieren.
+
+### Epic 4: Treffen organisieren
+
+#### Treffen erstellen (Use Case 4.1)
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor O as Organisator
+  participant W as CreateWizard
+  participant Dr as event-draft
+  participant V as event-validation
+  participant R as EventRepository
+  participant DB as Postgres create_event
+  O->>W: /erstellen öffnen
+  alt nicht angemeldet
+    W->>W: router.replace(/anmelden?weiter=/erstellen)
+    Note over W: weiter mit design-07
+  end
+  loop Schritt 1 bis 3 (Was, Wo und wann, Details)
+    O->>W: Felder ausfüllen, „Weiter“
+    W->>Dr: findStepErrors(draft, step)
+    Dr->>V: findEventInputError(input, now)
+    alt Regel verletzt
+      V-->>W: EventError(field), z. B. „Die maximale Teilnehmerzahl muss zwischen 2 und 50 liegen.“
+      W-->>O: Fehler direkt am Feld, Schritt bleibt
+    else gültig
+      V-->>W: null, nächster Schritt
+    end
+  end
+  O->>W: „Veröffentlichen“
+  W->>R: createEvent(buildEventInput(draft))
+  alt Supabase-Modus
+    R->>V: validateEventInput(input)
+    R->>DB: rpc create_event(...)
+    DB->>DB: require_profile() aus auth.uid()
+    alt Beginn in der Vergangenheit
+      DB-->>R: START_IN_PAST
+      R-->>W: EventError „Der Termin muss in der Zukunft liegen.“ (field startsAt)
+      W->>W: stepOfField(field), zurück zum Schritt
+    else Constraint verletzt
+      DB-->>R: INVALID_INPUT mit Constraint-Name
+      R-->>W: EventError mit Feldmeldung
+    else gültig
+      DB->>DB: insert events, insert participations (Organisator)
+      DB->>DB: Trigger: participant_count = 1
+      DB-->>R: id
+      R->>DB: select events where id
+      R-->>W: SportEvent
+    end
+  else Demo-Modus
+    R->>R: createEvent() aus event-creation, im Speicher ablegen
+    R-->>W: SportEvent
+  end
+  W-->>O: „Treffen veröffentlicht“
+  W->>W: notifyDataChanged(), router.push(/treffen/id)
+  Note over W,DB: Organisator zählt als erster Teilnehmender (F-17 AK1)
+```
+
+Abbildung: Sequenz Treffen erstellen (Use Case 4.1)
+
+Die Regeln für ein gültiges Treffen stehen einmal in `event-validation` und werden schon im
+Formular je Schritt geprüft. Die Datenbank prüft trotzdem selbst (Constraints und Funktion `create_event`), weil sie
+die Sicherheitsgrenze ist. Fehler aus der Datenbank führen zurück zum Schritt mit dem betroffenen Feld.
+
+#### Treffen bearbeiten (Use Case 4.2, geplant)
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor O as Organisator
+  participant S as SportMate (geplant)
+  actor T as Teilnehmende
+  O->>S: eigenes Treffen öffnen, „Bearbeiten“
+  alt Treffen hat begonnen
+    S-->>O: „Bearbeiten“ nicht verfügbar
+  else
+    O->>S: Zeit, Ort oder Plätze ändern, speichern
+    alt Kapazität kleiner als Angemeldete
+      S-->>O: „Mindestens n – so viele sind schon angemeldet“
+    else andere Person versucht zu ändern
+      S-->>O: abgelehnt (Rechte in der Datenbank)
+    else gültig
+      S->>S: Änderung speichern
+      S-->>O: neue Angaben
+      S-->>T: Hinweis zur Änderung (design-26)
+    end
+  end
+```
+
+Abbildung: Systemsequenz Treffen bearbeiten (Use Case 4.2, geplant)
+
+Nur die organisierende Person darf ändern, und nur vor Beginn. Die Kapazität darf nicht unter die Zahl der Angemeldeten fallen. Meldungstexte stammen aus den Akzeptanzkriterien. Sobald die Story umgesetzt ist,
+ersetzt ein Sequenzdiagramm mit den echten Bausteinen dieses Diagramm.
+
+#### Treffen absagen (Use Case 4.3)
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor O as Organisator
+  participant A as DetailAction / MyEventRow
+  participant C as ConfirmDialog
+  participant U as useParticipation
+  participant R as EventRepository
+  participant DB as Postgres cancel_event
+  O->>A: „Treffen absagen“
+  A->>C: öffnen „Treffen absagen?“
+  C-->>O: „Das lässt sich nicht rückgängig machen.“
+  O->>C: „Treffen absagen“
+  C->>U: cancel(event)
+  U->>R: cancelEvent(id)
+  alt Supabase-Modus
+    R->>DB: rpc cancel_event(id)
+    DB->>DB: select events for update
+    alt Person organisiert nicht
+      DB-->>R: NOT_ORGANIZER
+      R-->>U: EventError „Nur die organisierende Person darf das Treffen absagen.“
+    else schon abgesagt
+      DB-->>R: events-Zeile unverändert (idempotent)
+    else Treffen hat begonnen
+      DB-->>R: EVENT_STARTED
+    else erlaubt
+      DB->>DB: update events set status = cancelled
+      DB-->>R: events-Zeile
+    end
+  else Demo-Modus
+    R->>R: cancelEvent() aus participation
+  end
+  R-->>U: SportEvent mit status cancelled
+  U-->>O: Toast „Treffen abgesagt“
+  U->>U: notifyDataChanged()
+  Note over U,DB: Liste und Karte zeigen das Treffen nicht mehr (nur published), „Meine Treffen“ zeigt „Abgesagt“
+  Note over O,DB: Hinweis an Teilnehmende: geplant, F-26 offen (design-26)
+```
+
+Abbildung: Sequenz Treffen absagen (Use Case 4.3)
+
+Nur die organisierende Person darf absagen; das prüft die Datenbank selbst, auch wenn die
+Oberfläche die Schaltfläche ohnehin nur ihr zeigt. Eine Absage ist endgültig. Die Hinweise an die Teilnehmenden
+sind noch nicht gebaut und deshalb nur als Notiz eingetragen.
+
+#### Teilnehmende aus eigenem Treffen entfernen (Use Case 4.4, geplant)
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor O as Organisator
+  participant S as SportMate (geplant)
+  actor T as Tom
+  O->>S: Teilnehmerliste öffnen (umgesetzt, design-16)
+  O->>S: bei Tom „Entfernen“, bestätigen
+  alt Organisator wählt sich selbst
+    S-->>O: „Sage das Treffen stattdessen ab“
+  else
+    S->>S: Teilnahme von Tom entfernen
+    S-->>O: „1 von 8 Plätzen frei“
+    T->>S: „Meine Treffen“
+    S-->>T: Treffen fehlt in der Liste
+  end
+```
+
+Abbildung: Systemsequenz Teilnehmende aus eigenem Treffen entfernen (Use Case 4.4, geplant)
+
+Die Teilnehmerliste gibt es schon; das Entfernen ist geplant. Der Organisator kann sich nicht selbst entfernen, sondern sagt das Treffen ab. Meldungstexte stammen aus den Akzeptanzkriterien. Sobald die Story umgesetzt ist,
+ersetzt ein Sequenzdiagramm mit den echten Bausteinen dieses Diagramm.
+
+### Epic 5: Teilnahme
+
+#### Einem Treffen beitreten inkl. letzter Platz (Use Case 5.1)
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor A as Lea
+  actor B as Tom
+  participant UA as useParticipation (Browser Lea)
+  participant UB as useParticipation (Browser Tom)
+  participant R as SupabaseEventRepository
   participant DB as Postgres join_event
-  Note over A,B: Treffen 7 von 8 belegt, beide sehen "Noch 1 Platz"
+  Note over A,B: Treffen 7 von 8 belegt, beide sehen „Jetzt teilnehmen“
   par gleichzeitig
-    A->>RA: Teilnehmen
-    RA->>DB: rpc join_event(id) mit JWT A
+    A->>UA: „Jetzt teilnehmen“
+    UA->>R: joinEvent(id)
+    R->>DB: rpc join_event(id) mit JWT Lea
   and
-    B->>RB: Teilnehmen
-    RB->>DB: rpc join_event(id) mit JWT B
+    B->>UB: „Jetzt teilnehmen“
+    UB->>R: joinEvent(id)
+    R->>DB: rpc join_event(id) mit JWT Tom
   end
-  DB->>DB: Transaktion A: select events for update (Sperre erhalten)
-  DB->>DB: Transaktion B: select events for update (wartet auf A)
-  DB->>DB: A: Status, Beginn, nicht schon dabei, 7 von 8 belegt
-  DB->>DB: A: insert participations, Trigger participant_count = 8
-  DB-->>RA: events-Zeile (8 von 8), Commit, Sperre frei
-  RA-->>A: "Du bist dabei", Zähler zählt hoch
-  DB->>DB: B: liest neuen Stand 8 von 8
-  DB-->>RB: Fehler EVENT_FULL
-  RB-->>B: EventError "Leider gerade ausgebucht.", Liste neu laden
-  Note over DB: Zweites Netz: Check events_not_overbooked verhindert Überbuchung auch bei Codefehler
+  DB->>DB: Lea: select events for update (Sperre erhalten)
+  DB->>DB: Tom: select events for update (wartet)
+  DB->>DB: Lea: nicht abgesagt, nicht begonnen, noch nicht dabei, 7 von 8
+  DB->>DB: Lea: insert participations, Trigger participant_count = 8
+  DB-->>R: ok, Sperre frei
+  R->>DB: select events where id (neu lesen)
+  R-->>UA: SportEvent 8 von 8
+  UA-->>A: Toast „Du bist dabei“, notifyDataChanged()
+  DB->>DB: Tom: liest 8 von 8
+  DB-->>R: EVENT_FULL
+  R-->>UB: EventError „Leider gerade ausgebucht.“
+  UB->>UB: describeActionFailure(error)
+  UB-->>B: Toast „Leider gerade ausgebucht.“, Liste lädt neu
+  opt Doppelklick oder Wiederholung nach Netzfehler
+    UA->>R: joinEvent(id) erneut
+    R->>DB: rpc join_event(id)
+    DB-->>R: schon dabei, unverändert zurück
+    Note over DB: F-22 AK5: Teilnehmerzahl bleibt gleich (idempotent)
+  end
+  Note over DB: Zweites Netz: Check events_not_overbooked verhindert Überbuchung auch bei Codefehlern
+  Note over UA,R: Demo-Modus: addParticipant() aus participation prüft dieselben Regeln im Speicher
 ```
 
-### 5.6 Anmeldung (Supabase-Modus; Demo-Modus: Demoperson wählen)
+Abbildung: Sequenz Einem Treffen beitreten inkl. letzter Platz (Use Case 5.1)
 
-**Abbildung D-8: Sequenzdiagramm – Registrieren und Anmelden (F-01).** Konten und Passwörter verwaltet Supabase Auth;
-ein Datenbank-Trigger legt beim Registrieren das Profil mit dem Anzeigenamen an. Im Demo-Modus ersetzt `LocalAuthGateway`
-diesen Ablauf durch die Wahl einer Demoperson.
+Beide Anfragen kommen fast gleichzeitig an. Die Datenbank sperrt das Treffen für die Dauer
+einer Anfrage, deshalb sieht die zweite Anfrage schon den neuen Stand und wird abgelehnt. Fehlercodes der Datenbank
+werden an einer Stelle in deutsche Meldungen übersetzt; technische Rohtexte sieht niemand.
+
+#### Teilnahme zurückziehen (Use Case 5.2)
 
 ```mermaid
 sequenceDiagram
-  actor N as Nutzer
-  participant P as Seite Anmelden
-  participant G as AuthGateway
-  participant SA as Supabase Auth
-  participant DB as Postgres
-  alt Registrieren
-    N->>P: Anzeigename, E-Mail, Passwort
-    P->>G: signUp(email, password, displayName)
-    G->>SA: auth.signUp mit options.data.display_name
-    SA->>DB: insert auth.users
-    DB->>DB: Trigger on_auth_user_created: insert profiles
-    SA-->>G: Sitzung (E-Mail-Bestätigung für Demo aus)
-  else Anmelden
-    N->>P: E-Mail, Passwort
-    P->>G: signIn(email, password)
-    G->>SA: auth.signInWithPassword
-    SA-->>G: Sitzung mit JWT oder Fehler
+  autonumber
+  actor T as Teilnehmende
+  participant A as DetailAction
+  participant C as ConfirmDialog
+  participant U as useParticipation
+  participant R as EventRepository
+  participant DB as Postgres leave_event
+  T->>A: „Teilnahme zurückziehen“
+  A->>C: öffnen „Teilnahme zurückziehen?“
+  alt Abbrechen oder Escape
+    C-->>T: Dialog schließt, nichts ändert sich
+  else „Zurückziehen“
+    C->>U: leave(event)
+    U->>R: leaveEvent(id)
+    alt Supabase-Modus
+      R->>DB: rpc leave_event(id)
+      DB->>DB: select events for update
+      alt Person organisiert das Treffen
+        DB-->>R: ORGANIZER_CANNOT_LEAVE
+      else Treffen hat begonnen
+        DB-->>R: EVENT_STARTED
+      else erlaubt
+        DB->>DB: delete participations (nur diese Person)
+        DB->>DB: Trigger: participant_count - 1
+        DB-->>R: events-Zeile
+      end
+    else Demo-Modus
+      R->>R: removeParticipant() aus participation
+    end
+    alt Erfolg
+      R-->>U: SportEvent
+      U-->>T: Toast „Du bist nicht mehr dabei“
+    else Fehler
+      R-->>U: EventError, z. B. „Das Treffen hat bereits begonnen.“
+      U-->>T: Toast mit Meldung
+    end
+    U->>U: notifyDataChanged(), Listen und Details laden neu
   end
-  G-->>P: aktuelle Person oder Meldung "E-Mail oder Passwort falsch"
-  P-->>N: zurück zur vorherigen Ansicht (z. B. Teilnehmen)
-  Note over G,SA: JWT liegt im Browser, supabase-js sendet es bei jeder Anfrage mit
 ```
 
-### 5.7 Zustände eines Treffens
+Abbildung: Sequenz Teilnahme zurückziehen (Use Case 5.2)
 
-**Abbildung D-9: Zustandsdiagramm – Treffen (F-17, F-18, F-22, F-23, F-25).** Gespeichert sind nur `published` und
-`cancelled`. Alle anderen Zustände leitet `describeEventStatus` in `src/lib/events/event-presentation.ts` aus Zeit,
-Belegung und Mindestzahl ab (keine doppelte Speicherung, P3 ADR-07); die Namen im Diagramm entsprechen den angezeigten
-Texten („Sucht noch Mitspielende“, „Findet statt“, „Ausgebucht“, „Läuft bereits“, „Beendet“, „Abgesagt“).
+Vor dem Zurückziehen fragt ein Dialog nach. Die Datenbank prüft, ob die Person überhaupt
+zurückziehen darf: Organisatoren sagen stattdessen das ganze Treffen ab (design-17). Danach ist der Platz frei und das
+Treffen fehlt unter „Meine Treffen“.
+
+#### Eigene Treffen überblicken (Use Case 5.3)
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor P as Person
+  participant V as MyEventsView
+  participant H as useEventList
+  participant R as EventRepository
+  participant DB as Supabase (Postgres)
+  participant S as viewer-events
+  P->>V: /meine-treffen öffnen
+  alt Gast
+    V-->>P: „Melde dich an, um deine Treffen zu sehen.“
+  else angemeldet
+    V->>H: useEventList({ mine: true }, chronological)
+    H->>R: listEvents({ mine: true })
+    R->>DB: select participations where user_id = ich
+    DB-->>R: eigene Teilnahmen (RLS)
+    alt keine Teilnahmen
+      R-->>H: leere Liste
+    else
+      R->>DB: select events where id in (Teilnahmen), auch abgesagte
+      DB-->>R: Zeilen
+      R-->>H: SportEvent[]
+    end
+    H-->>V: status ready
+    V->>S: splitViewerEvents(events)
+    S-->>V: participating, organizing
+    alt Reiter leer
+      V-->>P: „Noch keine Treffen“ mit Link „Zur Übersicht“ oder „Treffen erstellen“
+    else
+      V-->>P: Zeilen mit „Dabei“, „Organisiert von dir“ oder „Abgesagt“
+    end
+  end
+  opt Profil öffnen
+    P->>V: /profil (ProfileSummary)
+    Note over V,S: gleicher Ablauf, angezeigt als Zähler „Treffen dabei“ und „organisiert“
+  end
+```
+
+Abbildung: Sequenz Eigene Treffen überblicken (Use Case 5.3)
+
+„Meine Treffen“ nutzt dieselbe Schnittstelle wie die Trefferliste, nur mit dem Filter
+`mine`. Die Datenbank liefert nur die eigenen Teilnahmen; daraus ergeben sich die Treffen. Die Kernlogik teilt sie
+in die beiden Reiter; das Profil zählt dieselben Listen.
+
+### Epic 6: Benachrichtigungen
+
+#### Über Änderung oder Absage informiert werden (Use Case 6.1, geplant)
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor O as Organisator
+  participant S as SportMate (geplant)
+  participant M as E-Mail-Versand (Dienst offen)
+  actor T as Teilnehmende
+  O->>S: Zeit oder Ort ändern oder Treffen absagen (design-25, design-17)
+  loop für jede teilnehmende Person
+    S->>S: Hinweis anlegen, z. B. „Treffen A: Beginn jetzt 19:00 Uhr“
+  end
+  opt Absage weniger als 24 Stunden vor Beginn
+    S->>M: genau eine E-Mail „Abgesagt: Titel“ je Person
+    M-->>T: E-Mail
+  end
+  T->>S: App öffnen
+  S-->>T: Glockensymbol mit Zahl neuer Hinweise
+  T->>S: Hinweis öffnen
+  S-->>T: Treffen, Hinweis ohne Neu-Markierung
+  Note over S: Personen ohne Teilnahme erhalten nichts
+```
+
+Abbildung: Systemsequenz Über Änderung oder Absage informiert werden (Use Case 6.1, geplant)
+
+Hinweise entstehen automatisch für alle Teilnehmenden. Eine E-Mail gibt es nur bei kurzfristiger Absage; der E-Mail-Dienst ist noch offen. Meldungstexte stammen aus den Akzeptanzkriterien. Sobald die Story umgesetzt ist,
+ersetzt ein Sequenzdiagramm mit den echten Bausteinen dieses Diagramm.
+
+#### Organisator über Zusagen, Absagen und fehlende Mindestzahl informieren (Use Case 6.2, geplant)
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor T as Teilnehmende
+  participant S as SportMate (geplant)
+  actor Z as Zeitsteuerung
+  actor O as Organisator
+  T->>S: beitreten oder Teilnahme zurückziehen
+  S->>S: Hinweis an Organisator anlegen
+  S-->>O: „Tom ist dabei – 4 von 8“ oder „Tom hat abgesagt – 3 von 8“
+  Z->>S: 2 Stunden vor Beginn prüfen
+  alt Mindestzahl erreicht
+    S->>S: kein Hinweis
+  else Mindestzahl fehlt
+    S-->>O: „Mindestzahl noch nicht erreicht (3 von 4)“
+  end
+```
+
+Abbildung: Systemsequenz Organisator über Zusagen, Absagen und fehlende Mindestzahl informieren (Use Case 6.2, geplant)
+
+Jede Zu- und Absage erreicht den Organisator. Zwei Stunden vor Beginn prüft eine Zeitsteuerung die Mindestzahl, damit er rechtzeitig absagen oder weiter werben kann. Meldungstexte stammen aus den Akzeptanzkriterien. Sobald die Story umgesetzt ist,
+ersetzt ein Sequenzdiagramm mit den echten Bausteinen dieses Diagramm.
+
+### Epic 7: Hallen finden und anfragen
+
+#### Passende Halle finden (Use Case 7.1, geplant)
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor P as Gruppenverantwortliche
+  participant S as SportMate (geplant)
+  P->>S: „Hallen“ öffnen
+  alt keine Halle eingetragen
+    S-->>P: „Noch keine Hallen eingetragen“
+  else
+    S-->>P: Karte und Liste mit Stadtteil, Sportarten, Richtpreis
+  end
+  P->>S: Sportart, Datum, Uhrzeit wählen
+  S->>S: Hallen filtern: Sportart, Öffnungszeit, keine bestätigte Anfrage zur Zeit
+  alt keine passt
+    S-->>P: „Keine passende Halle gefunden“, „Filter zurücksetzen“
+  else
+    S-->>P: passende Hallen, „Verfügbarkeit nicht garantiert – der Betreiber bestätigt“
+  end
+  P->>S: Halle wählen
+  S-->>P: Adresse, Sportarten, Öffnungszeiten, Ausstattung, Richtpreis, Mindestbuchung
+  Note over S,P: ohne Preis „Preis auf Anfrage“, Anfrage bleibt möglich
+  Note over S: im Pilot nur gekennzeichnete Testdaten („Testdaten – keine echte Halle“)
+```
+
+Abbildung: Systemsequenz Passende Halle finden (Use Case 7.1, geplant)
+
+Stöbern geht ohne Konto. SportMate zeigt nur Hallen, die zur gewählten Zeit offen sind und keine bestätigte Anfrage haben, garantiert die Verfügbarkeit aber nicht. Meldungstexte stammen aus den Akzeptanzkriterien. Sobald die Story umgesetzt ist,
+ersetzt ein Sequenzdiagramm mit den echten Bausteinen dieses Diagramm.
+
+#### Halle anfragen (Use Case 7.2, geplant)
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor P as Gruppenverantwortliche
+  participant S as SportMate (geplant)
+  actor B as Hallenbetreiber
+  P->>S: „Anfrage stellen“
+  opt nicht angemeldet
+    S-->>P: Anmeldung, danach zurück zum Formular (design-07)
+  end
+  P->>S: Datum, Beginn, Ende, Sportart, Gruppengröße, Name und Kontakt
+  alt Ende vor Beginn
+    S-->>P: „Das Ende muss nach dem Beginn liegen“
+  else
+    S-->>P: „Richtpreis 50 € – endgültiger Preis laut Angebot des Betreibers“, Stornobedingungen
+    P->>S: „Hallenregeln und Stornobedingungen gelesen“, absenden
+    alt Häkchen fehlt
+      S-->>P: wird nicht gesendet
+    else
+      S->>S: Anfrage speichern mit Preis zum Zeitpunkt des Absendens
+      S-->>P: „Angefragt – noch keine verbindliche Buchung“
+      S-->>B: offene Anfrage in „Mein Betrieb“ (design-33)
+      Note over S,B: nur Name und Kontakt der verantwortlichen Person, Sportart, Gruppengröße, Zeit (NFR-7)
+    end
+  end
+```
+
+Abbildung: Systemsequenz Halle anfragen (Use Case 7.2, geplant)
+
+Eine Anfrage ist nie eine Buchung. Die Gruppe sieht den Richtpreis und die Stornobedingungen vor dem Absenden; der Betreiber erhält nur die nötigsten Daten. Meldungstexte stammen aus den Akzeptanzkriterien. Sobald die Story umgesetzt ist,
+ersetzt ein Sequenzdiagramm mit den echten Bausteinen dieses Diagramm.
+
+#### Anfrage verfolgen und zurückziehen (Use Case 7.3, geplant)
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor P as Gruppenverantwortliche
+  participant S as SportMate (geplant)
+  actor B as Hallenbetreiber
+  P->>S: „Meine Anfragen“
+  alt keine Anfragen
+    S-->>P: „Noch keine Anfragen“, Link zu „Hallen“
+  else
+    S-->>P: Status „Angefragt“, „Bestätigt“, „Abgelehnt“ mit Grund oder „Zurückgezogen“
+  end
+  B->>S: Anfrage entscheiden (design-33)
+  S-->>P: Hinweis, z. B. „Halle Demo Nord: Anfrage für Fr, 12.12., 18:00–20:00 bestätigt“
+  P->>S: „Anfrage zurückziehen“, bestätigen
+  alt schon bestätigt
+    S-->>P: Stornobedingungen, „Zum Stornieren wende dich an den Betreiber“
+  else offen
+    S->>S: Status „Zurückgezogen“
+    S-->>B: Anfrage nicht mehr offen
+  end
+```
+
+Abbildung: Systemsequenz Anfrage verfolgen und zurückziehen (Use Case 7.3, geplant)
+
+Die Gruppe sieht jederzeit den Stand ihrer Anfragen. Offene Anfragen kann sie selbst zurückziehen; bestätigte nur über den Betreiber stornieren. Meldungstexte stammen aus den Akzeptanzkriterien. Sobald die Story umgesetzt ist,
+ersetzt ein Sequenzdiagramm mit den echten Bausteinen dieses Diagramm.
+
+### Epic 8: Bereich für Hallenbetreiber
+
+#### Halle pflegen (Use Case 8.1, geplant)
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor B as Hallenbetreiber
+  participant S as SportMate (geplant)
+  B->>S: „Mein Betrieb“ öffnen
+  alt Konto ohne Betreiberrolle
+    S-->>B: „Kein Zugriff“
+  else Betreiberrolle (vergibt nur das Team)
+    S-->>B: eigene Hallen
+    B->>S: Adresse, Sportarten, Ausstattung, Richtpreis, Mindestdauer, Storno, Öffnungszeiten speichern
+    alt Name oder Adresse fehlt
+      S-->>B: Feld als „Pflichtfeld“ markiert
+    else Preis unter 0 €
+      S-->>B: „Der Preis muss 0 € oder mehr betragen“
+    else Ende der Öffnungszeit vor Beginn
+      S-->>B: „Das Ende muss nach dem Beginn liegen“
+    else gültig
+      S->>S: speichern, offene Anfragen behalten ihren Preis
+      S-->>B: neue Angaben in den Hallendetails
+    end
+  end
+  Note over S: Betreiber anderer Hallen können nichts ändern (Rechte in der Datenbank)
+```
+
+Abbildung: Systemsequenz Halle pflegen (Use Case 8.1, geplant)
+
+Nur Konten mit Betreiberrolle kommen in den Betreiberbereich, und nur für eigene Hallen. Preisänderungen gelten nicht rückwirkend für offene Anfragen. Meldungstexte stammen aus den Akzeptanzkriterien. Sobald die Story umgesetzt ist,
+ersetzt ein Sequenzdiagramm mit den echten Bausteinen dieses Diagramm.
+
+#### Anfrage entscheiden (Use Case 8.2, geplant)
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor B as Hallenbetreiber
+  participant S as SportMate (geplant)
+  actor P as Gruppenverantwortliche
+  B->>S: „Mein Betrieb“
+  S-->>B: offene Anfragen mit Zeit, Sportart, Gruppengröße, Name und Kontakt
+  B->>S: Anfrage öffnen
+  alt inzwischen zurückgezogen
+    S-->>B: „Anfrage wurde zurückgezogen“, keine Schaltflächen
+  else
+    alt „Ablehnen“ ohne Grund
+      B->>S: „Ablehnen“
+      S-->>B: „Bitte gib einen kurzen Grund an“, Status bleibt „Angefragt“
+    else Überschneidung mit bestätigter Anfrage
+      S-->>B: „Bestätigen“ gesperrt, „Überschneidet sich mit einer bestätigten Anfrage“
+    else „Bestätigen“ oder „Ablehnen“ mit Grund
+      B->>S: Entscheidung
+      S->>S: Status speichern, zwei gleichzeitige Bestätigungen: genau eine gewinnt
+      S-->>B: „Bestätigt“ oder „Abgelehnt“
+      S-->>P: Hinweis zur Entscheidung (design-31)
+    end
+  end
+  Note over S: NFR-6: eine Hallenzeit hat nie zweimal den Status „Bestätigt“
+```
+
+Abbildung: Systemsequenz Anfrage entscheiden (Use Case 8.2, geplant)
+
+Verbindlich wird eine Anfrage erst durch den Betreiber. Überschneidende Zeiten lassen sich nicht doppelt bestätigen, auch nicht gleichzeitig. Meldungstexte stammen aus den Akzeptanzkriterien. Sobald die Story umgesetzt ist,
+ersetzt ein Sequenzdiagramm mit den echten Bausteinen dieses Diagramm.
+
+### Epic 9: Vertrauen, Recht und Bedienbarkeit
+
+#### SportMate kennenlernen und Demo-Modus (Use Case 9.1)
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor G as Gast
+  participant C as AppServicesProvider
+  participant DS as data-services
+  participant L as LandingPage
+  participant H as useEventList
+  participant PM as PreviewMap
+  participant D as DiscoverScreen
+  G->>C: / öffnen
+  C->>DS: createDataServices()
+  DS->>DS: readSupabaseEnvironment(), toSupabaseConfig()
+  alt URL und Schlüssel gesetzt
+    DS-->>C: SupabaseEventRepository, SupabaseAuthGateway, mode supabase
+  else keine Konfiguration
+    DS-->>C: LocalEventRepository mit Demotreffen, LocalAuthGateway, mode local
+    C-->>G: Banner „Demo-Modus – Beispieldaten, Änderungen gehen beim Neuladen verloren“
+  end
+  C->>C: auth.getCurrentUser(), onAuthChange()
+  L->>H: useEventList(emptyFilters, chronological)
+  H-->>L: kommende Treffen
+  L->>PM: PreviewMap(state)
+  alt Treffen vorhanden und Karte möglich
+    PM->>PM: pickPreviewEvents(), Kamerafahrt zu bis zu vier Treffen
+  else keine Treffen oder Ladefehler
+    PM-->>G: erklärender Text statt Markierungen
+  end
+  L-->>G: „Die Stadt ist das Spielfeld.“, drei Schritte, Sportarten, „Treffen entdecken“ und „Treffen erstellen“
+  alt Sportart wählen
+    G->>L: z. B. „Volleyball“
+    L->>D: buildDiscoverHref(sport) → /entdecken?sport=Volleyball
+    D->>D: readSportParam() → Filter mit Volleyball vorgewählt
+  else „Treffen erstellen“ als Gast
+    G->>L: „Treffen erstellen“
+    L->>D: /erstellen → Weiterleitung zur Anmeldung (design-07)
+  end
+```
+
+Abbildung: Sequenz SportMate kennenlernen und Demo-Modus (Use Case 9.1)
+
+Beim Start entscheidet `data-services` einmal, woher die Daten kommen. Ohne Server läuft
+dieselbe Oberfläche mit Beispieldaten im Browser und zeigt das dauerhaft an. Die Startseite zeigt echte kommende
+Treffen als Vorschau und führt mit einer gewählten Sportart direkt in die gefilterte Übersicht.
+
+#### Mit Fehlern und Wartezeiten umgehen (Use Case 9.2, geplant)
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor P as Person
+  participant S as SportMate (geplant)
+  P->>S: Seite mit Liste öffnen (Entdecken, Meine Treffen, Hallen, Meine Anfragen)
+  S-->>P: einheitliche Ladeanzeige, vom Screenreader angesagt
+  alt Daten kommen nicht
+    S-->>P: „Das hat nicht geklappt“, „Erneut versuchen“
+    P->>S: „Erneut versuchen“
+  else keine Einträge
+    S-->>P: Leerzustand mit Text und nächstem Schritt
+  else Daten da
+    S-->>P: Liste
+  end
+  P->>S: falschen Link öffnen
+  alt Seite unbekannt
+    S-->>P: „Seite nicht gefunden“, „Zur Startseite“, „Treffen entdecken“
+  else unerwarteter Fehler
+    S-->>P: „Etwas ist schiefgelaufen“, „Erneut versuchen“, keine technische Meldung
+  end
+  Note over P,S: alle Schritte auch nur mit Tastatur und sichtbarem Fokus (F-48)
+```
+
+Abbildung: Systemsequenz Mit Fehlern und Wartezeiten umgehen (Use Case 9.2, geplant)
+
+Diese Zustände gelten für alle Seiten gleich. Einzelne Seiten haben heute schon eigene Lade- und Fehlertexte; F-47 vereinheitlicht sie. Meldungstexte stammen aus den Akzeptanzkriterien. Sobald die Story umgesetzt ist,
+ersetzt ein Sequenzdiagramm mit den echten Bausteinen dieses Diagramm.
+
+### Zustände eines Treffens
+
+Gespeichert sind nur `published` und `cancelled`. Alle anderen Zustände leitet `describeEventStatus` in
+`src/lib/events/event-presentation.ts` aus Zeit, Belegung und Mindestzahl ab (keine doppelte Speicherung, P3 ADR-07); die
+Namen im Diagramm entsprechen den angezeigten Texten („Sucht noch Mitspielende“, „Findet statt“, „Ausgebucht“, „Läuft
+bereits“, „Beendet“, „Abgesagt“).
 
 ```mermaid
 stateDiagram-v2
@@ -662,9 +1450,9 @@ stateDiagram-v2
   end note
 ```
 
-### 5.8 Halle anfragen und bestätigen (E-8)
+### Umsetzung im Hallenpilot: Halle anfragen und bestätigen (Use Case 7.2 und 8.2)
 
-**Abbildung D-13: Sequenzdiagramm – Halle anfragen und bestätigen (F-33, F-34, F-35, F-37).** Der Ablauf geht über zwei
+Der Ablauf geht über zwei
 Personen, Browser und Datenbank; die Zeilensperre auf der Halle bestimmt die Reihenfolge gleichzeitiger Bestätigungen.
 Die Gruppenverantwortliche sieht vor dem Absenden nur bestätigte Zeitspannen („Belegt“), den Hinweis „Verfügbarkeit nicht
 garantiert“ und den Richtpreis; die Betreiberin entscheidet im Betreiberbereich. Im Demo-Modus übernimmt
@@ -712,9 +1500,12 @@ sequenceDiagram
   end
 ```
 
-### 5.9 Zustände einer Hallenanfrage (E-8)
+Abbildung: Sequenzdiagramm – Halle anfragen und bestätigen (F-33, F-34, F-35, F-49)
 
-**Abbildung D-14: Zustandsdiagramm – Hallenanfrage (F-33, F-35, F-38).** Eine Anfrage hat einen gespeicherten Status mit
+
+### Zustände einer Hallenanfrage
+
+Eine Anfrage hat einen gespeicherten Status mit
 rollenabhängigen Übergängen: Nur der Betreiber der Halle bestätigt oder lehnt ab, nur die anfragende Person storniert.
 
 ```mermaid
@@ -729,17 +1520,20 @@ stateDiagram-v2
   Bestaetigt --> [*]: Termin vorbei
   note right of Bestaetigt
     höchstens eine Bestätigung je Halle und Zeit (NFR-6)
-    Treffen kann daran gekoppelt werden (F-38)
+    Treffen kann daran gekoppelt werden (F-50)
   end note
 ```
 
+Abbildung: Zustandsdiagramm – Hallenanfrage (F-33, F-35, F-40, F-50)
+
+
 Gespeichert: `requested`, `confirmed`, `declined`, `cancelled`. Anzeige: „Angefragt – noch keine verbindliche Buchung“,
 „Bestätigt – verbindlich gebucht“, „Abgelehnt“, „Storniert“ (Texte nur in `src/lib/venues/booking-status.ts`).
-Eine entschiedene Anfrage lässt sich nicht erneut entscheiden (`REQUEST_DECIDED`, F-35 AK4).
+Eine entschiedene Anfrage lässt sich nicht erneut entscheiden (`REQUEST_DECIDED`, F-35 AK7).
 
 ## 6. Detailentwurf (Klassendiagramm)
 
-**Abbildung D-10: Klassendiagramm – Kernlogik und Datenzugriff.** Die Schnittstellen `EventRepository` und
+Die Schnittstellen `EventRepository` und
 `AuthGateway` haben je eine lokale und eine Supabase-Umsetzung; `data-services` erzeugt die passende. Gestrichelte Pfeile
 sind Abhängigkeiten (Nutzung), durchgezogene mit Dreieck Vererbung bzw. Realisierung.
 
@@ -890,13 +1684,16 @@ classDiagram
   EventPresentation ..> EventSearch
 ```
 
+Abbildung: Klassendiagramm – Kernlogik und Datenzugriff
+
+
 Die früher als „nötige Erweiterung“ genannten Felder (`participantCount`, `isViewerParticipant`, `locationName`, `costCents`,
 `bringAlong`, `organizerName`, `isDemo`) sind umgesetzt. Teilnehmende stehen nur in `StoredEvent` (lokaler Modus), nie in
 `SportEvent`; Namen liefert `listParticipants`.
 
 ### 6.1 Erweiterung Hallenpilot (E-8)
 
-**Abbildung D-15: Klassendiagramm – Erweiterung Hallenpilot.** Wie bei den Treffen hat die Schnittstelle `VenueRepository`
+Wie bei den Treffen hat die Schnittstelle `VenueRepository`
 eine lokale und eine Supabase-Umsetzung; die Fachregeln liegen als Module ohne Klassen (`<<module>>`) in `src/lib/venues`.
 `OperatorRequestView` ist die Sicht des Betreibers auf eine Anfrage ohne Konto-Kennung (NFR-7).
 
@@ -1030,11 +1827,14 @@ classDiagram
   LocalEventRepository ..> BookingLink
 ```
 
+Abbildung: Klassendiagramm – Erweiterung Hallenpilot
+
+
 ## 7. Datenmodell (ER-Diagramm) und Sicherheitskonzept
 
 ### 7.1 Datenmodell
 
-**Abbildung D-11: ER-Diagramm – Datenmodell in Supabase.** Drei eigene Tabellen und die Kontentabelle von Supabase
+Drei eigene Tabellen und die Kontentabelle von Supabase
 Auth; die Regeln je Feld stehen in der Tabelle unter dem Diagramm.
 
 Quelle: `supabase/migrations/0001_initial_schema.sql`. Konten selbst liegen in `auth.users` (Supabase).
@@ -1088,6 +1888,9 @@ erDiagram
   }
 ```
 
+Abbildung: ER-Diagramm – Datenmodell in Supabase
+
+
 | Entität | Feld | Typ | Regel |
 | --- | --- | --- | --- |
 | profiles | id | uuid | PK, FK `auth.users`, `on delete cascade` |
@@ -1115,7 +1918,7 @@ erDiagram
 Indizes: `events(starts_at) where status='published'` (Suche), `events(organizer_id)`,
 `participations(user_id)` (Meine Treffen).
 
-**Abbildung D-16: ER-Diagramm – Erweiterung Hallenpilot (Migration `0003`, E-8).** Drei neue Tabellen, eine neue Spalte in
+Drei neue Tabellen, eine neue Spalte in
 `profiles` (Rolle) und eine in `events` (Kopplung an eine bestätigte Buchung). Die Migration ist geschrieben, aber
 **nicht auf der Live-Datenbank angewendet** und nicht gegen eine Datenbank getestet; das menschliche Review steht aus.
 
@@ -1171,6 +1974,9 @@ erDiagram
   }
 ```
 
+Abbildung: ER-Diagramm – Erweiterung Hallenpilot (Migration `0003`, E-8)
+
+
 | Entität | Feld | Typ | Regel |
 | --- | --- | --- | --- |
 | profiles | is_operator | boolean | Standard `false`; nur `set_operator_role` ändert ihn |
@@ -1225,7 +2031,7 @@ Weitere Regeln:
 
 ### 7.3 Doppelbuchungsschutz und Datenschutz im Hallenpilot (E-8)
 
-**Doppelbuchungsschutz (NFR-6, F-35 AK3/AK6, ADR-0012).** Zwei Bestätigungen können gleichzeitig ankommen, z. B. aus zwei
+**Doppelbuchungsschutz (NFR-6, F-35 AK7/AK5, ADR-0012).** Zwei Bestätigungen können gleichzeitig ankommen, z. B. aus zwei
 Browser-Tabs der Betreiberin. Der Schutz liegt deshalb wie bei der Teilnahme (ADR-0006) in der Datenbank, mit drei Netzen:
 
 1. **Kernlogik** `src/lib/venues/booking-conflict.ts` prüft Überlappung mit halboffenen Intervallen `[Beginn, Ende)`:
@@ -1240,21 +2046,21 @@ Browser-Tabs der Betreiberin. Der Schutz liegt deshalb wie bei der Teilnahme (AD
    überlappenden Zeitraum (`&&`) im Status `confirmed` hätte – auch bei Codefehlern, späteren RPCs oder direktem SQL.
 
 Angefragte Zeiten dürfen sich bewusst überlappen: Eine Anfrage ist keine Buchung (FB-24), der Betreiber wählt aus. Geprüft
-ist Netz 1 durch Unit-Tests und Akzeptanztest (F-35 AK3, im Demo-Modus); Netze 2 und 3 sind entworfen und vom Agenten-Review
+ist Netz 1 durch Unit-Tests und Akzeptanztest (F-35 AK4, im Demo-Modus); Netze 2 und 3 sind entworfen und vom Agenten-Review
 gelesen, aber **nicht gegen eine Datenbank getestet** (manuelle Testfälle F-35 M1/M2 offen, weil Migration `0003` nicht
 angewendet ist).
 
-**Datenschutz (NFR-7, F-33 AK3, F-37 AK1/AK2).** Eine Anfrage enthält als Personendaten nur Name und Kontakt der
+**Datenschutz (NFR-7, F-33 AK3, F-49 AK1/AK2).** Eine Anfrage enthält als Personendaten nur Name und Kontakt der
 verantwortlichen Person (`responsible_name`, `contact`); Teilnehmende werden nicht gespeichert (FB-26). Der Betreiber liest
 Anfragen zu eigenen Hallen über die RLS-Policy; die Oberfläche zeigt ihm die Sicht `OperatorRequestView`, die keine
 Konto-Kennung (`requesterId`) enthält (Unit-Test mit exakter Schlüsselliste). Gruppen sehen im Belegungskalender fremde
 Buchungen nur als „Belegt“: `list_venue_occupancy` liefert nur `starts_at`/`ends_at` bestätigter Buchungen, ohne Namen. Ein
 eigener Datenschutz-Endpunkt ist deshalb nicht nötig (ADR-0012). Offen: Prüfung von Tabelle und RLS in der echten
-Datenbank (F-33 M2, F-37 M1); die Spalte `is_operator` ist öffentlich lesbar, enthält aber keine Kontaktdaten.
+Datenbank (F-33 M2, F-49 M1); die Spalte `is_operator` ist öffentlich lesbar, enthält aber keine Kontaktdaten.
 
 ## 8. Verteilungssicht
 
-**Abbildung D-12: Verteilungsdiagramm – Produktion und Demo-Modus.** Teil „Produktion“: Vercel liefert nur die
+Teil „Produktion“: Vercel liefert nur die
 gebaute Next.js-App aus, Fachlogik und Rechte liegen im Browser bzw. in Supabase (Auth, PostgREST, PostgreSQL mit RLS und
 RPC). Teil „Demo-Modus“: Ohne `NEXT_PUBLIC_SUPABASE_*` wählt `data-services` die lokalen Umsetzungen, alles läuft im
 Browser; ohne Netz zeigt die Karte den Rückfall „Karte offline“.
@@ -1298,12 +2104,15 @@ flowchart LR
   end
 ```
 
+Abbildung: Verteilungsdiagramm – Produktion und Demo-Modus
+
+
 Im Demo-Modus gibt es keine Verbindung zu Supabase; Neuladen stellt den Ausgangszustand her (ADR-0010). Die
 Akzeptanztests laufen in genau dieser Umgebung mit `NEXT_PUBLIC_MAP_MODE=offline`. In welcher Region das Supabase-Projekt
 liegt und ob Vercel aus `main` oder `develop` baut, ist im Repository nicht belegt (offen). Vercel führt keine eigene
 Fachlogik aus. Der Code des Hallenpilots (`src/lib/venues` und `src/lib/data/*venue*` im Client-Bundle) liest im
 Supabase-Modus `events.booking_id`; **Migration `0003` muss deshalb vor dem Bereitstellen dieses Codes auf der
-Datenbank laufen**, sonst scheitert das Laden der Treffen in der Produktion (Review F-38, Befund 1).
+Datenbank laufen**, sonst scheitert das Laden der Treffen in der Produktion (Review F-50, Befund 1).
 
 ## 9. Entwurfsprinzipien und wo sie im Code sichtbar sind
 
@@ -1354,7 +2163,7 @@ architect, 0010 Rolle coder im Auftrag des Orchestrators), Status „vorgeschlag
 | 0008 | Seed-Treffen ohne Konto (`organizer_id` NULL nur bei `is_demo`, `external_participants`) | fiktive Konten in `auth.users`; Seed-Konten per Admin-API; keine Seed-Daten | keine leere Karte in der Demo, keine Demo-Identitäten auf dem Server, kein `service_role`-Schlüssel | – |
 | 0009 | Suche und Filter in der Kernlogik (`searchEvents`) statt in der Datenbank | Filtern per SQL/PostgREST; PostGIS-Umkreissuche; technische Schlüssel + Mapping | beide Modi filtern identisch, Karte und Liste zeigen dasselbe; kleine Datenmenge | – |
 | 0010 | Demo-Modus hält Treffen nur im Arbeitsspeicher; Konten und Sitzung im `localStorage`; Produktion nutzt ausschließlich Supabase | Treffen in `localStorage` (ursprünglich ADR-0003); `sessionStorage`; Demo gegen eigenes Supabase-Projekt | jede Vorführung und jeder E2E-Test startet mit demselben Stand; Banner „Änderungen gehen beim Neuladen verloren“; präzisiert ADR-0003 | – |
-| 0011 | Hochstufung des Hallenpilots E-8 inklusive Betreiberseite: F-33/F-34/F-35 Should, neu F-36 Should, F-37/F-38 Could; Betreiberentscheidung in der App mit Konto; alles Sichtbare an Hallen ist Testdaten | bei Could/Won't bleiben (Stand P5, entspricht der Evidenz FB-07/FB-28); nur F-33/F-34 ohne Betreiberseite; Bestätigung per E-Mail-Link ohne Konto | Team will den Ablauf in P6/P7 vorführen und mit echten Personen prüfen; **keine neue Nutzerevidenz**, Hypothese H-3b bleibt offen; Risiko: Aufwand für eine Funktion, die echte Betreiber evtl. nicht nutzen (FB-28); Migration `0003` braucht menschliches Review | Teamentscheidung 07.12.2026 |
+| 0011 | Hochstufung des Hallenpilots E-8 inklusive Betreiberseite: F-33/F-34/F-35 Should, neu F-43 Should, F-49/F-50 Could; Betreiberentscheidung in der App mit Konto; alles Sichtbare an Hallen ist Testdaten | bei Could/Won't bleiben (Stand P5, entspricht der Evidenz FB-07/FB-28); nur F-33/F-34 ohne Betreiberseite; Bestätigung per E-Mail-Link ohne Konto | Team will den Ablauf in P6/P7 vorführen und mit echten Personen prüfen; **keine neue Nutzerevidenz**, Hypothese H-3b bleibt offen; Risiko: Aufwand für eine Funktion, die echte Betreiber evtl. nicht nutzen (FB-28); Migration `0003` braucht menschliches Review | Teamentscheidung 07.12.2026 |
 | 0012 | Doppelbestätigung per Exclusion-Constraint (plus Kernlogik und Zeilensperre), Betreiberrolle als Profilspalte `is_operator` (nur per RPC), Eigentum über `venues.operator_id` | nur Trigger; nur Zeilensperre; feste Zeitraster als Zeilen; Rolle in Auth-Metadaten; eigene Tabelle `operators` | Constraint ist deklarativ und greift auch bei direktem SQL; `user_metadata` ist von Nutzenden selbst änderbar; eine Spalte genügt für den Piloten; Erweiterung `btree_gist` nötig | – (PostgreSQL-Dokumentation zu Exclusion Constraints wird nicht zitiert, offen) |
 
 Abweichungen gegenüber der Architektur aus Präsentation 3: MapLibre statt Leaflet (ADR-0004), Datenzugriff aus dem
@@ -1382,9 +2191,9 @@ Story-IDs aus `docs/backlog.md`, Status nach dem Endlauf vom 23.11.2026.
 | F-33 Hallenanfrage (E-8) | Hallen-Seite, Meine Anfragen, `booking-validation`, `booking-status`, `operator-view` | `requestBooking` → `request_booking`, `listMyRequests` | booking_requests |
 | F-34 Preis und Storno vorab (E-8) | Hallen-Seite (Anfrageformular), `booking-price` | `calculateGuidePriceCents`, `describeGuidePrice` | venues.price_per_hour_cents, booking_requests.guide_price_cents, rules_accepted_at |
 | F-35 Betreiberentscheidung (E-8) | Betreiberbereich, `booking-status`, `booking-conflict` | `decideRequest` → `decide_booking_request`, `cancelRequest` → `cancel_booking_request` | booking_requests.status, Exclusion-Constraint |
-| F-36 Halle anbieten (E-8) | Profil (Rolle), Betreiberbereich, Hallenformular, Entdecken „Hallen“, `venue-validation` | `setOperator`, `saveVenue` → `save_venue`, `listVenues` | profiles.is_operator, venues, venue_opening_hours |
-| F-37 Belegungskalender (E-8) | Hallen-Seite, `occupancy-calendar`, `berlin-clock` | `listOccupancy` → `list_venue_occupancy` / RLS | booking_requests |
-| F-38 Treffen mit Halle (E-8) | Erstellen-Assistent, Detail („Halle gebucht“), `booking-link` | `createEvent({ bookingId })` → `create_event(p_booking_id)` | events.booking_id |
+| F-42/F-43 Halle anbieten und pflegen (E-8) | Profil (Rolle), Betreiberbereich, Hallenformular, Entdecken „Hallen“, `venue-validation` | `setOperator`, `saveVenue` → `save_venue`, `listVenues` | profiles.is_operator, venues, venue_opening_hours |
+| F-49 Belegungskalender (E-8) | Hallen-Seite, `occupancy-calendar`, `berlin-clock` | `listOccupancy` → `list_venue_occupancy` / RLS | booking_requests |
+| F-50 Treffen mit Halle (E-8) | Erstellen-Assistent, Detail („Halle gebucht“), `booking-link` | `createEvent({ bookingId })` → `create_event(p_booking_id)` | events.booking_id |
 
 E-8-Zeilen aus `docs/architecture.md` („Anforderung → Realisierung (E-8)“), Status aller sechs Stories „teilweise“
 (Demo-Modus grün, Supabase-Modus offen).
@@ -1404,7 +2213,7 @@ E-8-Zeilen aus `docs/architecture.md` („Anforderung → Realisierung (E-8)“)
 - **Passwortlänge** (8 vs. 12) und E-Mail-Bestätigung für echten Betrieb offen.
 - **Vision und Qualitätsziele** noch Vorlage; Treiber oben sind Annahmen.
 - Zurückgestellt (Stories offen): Treffen bearbeiten, Hinweise/Benachrichtigungen, Umkreissuche/GPS,
-  Profile mit Sportarten, Bewertungen.
+  Profile mit Sportarten, Bewertungen; im Hallenpilot Filter (F-38), Hinweis zur Entscheidung (F-41), Ablehnungsgrund (F-35 AK2/AK3).
 - **Hallenpilot E-8 auf Annahmebasis:** kein realer Betreiber (FB-28), SIM-05 ist KI-Simulation; Prüfung in P6/P7 (ADR-0011).
 - **Migration `0003` nicht angewendet** und nicht gegen eine echte Datenbank getestet; menschliches Review offen
   (Tabellen, RLS-Policy `booking_requests_select_involved`, sechs RPCs, neues `create_event`, Exclusion-Constraint). Reihenfolge:
@@ -1413,17 +2222,3 @@ E-8-Zeilen aus `docs/architecture.md` („Anforderung → Realisierung (E-8)“)
 - **E-8 fachlich begrenzt:** Öffnungszeiten nur als Wochenmuster (keine Feiertage/Ausnahmen), keine Buchung über
   Mitternacht, keine Benachrichtigung bei Entscheidung (Status beim Öffnen von „Meine Anfragen“).
 
-## 13. Lücken
-
-Siehe auch `abgabe/LUECKEN.md`.
-
-| Bewertungskriterium | Was fehlt | Was das Team nachliefern muss |
-| --- | --- | --- |
-| Detailentwurf der Oberfläche | keine Diagramme für die React-Komponenten (Sheet, Karte, Assistent) | bei Bedarf Komponentendiagramm der Oberfläche |
-| Aktivitätsdiagramm | erledigt am 07.12.2026 (Abbildung D-3, „Treffen finden und beitreten“) | – |
-| Paketzyklus `hooks` ↔ `components/app` | in Abbildung D-2 sichtbar, in keiner Entscheidungsnotiz beschrieben | bewusst entscheiden (ADR) oder `app-services` in eigenes Paket verschieben |
-| Begründung aller Entscheidungen | alle ADRs „vorgeschlagen“, Freigabe offen; ADR-0003 verlangt ausdrücklich eine Freigabe der Abhängigkeitsrichtung; für ADR-0002/0007/0008/0009 keine Literaturquelle; neue npm-Abhängigkeiten ohne Notiz | Freigaben eintragen; Quellen ergänzen oder „Quelle offen“ begründen |
-| Architekturtreiber | Treiber im Dokument noch als „Annahmen des architect“ markiert, obwohl die Vision inzwischen vorliegt | mit `docs/vision.md` abgleichen |
-| Menschliches Review | Migrationen `0001`/`0002` und Anmelde-/Datenzugriffsdateien laut Review-Protokoll noch nicht von einem Menschen gelesen | Review durchführen und vermerken |
-| Offene Entwurfsbefunde | REV-10 (`organizer_id` öffentlich lesbar, Entscheidung offen), REV-13 (Zeilentypen ohne Laufzeitprüfung) | ADR schreiben bzw. generierte Typen nutzen |
-| Hallenpilot E-8 | Migration `0003` nicht live angewendet und nicht menschlich gelesen; Netze 2 und 3 des Doppelbuchungsschutzes und die RLS ungetestet; Paketzyklus `lib/events` ↔ `lib/venues`; ADR-0011 nur „angenommen“, ADR-0012 „vorgeschlagen“, beide ohne Literatur | Review und Einspielen der Migration, manuelle Supabase-Testfälle, Zyklus auflösen oder entscheiden, ADRs bestätigen |

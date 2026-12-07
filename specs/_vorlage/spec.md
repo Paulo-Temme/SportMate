@@ -1,7 +1,15 @@
 # F-XX: <Titel der Story>
 
 Epic: E-XX <Name> · Priorität: hoch | mittel | niedrig · Größe: S | M | L
+Art: neu | ändern | entfernen · Issue: #<Nummer>
 Status: Entwurf | freigegeben am <Datum> von <Name>
+
+## Änderung oder Entfernung (nur bei Art „ändern“ oder „entfernen“)
+- Anlass: <Wunsch, Feedback-ID oder Entscheidung, Datum>
+- Bisherige AKs → neue AKs: <AK2 alt: … → AK2 neu: …> oder „entfällt“
+- Wegfallende Tests (Datei und Testname): <…>  – nur diese darf der tester löschen
+- Wegfallender oder geänderter Code (Dateien, Funktionen): <…>
+- Betroffene Doku und Diagramme: <docs/…, docs/diagramme/…, abgabe/…>
 
 ## Story
 Als <Rolle> möchte ich <Ziel>, damit <Nutzen>.

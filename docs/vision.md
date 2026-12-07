@@ -46,6 +46,8 @@ Zielbaum aus `SportMate – Anforderungen.docx` §3. Messgrößen aus den NFR, s
 - Z3: Vertrauen gegenüber Unbekannten herstellen durch aussagekräftige Angaben zu Treffen und Organisator
   (Bewertungen zurückgestellt: 0 von 4 Nennungen).
 - Z4 (optional, vorläufig): Eine Sportfläche kommt ohne Hin und Her zustande (Anfrage statt Direktbuchung).
+  Seit 06.12.2026 im Umfang (Epics E-7 und E-8, Teamentscheidung (Renat), Bestätigung im Teamcall offen); H-3b bleibt
+  offen, Hallen und Betreiber sind bis zu einer Zusage gekennzeichnete Testdaten.
 - Z5 (Projekt): Lauffähige Web-App auf Vercel mit echtem Konto (Supabase) und einem lokalen Demo-Modus, gezeigt
   in Präsentation 5 (25.11.2026) und folgenden; jede Must-Story mit mindestens einem automatisierten Test (NFR-8).
 

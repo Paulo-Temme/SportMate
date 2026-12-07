@@ -1,0 +1,21 @@
+{
+  "_hinweis": "Angaben für Deckblatt und Dateinamen der Abgabe. Pflegt das Team. 'autoren' je Dokument mit echtem Anteil in Prozent eintragen (Aufgabenstellung §10), zum Beispiel \"Julien (50 %), Renat (20 %), Paulo (15 %), Niklas (15 %)\". Solange 'offen' drinsteht, meldet make pdf eine Warnung. Hauptverantwortliche wie in Präsentation 1 (Folie 5), vom Team am 07.12.2026 bestätigt.",
+  "produkt": "SportMate",
+  "untertitel": "Offene Sporttreffen finden, erstellen und beitreten",
+  "kurs": "Software-Projekt · Wintersemester 2026/27",
+  "hochschule": "Hochschule Flensburg",
+  "lehrender": "Kai Petersen",
+  "team": ["Julien", "Renat", "Paulo", "Niklas"],
+  "repository": "https://github.com/Paulo-Temme/SportMate",
+  "branch": "develop",
+  "live": "https://sportmate-gamma.vercel.app",
+  "dokumente": {
+    "requirements": { "titel": "Anforderungen", "hauptverantwortlich": "Julien", "autoren": "offen" },
+    "design": { "titel": "Architektur und Entwurf", "hauptverantwortlich": "Renat", "autoren": "offen" },
+    "implementation": { "titel": "Implementierung", "hauptverantwortlich": "Paulo", "autoren": "offen" },
+    "installation": { "titel": "Lauffähige Software – Zugang, Start und Installation", "hauptverantwortlich": "Paulo", "autoren": "offen" },
+    "testing": { "titel": "Testen und Qualitätssicherung", "hauptverantwortlich": "Niklas", "autoren": "offen" },
+    "management": { "titel": "Projektmanagement", "hauptverantwortlich": "Niklas", "autoren": "offen" },
+    "feedback": { "titel": "Feedback-Dokumentation", "hauptverantwortlich": "Julien", "autoren": "offen" }
+  }
+}

@@ -1,24 +1,28 @@
 # Abgabe
 
 Welche Dokumente abzugeben sind, woraus sie entstehen und woran sie bewertet werden.
-`/abgabe` lässt den reporter je Dokument einen Entwurf nach `abgabe/<bereich>.md` schreiben.
-Das Team liest, ergänzt, trägt Autorenanteile ein und wandelt in PDF um.
+`/abgabe` und `/sync` lassen den reporter je Dokument den Text nach `abgabe/<bereich>.md` schreiben (Stil: `docs/schreibstil.md`).
+`make pdf` baut daraus die abgabefertigen PDFs mit Deckblatt, Inhalts-, Abbildungs- und Tabellenverzeichnis (Angaben: `abgabe/meta.json`).
+Das Team trägt die Autorenanteile in `abgabe/meta.json` ein, liest die PDFs und lädt sie hoch. Interne Lücken: `abgabe/LUECKEN.md`.
 
 Dateinamen der Abgabe: `<hauptverantwortlich>_requirements.pdf`, `_design.pdf`, `_testing.pdf`, `_management.pdf`,
 Ordner `<hauptverantwortlich>_implementation` (und bei Bedarf `_testing`), dazu die Feedback-Dokumentation.
-Jedes Dokument nennt oben Autorinnen und Autoren mit Anteil in Prozent.
+Jedes Dokument nennt auf dem Deckblatt Autorinnen und Autoren mit Anteil in Prozent (aus `abgabe/meta.json`).
 
 ## requirements
-Quellen: `docs/vision.md`, `docs/feedback.md`, `docs/feedback/roh/`, `docs/backlog.md`, `specs/*/spec.md`, `docs/traceability.md`.
+Quellen: `docs/vision.md`, `docs/feedback.md`, `docs/feedback/roh/`, `docs/backlog.md`, `docs/requirements/use-cases.md`,
+`docs/diagramme/req-*.md`, `specs/*/spec.md`, `docs/traceability.md`.
 
-1. Vorgehen: wie erhoben wurde (Methoden, Runden, wer befragt wurde) und wie validiert wurde
-2. Stakeholder und Ziele
-3. Notation: User Story, Szenario, Akzeptanzkriterien in Gegeben-Wenn-Dann, messbare Qualitätsanforderungen; warum diese Formen
-4. Anforderungen je Epic und Story, vollständig aus den Specs, mit Herkunft und Begründung
-5. Qualitätsanforderungen und Randbedingungen
-6. Priorisierung und was bewusst nicht gebaut wurde
-7. Nachvollziehbarkeit Feedback → Story (Tabelle aus `docs/traceability.md`)
-8. Änderungen an Anforderungen über die Laufzeit und ihr Auslöser
+1. Überblick: Problem, Wertversprechen, Umfang
+2. Vorgehen: wie erhoben wurde (Methoden, Runden, wer befragt wurde) und wie validiert wurde
+3. Stakeholder und Ziele: Zielbaum mit Oberziel, Unterzielen und den Epics (Teilzielen), die sie umsetzen
+4. Notation: User Story, Use Case, Szenario, Akzeptanzkriterien in Gegeben-Wenn-Dann, messbare Qualitätsanforderungen; warum diese Formen
+5. Anforderungen je Epic, Teilziel und Story, vollständig aus dem Backlog, mit Herkunft und Begründung
+6. Use Cases: Akteure, Use-Case-Diagramme je Bereich, je Epic die Use Cases (Ziel, Akteure, Schritte mit Ausnahmen a/b)
+7. Qualitätsanforderungen und Randbedingungen
+8. Priorisierung und was bewusst nicht gebaut wurde
+9. Nachvollziehbarkeit Feedback → Story (Tabelle aus `docs/traceability.md`)
+10. Änderungen an Anforderungen über die Laufzeit und ihr Auslöser
 
 Bewertet wird: Detailgrad und Klarheit für Außenstehende · passende, einheitliche Notation ·
 mehrere sich ergänzende Dokumentationsformen · Belege für Erhebung und Validierung.
@@ -55,7 +59,8 @@ Bewertet wird: Projektstruktur · Dokumentation im Code · begründete, durchges
 
 ## testing
 Quellen: `docs/teststrategie.md`, `docs/review-leitfaden.md`, `specs/*/spec.md` (Zuordnung, manuelle Testfälle),
-`specs/*/review.md`, `docs/traceability.md`, Ausgabe von `make coverage`, SE-Eval-Berichte, Bug-Tickets im Board.
+`specs/*/review.md`, `specs/*/sicherheit.md`, `docs/traceability.md`, Ausgabe von `make coverage`, SE-Eval-Berichte,
+Issues mit Label `bug` (`gh issue list --label bug --state all`), `docs/testing/nutzertests/`.
 
 1. Teststrategie: Ebenen, Werkzeuge, Regeln
 2. Testfälle je Ebene: Anzahl, Beispiele mit Eingabe und erwartetem Ergebnis, Zuordnung zu Kriterien
@@ -72,7 +77,8 @@ Material und Leitfaden für Reviews · dokumentierte Ergebnisse mit Fehlerbeschr
 
 ## management
 Quellen: `docs/management/praktiken.md`, `docs/management/retros/`, `docs/management/probleme.md`,
-`docs/management/statistik.md`, `docs/management/zeiterfassung.csv`, `docs/prozess.md`, `docs/learnings.md`.
+`docs/management/statistik.md`, `docs/management/zeiterfassung.csv`, `docs/prozess.md`, `docs/learnings.md`,
+`docs/management/team.md`, `docs/management/board.md` (Issues, Burndown, Pull Requests und Reviews je Person).
 
 1. Lebenszyklusmodell und Praktiken, begründet, mit Nachweis im Repo
 2. Rollen im Team und Werkzeuge (Board mit Einladung, Versionsverwaltung, CI)
@@ -106,4 +112,4 @@ Quellen: `docs/feedback.md`, `docs/feedback/roh/`, `docs/traceability.md`, `docs
 - [ ] Jede Feedback-Zeile hat eine entschiedene Konsequenz
 - [ ] Bug-Tickets im Board aktuell, Einladung zum Board verschickt
 - [ ] Autorenanteile in jedem Dokument
-- [ ] Dokumente von einer zweiten Person gelesen, in PDF umgewandelt, nach Vorgabe benannt
+- [ ] `make pdf` ohne Warnungen, `make docs-check` grün, PDFs von einer zweiten Person gelesen

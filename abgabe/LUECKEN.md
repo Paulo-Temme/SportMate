@@ -73,3 +73,92 @@ ersetzt (Prüfung: `grep -n "TODO E-8" abgabe/*.md docs/testing/*.md docs/feedba
   (M-1, M-2). Mermaid kennt keine Use-Case-, Paket-, Aktivitäts- und Verteilungsdiagramme; sie sind als Flowchart
   nachgebildet, die Abbildungsregel steht jeweils unter dem Diagramm. Die SVG-Dateien in `abgabe/diagramme/` sind nach
   Reihenfolge im Dokument nummeriert; durch die neuen E-8-Abbildungen haben sich die Nummern in `design-*.svg` verschoben.
+
+## E. Lücken je Dokument (aus den Abgabedokumenten hierher verschoben)
+
+Diese Abschnitte standen bis zum 07.12.2026 am Ende der Abgabedokumente (Stand nach dem Merge des Hallenpilots). Interne
+Arbeitsnotizen gehören nicht in die Abgabe; Lücken werden ab jetzt nur hier gepflegt.
+
+### requirements
+
+| Bewertungskriterium | Was fehlt | Was das Team nachliefern muss |
+| --- | --- | --- |
+| Belege für Erhebung | genaue Gesprächsdaten der Interviews INT-01 – INT-04 und der Feedbackrunde; Widerspruch zwischen Originalvermerk „KI-Simulation“ und Teamentscheidung | Gesprächsdaten, Form (persönlich/online) und Bestätigung je Interview; Erklärung zum Vermerk |
+| Belege für Validierung | Nutzertest (NFR-1, H-2) nicht durchgeführt; alle Feedback-Konsequenzen nur „Vorschlag“ | Nutzertest P6 durchführen und dokumentieren; Konsequenzen entscheiden |
+| Detailgrad | Specs nur für F-01 und F-22; übrige Stories nur im Backlog ohne Szenario | Specs für alle Release-1-Stories oder Hinweis, dass das Backlog als Spec dient |
+| Freigaben | Vision, Backlog, Specs „Freigabe offen“ | Freigaben mit Datum und Name eintragen |
+| Konsistenz | erledigt: Backlog-Status nach Endlauf gesetzt. Offen: F-12 AK1/AK2 Wortlaut weicht von der Umsetzung ab (Termin ohne Jahr, Alter ohne „Wunsch des Organisators“) | Team entscheidet: AK anpassen oder Umsetzung nachziehen |
+| Offene Entscheidungen | Passwortlänge 8 oder 12 (F04), Messdefinition NFR-2 | Teamentscheidung |
+| Begründung E-8 | Hochstufung des Hallenpilots (ADR-0011) beruht auf einer Teamentscheidung, nicht auf Nutzerevidenz; ADR-0011 „angenommen“, Bestätigung des Dokuments offen; Register-Konsequenzen FB-07/-17/-28/-39 und `docs/requirements/traceability.md` noch auf altem Stand | Nutzertest P6/P7 zur Hallenanfrage auswerten; ADR-0011 bestätigen; Register und Traceability nachziehen |
+| Prüfung E-8 im Supabase-Modus | Migration `0003` nicht auf der Live-Datenbank, 9 manuelle Supabase-Testfälle der Specs offen | Migration nach menschlichem Review einspielen, Testfälle durchführen (siehe `abgabe/LUECKEN.md`, A14) |
+
+### design
+
+| Bewertungskriterium | Was fehlt | Was das Team nachliefern muss |
+| --- | --- | --- |
+| Detailentwurf der Oberfläche | keine Diagramme für die React-Komponenten (Sheet, Karte, Assistent) | bei Bedarf Komponentendiagramm der Oberfläche |
+| Aktivitätsdiagramm | erledigt am 07.12.2026 (Abbildung D-3, „Treffen finden und beitreten“) | – |
+| Paketzyklus `hooks` ↔ `components/app` | in Abbildung D-2 sichtbar, in keiner Entscheidungsnotiz beschrieben | bewusst entscheiden (ADR) oder `app-services` in eigenes Paket verschieben |
+| Begründung aller Entscheidungen | alle ADRs „vorgeschlagen“, Freigabe offen; ADR-0003 verlangt ausdrücklich eine Freigabe der Abhängigkeitsrichtung; für ADR-0002/0007/0008/0009 keine Literaturquelle; neue npm-Abhängigkeiten ohne Notiz | Freigaben eintragen; Quellen ergänzen oder „Quelle offen“ begründen |
+| Architekturtreiber | Treiber im Dokument noch als „Annahmen des architect“ markiert, obwohl die Vision inzwischen vorliegt | mit `docs/vision.md` abgleichen |
+| Menschliches Review | Migrationen `0001`/`0002` und Anmelde-/Datenzugriffsdateien laut Review-Protokoll noch nicht von einem Menschen gelesen | Review durchführen und vermerken |
+| Offene Entwurfsbefunde | REV-10 (`organizer_id` öffentlich lesbar, Entscheidung offen), REV-13 (Zeilentypen ohne Laufzeitprüfung) | ADR schreiben bzw. generierte Typen nutzen |
+| Hallenpilot E-8 | Migration `0003` nicht live angewendet und nicht menschlich gelesen; Netze 2 und 3 des Doppelbuchungsschutzes und die RLS ungetestet; Paketzyklus `lib/events` ↔ `lib/venues`; ADR-0011 nur „angenommen“, ADR-0012 „vorgeschlagen“, beide ohne Literatur | Review und Einspielen der Migration, manuelle Supabase-Testfälle, Zyklus auflösen oder entscheiden, ADRs bestätigen |
+
+### implementation
+
+| Bewertungskriterium | Was fehlt | Was das Team nachliefern muss |
+| --- | --- | --- |
+| Übereinstimmung mit der Architektur | 5 Befunde offen (REV-02, -09, -10, -13, -14); menschliches Review von Migration und Auth-Dateien steht aus | Befunde beheben oder als technische Schuld eintragen; Review vermerken |
+| Technische Schulden | `docs/tech-debt.md` enthält nur die vier E-8-Einträge; REV-02/-09/-10/-13/-14 fehlen dort | Vorschläge aus dem Review eintragen und entscheiden |
+| Begründete Standards | einige Quellen „offen“ (`docs/management/praktiken.md`, Review-Leitfaden zur Größenbegrenzung) | Quellen prüfen und ergänzen |
+| Projektstruktur | `docs/architecture.md` nennt noch `repository-factory`, `auth-gateway (geplant)` | Ordnerstruktur in der Architektur aktualisieren |
+| Konfigurationsmanagement | Arbeit lief am 23.11.2026 auf `develop` in Einzelcommits; E-8 am 07.12.2026 auf einem Branch je Epic mit Merge-Commit, aber ohne Pull Request und nicht je Story | erklären oder Branch/PR je Story nachweisen |
+| Datenbank E-8 | Migration `0003` nicht live angewendet, menschliches Review offen, keine Supabase-Integrationstests für E-8 | Review, dann erst Migration, dann Code bereitstellen; manuelle Supabase-Testfälle der Specs durchführen |
+
+### installation
+
+- Die Startanleitung wurde noch nicht von einer Person außerhalb des Teams ausprobiert (Checkliste in `docs/abgabe.md`).
+- Ob Vercel automatisch bei Merge auf `main` baut oder vom Branch `develop`, ist im Repository nicht dokumentiert.
+- Migration `0003` (Hallenpilot) ist nicht auf der Live-Datenbank angewendet und nicht menschlich gelesen; `supabase/README.md`
+  beschreibt `0002` und `0003` noch nicht. Ob die Live-App den E-8-Code enthält, ist nicht geprüft.
+
+### testing
+
+| Bewertungskriterium | Was fehlt | Was das Team nachliefern muss |
+| --- | --- | --- |
+| Nutzertests | kein Test mit echten Personen; Plan, Protokollvorlage und leere Ergebnistabellen liegen vor (07.12.2026) | Nutzertest P6 mit 5 Personen durchführen, Protokolle in `docs/feedback/roh/`, Tabellen in 8.2 füllen |
+| CI-Umfang | E2E und Supabase-Integration nicht in `.github/workflows/ci.yml` (Abbildung T-2) | E2E in die CI aufnehmen oder Begründung; Nachweis grüner CI-Läufe (Actions) |
+| Fehlerbeschreibungen im Board | Bug-Tickets im Projekt-Board nicht verlinkt | Board-Link und Tickets zu BUG-01 … BUG-04 |
+| Reviews je Story | `specs/F-XX/review.md` nur für F-33 … F-38 (Agenten-Review); für Release 1 nur das Gesamt-Review; menschliches Review der Migrationen `0001` – `0003` offen | Story-Reviews bzw. Pull-Request-Reviews nachweisen; Migrationen von einem Menschen lesen lassen |
+| Qualität über die Zeit | zwei SE-Eval-Messungen (`8e4f171`, `004a9fa`); Mutation Score nur in der ersten, dort unbrauchbar | Mutation unter Linux/CI messen; weitere Messpunkte je Epic |
+| Paralleltest NFR-5 | kein automatischer Test auf den letzten Platz | Paralleltest gegen Supabase oder dokumentierter `psql`-Test (Anleitung in `supabase/README.md`) |
+| Offene Review-Befunde | REV-02 (Supabase-Tests nicht in CI), REV-09, REV-10, REV-13, REV-14 | beheben oder in `docs/tech-debt.md` eintragen |
+| Hallenpilot E-8 in der echten DB | Migration `0003` nicht angewendet; 9 manuelle Supabase-Testfälle offen (3.1, u. a. F-33 M1/M2, F-35 M1 Exclusion-Constraint); keine Supabase-Integrationstests für E-8 | nach menschlichem Review Migration einspielen, Testfälle durchführen und Ergebnis eintragen; Integrationstests ergänzen |
+| Katalog und Testbericht | `docs/testing/testfaelle.md` und `docs/testing/testbericht.md` ohne die Tests seit `004a9fa` (F-31, E-8) | Katalog und Bericht auf `7685d8a` nachziehen |
+| Quellen | ISTQB-Lehrplan ohne Version und Seite | Quelle belegen |
+
+### management
+
+| Bewertungskriterium | Was fehlt | Was das Team nachliefern muss |
+| --- | --- | --- |
+| Werkzeuge | Link und Einladung zum Projekt-Board | Board-Link eintragen, Einladung an die Lehrenden verschicken |
+| Statistik: Aufwand | Zeiterfassung leer | echte Stunden je Person und Tätigkeit nachtragen (nur tatsächliche Werte), danach `make stats` |
+| Stetiger Fortschritt | Commits nur an drei Tagen (10.11., 23.11., 07.12.2026), fast alle über ein Konto; Sprints nicht dokumentiert | Sprints/Iterationen mit geplant/erreicht (z. B. aus dem Board) beschreiben; Beiträge je Person erläutern |
+| Reflexion | keine Retrospektive in `docs/management/retros/`; `probleme.md` leer; Gliederung mit Leitfragen liegt vor (Abschnitt 7) | Retros zu den bisherigen Iterationen und P7-Reflexion schreiben (`/retro`), Antworten in 7.1–7.5 eintragen |
+| Begründetes Modell | erledigt: Vergleich mit Scrum und Wasserfall (1.3) als Entwurf, vom Team zu bestätigen; offen: Vertretung in der Rollentabelle | Vergleich bestätigen; Vertretung festlegen; in `docs/management/praktiken.md` übernehmen |
+| Praktiken sichtbar eingehalten | kein Branch/PR je Story nachweisbar; E-8 auf einem Branch je Epic mit Merge-Commit, aber ohne PR | erklären oder künftig einhalten |
+| Literatur | mehrere „Quelle offen“ | Quellen ergänzen und prüfen |
+| Termine | erledigt: P6 09.12.2026, P7 16.12.2026; offen: Datum P4 | Datum P4 aus dem Kursplan eintragen |
+
+### feedback
+
+| Was fehlt | Was das Team nachliefern muss |
+| --- | --- |
+| Feedback zur lauffähigen Software (Release 1) | Nutzertest P6 läuft; Protokolle in `docs/feedback/roh/`, `/feedback`, Tabellen in 7.1 und 2.1 (R5) füllen |
+| Verifizierte Gesprächsdaten der Interviews INT-01 – INT-04 und der Feedbackrunde (Datum, Form, Dauer) | Daten nachtragen; Widerspruch zum Originalvermerk „KI-Simulation“ erklären und belegen |
+| Entschiedene Konsequenzen | alle 58 Einträge stehen auf „Vorschlag“; Team entscheidet und setzt Status „entschieden“/„umgesetzt“ |
+| Register nach E-8 | Konsequenzen FB-07, FB-17, FB-28, FB-39 durch ADR-0011 überholt, Spalte „Umsetzung“ für FB-24 – FB-28 noch „offen“; Register in `docs/feedback.md` nachziehen (Rolle analyst) |
+| Evidenz für den Hallenpilot | FB-28 offen: keine reale Betreiberin hat zugesagt; Nutzertest A6 und, wenn möglich, Gespräch mit einer realen Betreiberin auswerten |
+| Wirkung in Prototyp-Dokumenten (`FEEDBACK-01.md`, `LANDINGPAGE.md`, `Interviews/04_Interviewauswertung_und_Einfluss.md`) | liegen nicht im Repository; bei Bedarf als Anhang beilegen |
+
