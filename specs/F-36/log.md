@@ -40,3 +40,9 @@ Freigaben in diesem Epic: Freigabe durch Orchestrator im Auftrag am 07.12.2026, 
 ## 2026-12-07 19:30 · orchestrator (Screenshots für die Präsentation)
 - Dateien: `specs/F-36/screenshots/mobil-390-betreiberbereich.png`, `mobil-390-halle-belegung-betreiber.png` (390 × 844, Faktor 2), `desktop-entdecken-hallen.png`, `desktop-halle-anfrage.png` (1440 × 900).
 - Erzeugt mit Playwright (Chromium) gegen `next dev` auf Port 3020 im Demo-Modus (Supabase-Variablen leer) mit Online-Karte (OpenFreeMap); Skript lag im Scratchpad, nicht im Repo. Inhalte sind Testdaten.
+
+## 2026-12-07 19:45 · reviewer
+- Geänderte Dateien: `specs/F-36/review.md`.
+- Ausgeführte Befehle und Ergebnis: `make check` grün (504/2 übersprungen), `npm run build` erfolgreich, `npx playwright test` 186 bestanden/2 übersprungen, `npx vitest run --coverage` (src/lib/venues 100 % Zeilen).
+- Versuche: 1
+- Auffälligkeiten / Mensch muss selbst lesen: **Besondere Vorsicht: Schema/Rechte – menschliches Review nötig** (Migration 0003, Seed). Ergebnis: Freigabe durch Agent; Freigabe durch Orchestrator im Auftrag am 07.12.2026, menschliche Bestätigung offen.

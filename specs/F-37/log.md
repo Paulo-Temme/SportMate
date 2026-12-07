@@ -31,3 +31,9 @@ Freigaben in diesem Epic: Freigabe durch Orchestrator im Auftrag am 07.12.2026, 
 - Ausgeführte Befehle und Ergebnis: `make check` grün (ESLint 0, tsc 0, Vitest 484 bestanden/2 übersprungen). E2E `f-37-belegung.spec.ts` + `f-33-hallenanfrage.spec.ts`: 20 bestanden.
 - Versuche: 1
 - Auffälligkeiten / Mensch muss selbst lesen: **Besondere Vorsicht: Rechte – menschliches Review nötig** (`list_venue_occupancy` ist für Gäste freigegeben, liefert bewusst keine Personendaten). Zeitraumfilter der Betreibersicht nutzt `gte('ends_at', von)` (berührende Buchungen werden mitgeladen, fallen im Kalender aber heraus).
+
+## 2026-12-07 19:45 · reviewer
+- Geänderte Dateien: `specs/F-37/review.md`.
+- Ausgeführte Befehle und Ergebnis: `make check` grün (504/2 übersprungen), `npm run build` erfolgreich, `npx playwright test` 186 bestanden/2 übersprungen, `npx vitest run --coverage` (src/lib/venues 100 % Zeilen).
+- Versuche: 1
+- Auffälligkeiten / Mensch muss selbst lesen: **Besondere Vorsicht: Schema/Rechte – menschliches Review nötig** (Migration 0003, Seed). Ergebnis: Freigabe durch Agent; Freigabe durch Orchestrator im Auftrag am 07.12.2026, menschliche Bestätigung offen.

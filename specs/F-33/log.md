@@ -34,3 +34,9 @@ Freigaben in diesem Epic: Freigabe durch Orchestrator im Auftrag am 07.12.2026, 
 - Ausgeführte Befehle und Ergebnis: `make check` grün (ESLint 0, tsc 0, Vitest 427 bestanden/2 übersprungen). `npx playwright test e2e/f-33-hallenanfrage.spec.ts e2e/f-36-halle-anbieten.spec.ts`: 26 bestanden.
 - Versuche: 2 (Fehler „runtime data during prerendering“ auf `/hallen/[id]` behoben)
 - Auffälligkeiten / Mensch muss selbst lesen: **Besondere Vorsicht: Schema/Rechte – menschliches Review nötig** (RLS und RPC in `0003`). Die Architekturzeile zu `booking_requests` (≤ 12 h entfernt, weil ein ganzes Zeitfenster 08–22 Uhr buchbar sein soll) wurde im Test-Commit mitgenommen.
+
+## 2026-12-07 19:45 · reviewer
+- Geänderte Dateien: `specs/F-33/review.md`.
+- Ausgeführte Befehle und Ergebnis: `make check` grün (504/2 übersprungen), `npm run build` erfolgreich, `npx playwright test` 186 bestanden/2 übersprungen, `npx vitest run --coverage` (src/lib/venues 100 % Zeilen).
+- Versuche: 1
+- Auffälligkeiten / Mensch muss selbst lesen: **Besondere Vorsicht: Schema/Rechte – menschliches Review nötig** (Migration 0003, Seed). Ergebnis: Freigabe durch Agent; Freigabe durch Orchestrator im Auftrag am 07.12.2026, menschliche Bestätigung offen.
