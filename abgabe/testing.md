@@ -322,7 +322,8 @@ Alle im lokalen Demo-Modus mit den Demo-Personen Lea, Tom, Kim (Anfragende) und 
 | `f-43-halle-pflegen.spec.ts` | F-42 AK2: ohne Rolle zeigt der Betreiberbereich „Kein Zugriff“ und keine Betreiberdaten |
 | `f-43-halle-pflegen.spec.ts` | F-43 AK7: angelegte Halle steht unter „Deine Hallen“ und in Entdecken unter „Hallen“ |
 | `f-43-halle-pflegen.spec.ts` | F-43 AK2: zu kurzer Name wird am Feld gemeldet und nichts gespeichert |
-| `f-43-halle-pflegen.spec.ts` | F-37 AK1 und F-37 AK2: Bereich „Hallen“ in Entdecken zeigt Liste und Hallen-Marker, Klick öffnet die Halle |
+| `f-43-halle-pflegen.spec.ts` | F-37 AK1: Bereich „Hallen“ in Entdecken zeigt Liste und Hallen-Marker |
+| `f-37-hallen-aufklappen.spec.ts` | F-37 AK2a–AK2h: Zeile aufklappen, zuklappen, andere Halle schließt, freie Zeiten, Klick außerhalb, Marker, „Halle anfragen“, Tastatur (10 Tests je Gerät) |
 | `f-43-halle-pflegen.spec.ts` | F-43 Q2: Betreiberbereich und Formular ohne seitliches Scrollen auf 390 px |
 | `f-49-belegung.spec.ts` | F-49 AK5: Lea sieht „Belegt“, aber keine Namen anderer Gruppen |
 | `f-49-belegung.spec.ts` | F-49 AK5: Nora sieht „Angefragt“ und „Bestätigt“ mit verantwortlicher Person |

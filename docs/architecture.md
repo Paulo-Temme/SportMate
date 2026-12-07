@@ -545,7 +545,7 @@ src/
     ui/                     sheet-snap (Rastpunkte), focus-trap (Fokusfalle der Dialoge)
     venues/                 Kernlogik Hallen und Anfragen (E-8, rein): venue-model, venue-error, venue-validation,
                             booking-validation, booking-price, booking-status, booking-conflict, occupancy-calendar,
-                            berlin-clock, booking-link, operator-view, demo-venues
+                            berlin-clock, booking-link, operator-view, demo-venues, venue-list-expansion (F-37)
     data/                   Datenzugriff: event-repository und auth-gateway (Schnittstellen), local-event-repository,
                             local-auth-gateway, local-session, key-value-storage, supabase-event-repository,
                             supabase-auth-gateway, supabase-client, event-row-mapping, supabase-error-translation, data-services
@@ -610,7 +610,7 @@ Zusätzliche Architekturtreiber für E-8:
 flowchart TD
   subgraph UI["Oberfläche"]
     VenuePages["Seiten /hallen/[id], /meine-anfragen, /betreiber, /betreiber/halle"]
-    DiscoverVenues["Entdecken: Bereich „Hallen“ (Liste + Hallen-Marker)"]
+    DiscoverVenues["Entdecken: Bereich „Hallen“ (aufklappbare Liste mit Belegung + Hallen-Marker)"]
     WizardLink["Erstellen-Assistent: „Gebuchte Halle verwenden“"]
     ProfileRole["Profil: Rolle „Betreiber“"]
   end
@@ -967,7 +967,8 @@ einer Testhalle ein Betreiberkonto zuordnet (Anleitung im Seed-Kommentar).
 | F-34 Preis und Storno vorab | Hallen-Seite (Anfrageformular), `booking-price` | `calculateGuidePriceCents`, `describeGuidePrice` | venues.price_per_hour_cents, booking_requests.guide_price_cents, rules_accepted_at |
 | F-35 Betreiberentscheidung | Betreiberbereich, `booking-status`, `booking-conflict` | `decideRequest` → `decide_booking_request`, `cancelRequest` → `cancel_booking_request` | booking_requests.status, Exclusion-Constraint |
 | F-42/F-43 Halle anbieten und pflegen | Profil (Rolle), Betreiberbereich, Hallenformular, Entdecken „Hallen“, `venue-validation` | `isOperator`, `saveVenue` → `save_venue`, `listVenues` | profiles.is_operator, venues, venue_opening_hours |
-| F-49 Belegungskalender | Hallen-Seite, `occupancy-calendar`, `berlin-clock` | `listOccupancy` → `list_venue_occupancy` / RLS | booking_requests |
+| F-37 Hallen aufklappen (07.12.2026) | Entdecken: `venue-result-list` (Zeilen mit `aria-expanded`), `venue-list-expansion` (`toggleVenueRow`), Kalender aus F-49 in der Zeile | `listVenues`, `listOccupancy` | venues, booking_requests |
+| F-49 Belegungskalender | Hallen-Seite und aufklappbare Zeile in Entdecken, `occupancy-calendar`, `berlin-clock` | `listOccupancy` → `list_venue_occupancy` / RLS | booking_requests |
 | F-50 Treffen mit Halle | Erstellen-Assistent, Detail („Halle gebucht“), `booking-link` | `createEvent({ bookingId })` → `create_event(p_booking_id)` | events.booking_id |
 
 ### Risiken und offene Punkte (E-8)

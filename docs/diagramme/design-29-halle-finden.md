@@ -5,7 +5,7 @@
 - Notation: Systemsequenzdiagramm: SportMate erscheint als ein Kasten, weil die inneren Bausteine erst beim Entwurf der Story festgelegt werden (Spec, architect); so wird nichts erfunden.
 - Quellen: `docs/requirements/use-cases.md` (Use Case 7.1), `docs/backlog.md` (F-37, F-38, F-39, Akzeptanzkriterien)
 - Verwendet in: design 5, requirements 6 (Use Case 7.1)
-- Stand: 92d070d · 2026-12-06
+- Stand: F-37 (Hallen aufklappen) · 2026-12-07
 
 ```mermaid
 sequenceDiagram
@@ -25,8 +25,13 @@ sequenceDiagram
   else
     S-->>P: passende Hallen, „Verfügbarkeit nicht garantiert – der Betreiber bestätigt“
   end
-  P->>S: Halle wählen
-  S-->>P: Adresse, Sportarten, Öffnungszeiten, Ausstattung, Richtpreis, Mindestbuchung
+  P->>S: Halle in Liste oder Karte wählen
+  S-->>P: Zeile klappt auf: Adresse, „bis … Personen“, Öffnungszeiten, „Betrieben von …“
+  opt „Freie Zeiten ansehen“
+    S-->>P: 7 Tage „Frei“ / „Belegt“ in der Zeile
+  end
+  P->>S: „Halle anfragen“
+  S-->>P: Hallenseite: Ausstattung, Richtpreis, Mindestbuchung
   Note over S,P: ohne Preis „Preis auf Anfrage“, Anfrage bleibt möglich
   Note over S: im Pilot nur gekennzeichnete Testdaten („Testdaten – keine echte Halle“)
 ```
