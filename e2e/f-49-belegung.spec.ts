@@ -1,34 +1,106 @@
-// Akzeptanztests F-49: Belegungskalender der Testhalle aus Sicht einer Gruppe und der Betreiberin, Blättern.
+// Akzeptanztests F-49: Belegungsraster der Testhalle aus Sicht einer Gruppe und der Betreiberin, Blättern, schmaler Bildschirm.
 // Demodaten (morgen): Lea bestätigt 18–20, Tom angefragt 20–22, Kim angefragt 19–21.
-import { expect, test } from '@playwright/test';
+// Oberflächenvertrag (Fassung 2, für den coder): Im Bereich "Belegung" (region) steht eine <table> (role table) mit Zeilenköpfen
+// für die Tage (th scope=row) und Spaltenköpfen für die Stunden. Jede Stundenzelle ist ein <td> (role cell), dessen zugänglicher Name
+// der Zellbeschriftung `cell.label` entspricht (z. B. "Di 18:00–19:00 belegt"). Die Legende (data-testid="occupancy-legend") nennt
+// "Frei", "Belegt", "Geschlossen", für die Betreiberin zusätzlich "Angefragt", "Bestätigt". Der Kasten mit eigenem seitlichem
+// Scrollen trägt data-testid="occupancy-scroll". Der Zeitraum steht weiter in data-testid="occupancy-range".
+// "Keine Öffnungszeiten in diesen 7 Tagen" (AK9) ist per E2E nicht erreichbar: beide Demohallen sind täglich geöffnet (Halle Demo
+// 08–22 Uhr, Nord Mo–Sa), Blättern ändert das nicht. Der Fall ist im Unit-Test `F-49 AK8` (`empty`) abgedeckt.
+import { expect, test, type Page } from '@playwright/test';
 import { signInAsDemo } from './support';
 
+// Kurzer Wochentag von morgen in Berliner Zeit ("Di"), unabhängig von der Zeitzone des Rechners.
+function tomorrowShortWeekday(): string {
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Berlin' }).format(new Date());
+  const tomorrow = new Date(`${today}T12:00:00Z`);
+  tomorrow.setUTCDate(tomorrow.getUTCDate() + 1);
+  return ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'][tomorrow.getUTCDay()];
+}
+
+async function openCalendar(page: Page) {
+  await page.goto('/hallen/demo-halle');
+  const calendar = page.getByRole('region', { name: 'Belegung' });
+  await expect(calendar.getByRole('table')).toBeVisible();
+  return calendar;
+}
+
 test.describe('F-49 Belegungskalender', () => {
-  test('F-49 AK5: Lea sieht "Belegt", aber keine Namen anderer Gruppen', async ({ page }) => {
+  test('F-49 AK5: Lea sieht "belegt", aber keine Namen anderer Gruppen', async ({ page }) => {
     await signInAsDemo(page, 'Lea');
-    await page.goto('/hallen/demo-halle');
-    const calendar = page.getByRole('region', { name: 'Belegung' });
-    await expect(calendar.getByText('18:00–20:00 Belegt')).toBeVisible();
+    const calendar = await openCalendar(page);
+    await expect(calendar.getByRole('cell', { name: `${tomorrowShortWeekday()} 18:00–19:00 belegt` })).toBeVisible();
     await expect(calendar).not.toContainText('Tom');
     await expect(calendar).not.toContainText('Angefragt');
+    await expect(calendar.getByRole('cell', { name: /angefragt/ })).toHaveCount(0);
   });
 
-  test('F-49 AK5: Nora sieht "Angefragt" und "Bestätigt" mit verantwortlicher Person', async ({ page }) => {
+  test('F-49 AK5: Nora sieht "angefragt" und "bestätigt" mit verantwortlicher Person', async ({ page }) => {
     await signInAsDemo(page, 'Nora');
-    await page.goto('/hallen/demo-halle');
-    const calendar = page.getByRole('region', { name: 'Belegung' });
-    await expect(calendar.getByText(/18:00–20:00 Bestätigt · Lea · 8 Personen · Badminton/)).toBeVisible();
-    await expect(calendar.getByText(/Angefragt · .*Tom · 6 Personen · Volleyball/).first()).toBeVisible();
+    const calendar = await openCalendar(page);
+    const weekday = tomorrowShortWeekday();
+    await expect(calendar.getByRole('cell', { name: `${weekday} 18:00–19:00 bestätigt · Lea · 8 Personen · Badminton` })).toBeVisible();
+    await expect(calendar.getByRole('cell', { name: /angefragt · .*Tom · 6 Personen · Volleyball/ }).first()).toBeVisible();
   });
 
   test('F-49 AK5: blättert um 7 Tage vor und zurück', async ({ page }) => {
-    await page.goto('/hallen/demo-halle');
-    const calendar = page.getByRole('region', { name: 'Belegung' });
+    const calendar = await openCalendar(page);
     const range = calendar.getByTestId('occupancy-range');
     const first = await range.textContent();
     await calendar.getByRole('button', { name: 'Nächste 7 Tage' }).click();
     await expect(range).not.toHaveText(first ?? '');
     await calendar.getByRole('button', { name: 'Vorherige 7 Tage' }).click();
     await expect(range).toHaveText(first ?? '');
+  });
+
+  test('F-49 AK9: Lea sieht Raster mit 7 Tageszeilen, Legende ohne Angefragt und keine Namen', async ({ page }) => {
+    await signInAsDemo(page, 'Lea');
+    const calendar = await openCalendar(page);
+    const table = calendar.getByRole('table');
+    await expect(table.getByRole('rowheader')).toHaveCount(7);
+    await expect(table.getByRole('columnheader').first()).toBeVisible();
+    const legend = calendar.getByTestId('occupancy-legend');
+    for (const text of ['Frei', 'Belegt', 'Geschlossen']) await expect(legend).toContainText(text);
+    for (const hidden of ['Angefragt', 'Bestätigt']) await expect(legend).not.toContainText(hidden);
+    await expect(table.getByRole('cell', { name: `${tomorrowShortWeekday()} 18:00–19:00 belegt` })).toBeVisible();
+    await expect(calendar).not.toContainText('Tom');
+    await expect(calendar).not.toContainText('Angefragt');
+  });
+
+  test('F-49 AK9: Nora sieht in der Legende zusätzlich Angefragt und Bestätigt und eine Zelle "angefragt" mit Tom', async ({ page }) => {
+    await signInAsDemo(page, 'Nora');
+    const calendar = await openCalendar(page);
+    const legend = calendar.getByTestId('occupancy-legend');
+    for (const text of ['Frei', 'Belegt', 'Geschlossen', 'Angefragt', 'Bestätigt']) await expect(legend).toContainText(text);
+    await expect(calendar.getByRole('table').getByRole('rowheader')).toHaveCount(7);
+    await expect(calendar.getByRole('cell', { name: /angefragt/ }).filter({ hasText: 'Tom' }).first()).toBeVisible();
+  });
+
+  test('F-49 AK9: nach "Nächste 7 Tage" zeigt das Raster wieder 7 Tageszeilen', async ({ page }) => {
+    const calendar = await openCalendar(page);
+    await calendar.getByRole('button', { name: 'Nächste 7 Tage' }).click();
+    await expect(calendar.getByRole('table').getByRole('rowheader')).toHaveCount(7);
+  });
+
+  test('F-49 AK10: bei 360 px scrollt die Seite nicht seitlich, das Raster im eigenen Kasten, die Tagesspalte bleibt sichtbar', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 800 });
+    const calendar = await openCalendar(page);
+    const pageFits = await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
+    expect(pageFits).toBe(true);
+    const scrollBox = calendar.getByTestId('occupancy-scroll');
+    const overflows = await scrollBox.evaluate((node) => node.scrollWidth > node.clientWidth);
+    expect(overflows).toBe(true);
+    await scrollBox.evaluate((node) => {
+      node.scrollLeft = node.scrollWidth;
+    });
+    const boxBounds = await scrollBox.boundingBox();
+    const dayHeader = await calendar.getByRole('rowheader').first().boundingBox();
+    expect(boxBounds).not.toBeNull();
+    expect(dayHeader).not.toBeNull();
+    if (!boxBounds || !dayHeader) return;
+    expect(dayHeader.x).toBeGreaterThanOrEqual(boxBounds.x - 1);
+    expect(dayHeader.x + dayHeader.width).toBeLessThanOrEqual(boxBounds.x + boxBounds.width + 1);
+    const pageStillFits = await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
+    expect(pageStillFits).toBe(true);
   });
 });

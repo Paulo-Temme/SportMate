@@ -76,7 +76,14 @@ Fassung 2: Tabelle „Belegung“ mit fester erster Spalte (Wochentag, `position
 | AK2 | Unit | `F-49 AK2: Betreiberin sieht …`, `… gewinnt Bestätigt`, `Kurzangabe` | `occupancy-calendar.test.ts` |
 | AK3 | Unit | `F-49 AK3: genau 7 Tage …`, `außerhalb …`, `Zeitumstellung`, `Zeitraum und Zustände`, Blättern (`addDays`) | `occupancy-calendar.test.ts`, `src/lib/venues/berlin-clock.test.ts` |
 | AK4 | Unit (Repository), Unit (Supabase-Ersatz) | `F-49 AK4: …` | `src/lib/data/local-occupancy.test.ts`, `supabase-venue-repository.test.ts` |
-| AK5 | E2E | `F-49 AK5: …` | `e2e/f-49-belegung.spec.ts` |
+| AK5 | E2E | `F-49 AK5: Lea sieht "belegt" …`, `… Nora sieht "angefragt" und "bestätigt" …`, `… blättert um 7 Tage` (Fassung 2: lesen Zellen des Rasters) | `e2e/f-49-belegung.spec.ts` |
+| AK6 | Unit | `F-49 AK6: 7 Zeilen und Stundenspalten 10 bis 21 …`, `Montag zeigt geschlossen, frei, belegt, frei`, `Samstag 10–13 frei, 14–21 geschlossen; Sonntag nur geschlossen`, `ein Dienstag ohne Buchung …`, `Spalten ohne Samstag …`, `halbe Öffnungszeiten …` | `src/lib/venues/occupancy-grid.test.ts` |
+| AK7 | Unit | `F-49 AK7: Buchung 18:30–19:00 macht Zelle 18 halb frei, halb belegt`, `gleiche Hälften heißen …`, `describeGridCell nennt Wochentag, Stunde und Zustand …` | `occupancy-grid.test.ts` |
+| AK8 | Unit | `F-49 AK8: Betreibersicht nennt Zelle 20 angefragt …`, `die öffentliche Sicht enthält … keine Namen`, `describeGridCell hängt das Detail …`, `ohne Zeitfenster … leer`, `Sonntag-Fenster …`, `keine Tage …` | `occupancy-grid.test.ts` |
+| AK9 | E2E | `F-49 AK9: Lea sieht Raster …`, `Nora sieht in der Legende …`, `nach "Nächste 7 Tage" …`; Blättern auch in `F-49 AK5: blättert …`; Zelle in offener Hallenzeile: `F-37 AK2a: der Kalender der offenen Zeile …` | `e2e/f-49-belegung.spec.ts`, `e2e/f-37-hallen-aufklappen.spec.ts` |
+| AK10 | E2E | `F-49 AK10: bei 360 px scrollt die Seite nicht seitlich …` | `e2e/f-49-belegung.spec.ts` |
+
+Hinweis tester (Fassung 2): „Keine Öffnungszeiten in diesen 7 Tagen“ (AK9) ist per E2E nicht erreichbar, weil beide Demohallen täglich oder fast täglich geöffnet sind und Blättern daran nichts ändert; der Fall `empty` ist im Unit-Test (AK8) geprüft. Oberflächenvertrag für die E2E-Tests steht im Kopfkommentar von `e2e/f-49-belegung.spec.ts`.
 
 Hinweis tester: AK4 „Integration“ über das lokale Repository und den Supabase-Ersatz; gegen die echte DB manuell (M1). Bei Überschneidung zweier Anfragen zeigt die Betreibersicht beide Kurzangaben, getrennt durch „ / “.
 

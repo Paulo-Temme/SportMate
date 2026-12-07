@@ -50,3 +50,9 @@ Freigaben in diesem Epic: Freigabe durch Orchestrator im Auftrag am 07.12.2026, 
 - Geänderte Dateien: `src/lib/venues/occupancy-grid.ts` (neu: Typen `GridCellState`, `GridHalf`, `GridCell`, `GridRow`, `OccupancyGrid`; `buildOccupancyGrid` und `describeGridCell` mit Kommentar zu AK6–AK8, Rümpfe werfen „noch nicht umgesetzt“), `specs/F-49/log.md`. Keine Logik, keine Oberfläche, keine Tests (Stub-first, `docs/learnings.md`).
 - Ausgeführte Befehle und Ergebnis: `npm run lint` grün (ESLint 0 Fehler), `npm run typecheck` grün (tsc 0 Fehler).
 - Versuche: 1
+
+## 2026-12-07 · tester (Fassung 2)
+- Geänderte Dateien: `src/lib/venues/occupancy-grid.test.ts` (neu, AK6–AK8), `e2e/f-49-belegung.spec.ts` (AK9, AK10 neu; drei AK5-Tests auf Zellen des Rasters angepasst, nicht gelöscht; Oberflächenvertrag im Kopfkommentar), `e2e/f-37-hallen-aufklappen.spec.ts` (`F-37 AK2a: der Kalender der offenen Zeile …` liest Zellen), Zuordnung in `specs/F-49/spec.md`.
+- Ausgeführte Befehle und Ergebnis: `npm run lint` und `npm run typecheck` grün. `npx vitest run`: 15 neue Tests rot, alle mit „noch nicht umgesetzt“ (`occupancy-grid.ts`), 514 alte grün (2 übersprungen, schon vorher). E2E in sauberer Kopie (Port 3071; Port 3010 belegt): `f-49-belegung.spec.ts` und `f-37-hallen-aufklappen.spec.ts` 16 rot (8 je Projekt: 3 AK5, 3 AK9, AK10, F-37 AK2a), Grund: Tabelle bzw. Zellen im Bereich „Belegung“ fehlen; 20 alte grün.
+- Versuche: 1
+- Auffälligkeiten: „Keine Öffnungszeiten in diesen 7 Tagen“ per E2E nicht erreichbar (Demohallen immer geöffnet), nur im Unit-Test (`empty`) geprüft.

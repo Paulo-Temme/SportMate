@@ -6,6 +6,14 @@ import { revealMap } from './support';
 const nordName = 'Sporthalle Nord (Testdaten)';
 const demoName = 'Halle Demo (Testdaten)';
 
+// Kurzer Wochentag von morgen in Berliner Zeit ("Di"), unabhängig von der Zeitzone des Rechners.
+function tomorrowShortWeekday(): string {
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Berlin' }).format(new Date());
+  const tomorrow = new Date(`${today}T12:00:00Z`);
+  tomorrow.setUTCDate(tomorrow.getUTCDate() + 1);
+  return ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'][tomorrow.getUTCDay()];
+}
+
 async function openVenues(page: Page): Promise<void> {
   await page.goto('/entdecken');
   await page.getByRole('tab', { name: 'Hallen' }).click();
@@ -57,8 +65,8 @@ test.describe('F-37 Hallen aufklappen', () => {
     const row = venueRow(page, demoName);
     await row.click();
     const calendar = (await detailsOf(row, page)).getByRole('region', { name: 'Belegung' });
-    await expect(calendar.getByText(/\d\d:\d\d–\d\d:\d\d Frei/).first()).toBeVisible();
-    await expect(calendar.getByText('18:00–20:00 Belegt')).toBeVisible();
+    await expect(calendar.getByRole('cell', { name: /\d\d:\d\d–\d\d:\d\d frei/ }).first()).toBeVisible();
+    await expect(calendar.getByRole('cell', { name: `${tomorrowShortWeekday()} 18:00–19:00 belegt` })).toBeVisible();
     for (const hidden of ['Lea', 'Tom', 'Kim', 'Angefragt']) await expect(calendar).not.toContainText(hidden);
   });
 
