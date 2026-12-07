@@ -72,17 +72,14 @@ test.describe('F-42/F-43 Betreiberzugang und Halle pflegen', () => {
     await expect(page).toHaveURL(/\/betreiber\/halle$/);
   });
 
-  test('F-37 AK1 und F-37 AK2: Bereich "Hallen" in Entdecken zeigt Liste und Hallen-Marker, Klick öffnet die Halle', async ({ page }) => {
+  test('F-37 AK1: Bereich "Hallen" in Entdecken zeigt Liste und Hallen-Marker', async ({ page }) => {
     await page.goto('/entdecken');
     await page.getByRole('tab', { name: 'Hallen' }).click();
-    const venueLink = page.getByRole('link', { name: /Halle Demo \(Testdaten\)/ });
-    await expect(venueLink).toBeVisible();
+    await expect(page.getByText('Halle Demo (Testdaten)', { exact: true })).toBeVisible();
+    await expect(page.getByText('Sporthalle Nord (Testdaten)', { exact: true })).toBeVisible();
     await expect(page.getByText('Richtpreis 25 € pro Stunde').first()).toBeVisible();
     await expect(page.getByTestId('map-venue').or(page.getByTestId('map-cluster')).first()).toBeAttached();
     await expect(page.getByTestId('map-marker')).toHaveCount(0);
-    await venueLink.click();
-    await expect(page).toHaveURL(/\/hallen\/demo-halle$/);
-    await expect(page.getByRole('heading', { level: 1, name: 'Halle Demo (Testdaten)' })).toBeVisible();
   });
 
   test('F-43 Q2: Betreiberbereich und Formular ohne seitliches Scrollen auf 390 px', async ({ page }) => {
