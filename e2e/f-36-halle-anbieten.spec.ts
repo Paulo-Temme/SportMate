@@ -56,7 +56,8 @@ test.describe('F-36 Betreiber bietet Halle an', () => {
     const ownVenues = page.getByRole('region', { name: 'Deine Hallen' });
     await expect(ownVenues.getByText('Testhalle Sam (Testdaten)')).toBeVisible();
 
-    await page.goto('/entdecken');
+    // Ohne Neuladen wechseln: Im Demo-Modus liegen Hallen nur im Arbeitsspeicher (ADR-0010).
+    await page.getByRole('navigation', { name: 'Hauptnavigation' }).getByRole('link', { name: 'Entdecken' }).click();
     await page.getByRole('tab', { name: 'Hallen' }).click();
     await expect(page.getByRole('link', { name: /Testhalle Sam \(Testdaten\)/ })).toBeVisible();
   });

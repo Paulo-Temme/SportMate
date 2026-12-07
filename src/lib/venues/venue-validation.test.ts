@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { validVenueInput } from '../../../tests/fixtures/sample-venues';
 import { describeVenueFieldRule, findVenueInputError, validateVenueInput } from './venue-validation';
 import { VenueError } from './venue-error';
+import type { VenueInput } from './venue-model';
 
 describe('F-36 AK3: Prüfung der Hallenangaben', () => {
   it('F-36 AK3: nimmt eine vollständige Halle an', () => {
@@ -50,7 +51,7 @@ describe('F-36 AK3: Prüfung der Hallenangaben', () => {
       'openingHours',
       'Zeitfenster am selben Tag dürfen sich nicht überschneiden.',
     ],
-  ] as const)('F-36 AK3: lehnt %s ab', (_label, patch, field, message) => {
+  ] satisfies Array<[string, Partial<VenueInput>, string, string]>)('F-36 AK3: lehnt %s ab', (_label, patch, field, message) => {
     const error = findVenueInputError({ ...validVenueInput, ...patch });
     expect(error?.message).toBe(message);
     expect(error?.field).toBe(field);
