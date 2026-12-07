@@ -36,3 +36,7 @@ Freigaben in diesem Epic: Freigabe durch Orchestrator im Auftrag am 07.12.2026, 
 - Ausgeführte Befehle und Ergebnis: `make check` grün (ESLint 0 Befunde, tsc 0 Fehler, Vitest 38 Dateien bestanden/1 übersprungen, 371 Tests bestanden/2 übersprungen). `npx playwright test e2e/f-36-halle-anbieten.spec.ts`: 12 bestanden (6 je Projekt), nach Testkorrektur.
 - Versuche: 2 (erster E2E-Lauf: AK2 rot wegen Neuladen im Test, siehe Korrektur)
 - Auffälligkeiten / Mensch muss selbst lesen: **Besondere Vorsicht: Schema/Rechte – menschliches Review nötig** (`0003`, `seed.sql`). Migration nicht angewendet. `failure-message.ts` in `src/lib/events` importiert jetzt `VenueError` (Abhängigkeit events → venues nur für die Fehlermeldung).
+
+## 2026-12-07 19:30 · orchestrator (Screenshots für die Präsentation)
+- Dateien: `specs/F-36/screenshots/mobil-390-betreiberbereich.png`, `mobil-390-halle-belegung-betreiber.png` (390 × 844, Faktor 2), `desktop-entdecken-hallen.png`, `desktop-halle-anfrage.png` (1440 × 900).
+- Erzeugt mit Playwright (Chromium) gegen `next dev` auf Port 3020 im Demo-Modus (Supabase-Variablen leer) mit Online-Karte (OpenFreeMap); Skript lag im Scratchpad, nicht im Repo. Inhalte sind Testdaten.
