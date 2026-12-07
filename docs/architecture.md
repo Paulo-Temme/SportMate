@@ -1027,7 +1027,7 @@ erDiagram
 | venues | price_per_hour_cents | int | 0–50000 (Richtpreis je Stunde, 0 = kostenlos) |
 | venues | cancellation_terms / house_rules | text | 10–500 Zeichen / ≤ 500 Zeichen |
 | venue_opening_hours | weekday, opens_at, closes_at | smallint, time, time | 1–7 (ISO, Montag = 1); `closes_at > opens_at`; keine Überschneidung am selben Tag (geprüft in `save_venue`); mindestens ein Zeitfenster je Halle |
-| booking_requests | starts_at / ends_at | timestamptz | Ende nach Beginn, ≤ 12 h; Beginn in der Zukunft und innerhalb eines Zeitfensters (Berliner Zeit, gleicher Tag; in `request_booking`) |
+| booking_requests | starts_at / ends_at | timestamptz | Ende nach Beginn; Beginn in der Zukunft und innerhalb eines Zeitfensters (Berliner Zeit, gleicher Tag; in `request_booking`) |
 | booking_requests | group_size | smallint | 1–200 und ≤ Kapazität der Halle (in `request_booking`) |
 | booking_requests | responsible_name / contact | text | 2–60 / 5–120 Zeichen; einzige Personendaten der Anfrage (NFR-7) |
 | booking_requests | guide_price_cents | int | ≥ 0; serverseitig = Richtpreis × Dauer, kaufmännisch gerundet |

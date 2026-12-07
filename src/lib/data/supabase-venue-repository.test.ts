@@ -121,3 +121,83 @@ describe('F-36: Hallen über Supabase ohne Netz', () => {
     await expect(new SupabaseVenueRepository(broken.client).listVenues()).rejects.toThrow('Die Hallen konnten nicht geladen werden. Bitte später erneut versuchen.');
   });
 });
+
+// Montag in ferner Zukunft, damit der Test nicht von der echten Uhrzeit abhängt: 07.01.2030, 18:00–20:00 Uhr Berliner Zeit.
+const mondayRequest = {
+  venueId: venueRow.id,
+  sport: 'Volleyball' as const,
+  startsAt: '2030-01-07T17:00:00.000Z',
+  endsAt: '2030-01-07T19:00:00.000Z',
+  groupSize: 10,
+  responsibleName: 'Lea',
+  contact: 'lea@example.org',
+  rulesAccepted: true,
+};
+
+const insertedBooking = {
+  id: 'b1',
+  venue_id: venueRow.id,
+  requester_id: 'konto-lea',
+  sport: 'Volleyball',
+  starts_at: '2030-01-07T17:00:00+00:00',
+  ends_at: '2030-01-07T19:00:00+00:00',
+  group_size: 10,
+  responsible_name: 'Lea',
+  contact: 'lea@example.org',
+  guide_price_cents: 6000,
+  status: 'requested',
+  decided_at: null,
+};
+
+describe('F-33: Hallenanfrage über Supabase ohne Netz', () => {
+  it('F-33 AK1: sendet die Anfrage per request_booking und liefert sie mit Hallennamen', async () => {
+    const { client, rpc } = createFakeClient({
+      userId: 'konto-lea',
+      rpcResult: { data: insertedBooking, error: null },
+      tables: { venues: { data: venueRow, error: null } },
+    });
+    const created = await new SupabaseVenueRepository(client).requestBooking(mondayRequest);
+    expect(rpc).toHaveBeenCalledWith('request_booking', expect.objectContaining({ p_venue_id: venueRow.id, p_rules_accepted: true, p_group_size: 10 }));
+    expect(created).toMatchObject({ id: 'b1', venueName: 'Testhalle Sam (Testdaten)', status: 'requested' });
+  });
+
+  it('F-33 AK6: Gäste werden vor dem Senden abgelehnt', async () => {
+    const { client, rpc } = createFakeClient({ tables: { venues: { data: venueRow, error: null } } });
+    await expect(new SupabaseVenueRepository(client).requestBooking(mondayRequest)).rejects.toThrow('Bitte zuerst anmelden.');
+    expect(rpc).not.toHaveBeenCalled();
+  });
+
+  it('F-33 AK2: prüft Ende vor Beginn, bevor Supabase gefragt wird', async () => {
+    const { client, rpc } = createFakeClient({ userId: 'konto-lea', tables: { venues: { data: venueRow, error: null } } });
+    await expect(
+      new SupabaseVenueRepository(client).requestBooking({ ...mondayRequest, endsAt: '2030-01-07T16:00:00.000Z' }),
+    ).rejects.toThrow('Das Ende muss nach dem Beginn liegen.');
+    expect(rpc).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['RULES_NOT_ACCEPTED', 'Bitte bestätige, dass du Hallenregeln und Stornobedingungen gelesen hast.'],
+    ['OUTSIDE_OPENING_HOURS', 'Die Halle ist zu dieser Zeit nicht buchbar. Bitte ein Zeitfenster aus den Öffnungszeiten wählen.'],
+    ['SPORT_NOT_OFFERED', 'Diese Sportart bietet die Halle nicht an.'],
+    ['START_IN_PAST', 'Der Termin muss in der Zukunft liegen.'],
+    ['VENUE_NOT_FOUND', 'Diese Halle gibt es nicht.'],
+  ])('F-33 AK5: übersetzt %s', async (code, message) => {
+    const { client } = createFakeClient({
+      userId: 'konto-lea',
+      rpcResult: { data: null, error: { message: code } },
+      tables: { venues: { data: venueRow, error: null } },
+    });
+    await expect(new SupabaseVenueRepository(client).requestBooking(mondayRequest)).rejects.toThrow(message);
+  });
+
+  it('F-33 AK1: listet eigene Anfragen, Gäste bekommen eine leere Liste', async () => {
+    expect(await new SupabaseVenueRepository(createFakeClient().client).listMyRequests()).toEqual([]);
+    const { client, queries } = createFakeClient({
+      userId: 'konto-lea',
+      tables: { booking_requests: { data: [{ ...insertedBooking, venue: { name: 'Testhalle Sam (Testdaten)' } }], error: null } },
+    });
+    const mine = await new SupabaseVenueRepository(client).listMyRequests();
+    expect(mine.map((request) => request.venueName)).toEqual(['Testhalle Sam (Testdaten)']);
+    expect(queries.get('booking_requests')?.eq).toHaveBeenCalledWith('requester_id', 'konto-lea');
+  });
+});

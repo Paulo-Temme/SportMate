@@ -67,7 +67,14 @@ Neue Dateien: `src/lib/venues/booking-validation.ts`, `booking-creation.ts`, `bo
 ## Zuordnung Kriterium → Ebene → Test → Datei
 | Kriterium | Ebene | Test | Datei |
 | --- | --- | --- | --- |
-| AK1 | | wird vom tester eingetragen | |
+| AK1 | Unit, Integration, E2E | `F-33 AK1: …` (Prüfung, Erzeugung, Statustext, lokales Repository, Supabase `request_booking`, Zeilenabbildung), E2E „gesendete Anfrage steht unter Meine Anfragen“ | `src/lib/venues/booking-validation.test.ts`, `booking-request.test.ts`, `src/lib/data/local-booking-requests.test.ts`, `supabase-venue-repository.test.ts`, `booking-row-mapping.test.ts`, `e2e/f-33-hallenanfrage.spec.ts` |
+| AK2 | Unit, E2E | `F-33 AK2: Ende 17:00 vor Beginn 18:00 …` | `booking-validation.test.ts`, `booking-request.test.ts`, `local-booking-requests.test.ts`, `supabase-venue-repository.test.ts`, `e2e/f-33-hallenanfrage.spec.ts` |
+| AK3 | Unit | `F-33 AK3: die Sicht der Betreiberin enthält nur Name und Kontakt …` | `src/lib/venues/booking-request.test.ts` |
+| AK4 | E2E | `F-33 AK4: bei der Belegung steht …` | `e2e/f-33-hallenanfrage.spec.ts` |
+| AK5 | Unit | `F-33 AK5: lehnt … ab` / `nimmt … an` (21 Fälle), Übersetzung der Codes | `booking-validation.test.ts`, `local-booking-requests.test.ts`, `supabase-venue-repository.test.ts` |
+| AK6 | Unit, E2E | `F-33 AK6: …` | `booking-request.test.ts`, `local-booking-requests.test.ts`, `supabase-venue-repository.test.ts`, `e2e/f-33-hallenanfrage.spec.ts` |
+
+Hinweis tester: AK4 nur per E2E (Text an der Belegungsansicht), kein eigener Komponententest. `createBookingRequest` nimmt die Kennung der anfragenden Person als Text (`requesterId: string`) statt `{ id }`.
 
 ## Änderungen
 - 07.12.2026 (planner): Datum in AK1 von 2026-12-05 auf 2026-12-10 verschoben, weil der 05.12. vor dem Umsetzungstag liegt; AK5 und AK6 ergänzt (Randwerte, Gast).

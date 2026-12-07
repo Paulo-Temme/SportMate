@@ -20,3 +20,10 @@ Freigaben in diesem Epic: Freigabe durch Orchestrator im Auftrag am 07.12.2026, 
 - Ausgeführte Befehle und Ergebnis: keine (nur Spec). Freigabe durch Orchestrator im Auftrag am 07.12.2026, menschliche Bestätigung offen.
 - Versuche: 1
 - Auffälligkeiten / Mensch muss selbst lesen: Herkunft ist Annahme bzw. Teamentscheidung, nicht validiert (Prüfung P6/P7).
+
+## 2026-12-07 16:00 · tester
+- Gemeinsamer Test-Commit für F-33 und F-34 (Formular, Häkchen und Richtpreis hängen zusammen; die E2E-Tests von F-33 setzen das Häkchen aus F-34).
+- Geänderte Dateien: `src/lib/venues/booking-validation.test.ts`, `booking-price.test.ts`, `booking-request.test.ts`, `src/lib/data/local-booking-requests.test.ts`, `booking-row-mapping.test.ts`, `supabase-venue-repository.test.ts` (Abschnitt F-33), `e2e/f-33-hallenanfrage.spec.ts`, Zuordnung in `spec.md`.
+- Ausgeführte Befehle und Ergebnis: `npx eslint .` grün. `npx vitest run`: 4 Dateien rot (Module `booking-price`, `booking-creation`, `booking-validation`, `booking-row-mapping` fehlen), 15 Tests rot (`requestBooking`/`listMyRequests` fehlen); alle anderen grün. `tsc` erwartungsgemäß rot.
+- Versuche: 1
+- Auffälligkeiten / Mensch muss selbst lesen: E2E navigieren nach dem Anmelden nur innerhalb der App (Demo-Modus im Arbeitsspeicher, Erfahrung aus F-36).

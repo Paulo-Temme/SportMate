@@ -53,7 +53,12 @@ Im Anfrageformular: Kasten „Hallenregeln“ und „Stornobedingungen“, darun
 ## Zuordnung Kriterium → Ebene → Test → Datei
 | Kriterium | Ebene | Test | Datei |
 | --- | --- | --- | --- |
-| AK1 | | wird vom tester eingetragen | |
+| AK1 | Unit, E2E | `F-34 AK1: …` (50 €, 37,50 €, Rundung, 0 €, je Stunde) | `src/lib/venues/booking-price.test.ts`, `e2e/f-33-hallenanfrage.spec.ts` |
+| AK2 | Unit, E2E | `F-34 AK2: ohne Häkchen …` | `src/lib/venues/booking-validation.test.ts`, `src/lib/data/local-booking-requests.test.ts`, `booking-row-mapping.test.ts`, `supabase-venue-repository.test.ts`, `e2e/f-33-hallenanfrage.spec.ts` |
+| AK3 | E2E | `F-34 AK3: Stornobedingungen und Hallenregeln stehen über dem Knopf …` | `e2e/f-33-hallenanfrage.spec.ts` |
+| AK4 | Unit | `F-34 AK4: …gespeichert` | `src/lib/venues/booking-request.test.ts`, `src/lib/data/local-booking-requests.test.ts` |
+
+Hinweis tester: AK4 auf Unit-Ebene über das lokale Repository (statt Integration), Supabase serverseitig manuell (M1 F-33).
 
 ## Änderungen
 - 07.12.2026 (planner): AK3 und AK4 ergänzt (Bedingungen sichtbar, gespeicherter Richtpreis).
