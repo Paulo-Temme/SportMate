@@ -72,7 +72,7 @@ Gemeinsame Begriffe für alle Akzeptanzkriterien:
 | E-8 Bereich für Hallenbetreiber | F-42 | Betreiberzugang mit eigener Rolle | Z4, DR-5.2.2, NFR-7, FB-26 | M | Should | nein | teilweise |  |  |
 | E-8 | F-43 | Halle pflegen | FB-26, FB-27, FB-28, SM-R15 | M | Should | nein | teilweise |  |  |
 | E-8 | F-35 | Betreiber bestätigt oder lehnt ab, keine Doppelbestätigung | DR-5.2.2, SM-R17–18, NFR-6, FB-24, FB-28 | L | Should | nein | teilweise |  |  |
-| E-8 | F-49 | Belegungskalender je Halle | Teamentscheidung 07.12.2026 (ADR-0011) / Annahme (SIM-05 ist KI-Simulation, INT-03), FB-25, NFR-7 | M | Could | nein | teilweise |  |  |
+| E-8 | F-49 | Belegungskalender je Halle (Fassung 2: Raster) | Teamentscheidung 07.12.2026 (ADR-0011) / Annahme (SIM-05 ist KI-Simulation, INT-03), FB-25, NFR-7; Änderung 07.12.2026: Annahme (Renat) | M | Could | nein | in Arbeit | Renat Schentler | #10 |
 | E-9 Vertrauen, Recht und Bedienbarkeit | F-31 | Startseite mit Erklärung und zwei Einstiegen | FB-58, H-2 | S | Should | nein | umgesetzt |  |  |
 | E-9 | F-32 | Lokaler Demo-Modus ohne Server | C-2, Z5, SM-R30 | M | Must | ja | umgesetzt |  |  |
 | E-9 | F-44 | Impressum | rechtliche Vorgabe (Anbieterkennzeichnung) | S | Must | nein | offen |  |  |
@@ -654,6 +654,12 @@ Teilziele:
   - AK3: Tage ohne Zeitfenster stehen als „Geschlossen“; der Kalender lässt sich um 7 Tage vor- und zurückblättern.
   - AK4: Die Belegung liefert Gruppen und Gästen nur bestätigte Zeitspannen ohne Personendaten, der Betreiberin auch Anfragen mit Kurzangabe.
   - AK5: Auf der Hallenseite zeigt der Kalender Lea „Belegt“ ohne fremde Namen, Nora „Angefragt“ und „Bestätigt“ mit Namen; Blättern um 7 Tage.
+  - AK6 (Fassung 2): Der Kalender ist ein Raster: Zeilen = 7 Tage, Spalten = Stunden von der frühesten Öffnung bis zur spätesten Schließung; Zellen „frei“, „belegt“, „geschlossen“.
+  - AK7: Jede Zelle besteht aus zwei halben Stunden und hat eine Beschriftung für Screenreader („Mo 18:00–19:00 belegt“).
+  - AK8: Die Betreiberin sieht zusätzlich „angefragt“ und „bestätigt“ mit Kurzangabe; ohne Zeitfenster ist das Raster leer.
+  - AK9: Hallenseite und offene Hallenzeile zeigen das Raster mit Legende „Frei · Belegt · Geschlossen“ (Betreiberin zusätzlich „Angefragt“, „Bestätigt“); Blättern bleibt.
+  - AK10: Auf 360 px wischt das Raster im eigenen Kasten seitlich, die Tagesspalte bleibt stehen, die Seite scrollt nicht seitlich.
+  - Änderung 07.12.2026 (Renat, Sammelfreigabe `/aenderung`, Issue #10): Raster statt Textzeilen (AK6–AK10).
 
 ## E-9 Vertrauen, Recht und Bedienbarkeit
 SportMate wirkt vom ersten Aufruf an verständlich, verlässlich und seriös: klarer Einstieg, rechtliche Angaben, keine leeren oder technischen Seiten, bedienbar auch ohne Maus. Ziel: Z3, Z5.

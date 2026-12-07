@@ -40,3 +40,8 @@ Freigaben in diesem Epic: Freigabe durch Orchestrator im Auftrag am 07.12.2026, 
 
 ## 07.12.2026 · ID-Abgleich nach Merge von PR #1
 - Story-ID F-37 → F-49 (ADR-0013). Ordner `specs/F-37` → `specs/F-49`, Testnamen und Kommentare umbenannt, Verhalten unverändert. Frühere Einträge und Commit-Nachrichten nennen die alte ID.
+
+## 2026-12-07 · planner (Fassung 2)
+- Geänderte Dateien: `specs/F-49/spec.md` (AK6–AK10, Q1/Q2, Entwurf `occupancy-grid.ts`, angepasste Tests genannt), `docs/backlog.md` (Status „in Arbeit“, Ticket #10).
+- Ausgeführte Befehle und Ergebnis: keine (nur Spec). Freigabe des Wortlauts durch Renat Schentler am 07.12.2026.
+- Versuche: 1

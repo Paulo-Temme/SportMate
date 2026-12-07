@@ -1,7 +1,9 @@
 # F-49: Belegungskalender je Halle
 
 Epic: E-8 Bereich für Hallenbetreiber, Teilziel 8.4 (bis 07.12.2026 als F-37 im Epic „E-8 Sportstätten-Buchungspilot“, ID-Abgleich ADR-0013) · Priorität: niedrig (Could) · Größe: M
-Status: freigegeben am 07.12.2026 durch Orchestrator im Auftrag (menschliche Bestätigung offen)
+Status: freigegeben am 07.12.2026 durch Orchestrator im Auftrag (menschliche Bestätigung offen) · Fassung 2 (Raster, Art: ändern, Issue #10): Inhalt freigegeben am 07.12.2026 von Renat Schentler (Sammelfreigabe `/aenderung`), Wortlaut AK6–AK10 freigegeben am 07.12.2026 von Renat Schentler
+
+- Fassung 2 (07.12.2026), angepasst, nicht gelöscht: die drei Tests in `e2e/f-49-belegung.spec.ts` (`F-49 AK5: …`) und `F-37 AK2a: der Kalender der offenen Zeile zeigt Frei und Belegt ohne Namen …` in `e2e/f-37-hallen-aufklappen.spec.ts` lesen die Zeiten künftig aus den Zellen des Rasters statt aus Textzeilen („18:00–20:00 Belegt“). AK1–AK4 und ihre Unit-Tests bleiben unverändert.
 
 ## Story
 Als Gruppenverantwortliche möchte ich sehen, wann eine Halle frei oder belegt ist, und als Betreiberin, welche Zeiten
@@ -25,14 +27,23 @@ Halle mit Zeitfenstern Montag–Freitag 16:00–22:00, Samstag 10:00–14:00, So
 - AK4 (Integration): Gegeben die Demodaten (Leas bestätigte Buchung morgen 18:00–20:00, Toms Anfrage morgen 20:00–22:00). Wenn Lea, Tom oder ein Gast `listOccupancy` aufruft, dann kommt nur der bestätigte Block ohne `detail`; ruft Nora (Betreiberin) auf, kommen beide Blöcke mit `detail`.
 - AK5 (E2E): Gegeben die Hallen-Seite der Testhalle. Wenn Lea sie öffnet, dann zeigt der Kalender „Belegt“ und keinen Namen „Tom“; wenn Nora sie öffnet, dann zeigt er „Angefragt“ und „Bestätigt“ mit „Tom“. „Nächste 7 Tage“ blättert weiter, „Vorherige 7 Tage“ zurück.
 
+Fassung 2 (Raster, 07.12.2026). Gleiche Halle und Daten wie oben; Start 2026-12-07 (Montag).
+- AK6 (Unit): Gegeben die öffentliche Sicht mit Leas bestätigter Buchung am 2026-12-07 18:00–20:00. Wenn das Raster erzeugt wird, dann hat es 7 Zeilen (Mo, 07.12. bis So, 13.12.) und Stundenspalten von der frühesten Öffnung bis zur spätesten Schließung in diesen 7 Tagen: 10, 11, …, 21 (12 Spalten). Montag: 10–15 „geschlossen“, 16–17 „frei“, 18–19 „belegt“, 20–21 „frei“. Samstag: 10–13 „frei“, 14–21 „geschlossen“. Sonntag: alle Zellen „geschlossen“.
+- AK7 (Unit): Jede Zelle besteht aus zwei halben Stunden. Gegeben eine bestätigte Buchung am 2026-12-07 18:30–19:00. Dann ist die Zelle 18 halb „frei“, halb „belegt“ und heißt für Screenreader „Mo 18:00–18:30 frei, 18:30–19:00 belegt“. Sind beide Hälften gleich, heißt sie „Mo 18:00–19:00 belegt“; eine geschlossene Zelle „Mo 10:00–11:00 geschlossen“.
+- AK8 (Unit): Gegeben die Betreibersicht mit Leas Buchung 18:00–20:00 (bestätigt, „Lea · 10 Personen · Volleyball“) und Toms Anfrage 20:00–21:00 („Tom · 6 Personen · Badminton“). Dann ist Zelle 20 „angefragt“ mit Namen „Mo 20:00–21:00 angefragt · Tom · 6 Personen · Badminton“, Zelle 18 „bestätigt“ mit „… bestätigt · Lea · 10 Personen · Volleyball“. Hat keiner der 7 Tage ein Zeitfenster, hat das Raster keine Spalten und meldet „leer“.
+- AK9 (E2E): Gegeben die Hallenseite der Testhalle und die offene Zeile in Entdecken (F-37). Wenn Lea sie öffnet, dann zeigt der Abschnitt „Belegung“ ein Raster mit 7 Tageszeilen, die Legende „Frei · Belegt · Geschlossen“, eine Zelle „<Wochentag von morgen> 18:00–19:00 belegt“ und keinen Namen „Tom“ und kein „Angefragt“. Wenn Nora (Betreiberin) die Hallenseite öffnet, dann enthält die Legende zusätzlich „Angefragt“ und „Bestätigt“ und eine Zelle nennt „angefragt“ mit „Tom“. „Nächste 7 Tage“ und „Vorherige 7 Tage“ blättern wie bisher. Ohne Zeitfenster steht „Keine Öffnungszeiten in diesen 7 Tagen“.
+- AK10 (E2E): Gegeben ein Bildschirm 360 px breit. Wenn das Raster angezeigt wird, dann scrollt die Seite nicht seitlich; das Raster wischt in seinem eigenen Kasten seitlich (breiter als der Kasten), und die Tagesspalte bleibt beim seitlichen Scrollen sichtbar.
+
 ## Qualitätsanforderungen
-- Q1 (Barrierefreiheit): Jeder Abschnitt ist als Text lesbar („18:00–20:00 Belegt“), Farbe ist nicht die einzige Unterscheidung.
+- Q1 (Barrierefreiheit): Jeder Abschnitt ist als Text lesbar („18:00–20:00 Belegt“), Farbe ist nicht die einzige Unterscheidung. Fassung 2: jede Zelle hat eine Beschriftung (AK7); „belegt“ und „bestätigt“ zusätzlich mit Streifen, „geschlossen“ grau; das Raster ist eine Tabelle mit Zeilen- und Spaltenköpfen.
+- Q2 (Design): Farben aus `docs/design.md`: frei hellgrün (`--ok-soft`), belegt/bestätigt hellrot (`--danger-soft`) mit Streifen, angefragt hellgelb, geschlossen grau; Zellen mindestens 28 px breit, Bewegung nur beim Blättern (200 ms, `prefers-reduced-motion` beachtet).
 
 ## Randbedingungen
 - Öffentliche Belegung im Supabase-Modus nur über `list_venue_occupancy` (Zeitspannen bestätigter Buchungen, höchstens 31 Tage).
 
 ## Nicht enthalten
 - Monatsansicht, Ziehen zum Anfragen, Export in externe Kalender.
+- Fassung 2: Antippen einer Zelle zum Vorbelegen einer Anfrage; ein eigener Kalender im Betreiberbereich (die Betreiberin sieht das Raster mit Anfragen auf der Hallenseite ihrer Halle).
 
 ## Entwurf
 Neue Dateien: `src/lib/venues/occupancy-calendar.ts`, `berlin-clock.ts` (falls nicht schon durch F-43).
@@ -42,10 +53,13 @@ Neue Dateien: `src/lib/venues/occupancy-calendar.ts`, `berlin-clock.ts` (falls n
 - `describeBlockDetail(request: Pick<BookingRequest, 'responsibleName' | 'groupSize' | 'sport'>): string` (operator-view).
 - `addDays(day: string, count: number): string`, `readBerlinClock(iso)`, `toBerlinIso(day, clock)` (berlin-clock).
 - `VenueRepository.listOccupancy(venueId, fromIso, toIso)`.
+Fassung 2: neue Datei `src/lib/venues/occupancy-grid.ts` mit `buildOccupancyGrid(days: readonly OccupancyDay[]): OccupancyGrid` (Spalten, Zeilen, Zellen mit zwei Hälften und Beschriftung, `empty`) und `describeGridCell(...)`; nutzt die Tage aus `buildOccupancyDays`, dessen Verhalten bleibt. Die Komponente `occupancy-calendar.tsx` zeichnet statt der Textzeilen die Tabelle. Kein neues Datenmodell, keine Migration.
 Änderungen am Datenmodell: RPC `list_venue_occupancy`. **Besondere Vorsicht: Rechte – menschliches Review nötig.**
 
 ## Oberfläche
 Hallen-Seite, Abschnitt „Belegung“: Kopf mit Zeitraum („07.12. – 13.12.“) und Knöpfen „Vorherige 7 Tage“ / „Nächste 7 Tage“, je Tag eine Zeile mit Abschnitten (Text + Farbton: Frei = Ok-Ton, Belegt/Bestätigt = dunkel, Angefragt = Warnton), darunter der Hinweis aus F-33 AK4. Zustände: lädt (Skelett), Fehler („Belegung konnte nicht geladen werden.“).
+
+Fassung 2: Tabelle „Belegung“ mit fester erster Spalte (Wochentag, `position: sticky`) und Stundenköpfen; Legende mit Farbfeldern unter dem Kopf; Kasten mit eigenem seitlichem Scrollen (`overflow-x: auto`).
 
 ## Offene Fragen
 - keine
@@ -69,3 +83,4 @@ Hinweis tester: AK4 „Integration“ über das lokale Repository und den Supaba
 ## Änderungen
 - 07.12.2026 (planner): Rollierende 7-Tage-Ansicht ab heute statt Kalenderwoche, damit „morgen“ auch an einem Sonntag sichtbar ist.
 - 07.12.2026 (ID-Abgleich, ADR-0013): Story-ID F-37 → F-49, Ordner und Testnamen umbenannt; AKs unverändert.
+- 07.12.2026, Fassung 2 (Wunsch des Teams, Renat; Sammelfreigabe `/aenderung`, Issue #10): Raster Tage × Stunden statt Textzeilen (AK6–AK10 neu); Farben und Legende; Gilt auf der Hallenseite und in der offenen Hallenzeile (F-37). Tests der AK5 und F-37 AK2a werden auf das Raster angepasst.
