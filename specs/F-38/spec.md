@@ -63,6 +63,11 @@ Erstellen, Schritt 2: über der Karte Abschnitt „Gebuchte Halle verwenden“ (
 ## Zuordnung Kriterium → Ebene → Test → Datei
 | Kriterium | Ebene | Test | Datei |
 | --- | --- | --- | --- |
-| AK1 | | wird vom tester eingetragen | |
+| AK1 | Unit | `F-38 AK1: zur Auswahl stehen nur bestätigte …` | `src/lib/venues/booking-link.test.ts` |
+| AK2 | Unit, E2E | `F-38 AK2: die Wahl übernimmt …`, `beschreibt eine Buchung`, E2E „gebuchte Halle übernimmt Ort und Zeit“ | `booking-link.test.ts`, `e2e/f-38-treffen-mit-halle.spec.ts` |
+| AK3 | Unit, Integration | `F-38 AK3: lehnt … ab`, `übersetzt … am Feld Beginn`, Demo-Modus | `booking-link.test.ts`, `src/lib/data/event-booking-mapping.test.ts`, `tests/integration/event-booking-link.int.test.ts` |
+| AK4 | Unit, Integration, E2E | `F-38 AK4: …` | `event-booking-mapping.test.ts`, `tests/integration/event-booking-link.int.test.ts`, `e2e/f-38-treffen-mit-halle.spec.ts` |
+| AK5 | Unit, Integration | `F-38 AK5: …` | `booking-link.test.ts`, `tests/integration/event-booking-link.int.test.ts` |
+| AK6 | E2E | `F-38 AK6: ohne bestätigte Buchung …` | `e2e/f-38-treffen-mit-halle.spec.ts` |
 
 ## Änderungen
