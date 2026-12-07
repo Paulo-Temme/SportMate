@@ -1,6 +1,6 @@
 // Belegungsraster einer Halle: Tage als Zeilen, volle Stunden als Spalten, jede Zelle aus zwei halben Stunden (F-49 Fassung 2).
-import { formatClock, parseClock } from './berlin-clock';
-import type { OccupancyDay, OccupancySegment } from './occupancy-calendar';
+import { addDays, formatClock, parseClock, readBerlinClock } from './berlin-clock';
+import { describeDayLabel, describeSegmentState, describeWeekday, type OccupancyDay, type OccupancySegment, type SegmentState } from './occupancy-calendar';
 import type { OccupancyBlock } from './venue-model';
 
 /** Zustand einer halben Stunde: wie `SegmentState` plus `closed` (außerhalb der Öffnungszeiten). */
@@ -27,13 +27,17 @@ export const noOperatorEntriesText = 'Keine Anfragen in diesen 7 Tagen';
 const halfHourMinutes = 30;
 const hourMinutes = 60;
 
-const stateWords: Readonly<Record<GridCellState, string>> = {
-  free: 'frei',
-  occupied: 'belegt',
-  requested: 'angefragt',
-  confirmed: 'bestätigt',
-  closed: 'geschlossen',
-};
+/**
+ * Zustandswort für Legende und Zellen, z. B. „Belegt“ oder „Geschlossen“ (einzige Quelle der Zustandswörter, REV-09).
+ * Eingaben: Zustand einer Zelle. Rückgabe: Text mit großem Anfangsbuchstaben.
+ * Feature: F-49
+ */
+export function describeGridState(state: GridCellState): string {
+  return state === 'closed' ? 'Geschlossen' : describeSegmentState(state);
+}
+
+// Rangfolge für REV-05: eine Hälfte zeigt den stärksten Zustand der Abschnitte, die sie überlappen.
+const stateRank: Readonly<Record<SegmentState, number>> = { free: 0, requested: 1, occupied: 2, confirmed: 2 };
 
 function readMinutes(clock: string): number {
   return parseClock(clock) ?? 0;
@@ -49,14 +53,19 @@ function collectHours(days: readonly OccupancyDay[]): number[] {
 }
 
 function buildHalf(segments: readonly OccupancySegment[], startMinutes: number): GridHalf {
-  const base = { start: formatClock(startMinutes), end: formatClock(startMinutes + halfHourMinutes) };
-  const covering = segments.find((segment) => readMinutes(segment.start) <= startMinutes && startMinutes < readMinutes(segment.end));
-  if (!covering) return { ...base, state: 'closed' };
-  return covering.detail === undefined ? { ...base, state: covering.state } : { ...base, state: covering.state, detail: covering.detail };
+  const endMinutes = startMinutes + halfHourMinutes;
+  const base = { start: formatClock(startMinutes), end: formatClock(endMinutes) };
+  const overlapping = segments.filter((segment) => readMinutes(segment.start) < endMinutes && startMinutes < readMinutes(segment.end));
+  if (overlapping.length === 0) return { ...base, state: 'closed' };
+  const strongest = Math.max(...overlapping.map((segment) => stateRank[segment.state]));
+  const winners = overlapping.filter((segment) => stateRank[segment.state] === strongest);
+  const details = winners.map((segment) => segment.detail).filter((detail): detail is string => Boolean(detail));
+  const state = winners[0].state;
+  return details.length > 0 ? { ...base, state, detail: details.join(' / ') } : { ...base, state };
 }
 
 function buildRow(day: OccupancyDay, hours: readonly number[]): GridRow {
-  const shortWeekday = day.label.slice(0, 2);
+  const shortWeekday = describeWeekday(day.day);
   const cells = hours.map((hour): GridCell => {
     const halves: [GridHalf, GridHalf] = [
       buildHalf(day.segments, hour * hourMinutes),
@@ -68,7 +77,8 @@ function buildRow(day: OccupancyDay, hours: readonly number[]): GridRow {
 }
 
 function describeState(half: GridHalf): string {
-  return half.detail ? `${stateWords[half.state]} · ${half.detail}` : stateWords[half.state];
+  const word = describeGridState(half.state).toLowerCase();
+  return half.detail ? `${word} · ${half.detail}` : word;
 }
 
 /**
@@ -79,9 +89,10 @@ function describeState(half: GridHalf): string {
  * Rückgabe: `OccupancyGrid`.
  * - Spalten (AK6): von der abgerundeten frühesten Öffnungsstunde bis zur aufgerundeten spätesten Schließstunde
  *   (exklusive) über alle Abschnitte aller Tage, z. B. 16:00–22:00 und 10:00–14:00 ergibt 10, 11, …, 21.
- * - Zeilen: eine je Tag in Eingabereihenfolge, `label` aus dem Tag, `shortWeekday` die ersten zwei Buchstaben des Labels.
+ * - Zeilen: eine je Tag in Eingabereihenfolge, `label` aus dem Tag, `shortWeekday` der Kurzname des Wochentags.
  * - Zellen (AK6, AK7): je Spalte genau eine, zwei Hälften. Außerhalb von Abschnitten `closed`, sonst der Zustand des
- *   Abschnitts, der die Hälfte abdeckt (`free`, `occupied`, `requested`, `confirmed`); `detail` wird übernommen.
+ *   stärkste Zustand aller Abschnitte, die die Hälfte überlappen (belegt/bestätigt vor angefragt vor frei, REV-05); `detail` kommt
+ *   von den siegenden Abschnitten.
  *   Ein geschlossener Tag besteht nur aus `closed`-Zellen.
  * - `label` jeder Zelle kommt von `describeGridCell`.
  * - `empty` (AK8): wahr, wenn kein Tag Abschnitte hat; dann gibt es keine Spalten und Zellen, die Zeilen bleiben.
@@ -128,8 +139,15 @@ export function describeGridCell(shortWeekday: string, hour: number, halves: rea
  * Feature: F-49 AK11
  */
 export function listOperatorEntries(blocks: readonly OccupancyBlock[], startDay: string, dayCount: number): string[] {
-  void blocks;
-  void startDay;
-  void dayCount;
-  throw new Error('noch nicht umgesetzt');
+  const endDay = addDays(startDay, dayCount);
+  return blocks
+    .filter((block) => block.detail !== undefined)
+    .map((block) => ({ block, start: readBerlinClock(block.startsAt), end: readBerlinClock(block.endsAt) }))
+    .filter(({ start }) => start.day >= startDay && start.day < endDay)
+    .sort((first, second) => first.block.startsAt.localeCompare(second.block.startsAt))
+    .map(({ block, start, end }) => {
+      const endMinutes = end.day === start.day ? end.minutes : 24 * hourMinutes;
+      const word = describeSegmentState(block.status).toLowerCase();
+      return `${describeDayLabel(start.day)} ${formatClock(start.minutes)}–${formatClock(endMinutes)} ${word} · ${block.detail}`;
+    });
 }

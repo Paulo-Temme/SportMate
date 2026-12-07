@@ -43,6 +43,7 @@ zurückhaltenden Animationen. Kein "KI-Look". Die Karte ist kein eingebettetes F
 | `--surface-hover` | `#FBFAF8` | Hover auf weißen Listenzeilen |
 | `--danger-soft` / `--danger-line` | `#F7E6E2` / `#ECD1CB` | Hintergrund und Rahmen von Fehler- und Absagehinweisen |
 | `--ok-soft` | `#E8F3ED` | Hintergrund positiver Hinweise ("Anfänger willkommen", Teilnahme bestätigt) |
+| `--warn-soft` | `#FBF1D3` | Hintergrund angefragter Zeiten im Belegungsraster (F-49), immer mit gestricheltem Rand |
 | `--ok-on-dark` | `#7FD3AD` | Erfolgssymbol auf dunklem Toast (10:1 zu `--ink`) |
 | Radius | 12 px (Elemente), 24 px (Sheets), 999 px (Chips, Suchleiste) | |
 | Schatten | nur `0 1px 2px rgba(21,23,26,.06), 0 8px 24px rgba(21,23,26,.08)` für schwebende Elemente | |

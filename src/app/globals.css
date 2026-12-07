@@ -32,6 +32,8 @@
   --danger-soft: #f7e6e2;
   --danger-line: #ecd1cb;
   --ok-soft: #e8f3ed;
+  /* Hellgelb für angefragte Zeiten (Belegungsraster). */
+  --warn-soft: #fbf1d3;
   /* Erfolgsfarbe auf dunklem Toast (Kontrast zu --ink 10:1). */
   --ok-on-dark: #7fd3ad;
 

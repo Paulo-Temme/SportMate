@@ -6,30 +6,36 @@ import { useState } from 'react';
 import { useVenueQuery } from '@/hooks/use-venue-query';
 import { toBerlinDay } from '@/lib/events/event-search';
 import { addDays, toBerlinIso } from '@/lib/venues/berlin-clock';
-import { buildOccupancyDays, describeDayRange, describeSegmentState, type OccupancyPerspective } from '@/lib/venues/occupancy-calendar';
-import { buildOccupancyGrid, emptyGridText, type GridCellState, type GridRow, type OccupancyGrid } from '@/lib/venues/occupancy-grid';
+import { buildOccupancyDays, describeDayRange, type OccupancyPerspective } from '@/lib/venues/occupancy-calendar';
+import { buildOccupancyGrid, describeGridState, emptyGridText, listOperatorEntries, noOperatorEntriesText, type GridCellState, type GridRow, type OccupancyGrid } from '@/lib/venues/occupancy-grid';
 import type { Venue } from '@/lib/venues/venue-model';
 import { availabilityNotice } from '@/lib/venues/venue-presentation';
 import styles from './occupancy-calendar.module.css';
 
 const dayCount = 7;
 
-const legendStates: Readonly<Record<OccupancyPerspective, readonly GridCellState[]>> = {
-  public: ['free', 'occupied', 'closed'],
-  operator: ['free', 'occupied', 'closed', 'requested', 'confirmed'],
+// Legendeneinträge je Sicht: Zustand und Wort. Betreiber sehen nie „belegt“, sondern „bestätigt“; beide tragen dasselbe Streifenmuster.
+const legendItems: Readonly<Record<OccupancyPerspective, readonly { state: GridCellState; text: string }[]>> = {
+  public: [
+    { state: 'free', text: describeGridState('free') },
+    { state: 'occupied', text: describeGridState('occupied') },
+    { state: 'closed', text: describeGridState('closed') },
+  ],
+  operator: [
+    { state: 'free', text: describeGridState('free') },
+    { state: 'confirmed', text: `${describeGridState('occupied')} / ${describeGridState('confirmed')}` },
+    { state: 'requested', text: describeGridState('requested') },
+    { state: 'closed', text: describeGridState('closed') },
+  ],
 };
-
-function describeState(state: GridCellState): string {
-  return state === 'closed' ? 'Geschlossen' : describeSegmentState(state);
-}
 
 function Legend({ perspective }: { perspective: OccupancyPerspective }) {
   return (
     <ul className={styles.legend} data-testid="occupancy-legend">
-      {legendStates[perspective].map((state) => (
+      {legendItems[perspective].map(({ state, text }) => (
         <li key={state} className={styles.legendItem}>
           <span className={styles.tone} data-state={state} aria-hidden="true" />
-          {describeState(state)}
+          {text}
         </li>
       ))}
     </ul>
@@ -58,7 +64,7 @@ function GridRowView({ row }: { row: GridRow }) {
 
 function GridTable({ grid }: { grid: OccupancyGrid }) {
   return (
-    <div className={styles.scroll} data-testid="occupancy-scroll">
+    <div className={styles.scroll} data-testid="occupancy-scroll" tabIndex={0} role="group" aria-label="Belegungsraster, seitlich scrollbar">
       <table className={styles.table}>
         <caption className={styles.visuallyHidden}>Belegung nach Tag und Stunde</caption>
         <thead>
@@ -83,6 +89,25 @@ function GridTable({ grid }: { grid: OccupancyGrid }) {
   );
 }
 
+function OperatorEntries({ entries }: { entries: readonly string[] }) {
+  return (
+    <section className={styles.entries} data-testid="operator-entries" aria-labelledby="belegung-liste-titel">
+      <h3 id="belegung-liste-titel" className={styles.entriesTitle}>
+        Anfragen und Buchungen in diesen 7 Tagen
+      </h3>
+      {entries.length === 0 ? (
+        <p className={styles.empty}>{noOperatorEntriesText}</p>
+      ) : (
+        <ul className={styles.entryList}>
+          {entries.map((entry, index) => (
+            <li key={`${index}-${entry}`}>{entry}</li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
 function GridPanel({ grid }: { grid: OccupancyGrid }) {
   return grid.empty ? <p className={styles.empty}>{emptyGridText}</p> : <GridTable grid={grid} />;
 }
@@ -96,7 +121,12 @@ export function OccupancyCalendar({ venue }: { venue: Venue }) {
   const reduceMotion = useReducedMotion();
   const [today] = useState(() => toBerlinDay(new Date()));
   const [startDay, setStartDay] = useState(today);
+  const [hasPaged, setHasPaged] = useState(false);
   const perspective = venue.isViewerOperator ? 'operator' : 'public';
+  const changeStartDay = (days: number) => {
+    setHasPaged(true);
+    setStartDay(addDays(startDay, days));
+  };
   const state = useVenueQuery(
     (repository) => repository.listOccupancy(venue.id, toBerlinIso(startDay, '00:00'), toBerlinIso(addDays(startDay, dayCount), '00:00')),
     `belegung:${venue.id}:${startDay}`,
@@ -109,13 +139,13 @@ export function OccupancyCalendar({ venue }: { venue: Venue }) {
           Belegung
         </h2>
         <div className={styles.pager}>
-          <button type="button" className={styles.pageButton} aria-label="Vorherige 7 Tage" disabled={startDay <= today} onClick={() => setStartDay(addDays(startDay, -dayCount))}>
+          <button type="button" className={styles.pageButton} aria-label="Vorherige 7 Tage" disabled={startDay <= today} onClick={() => changeStartDay(-dayCount)}>
             <ChevronLeft size={18} aria-hidden="true" />
           </button>
           <span className={styles.range} data-testid="occupancy-range">
             {describeDayRange(startDay, dayCount)}
           </span>
-          <button type="button" className={styles.pageButton} aria-label="Nächste 7 Tage" onClick={() => setStartDay(addDays(startDay, dayCount))}>
+          <button type="button" className={styles.pageButton} aria-label="Nächste 7 Tage" onClick={() => changeStartDay(dayCount)}>
             <ChevronRight size={18} aria-hidden="true" />
           </button>
         </div>
@@ -129,12 +159,13 @@ export function OccupancyCalendar({ venue }: { venue: Venue }) {
           <motion.div
             key={startDay}
             className={styles.panel}
-            initial={reduceMotion ? false : { opacity: 0, x: 12 }}
+            initial={reduceMotion || !hasPaged ? false : { opacity: 0, x: 12 }}
             animate={{ opacity: 1, x: 0 }}
             exit={reduceMotion ? { opacity: 0 } : { opacity: 0, x: -12 }}
             transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
           >
             <GridPanel grid={buildOccupancyGrid(buildOccupancyDays(venue, state.value, startDay, perspective, dayCount))} />
+            {perspective === 'operator' && <OperatorEntries entries={listOperatorEntries(state.value, startDay, dayCount)} />}
           </motion.div>
         )}
       </AnimatePresence>
