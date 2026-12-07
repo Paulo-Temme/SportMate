@@ -1,5 +1,5 @@
 'use client';
-// Betreiberbereich: eigene Hallen mit Link zum Bearbeiten; ohne Rolle ein Hinweis zum Profil (F-42).
+// Betreiberbereich: eigene Hallen mit Link zum Bearbeiten; ohne Rolle „Kein Zugriff“, im Demo-Modus mit Weg zum Demo-Umschalter (F-42).
 import { Building2, Pencil, Plus } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
@@ -39,7 +39,11 @@ function OwnVenues({ venues }: { venues: Venue[] }) {
                 <Link href={`/hallen/${encodeURIComponent(venue.id)}`} className={styles.rowTitle}>
                   {venue.name}
                 </Link>
-                <Link href={`/betreiber/halle?id=${encodeURIComponent(venue.id)}`} className={styles.quiet} aria-label={`${venue.name} bearbeiten`}>
+                <Link
+                  href={`/betreiber/halle?id=${encodeURIComponent(venue.id)}`}
+                  className={styles.quiet}
+                  aria-label={`${venue.name} bearbeiten`}
+                >
                   <Pencil size={16} aria-hidden="true" />
                   Bearbeiten
                 </Link>
@@ -61,10 +65,12 @@ function OwnVenues({ venues }: { venues: Venue[] }) {
  * Feature: F-42
  */
 export function OperatorDashboard({ children }: { children?: ReactNode }) {
-  const { user, authReady } = useAppServices();
+  const { user, authReady, venues } = useAppServices();
+  const canToggleDemoRole = typeof venues.setDemoOperatorRole === 'function';
   const state = useVenueQuery(loadOperatorData, 'betreiber');
 
-  if (!authReady || (user && state.status === 'loading')) return <div className={styles.skeleton} aria-busy="true" aria-label="Betreiberbereich wird geladen" />;
+  if (!authReady || (user && state.status === 'loading'))
+    return <div className={styles.skeleton} aria-busy="true" aria-label="Betreiberbereich wird geladen" />;
   return (
     <div className={styles.view}>
       <div>
@@ -86,9 +92,11 @@ export function OperatorDashboard({ children }: { children?: ReactNode }) {
       ) : state.status === 'ready' && !state.value.isOperator ? (
         <div className={styles.empty}>
           <p>{venueAccessMessages.operatorRoleRequired}</p>
-          <Link href="/profil" className={styles.primary}>
-            Zum Profil
-          </Link>
+          {canToggleDemoRole && (
+            <Link href="/profil" className={styles.primary}>
+              Demo-Umschalter im Profil
+            </Link>
+          )}
         </div>
       ) : state.status === 'ready' ? (
         <>

@@ -137,8 +137,10 @@ insert into public.events (
 -- dabei mitgelöscht (on delete cascade). Testhallen haben kein Betreiberkonto (operator_id NULL):
 -- Anfragen an sie bleiben "Angefragt". Für eine Vorführung im Supabase-Modus kann der Mensch einer
 -- Testhalle ein Testkonto als Betreiber zuordnen, z. B.:
+--   update public.profiles set is_operator = true where id = '<uuid des Testkontos>';
 --   update public.venues set operator_id = '<uuid des Testkontos>', operator_name = null
 --    where name = 'Halle Demo (Testdaten)';
+-- Die Betreiberrolle vergibt nur das Projektteam so per SQL; in der App gibt es keine Selbstvergabe (F-42 AK4).
 -- Werte wie im Demo-Modus (src/lib/venues/demo-venues.ts); Koordinaten fiktiv.
 -- -------------------------------------------------------------------------------------
 delete from public.venues where is_demo;

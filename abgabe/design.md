@@ -221,7 +221,7 @@ Quelle: `docs/architecture.md`, „Schnittstelle VenueRepository“.
 | Funktion (Signatur) | Vorbedingung | Nachbedingung | Fehlerfälle (Auswahl) |
 | --- | --- | --- | --- |
 | `listVenues()`, `getVenue(venueId)`, `listOwnVenues()` | – | Hallen nach Name / eine Halle oder `null` / eigene Hallen (Gäste: leer) | Netzfehler → `Error` |
-| `isOperator()`, `setOperator(enabled)` | angemeldet (nur `setOperator`) | Rolle gelesen/gesetzt | `AUTH_REQUIRED` |
+| `isOperator()`; optional `setDemoOperatorRole(enabled)` nur im Demo-Modus | angemeldet (nur der Demo-Umschalter) | Rolle gelesen; im Demo-Modus „Demo: als Betreiber ansehen“; im Supabase-Modus vergibt das Team die Rolle (F-42 AK4) | `AUTH_REQUIRED` |
 | `saveVenue(input, venueId?)` | Rolle Betreiber; beim Bearbeiten Eigentümer | Halle angelegt bzw. geändert, Zeitfenster ersetzt | `NOT_OPERATOR_ROLE`, `NOT_VENUE_OPERATOR`, `VENUE_NOT_FOUND`, `INVALID_INPUT` |
 | `requestBooking(input)` | angemeldet; `validateBookingInput` erfüllt | neue Anfrage `requested`, Richtpreis serverseitig berechnet | `RULES_NOT_ACCEPTED`, `SPORT_NOT_OFFERED`, `START_IN_PAST`, `OUTSIDE_OPENING_HOURS`, `INVALID_INPUT` |
 | `listMyRequests()`, `listOperatorRequests()` | – | eigene Anfragen / Anfragen zu eigenen Hallen ohne Konto-Kennung (NFR-7) | Netzfehler |
@@ -230,7 +230,7 @@ Quelle: `docs/architecture.md`, „Schnittstelle VenueRepository“.
 | `listOccupancy(venueId, fromIso, toIso)` | – | Betreiber: angefragt + bestätigt mit Kurzangabe; alle anderen: nur bestätigte Zeitspannen ohne Personendaten | Netzfehler |
 
 `EventRepository.createEvent` nimmt seit F-50 optional `bookingId` an (Fehler `BOOKING_NOT_FOUND`, `BOOKING_NOT_OWN`,
-`BOOKING_NOT_CONFIRMED`, `EVENT_OUTSIDE_BOOKING`). Neue RPCs in Migration `0003`: `set_operator_role`, `save_venue`,
+`BOOKING_NOT_CONFIRMED`, `EVENT_OUTSIDE_BOOKING`). Neue RPCs in Migration `0003`: `save_venue`,
 `request_booking`, `decide_booking_request`, `cancel_booking_request`, `list_venue_occupancy` (auch für `anon`, nur
 Zeitspannen) und `create_event` mit zusätzlichem Parameter `p_booking_id`; alle wie bisher `security definer`,
 `set search_path = ''`, Identität nur aus `auth.uid()`.
@@ -1751,7 +1751,7 @@ classDiagram
     +getVenue(id) Promise~Venue or null~
     +listOwnVenues() Promise~Venue[]~
     +isOperator() Promise~boolean~
-    +setOperator(enabled) Promise~void~
+    +setDemoOperatorRole(enabled)? Promise~void~
     +saveVenue(input, venueId?) Promise~Venue~
     +requestBooking(input) Promise~BookingRequest~
     +listMyRequests() Promise~BookingRequest[]~
@@ -1979,7 +1979,7 @@ Abbildung: ER-Diagramm – Erweiterung Hallenpilot (Migration `0003`, E-8)
 
 | Entität | Feld | Typ | Regel |
 | --- | --- | --- | --- |
-| profiles | is_operator | boolean | Standard `false`; nur `set_operator_role` ändert ihn |
+| profiles | is_operator | boolean | Standard `false`; nur das Projektteam setzt ihn per SQL, keine RPC (F-42 AK4) |
 | venues | operator_id | uuid | FK `profiles`, `on delete cascade`; NULL nur bei `is_demo` mit `operator_name` |
 | venues | name / address | text | 3–80 / 5–200 Zeichen (getrimmt) |
 | venues | sports | text[] | 1–6 Einträge aus der Sportartenliste (wie `event-model.ts`) |
@@ -2008,7 +2008,7 @@ Grants, RLS und geprüfte Funktionen (ADR-0007). Kernlogik im Browser ist nur Be
 | venues (E-8) | SELECT | SELECT | `venues_select_all`: Hallen sind öffentlich auffindbar. Schreiben nur per `save_venue` (Rolle Betreiber, Eigentum über `operator_id`) |
 | venue_opening_hours (E-8) | SELECT | SELECT | `venue_opening_hours_select_all` |
 | booking_requests (E-8) | – | SELECT eigene bzw. zu eigenen Hallen | `booking_requests_select_involved`: `requester_id = auth.uid()` oder die Halle gehört `auth.uid()`. Fremde sehen nur Zeitspannen über `list_venue_occupancy` |
-| profiles.is_operator (E-8) | wie profiles | wie profiles | Spalte öffentlich lesbar (ohne Kontaktdaten), ändern nur per `set_operator_role` |
+| profiles.is_operator (E-8) | wie profiles | wie profiles | Spalte öffentlich lesbar (ohne Kontaktdaten), ändern nur das Projektteam per SQL (keine Selbstvergabe, F-42 AK4) |
 
 Weitere Regeln:
 - Tabellenrechte werden in der Migration ausdrücklich entzogen (`revoke all … from anon, authenticated`) und
@@ -2191,7 +2191,7 @@ Story-IDs aus `docs/backlog.md`, Status nach dem Endlauf vom 23.11.2026.
 | F-33 Hallenanfrage (E-8) | Hallen-Seite, Meine Anfragen, `booking-validation`, `booking-status`, `operator-view` | `requestBooking` → `request_booking`, `listMyRequests` | booking_requests |
 | F-34 Preis und Storno vorab (E-8) | Hallen-Seite (Anfrageformular), `booking-price` | `calculateGuidePriceCents`, `describeGuidePrice` | venues.price_per_hour_cents, booking_requests.guide_price_cents, rules_accepted_at |
 | F-35 Betreiberentscheidung (E-8) | Betreiberbereich, `booking-status`, `booking-conflict` | `decideRequest` → `decide_booking_request`, `cancelRequest` → `cancel_booking_request` | booking_requests.status, Exclusion-Constraint |
-| F-42/F-43 Halle anbieten und pflegen (E-8) | Profil (Rolle), Betreiberbereich, Hallenformular, Entdecken „Hallen“, `venue-validation` | `setOperator`, `saveVenue` → `save_venue`, `listVenues` | profiles.is_operator, venues, venue_opening_hours |
+| F-42/F-43 Halle anbieten und pflegen (E-8) | Profil (Rolle), Betreiberbereich, Hallenformular, Entdecken „Hallen“, `venue-validation` | `isOperator`, `saveVenue` → `save_venue`, `listVenues` | profiles.is_operator, venues, venue_opening_hours |
 | F-49 Belegungskalender (E-8) | Hallen-Seite, `occupancy-calendar`, `berlin-clock` | `listOccupancy` → `list_venue_occupancy` / RLS | booking_requests |
 | F-50 Treffen mit Halle (E-8) | Erstellen-Assistent, Detail („Halle gebucht“), `booking-link` | `createEvent({ bookingId })` → `create_event(p_booking_id)` | events.booking_id |
 
@@ -2216,7 +2216,7 @@ E-8-Zeilen aus `docs/architecture.md` („Anforderung → Realisierung (E-8)“)
   Profile mit Sportarten, Bewertungen; im Hallenpilot Filter (F-38), Hinweis zur Entscheidung (F-41), Ablehnungsgrund (F-35 AK2/AK3).
 - **Hallenpilot E-8 auf Annahmebasis:** kein realer Betreiber (FB-28), SIM-05 ist KI-Simulation; Prüfung in P6/P7 (ADR-0011).
 - **Migration `0003` nicht angewendet** und nicht gegen eine echte Datenbank getestet; menschliches Review offen
-  (Tabellen, RLS-Policy `booking_requests_select_involved`, sechs RPCs, neues `create_event`, Exclusion-Constraint). Reihenfolge:
+  (Tabellen, RLS-Policy `booking_requests_select_involved`, fünf RPCs, neues `create_event`, Exclusion-Constraint). Reihenfolge:
   **erst Migration, dann Code bereitstellen**, weil `eventRowColumns` `booking_id` liest. `btree_gist` muss im Projekt
   aktivierbar sein (bei Supabase Standard, beim Anwenden prüfen).
 - **E-8 fachlich begrenzt:** Öffnungszeiten nur als Wochenmuster (keine Feiertage/Ausnahmen), keine Buchung über

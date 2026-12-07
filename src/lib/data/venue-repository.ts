@@ -16,11 +16,8 @@ export interface VenueRepository {
   /** Hallen der angemeldeten Person; Gäste: leere Liste. */
   listOwnVenues(): Promise<Venue[]>;
 
-  /** Ob die angemeldete Person die Rolle „Betreiber“ gewählt hat. Gäste: `false`. */
+  /** Ob die angemeldete Person die Rolle „Betreiber“ hat (vergibt das Projektteam, F-42 AK4). Gäste: `false`. */
   isOperator(): Promise<boolean>;
-
-  /** Schaltet die Rolle „Betreiber“ der angemeldeten Person. Fehler: Gast. */
-  setOperator(enabled: boolean): Promise<void>;
 
   /**
    * Nur im Demo-Modus: gekennzeichneter Umschalter „Demo: als Betreiber ansehen“. Im Supabase-Modus fehlt die Methode;

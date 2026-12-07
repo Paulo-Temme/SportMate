@@ -20,7 +20,9 @@ können zwei Bestätigungen gleichzeitig ankommen (zwei Browser-Tabs des Betreib
      `exclude using gist (venue_id with =, tstzrange(starts_at, ends_at, '[)') with &&) where (status = 'confirmed')`
      (Erweiterung `btree_gist`) verhindert eine Doppelbestätigung auch bei Codefehlern oder direktem SQL.
    - Angefragte Zeiten dürfen sich überlappen: Eine Anfrage ist keine Buchung (FB-24); der Betreiber wählt aus.
-2. **Betreiberrolle:** Spalte `profiles.is_operator boolean default false`, setzbar nur über RPC `set_operator_role`.
+2. **Betreiberrolle:** Spalte `profiles.is_operator boolean default false`, ~~setzbar nur über RPC `set_operator_role`~~.
+   Geändert am 07.12.2026 (ADR-0013, F-42 AK4): keine Selbstvergabe; die RPC entfällt, die Rolle setzt nur das
+   Projektteam per SQL. Der Demo-Modus hat stattdessen den gekennzeichneten Umschalter „Demo: als Betreiber ansehen“.
    Eigentum an einer Halle steht in `venues.operator_id`. Rechte hängen am Eigentum, die Rolle schaltet nur das Anlegen frei.
 3. **Kein eigener Datenschutz-Endpunkt nötig:** Eine Anfrage enthält als Personendaten nur Name und Kontakt der
    verantwortlichen Person (NFR-7). Betreiber lesen Anfragen zu eigenen Hallen per RLS; die Oberfläche zeigt ihnen die

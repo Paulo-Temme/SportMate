@@ -656,8 +656,9 @@ Alle Methoden asynchron. Fachfehler: `VenueError` mit deutscher Meldung (optiona
 | `listVenues(): Promise<Venue[]>` | – | alle Hallen, nach Name | Netzfehler → `Error` |
 | `getVenue(venueId): Promise<Venue \| null>` | – | Halle oder `null` | Netzfehler |
 | `listOwnVenues(): Promise<Venue[]>` | – | Hallen mit `operatorId` = aktuelle Person; Gäste: leer | Netzfehler |
-| `isOperator(): Promise<boolean>` / `setOperator(enabled): Promise<void>` | angemeldet (nur `setOperator`) | Rolle gelesen/gesetzt | `AUTH_REQUIRED` → „Bitte zuerst anmelden.“ |
-| `saveVenue(input: VenueInput, venueId?): Promise<Venue>` | angemeldet, Rolle Betreiber; beim Bearbeiten Eigentümer | Halle angelegt bzw. geändert, Zeitfenster ersetzt | `NOT_OPERATOR_ROLE` → „Bitte zuerst im Profil die Rolle Betreiber wählen.“; `NOT_VENUE_OPERATOR` → „Nur der Betreiber dieser Halle darf sie bearbeiten.“; `VENUE_NOT_FOUND`; `INVALID_INPUT` (detail = Constraint) → Feldmeldung aus `venue-validation` |
+| `isOperator(): Promise<boolean>` | – | Rolle gelesen (Gäste: `false`) | Netzfehler |
+| `setDemoOperatorRole?(enabled): Promise<void>` (optional, nur `LocalVenueRepository`) | angemeldet, nur Demo-Modus | Demo-Umschalter „Demo: als Betreiber ansehen“; im Supabase-Modus fehlt die Methode, die Rolle vergibt das Team per SQL (F-42 AK4) | `AUTH_REQUIRED` → „Bitte zuerst anmelden.“ |
+| `saveVenue(input: VenueInput, venueId?): Promise<Venue>` | angemeldet, Rolle Betreiber; beim Bearbeiten Eigentümer | Halle angelegt bzw. geändert, Zeitfenster ersetzt | `NOT_OPERATOR_ROLE` → „Kein Zugriff: Nur Konten mit Betreiberrolle dürfen Hallen anbieten. Die Rolle vergibt das Projektteam.“; `NOT_VENUE_OPERATOR` → „Nur der Betreiber dieser Halle darf sie bearbeiten.“; `VENUE_NOT_FOUND`; `INVALID_INPUT` (detail = Constraint) → Feldmeldung aus `venue-validation` |
 | `requestBooking(input: BookingRequestInput): Promise<BookingRequest>` | angemeldet; `validateBookingInput` erfüllt | neue Anfrage `requested`, Richtpreis serverseitig berechnet | `RULES_NOT_ACCEPTED`, `SPORT_NOT_OFFERED`, `START_IN_PAST`, `OUTSIDE_OPENING_HOURS`, `INVALID_INPUT` → Meldungen aus `booking-validation` |
 | `listMyRequests(): Promise<BookingRequest[]>` | – | eigene Anfragen, nach Beginn; Gäste: leer | Netzfehler |
 | `listOperatorRequests(): Promise<OperatorRequestView[]>` | – | Anfragen zu eigenen Hallen, ohne Konto-Kennung (NFR-7) | Netzfehler |
@@ -674,7 +675,6 @@ Wie bisher `security definer`, `set search_path = ''`, Identität nur aus `auth.
 
 | Funktion | Rückgabe | Fehlercodes |
 | --- | --- | --- |
-| `set_operator_role(p_enabled boolean)` | `boolean` | `AUTH_REQUIRED`, `PROFILE_MISSING` |
 | `save_venue(p_venue_id uuid, p_name, p_address, p_latitude, p_longitude, p_sports text[], p_capacity, p_price_per_hour_cents, p_cancellation_terms, p_house_rules, p_opening_hours jsonb)` | `venues`-Zeile | `NOT_OPERATOR_ROLE`, `VENUE_NOT_FOUND`, `NOT_VENUE_OPERATOR`, `INVALID_INPUT` |
 | `request_booking(p_venue_id, p_sport, p_starts_at, p_ends_at, p_group_size, p_responsible_name, p_contact, p_rules_accepted boolean)` | `booking_requests`-Zeile | `VENUE_NOT_FOUND`, `RULES_NOT_ACCEPTED`, `SPORT_NOT_OFFERED`, `START_IN_PAST`, `OUTSIDE_OPENING_HOURS`, `INVALID_INPUT` |
 | `decide_booking_request(p_request_id uuid, p_decision text)` | `booking_requests`-Zeile | `REQUEST_NOT_FOUND`, `NOT_VENUE_OPERATOR`, `REQUEST_DECIDED`, `BOOKING_STARTED`, `BOOKING_CONFLICT`, `INVALID_INPUT` |
@@ -801,7 +801,7 @@ classDiagram
     +getVenue(id) Promise~Venue or null~
     +listOwnVenues() Promise~Venue[]~
     +isOperator() Promise~boolean~
-    +setOperator(enabled) Promise~void~
+    +setDemoOperatorRole(enabled)? Promise~void~
     +saveVenue(input, venueId?) Promise~Venue~
     +requestBooking(input) Promise~BookingRequest~
     +listMyRequests() Promise~BookingRequest[]~
@@ -932,7 +932,7 @@ erDiagram
 
 | Entität | Feld | Typ | Regel |
 | --- | --- | --- | --- |
-| profiles | is_operator | boolean | Standard `false`; nur `set_operator_role` ändert ihn |
+| profiles | is_operator | boolean | Standard `false`; nur das Projektteam setzt ihn per SQL, keine RPC (F-42 AK4) |
 | venues | operator_id | uuid | FK `profiles`, `on delete cascade`; NULL nur bei `is_demo` mit `operator_name` |
 | venues | name / address | text | 3–80 / 5–200 Zeichen (getrimmt) |
 | venues | sports | text[] | 1–6 Einträge aus der Sportartenliste (wie `event-model.ts`) |
@@ -966,7 +966,7 @@ einer Testhalle ein Betreiberkonto zuordnet (Anleitung im Seed-Kommentar).
 | F-33 Hallenanfrage | Hallen-Seite, Meine Anfragen, `booking-validation`, `booking-status`, `operator-view` | `requestBooking` → `request_booking`, `listMyRequests` | booking_requests |
 | F-34 Preis und Storno vorab | Hallen-Seite (Anfrageformular), `booking-price` | `calculateGuidePriceCents`, `describeGuidePrice` | venues.price_per_hour_cents, booking_requests.guide_price_cents, rules_accepted_at |
 | F-35 Betreiberentscheidung | Betreiberbereich, `booking-status`, `booking-conflict` | `decideRequest` → `decide_booking_request`, `cancelRequest` → `cancel_booking_request` | booking_requests.status, Exclusion-Constraint |
-| F-42/F-43 Halle anbieten und pflegen | Profil (Rolle), Betreiberbereich, Hallenformular, Entdecken „Hallen“, `venue-validation` | `setOperator`, `saveVenue` → `save_venue`, `listVenues` | profiles.is_operator, venues, venue_opening_hours |
+| F-42/F-43 Halle anbieten und pflegen | Profil (Rolle), Betreiberbereich, Hallenformular, Entdecken „Hallen“, `venue-validation` | `isOperator`, `saveVenue` → `save_venue`, `listVenues` | profiles.is_operator, venues, venue_opening_hours |
 | F-49 Belegungskalender | Hallen-Seite, `occupancy-calendar`, `berlin-clock` | `listOccupancy` → `list_venue_occupancy` / RLS | booking_requests |
 | F-50 Treffen mit Halle | Erstellen-Assistent, Detail („Halle gebucht“), `booking-link` | `createEvent({ bookingId })` → `create_event(p_booking_id)` | events.booking_id |
 

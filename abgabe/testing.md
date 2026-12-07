@@ -318,8 +318,8 @@ Alle im lokalen Demo-Modus mit den Demo-Personen Lea, Tom, Kim (Anfragende) und 
 | `f-35-betreiber-entscheidet.spec.ts` | F-35 AK1: Nora bestätigt Toms Anfrage, sie steht als „Bestätigt – verbindlich gebucht“ |
 | `f-35-betreiber-entscheidet.spec.ts` | F-35 AK4: Kims überlappende Anfrage meldet den Konflikt und bleibt angefragt; AK2: Ablehnen |
 | `f-35-betreiber-entscheidet.spec.ts` | F-40 AK2: Lea storniert ihre bestätigte Buchung unter „Meine Anfragen“ |
-| `f-43-halle-pflegen.spec.ts` | F-42 AK4: Schalter im Profil zeigt und verbirgt den Betreiberbereich |
-| `f-43-halle-pflegen.spec.ts` | F-42 AK2: ohne Rolle erklärt der Betreiberbereich, wie man sie wählt |
+| `f-43-halle-pflegen.spec.ts` | F-42 AK4: nur der Demo-Umschalter im Profil zeigt und verbirgt den Betreiberbereich |
+| `f-43-halle-pflegen.spec.ts` | F-42 AK2: ohne Rolle zeigt der Betreiberbereich „Kein Zugriff“ und keine Betreiberdaten |
 | `f-43-halle-pflegen.spec.ts` | F-43 AK7: angelegte Halle steht unter „Deine Hallen“ und in Entdecken unter „Hallen“ |
 | `f-43-halle-pflegen.spec.ts` | F-43 AK2: zu kurzer Name wird am Feld gemeldet und nichts gespeichert |
 | `f-43-halle-pflegen.spec.ts` | F-37 AK1 und F-37 AK2: Bereich „Hallen“ in Entdecken zeigt Liste und Hallen-Marker, Klick öffnet die Halle |

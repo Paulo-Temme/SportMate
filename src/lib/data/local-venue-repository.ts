@@ -97,7 +97,8 @@ export class LocalVenueRepository implements VenueRepository {
     return viewerId !== null && this.readOperatorIds().includes(viewerId);
   }
 
-  async setOperator(enabled: boolean): Promise<void> {
+  /** Demo-Umschalter „Demo: als Betreiber ansehen“ (nur Demo-Modus, F-42 AK4). Fehler: Gast. */
+  async setDemoOperatorRole(enabled: boolean): Promise<void> {
     const viewerId = this.requireViewer().id;
     const others = this.readOperatorIds().filter((id) => id !== viewerId);
     this.persistent.setItem(operatorsKey, JSON.stringify(enabled ? [...others, viewerId] : others));

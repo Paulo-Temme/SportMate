@@ -57,12 +57,6 @@ export class SupabaseVenueRepository implements VenueRepository {
     return (data as { is_operator: boolean } | null)?.is_operator === true;
   }
 
-  async setOperator(enabled: boolean): Promise<void> {
-    await this.requireUserId();
-    const { error } = await this.client.rpc('set_operator_role', { p_enabled: enabled });
-    if (error) throw translateVenueError(error);
-  }
-
   async saveVenue(input: VenueInput, venueId?: string): Promise<Venue> {
     await this.requireUserId();
     validateVenueInput(input);

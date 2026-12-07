@@ -21,7 +21,7 @@ export class VenueError extends Error {
 /** Meldungen zu Anmeldung, Rolle und Eigentum. Einzige Stelle für diese Texte (auch für die Übersetzung von Datenbankcodes). */
 export const venueAccessMessages = {
   authRequired: 'Bitte zuerst anmelden.',
-  operatorRoleRequired: 'Bitte zuerst im Profil die Rolle Betreiber wählen.',
+  operatorRoleRequired: 'Kein Zugriff: Nur Konten mit Betreiberrolle dürfen Hallen anbieten. Die Rolle vergibt das Projektteam.',
   venueNotFound: 'Diese Halle gibt es nicht.',
   notVenueOperator: 'Nur der Betreiber dieser Halle darf sie bearbeiten.',
 } as const;

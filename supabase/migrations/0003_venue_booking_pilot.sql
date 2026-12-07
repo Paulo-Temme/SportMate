@@ -7,6 +7,8 @@
 -- Entwurf: architect/coder, 07.12.2026. Grundlage: docs/architecture.md (Erweiterung E-8),
 -- ADR-0011 (Hochstufung), ADR-0012 (Doppelbestätigung, Betreiberrolle).
 -- Zustand: NICHT gegen eine Datenbank ausgeführt. Der Orchestrator wendet sie an.
+-- Geändert 07.12.2026 (ID-Abgleich, ADR-0013): RPC zum Selbstsetzen der Rolle entfernt, weil sich niemand die
+-- Betreiberrolle selbst geben darf (F-42 AK4). Zulässig, da die Migration noch nirgends angewendet ist.
 -- Reihenfolge: nach 0001 und 0002. Muss VOR dem Deployment des zugehörigen Codes laufen,
 -- weil der Code events.booking_id liest.
 --
@@ -17,7 +19,9 @@
 begin;
 
 -- -------------------------------------------------------------------------------------
--- F-42: Rolle "Betreiber" im Profil (nur per RPC set_operator_role änderbar)
+-- F-42: Rolle "Betreiber" im Profil. Kein Konto kann sie sich selbst geben (F-42 AK4): Es gibt keine RPC dafür, und
+-- authenticated darf in profiles nur display_name ändern (Migration 0001). Vergabe nur durch das Projektteam per SQL
+-- (Dashboard/Service-Rolle), siehe supabase/seed.sql.
 -- -------------------------------------------------------------------------------------
 alter table public.profiles add column is_operator boolean not null default false;
 
@@ -97,24 +101,6 @@ create policy venue_opening_hours_select_all on public.venue_opening_hours
 
 revoke all on public.venues, public.venue_opening_hours from public, anon, authenticated;
 grant select on public.venues, public.venue_opening_hours to anon, authenticated;
-
--- -------------------------------------------------------------------------------------
--- RPC set_operator_role: eigene Rolle "Betreiber" schalten (F-42)
--- Fehler: AUTH_REQUIRED, PROFILE_MISSING
--- -------------------------------------------------------------------------------------
-create function public.set_operator_role(p_enabled boolean)
-returns boolean
-language plpgsql
-security definer
-set search_path = ''
-as $$
-declare
-  v_user_id uuid := private.require_profile();
-begin
-  update public.profiles set is_operator = coalesce(p_enabled, false) where id = v_user_id;
-  return coalesce(p_enabled, false);
-end;
-$$;
 
 -- -------------------------------------------------------------------------------------
 -- RPC save_venue: Halle anlegen (p_venue_id NULL) oder eigene Halle ändern (F-43)
@@ -217,11 +203,9 @@ $$;
 -- -------------------------------------------------------------------------------------
 -- Ausführungsrechte (F-43)
 -- -------------------------------------------------------------------------------------
-revoke all on function public.set_operator_role(boolean) from public, anon, authenticated;
 revoke all on function public.save_venue(uuid, text, text, double precision, double precision, text[],
   integer, integer, text, text, jsonb) from public, anon, authenticated;
 
-grant execute on function public.set_operator_role(boolean) to authenticated;
 grant execute on function public.save_venue(uuid, text, text, double precision, double precision, text[],
   integer, integer, text, text, jsonb) to authenticated;
 
