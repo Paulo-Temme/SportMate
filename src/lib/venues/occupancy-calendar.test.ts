@@ -16,8 +16,8 @@ const venue = {
 const confirmed: OccupancyBlock = { startsAt: '2026-12-07T17:00:00.000Z', endsAt: '2026-12-07T19:00:00.000Z', status: 'confirmed', detail: 'Lea · 10 Personen · Volleyball' };
 const requested: OccupancyBlock = { startsAt: '2026-12-07T19:00:00.000Z', endsAt: '2026-12-07T20:00:00.000Z', status: 'requested', detail: 'Tom · 6 Personen · Badminton' };
 
-describe('F-37: Belegung der nächsten 7 Tage', () => {
-  it('F-37 AK1: Gruppen sehen nur Frei und Belegt, ohne Namen', () => {
+describe('F-49: Belegung der nächsten 7 Tage', () => {
+  it('F-49 AK1: Gruppen sehen nur Frei und Belegt, ohne Namen', () => {
     const [monday] = buildOccupancyDays(venue, [{ ...confirmed, detail: undefined }, { ...requested, detail: undefined }], '2026-12-07', 'public');
     expect(monday.segments).toEqual([
       { start: '16:00', end: '18:00', state: 'free' },
@@ -26,13 +26,13 @@ describe('F-37: Belegung der nächsten 7 Tage', () => {
     ]);
   });
 
-  it('F-37 AK1: auch wenn Details mitgeliefert würden, zeigt die öffentliche Sicht keine', () => {
+  it('F-49 AK1: auch wenn Details mitgeliefert würden, zeigt die öffentliche Sicht keine', () => {
     const [monday] = buildOccupancyDays(venue, [confirmed, requested], '2026-12-07', 'public');
     expect(JSON.stringify(monday)).not.toContain('Lea');
     expect(JSON.stringify(monday)).not.toContain('Tom');
   });
 
-  it('F-37 AK2: Betreiberin sieht Frei, Bestätigt und Angefragt mit Details', () => {
+  it('F-49 AK2: Betreiberin sieht Frei, Bestätigt und Angefragt mit Details', () => {
     const [monday] = buildOccupancyDays(venue, [confirmed, requested], '2026-12-07', 'operator');
     expect(monday.segments).toEqual([
       { start: '16:00', end: '18:00', state: 'free' },
@@ -42,7 +42,7 @@ describe('F-37: Belegung der nächsten 7 Tage', () => {
     ]);
   });
 
-  it('F-37 AK2: überlappen sich Anfrage und Bestätigung, gewinnt Bestätigt', () => {
+  it('F-49 AK2: überlappen sich Anfrage und Bestätigung, gewinnt Bestätigt', () => {
     const overlapping: OccupancyBlock = { ...requested, startsAt: '2026-12-07T18:00:00.000Z', endsAt: '2026-12-07T20:00:00.000Z' };
     const [monday] = buildOccupancyDays(venue, [confirmed, overlapping], '2026-12-07', 'operator');
     expect(monday.segments.map((segment) => [segment.start, segment.end, segment.state])).toEqual([
@@ -53,11 +53,11 @@ describe('F-37: Belegung der nächsten 7 Tage', () => {
     ]);
   });
 
-  it('F-37 AK2: Kurzangabe einer Anfrage für die Betreibersicht', () => {
+  it('F-49 AK2: Kurzangabe einer Anfrage für die Betreibersicht', () => {
     expect(describeBlockDetail(buildBooking({ responsibleName: 'Lea', groupSize: 10, sport: 'Volleyball' }))).toBe('Lea · 10 Personen · Volleyball');
   });
 
-  it('F-37 AK3: genau 7 Tage mit Beschriftung, Sonntag geschlossen, Samstag mit eigenem Zeitfenster', () => {
+  it('F-49 AK3: genau 7 Tage mit Beschriftung, Sonntag geschlossen, Samstag mit eigenem Zeitfenster', () => {
     const days = buildOccupancyDays(venue, [], '2026-12-07', 'public');
     expect(days.map((day) => [day.day, day.label, day.closed])).toEqual([
       ['2026-12-07', 'Mo, 07.12.', false],
@@ -72,14 +72,14 @@ describe('F-37: Belegung der nächsten 7 Tage', () => {
     expect(days[6].segments).toEqual([]);
   });
 
-  it('F-37 AK3: Buchungen außerhalb der Zeitfenster oder außerhalb der 7 Tage erscheinen nicht', () => {
+  it('F-49 AK3: Buchungen außerhalb der Zeitfenster oder außerhalb der 7 Tage erscheinen nicht', () => {
     const outsideHours: OccupancyBlock = { startsAt: '2026-12-08T08:00:00.000Z', endsAt: '2026-12-08T09:00:00.000Z', status: 'confirmed' };
     const nextWeek: OccupancyBlock = { startsAt: '2026-12-14T17:00:00.000Z', endsAt: '2026-12-14T19:00:00.000Z', status: 'confirmed' };
     const days = buildOccupancyDays(venue, [outsideHours, nextWeek], '2026-12-07', 'public');
     expect(days.flatMap((day) => day.segments).every((segment) => segment.state === 'free')).toBe(true);
   });
 
-  it('F-37 AK3: über die Zeitumstellung (28.03.2027) bleibt jede Zeile ein Kalendertag', () => {
+  it('F-49 AK3: über die Zeitumstellung (28.03.2027) bleibt jede Zeile ein Kalendertag', () => {
     expect(buildOccupancyDays(venue, [], '2027-03-25', 'public').map((day) => day.day)).toEqual([
       '2027-03-25',
       '2027-03-26',
@@ -91,7 +91,7 @@ describe('F-37: Belegung der nächsten 7 Tage', () => {
     ]);
   });
 
-  it('F-37 AK3: Zeitraum und Zustände als Text', () => {
+  it('F-49 AK3: Zeitraum und Zustände als Text', () => {
     expect(describeDayRange('2026-12-07', 7)).toBe('07.12. – 13.12.');
     expect(describeSegmentState('free')).toBe('Frei');
     expect(describeSegmentState('occupied')).toBe('Belegt');

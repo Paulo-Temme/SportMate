@@ -1,4 +1,4 @@
-// Hallen, Betreiberrolle und Anfragen im Demo-Modus: Hallen und Anfragen im Arbeitsspeicher, Rollen im dauerhaften Speicher (F-36, F-33, F-35, F-32).
+// Hallen, Betreiberrolle und Anfragen im Demo-Modus: Hallen und Anfragen im Arbeitsspeicher, Rollen im dauerhaften Speicher (F-42, F-43, F-33, F-35, F-40, F-32).
 import { createBookingRequest } from '../venues/booking-creation';
 import { bookingMessages, cancelBooking, confirmBooking, declineBooking } from '../venues/booking-status';
 import { createDemoBookings } from '../venues/demo-bookings';
@@ -59,7 +59,7 @@ function trimVenueInput(input: VenueInput): VenueInput {
 
 /**
  * Demo-Umsetzung von `VenueRepository`. Wer handelt, kommt aus der geteilten `LocalSession`.
- * Feature: F-36
+ * Feature: F-43
  */
 export class LocalVenueRepository implements VenueRepository {
   private readonly storage: KeyValueStorage;
@@ -177,7 +177,7 @@ export class LocalVenueRepository implements VenueRepository {
   }
 
   /**
-   * Liefert eine gespeicherte Anfrage für die Kopplung an Treffen (F-38), ohne Rechteprüfung; die Prüfung macht `booking-link`.
+   * Liefert eine gespeicherte Anfrage für die Kopplung an Treffen (F-50), ohne Rechteprüfung; die Prüfung macht `booking-link`.
    * Eingaben: Kennung. Rückgabe: Anfrage oder `undefined`.
    */
   findBooking(requestId: string): BookingRequest | undefined {

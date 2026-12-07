@@ -1,5 +1,5 @@
 'use client';
-// Betreiberbereich: eigene Hallen mit Link zum Bearbeiten; ohne Rolle ein Hinweis zum Profil (F-36).
+// Betreiberbereich: eigene Hallen mit Link zum Bearbeiten; ohne Rolle ein Hinweis zum Profil (F-42).
 import { Building2, Pencil, Plus } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
@@ -58,7 +58,7 @@ function OwnVenues({ venues }: { venues: Venue[] }) {
 /**
  * Inhalt der Seite `/betreiber`. Weitere Abschnitte (Anfragen) kommen als Kinder dazu.
  * Eingaben: zusätzliche Abschnitte. Rückgabe: Betreiberbereich; Gäste und Personen ohne Rolle sehen einen Hinweis.
- * Feature: F-36
+ * Feature: F-42
  */
 export function OperatorDashboard({ children }: { children?: ReactNode }) {
   const { user, authReady } = useAppServices();

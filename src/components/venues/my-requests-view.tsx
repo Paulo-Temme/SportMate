@@ -1,5 +1,5 @@
 'use client';
-// „Meine Anfragen“: eigene Hallenanfragen mit Termin, Personen, Richtpreis und Status; Stornieren mit Bestätigung (F-33, F-35).
+// „Meine Anfragen“: eigene Hallenanfragen mit Termin, Personen, Richtpreis und Status; Stornieren mit Bestätigung (F-33, F-40).
 import { motion, useReducedMotion } from 'motion/react';
 import Link from 'next/link';
 import { useState, type ReactNode } from 'react';

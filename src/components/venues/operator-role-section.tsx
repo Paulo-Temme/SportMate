@@ -1,5 +1,5 @@
 'use client';
-// Profil-Abschnitt „Hallen“: Rolle „Betreiber“ schalten, Links zu „Meine Anfragen“ und zum Betreiberbereich (F-36, F-33).
+// Profil-Abschnitt „Hallen“: Rolle „Betreiber“ schalten, Links zu „Meine Anfragen“ und zum Betreiberbereich (F-42, F-33).
 import { ChevronRight } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
 import Link from 'next/link';
@@ -13,7 +13,7 @@ import styles from './venues.module.css';
 /**
  * Schalter für die Betreiberrolle der angemeldeten Person und Einstiege in den Buchungspilot.
  * Rückgabe: Abschnitt im Profil.
- * Feature: F-36
+ * Feature: F-42
  */
 export function OperatorRoleSection() {
   const { venues, notifyDataChanged } = useAppServices();

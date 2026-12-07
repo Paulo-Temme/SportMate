@@ -22,18 +22,18 @@ Freigaben in diesem Epic: Freigabe durch Orchestrator im Auftrag am 07.12.2026, 
 - Auffälligkeiten / Mensch muss selbst lesen: Herkunft ist Annahme bzw. Teamentscheidung, nicht validiert (Prüfung P6/P7).
 
 ## 2026-12-07 14:50 · tester
-- Geänderte Dateien: `tests/fixtures/sample-venues.ts`, `src/lib/venues/venue-validation.test.ts`, `berlin-clock.test.ts`, `venue-presentation.test.ts`, `src/lib/data/local-venue-repository.test.ts`, `venue-row-mapping.test.ts`, `supabase-venue-repository.test.ts`, `tests/integration/local-venue-flow.int.test.ts`, `e2e/f-36-halle-anbieten.spec.ts`, Zuordnungstabelle in `spec.md`.
+- Geänderte Dateien: `tests/fixtures/sample-venues.ts`, `src/lib/venues/venue-validation.test.ts`, `berlin-clock.test.ts`, `venue-presentation.test.ts`, `src/lib/data/local-venue-repository.test.ts`, `venue-row-mapping.test.ts`, `supabase-venue-repository.test.ts`, `tests/integration/local-venue-flow.int.test.ts`, `e2e/f-43-halle-pflegen.spec.ts`, Zuordnungstabelle in `spec.md`.
 - Ausgeführte Befehle und Ergebnis: `npx eslint .` grün (0 Befunde). `npx vitest run`: 7 Dateien rot, alle aus dem richtigen Grund (Module `venue-validation`, `berlin-clock`, `venue-presentation`, `local-venue-repository`, `venue-row-mapping`, `supabase-venue-repository` fehlen; `services.venues` undefiniert); 308 alte Tests grün, 2 übersprungen. `tsc` erwartungsgemäß rot (fehlende Module), wie bei früheren Test-Commits (F-31).
 - Versuche: 1
 - Auffälligkeiten / Mensch muss selbst lesen: keine.
 
 ## 2026-12-07 15:40 · tester (Korrektur)
-- Geänderte Dateien: `src/lib/venues/venue-validation.test.ts` (`as const` machte die Tabellenfälle `readonly`, tsc-Fehler → `satisfies`), `e2e/f-36-halle-anbieten.spec.ts` (AK2 lud `/entdecken` neu; im Demo-Modus gehen dabei angelegte Hallen verloren (ADR-0010) → Wechsel über die Hauptnavigation). Orakel unverändert.
+- Geänderte Dateien: `src/lib/venues/venue-validation.test.ts` (`as const` machte die Tabellenfälle `readonly`, tsc-Fehler → `satisfies`), `e2e/f-43-halle-pflegen.spec.ts` (AK2 lud `/entdecken` neu; im Demo-Modus gehen dabei angelegte Hallen verloren (ADR-0010) → Wechsel über die Hauptnavigation). Orakel unverändert.
 - Versuche: 1
 
 ## 2026-12-07 15:45 · coder
 - Geänderte Dateien: `src/lib/venues/` (venue-model, venue-error, berlin-clock, venue-validation, venue-presentation, demo-venues), `src/lib/data/` (venue-repository, local-venue-repository, supabase-venue-repository, venue-row-mapping, data-services, supabase-error-translation: `translateVenueError`), `src/lib/events/failure-message.ts` (zeigt `VenueError`-Meldungen), `src/hooks/use-venue-query.ts`, `src/components/venues/` (Rollen-Schalter, Betreiberbereich, Hallenformular, Zeitfenster-Editor, Hallen-Seite, Hallen-Liste), `src/components/discover/` (Umschalter „Treffen | Hallen“, Hallen-Marker), `src/components/map/` (Marker-Art `venue`), Navigation, Routen `/hallen/[id]`, `/betreiber`, `/betreiber/halle`; `supabase/migrations/0003_venue_booking_pilot.sql` (Teil F-36: `profiles.is_operator`, `venues`, `venue_opening_hours`, RLS, `set_operator_role`, `save_venue`), `supabase/seed.sql` (zwei Testhallen „(Testdaten)“).
-- Ausgeführte Befehle und Ergebnis: `make check` grün (ESLint 0 Befunde, tsc 0 Fehler, Vitest 38 Dateien bestanden/1 übersprungen, 371 Tests bestanden/2 übersprungen). `npx playwright test e2e/f-36-halle-anbieten.spec.ts`: 12 bestanden (6 je Projekt), nach Testkorrektur.
+- Ausgeführte Befehle und Ergebnis: `make check` grün (ESLint 0 Befunde, tsc 0 Fehler, Vitest 38 Dateien bestanden/1 übersprungen, 371 Tests bestanden/2 übersprungen). `npx playwright test e2e/f-43-halle-pflegen.spec.ts`: 12 bestanden (6 je Projekt), nach Testkorrektur.
 - Versuche: 2 (erster E2E-Lauf: AK2 rot wegen Neuladen im Test, siehe Korrektur)
 - Auffälligkeiten / Mensch muss selbst lesen: **Besondere Vorsicht: Schema/Rechte – menschliches Review nötig** (`0003`, `seed.sql`). Migration nicht angewendet. `failure-message.ts` in `src/lib/events` importiert jetzt `VenueError` (Abhängigkeit events → venues nur für die Fehlermeldung).
 
@@ -46,3 +46,6 @@ Freigaben in diesem Epic: Freigabe durch Orchestrator im Auftrag am 07.12.2026, 
 - Ausgeführte Befehle und Ergebnis: `make check` grün (504/2 übersprungen), `npm run build` erfolgreich, `npx playwright test` 186 bestanden/2 übersprungen, `npx vitest run --coverage` (src/lib/venues 100 % Zeilen).
 - Versuche: 1
 - Auffälligkeiten / Mensch muss selbst lesen: **Besondere Vorsicht: Schema/Rechte – menschliches Review nötig** (Migration 0003, Seed). Ergebnis: Freigabe durch Agent; Freigabe durch Orchestrator im Auftrag am 07.12.2026, menschliche Bestätigung offen.
+
+## 07.12.2026 · ID-Abgleich nach Merge von PR #1
+- Pilot-Story F-36 aufgeteilt (ADR-0013): Halle pflegen → F-43 (dieser Ordner, vorher `specs/F-36`), Betreiberrolle → F-42, Hallen in Entdecken → F-37. Testnamen umbenannt, Verhalten unverändert. Frühere Einträge und Commit-Nachrichten nennen F-36.

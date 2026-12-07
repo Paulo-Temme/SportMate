@@ -1,5 +1,5 @@
 'use client';
-// Belegungskalender auf der Hallen-Seite: nächste 7 Tage, blätterbar; Gruppen sehen frei/belegt, die Betreiberin Anfragen mit Details (F-37, F-33 AK4).
+// Belegungskalender auf der Hallen-Seite: nächste 7 Tage, blätterbar; Gruppen sehen frei/belegt, die Betreiberin Anfragen mit Details (F-49, F-33 AK4).
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useState } from 'react';
@@ -36,7 +36,7 @@ function DayRow({ day }: { day: OccupancyDay }) {
 /**
  * Kalender der nächsten 7 Tage mit Blättern. Die Sicht ergibt sich aus `venue.isViewerOperator`.
  * Eingaben: Halle. Rückgabe: Abschnitt „Belegung“ mit Lade- und Fehlerzustand und dem Hinweis zur Verfügbarkeit.
- * Feature: F-37
+ * Feature: F-49
  */
 export function OccupancyCalendar({ venue }: { venue: Venue }) {
   const reduceMotion = useReducedMotion();

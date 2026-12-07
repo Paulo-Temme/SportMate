@@ -1,4 +1,4 @@
-/* Belegungskalender einer Halle (F-37). Zustände nie nur über Farbe: jeder Abschnitt nennt sie als Text. */
+/* Belegungskalender einer Halle (F-49). Zustände nie nur über Farbe: jeder Abschnitt nennt sie als Text. */
 .calendar {
   display: flex;
   flex-direction: column;

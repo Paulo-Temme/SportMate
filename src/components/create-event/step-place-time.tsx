@@ -1,5 +1,5 @@
 'use client';
-// Schritt 2 des Assistenten: gebuchte Halle oder Ort per Karte mit fester Nadel, kurzer Ortsname, Datum, Beginn und Ende (F-17, F-38).
+// Schritt 2 des Assistenten: gebuchte Halle oder Ort per Karte mit fester Nadel, kurzer Ortsname, Datum, Beginn und Ende (F-17, F-50).
 import { useCallback } from 'react';
 import { LocationPicker } from '@/components/map/location-picker';
 import type { GeoPoint } from '@/lib/events/event-model';

@@ -30,7 +30,7 @@ Erzeugt von `make trace`. Nicht von Hand ändern.
 | FB-22 | Will Sportart, Niveau, Treffpunkt und Ausrüstung angeben; für den Prototyp sind nur öffentliche Treffen okay. | Felder beim Erstellen; private Treffen verworfen für Version 1 | F-17, F-13 | Vorschlag |
 | FB-23 | Risiko: Wenn die Anmeldung zu aufwendig ist, schreiben Leute weiter „bin dabei“ in WhatsApp und er pflegt doppelt. | keine eigene Story; Beitritt mit einem Klick (F-22) und Test mit echter Gruppe offen | F-22 | Vorschlag |
 | FB-24 | „Eine Anfrage ist noch keine Zusage; verbindlich wird es erst nach unserer Bestätigung.“ | Status „Angefragt – noch keine verbindliche Buchung“ | F-33, F-40, F-41, F-35 | Vorschlag |
-| FB-25 | Ohne Kalenderabgleich darf die App freie Zeiten nicht als garantiert anzeigen. | keine Verfügbarkeitsgarantie; Kalenderintegration verworfen (kein Partner) | F-38, F-33, F-35 | Vorschlag |
+| FB-25 | Ohne Kalenderabgleich darf die App freie Zeiten nicht als garantiert anzeigen. | keine Verfügbarkeitsgarantie; Kalenderintegration verworfen (kein Partner) | F-38, F-49, F-33, F-35 | Vorschlag |
 | FB-26 | Braucht Feld, Datum, Startzeit, Dauer, Sportart, Gruppengröße und eine verantwortliche Person; keine Daten aller Mitspielenden. | Pflichtangaben der Anfrage; NFR-7 | F-33, F-42, F-43 | Vorschlag |
 | FB-27 | „Gesamtpreis und Stornobedingungen müssen vor dem Absenden der Anfrage sichtbar sein.“ | Konditionen vor Absenden | F-39, F-34, F-43 | Vorschlag |
 | FB-28 | Pflegt keinen zweiten Kalender; höchstens Test mit wenigen Anfragen; keine Kooperationszusage. | H-3b nicht bestätigt; Buchungspilot bleibt Could/Won't | F-43, F-35, F-33, F-34 | Vorschlag |
@@ -108,16 +108,57 @@ Erzeugt von `make trace`. Nicht von Hand ändern.
 | F-27 | DR-4.3.1, DR-4.2.1, FB-06, FB-55 | nein | – | – | – |
 | F-28 | DR-3.2.3 | nein | – | – | – |
 | F-30 | FB-56 (Widerspruch FB-40, FB-21) | nein | – | – | – |
-| F-37 | FB-39, SM-R15, Teamentscheidung 06.12.2026 | nein | – | – | – |
+| F-37 | FB-39, SM-R15, Teamentscheidung 06.12.2026 | nein | AK1 | Unit + E2E | src/lib/data/supabase-venue-repository.test.ts<br>src/lib/venues/venue-presentation.test.ts<br>e2e/f-43-halle-pflegen.spec.ts |
+| F-37 | FB-39, SM-R15, Teamentscheidung 06.12.2026 | nein | AK2 | E2E | e2e/f-43-halle-pflegen.spec.ts |
+| F-37 | FB-39, SM-R15, Teamentscheidung 06.12.2026 | nein | AK3 | offen | – |
+| F-37 | FB-39, SM-R15, Teamentscheidung 06.12.2026 | nein | AK4 | offen | – |
+| F-37 | FB-39, SM-R15, Teamentscheidung 06.12.2026 | nein | AK5 | offen | – |
+| F-37 | FB-39, SM-R15, Teamentscheidung 06.12.2026 | nein | AK6 | offen | – |
 | F-38 | FB-39, FB-25 | nein | – | – | – |
 | F-39 | DR-5.4.1, SM-R15, FB-27, FB-39 | nein | – | – | – |
-| F-34 | DR-5.4.1–2, SM-R15, FB-27, FB-39 | nein | – | – | – |
-| F-33 | DR-5.1.1–2, DR-5.2.1, SM-R16, FB-24, FB-26, FB-39 | nein | – | – | – |
-| F-40 | SM-R19, DR-5.2.1, FB-24, FB-39 | nein | – | – | – |
+| F-34 | DR-5.4.1–2, SM-R15, FB-27, FB-39 | nein | AK1 | Unit + E2E | src/lib/venues/booking-price.test.ts<br>e2e/f-33-hallenanfrage.spec.ts |
+| F-34 | DR-5.4.1–2, SM-R15, FB-27, FB-39 | nein | AK2 | Unit + E2E | src/lib/data/booking-row-mapping.test.ts<br>src/lib/data/local-booking-requests.test.ts<br>src/lib/venues/booking-validation.test.ts<br>e2e/f-33-hallenanfrage.spec.ts |
+| F-34 | DR-5.4.1–2, SM-R15, FB-27, FB-39 | nein | AK3 | E2E | e2e/f-33-hallenanfrage.spec.ts |
+| F-34 | DR-5.4.1–2, SM-R15, FB-27, FB-39 | nein | AK4 | Integration | src/lib/data/local-booking-requests.test.ts<br>src/lib/venues/booking-request.test.ts |
+| F-33 | DR-5.1.1–2, DR-5.2.1, SM-R16, FB-24, FB-26, FB-39 | nein | AK1 | Integration + E2E | src/lib/data/booking-row-mapping.test.ts<br>src/lib/data/local-booking-requests.test.ts<br>src/lib/data/supabase-venue-repository.test.ts<br>src/lib/venues/booking-request.test.ts<br>src/lib/venues/booking-validation.test.ts<br>tests/fixtures/sample-venues.ts<br>e2e/f-33-hallenanfrage.spec.ts |
+| F-33 | DR-5.1.1–2, DR-5.2.1, SM-R16, FB-24, FB-26, FB-39 | nein | AK2 | Unit + E2E | src/lib/data/local-booking-requests.test.ts<br>src/lib/data/supabase-venue-repository.test.ts<br>src/lib/venues/booking-request.test.ts<br>src/lib/venues/booking-validation.test.ts<br>e2e/f-33-hallenanfrage.spec.ts |
+| F-33 | DR-5.1.1–2, DR-5.2.1, SM-R16, FB-24, FB-26, FB-39 | nein | AK3 | Unit | src/lib/venues/booking-request.test.ts |
+| F-33 | DR-5.1.1–2, DR-5.2.1, SM-R16, FB-24, FB-26, FB-39 | nein | AK4 | Komponente + E2E | e2e/f-33-hallenanfrage.spec.ts |
+| F-33 | DR-5.1.1–2, DR-5.2.1, SM-R16, FB-24, FB-26, FB-39 | nein | AK5 | Unit, Fehlerfälle | src/lib/data/local-booking-requests.test.ts<br>src/lib/data/supabase-venue-repository.test.ts<br>src/lib/venues/booking-validation.test.ts |
+| F-33 | DR-5.1.1–2, DR-5.2.1, SM-R16, FB-24, FB-26, FB-39 | nein | AK6 | Unit + E2E | src/lib/data/local-booking-requests.test.ts<br>src/lib/data/supabase-venue-repository.test.ts<br>src/lib/venues/booking-request.test.ts<br>e2e/f-33-hallenanfrage.spec.ts |
+| F-40 | SM-R19, DR-5.2.1, FB-24, FB-39 | nein | AK1 | Unit + E2E | – |
+| F-40 | SM-R19, DR-5.2.1, FB-24, FB-39 | nein | AK2 | Unit + Integration + E2E | src/lib/data/local-booking-decisions.test.ts<br>src/lib/data/supabase-venue-repository.test.ts<br>src/lib/venues/booking-decision.test.ts<br>e2e/f-35-betreiber-entscheidet.spec.ts |
+| F-40 | SM-R19, DR-5.2.1, FB-24, FB-39 | nein | AK3 | offen | – |
+| F-40 | SM-R19, DR-5.2.1, FB-24, FB-39 | nein | AK4 | manuell, Datenbank | manueller Testfall in der Spec |
+| F-40 | SM-R19, DR-5.2.1, FB-24, FB-39 | nein | AK5 | offen | – |
 | F-41 | FB-24, FB-39 | nein | – | – | – |
+| F-50 | Teamentscheidung 07.12.2026 (ADR-0011) / Annahme (SIM-05 ist KI-Simulation, INT-03), SM-R20 | nein | AK1 | Unit | src/lib/venues/booking-link.test.ts |
+| F-50 | Teamentscheidung 07.12.2026 (ADR-0011) / Annahme (SIM-05 ist KI-Simulation, INT-03), SM-R20 | nein | AK2 | Unit + E2E | src/lib/venues/booking-link.test.ts<br>e2e/f-50-treffen-mit-halle.spec.ts |
+| F-50 | Teamentscheidung 07.12.2026 (ADR-0011) / Annahme (SIM-05 ist KI-Simulation, INT-03), SM-R20 | nein | AK3 | Unit + Integration | src/lib/data/event-booking-mapping.test.ts<br>src/lib/venues/booking-link.test.ts<br>tests/integration/event-booking-link.int.test.ts |
+| F-50 | Teamentscheidung 07.12.2026 (ADR-0011) / Annahme (SIM-05 ist KI-Simulation, INT-03), SM-R20 | nein | AK4 | Integration + E2E | src/lib/data/event-booking-mapping.test.ts<br>tests/integration/event-booking-link.int.test.ts<br>e2e/f-50-treffen-mit-halle.spec.ts |
+| F-50 | Teamentscheidung 07.12.2026 (ADR-0011) / Annahme (SIM-05 ist KI-Simulation, INT-03), SM-R20 | nein | AK5 | Integration | src/lib/venues/booking-link.test.ts<br>tests/integration/event-booking-link.int.test.ts |
+| F-50 | Teamentscheidung 07.12.2026 (ADR-0011) / Annahme (SIM-05 ist KI-Simulation, INT-03), SM-R20 | nein | AK6 | E2E | e2e/f-50-treffen-mit-halle.spec.ts |
 | F-42 | Z4, DR-5.2.2, NFR-7, FB-26 | nein | – | – | – |
-| F-43 | FB-26, FB-27, FB-28, SM-R15 | nein | – | – | – |
-| F-35 | DR-5.2.2, SM-R17–18, NFR-6, FB-24, FB-28 | nein | – | – | – |
+| F-43 | FB-26, FB-27, FB-28, SM-R15 | nein | AK1 | Unit + Integration | src/lib/data/local-venue-repository.test.ts |
+| F-43 | FB-26, FB-27, FB-28, SM-R15 | nein | AK2 | Unit + E2E | src/lib/data/supabase-venue-repository.test.ts<br>src/lib/venues/venue-validation.test.ts<br>e2e/f-43-halle-pflegen.spec.ts |
+| F-43 | FB-26, FB-27, FB-28, SM-R15 | nein | AK3 | Unit | src/lib/venues/venue-validation.test.ts |
+| F-43 | FB-26, FB-27, FB-28, SM-R15 | nein | AK4 | Unit | src/lib/venues/berlin-clock.test.ts<br>src/lib/venues/venue-validation.test.ts |
+| F-43 | FB-26, FB-27, FB-28, SM-R15 | nein | AK5 | Unit | – |
+| F-43 | FB-26, FB-27, FB-28, SM-R15 | nein | AK6 | Unit, manuell gegen die Datenbank | src/lib/data/local-venue-repository.test.ts<br>src/lib/data/supabase-venue-repository.test.ts |
+| F-43 | FB-26, FB-27, FB-28, SM-R15 | nein | AK7 | Unit + Integration + E2E, Ergänzung | src/lib/data/local-venue-repository.test.ts<br>src/lib/data/supabase-venue-repository.test.ts<br>src/lib/data/venue-row-mapping.test.ts<br>src/lib/venues/venue-validation.test.ts<br>tests/integration/local-venue-flow.int.test.ts<br>e2e/f-43-halle-pflegen.spec.ts |
+| F-43 | FB-26, FB-27, FB-28, SM-R15 | nein | AK8 | Unit, Ergänzung, Fehlerfälle und Randwerte | src/lib/venues/venue-validation.test.ts |
+| F-35 | DR-5.2.2, SM-R17–18, NFR-6, FB-24, FB-28 | nein | AK1 | Unit + Integration + E2E | src/lib/data/local-booking-decisions.test.ts<br>src/lib/data/supabase-venue-repository.test.ts<br>src/lib/venues/booking-decision.test.ts<br>tests/integration/local-venue-flow.int.test.ts<br>e2e/f-35-betreiber-entscheidet.spec.ts |
+| F-35 | DR-5.2.2, SM-R17–18, NFR-6, FB-24, FB-28 | nein | AK2 | Unit + E2E | src/lib/data/local-booking-decisions.test.ts<br>src/lib/venues/booking-decision.test.ts |
+| F-35 | DR-5.2.2, SM-R17–18, NFR-6, FB-24, FB-28 | nein | AK3 | offen | – |
+| F-35 | DR-5.2.2, SM-R17–18, NFR-6, FB-24, FB-28 | nein | AK4 | Unit + Integration + E2E | src/lib/data/local-booking-decisions.test.ts<br>src/lib/data/supabase-venue-repository.test.ts<br>src/lib/venues/booking-conflict.test.ts<br>src/lib/venues/booking-decision.test.ts<br>e2e/f-35-betreiber-entscheidet.spec.ts |
+| F-35 | DR-5.2.2, SM-R17–18, NFR-6, FB-24, FB-28 | nein | AK5 | manuell, Datenbank | manueller Testfall in der Spec |
+| F-35 | DR-5.2.2, SM-R17–18, NFR-6, FB-24, FB-28 | nein | AK6 | offen | – |
+| F-35 | DR-5.2.2, SM-R17–18, NFR-6, FB-24, FB-28 | nein | AK7 | Unit, Ergänzung aus der Umsetzung | src/lib/data/local-booking-decisions.test.ts<br>src/lib/data/supabase-venue-repository.test.ts<br>src/lib/venues/booking-decision.test.ts |
+| F-49 | Teamentscheidung 07.12.2026 (ADR-0011) / Annahme (SIM-05 ist KI-Simulation, INT-03), FB-25, NFR-7 | nein | AK1 | Unit | src/lib/venues/occupancy-calendar.test.ts |
+| F-49 | Teamentscheidung 07.12.2026 (ADR-0011) / Annahme (SIM-05 ist KI-Simulation, INT-03), FB-25, NFR-7 | nein | AK2 | Unit | src/lib/venues/occupancy-calendar.test.ts |
+| F-49 | Teamentscheidung 07.12.2026 (ADR-0011) / Annahme (SIM-05 ist KI-Simulation, INT-03), FB-25, NFR-7 | nein | AK3 | Unit | src/lib/venues/berlin-clock.test.ts<br>src/lib/venues/occupancy-calendar.test.ts |
+| F-49 | Teamentscheidung 07.12.2026 (ADR-0011) / Annahme (SIM-05 ist KI-Simulation, INT-03), FB-25, NFR-7 | nein | AK4 | Integration | src/lib/data/local-occupancy.test.ts<br>src/lib/data/supabase-venue-repository.test.ts |
+| F-49 | Teamentscheidung 07.12.2026 (ADR-0011) / Annahme (SIM-05 ist KI-Simulation, INT-03), FB-25, NFR-7 | nein | AK5 | E2E | e2e/f-49-belegung.spec.ts |
 | F-31 | FB-58, H-2 | nein | – | – | – |
 | F-32 | C-2, Z5, SM-R30 | ja | – | – | – |
 | F-44 | rechtliche Vorgabe (Anbieterkennzeichnung) | nein | – | – | – |
@@ -221,6 +262,9 @@ Erzeugt von `make trace`. Nicht von Hand ändern.
 - F-02 AK2: Test verweist auf ein Kriterium, das in keiner Spec steht.
 - F-20 AK1: Test verweist auf ein Kriterium, das in keiner Spec steht.
 - F-20 AK2: Test verweist auf ein Kriterium, das in keiner Spec steht.
+- F-42 AK2: Test verweist auf ein Kriterium, das in keiner Spec steht.
+- F-42 AK4: Test verweist auf ein Kriterium, das in keiner Spec steht.
+- F-42 AK1: Test verweist auf ein Kriterium, das in keiner Spec steht.
 - F-00 AK6: Test verweist auf ein Kriterium, das in keiner Spec steht.
 - F-00 AK1: Test verweist auf ein Kriterium, das in keiner Spec steht.
 - F-00 AK4: Test verweist auf ein Kriterium, das in keiner Spec steht.

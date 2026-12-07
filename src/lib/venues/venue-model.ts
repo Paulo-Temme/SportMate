@@ -1,4 +1,4 @@
-// Fachliches Datenmodell des Buchungspilots: Halle, Zeitfenster, Anfrage, Belegung und Grenzwerte (F-33 bis F-38).
+// Fachliches Datenmodell des Buchungspilots: Halle, Zeitfenster, Anfrage, Belegung und Grenzwerte (Hallenpilot: F-33 bis F-35, F-37, F-39, F-40, F-42, F-43, F-49, F-50).
 import type { Sport } from '../events/event-model';
 
 /** ISO-Wochentag: 1 = Montag … 7 = Sonntag. */
@@ -13,7 +13,7 @@ export const weekdayLabels: Readonly<Record<Weekday, string>> = { 1: 'Mo', 2: 'D
 /** Buchbares Zeitfenster an einem Wochentag, Uhrzeiten als "HH:MM" in Berliner Zeit. */
 export type OpeningSlot = { weekday: Weekday; opensAt: string; closesAt: string };
 
-/** Eingaben beim Anlegen oder Bearbeiten einer Halle (F-36). */
+/** Eingaben beim Anlegen oder Bearbeiten einer Halle (F-43). */
 export type VenueInput = {
   name: string;
   address: string;
@@ -76,7 +76,7 @@ export type BookingRequest = Omit<BookingRequestInput, 'rulesAccepted'> & {
 /** Was die Betreiberin von einer Anfrage sieht: alles außer der Konto-Kennung (F-33 AK3, NFR-7). */
 export type OperatorRequestView = Omit<BookingRequest, 'requesterId'>;
 
-/** Belegte Zeitspanne für den Kalender. `detail` nur in der Betreibersicht (F-37). */
+/** Belegte Zeitspanne für den Kalender. `detail` nur in der Betreibersicht (F-49). */
 export type OccupancyBlock = { startsAt: string; endsAt: string; status: 'requested' | 'confirmed'; detail?: string };
 
 /** Grenzwerte der Hallen und Anfragen. Die SQL-Checks in Migration 0003 nennen dieselben Werte (ADR-0009). */
@@ -101,7 +101,7 @@ export const venueLimits = {
 /**
  * Liefert die bearbeitbaren Angaben einer Halle, z. B. zum Füllen des Formulars.
  * Eingaben: Halle. Rückgabe: neue `VenueInput` ohne Kennung und Sichtfelder (Listen kopiert).
- * Feature: F-36
+ * Feature: F-43
  */
 export function toVenueInput(venue: Venue): VenueInput {
   return {

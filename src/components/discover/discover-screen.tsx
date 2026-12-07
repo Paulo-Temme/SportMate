@@ -1,5 +1,5 @@
 'use client';
-// Entdecken: vollflächige Karte, schwebende Suche und Chips, Bottom Sheet mit Trefferliste oder Details; Bereich „Hallen“ mit Hallen-Markern (F-05–F-09, F-12, F-36).
+// Entdecken: vollflächige Karte, schwebende Suche und Chips, Bottom Sheet mit Trefferliste oder Details; Bereich „Hallen“ mit Hallen-Markern (F-05–F-09, F-12, F-37).
 import { ArrowLeft, LocateFixed } from 'lucide-react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';

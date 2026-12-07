@@ -1,5 +1,5 @@
 'use client';
-// Profil: angemeldet Name, E-Mail, eigene Treffen, Hallen (Betreiberrolle) und Abmelden; als Gast Anmelden und Registrieren (F-01, F-24, F-36).
+// Profil: angemeldet Name, E-Mail, eigene Treffen, Hallen (Betreiberrolle) und Abmelden; als Gast Anmelden und Registrieren (F-01, F-24, F-42).
 import { LogOut } from 'lucide-react';
 import Link from 'next/link';
 import { useAppServices } from '@/components/app/app-services';

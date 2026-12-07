@@ -193,9 +193,9 @@ Beobachtbare Einhaltung (geprüft am 23.11.2026):
 - **Protokolle der Agenten:** `specs/F-00`, `F-01`, `F-05`, `F-06`, `F-07`, `F-08`, `F-12`, `F-13`, `F-17`, `F-18`, `F-22`, `F-23`, `F-24`, `F-32` (`log.md`).
 - **Ausnahme Tests vor Code:** `ded1894` (BUG-04) enthält Test und Umsetzung in einem Commit.
 - **Hallenpilot E-8 (geprüft am 07.12.2026 aus `git log`):** 18 Commits auf `feature/E-8-hallenpilot`, alle mit Feature-ID
-  (F-33 bis F-38); je Story erst ein Test-Commit, dann die Umsetzung (z. B. `5569524` vor `068f881` für F-36, `1e1be58` vor
+  (F-33 bis F-38, alte Pilot-IDs; heute F-4x usw. laut ADR-0013); je Story erst ein Test-Commit, dann die Umsetzung (z. B. `5569524` vor `068f881` für F-36 (heute F-42/F-43), `1e1be58` vor
   `1c978e0` für F-35); drei „Tests korrigiert“-Commits vor der jeweiligen Umsetzung; zwei neue ADRs (0011, 0012, jetzt 12 in
-  `docs/decisions/`); Spec, Protokoll und Review je Story (`specs/F-33` … `specs/F-38`); Merge in `develop` als eigener
+  `docs/decisions/`); Spec, Protokoll und Review je Story (damals `specs/F-33` … `specs/F-38`, heute `specs/F-43`, `F-49`, `F-50` statt `F-36` – `F-38`); Merge in `develop` als eigener
   Merge-Commit `7685d8a`. Nicht belegt: Pull Request, menschliches Review.
 - **Nicht eingehalten bzw. nicht belegt:** ein Branch und PR je Story (alle 55 Agenten-Commits liegen direkt auf `develop`,
   Branches im Repository nur `main` und `develop`); Retrospektiven (nur Vorlage); Zeiterfassung (leer).
@@ -224,7 +224,7 @@ Beobachtbare Einhaltung (geprüft am 23.11.2026):
 | 10.11.2026 | Repository angelegt („Initial commit“) | `git log` |
 | 23.11.2026 | Agentenvorlage übernommen, Next.js-Grundgerüst, Datenschicht, Release-1-Oberfläche, Tests, Testdokumentation, Präsentation 5, Behebung aller 4 Fehler und von 10 Review-Befunden, Endlauf (55 Commits bis `004a9fa`) | `git log`, `docs/testing/testbericht.md` |
 | P5, 25.11.2026 | Qualität und Tests | Release 1 auf Vercel |
-| 07.12.2026 | Hauptverantwortliche bestätigt; Teamentscheidung zur Hochstufung des Hallen-Buchungspilots (ADR-0011); Hallenpilot E-8 (F-33 … F-38) gebaut: 18 Commits auf `feature/E-8-hallenpilot` von 14:07 bis 14:54 Uhr, Merge `7685d8a` um 14:55 Uhr; Nutzertest-Kit für P6 (`docs/testing/nutzertest-plan.md`) | `git log`; Ergebnis: alle sechs Stories „teilweise“ – im Demo-Modus alle automatischen AKs grün (Vitest 504/2 übersprungen, Playwright 186/2 übersprungen, Endlauf reporter auf `7685d8a`), Migration `0003` nicht live angewendet, menschliches Review offen |
+| 07.12.2026 | Hauptverantwortliche bestätigt; Teamentscheidung zur Hochstufung des Hallen-Buchungspilots (ADR-0011); Hallenpilot E-8 (damals F-33 … F-38, Zuordnung in ADR-0013) gebaut: 18 Commits auf `feature/E-8-hallenpilot` von 14:07 bis 14:54 Uhr, Merge `7685d8a` um 14:55 Uhr; Nutzertest-Kit für P6 (`docs/testing/nutzertest-plan.md`) | `git log`; Ergebnis: alle sechs Stories „teilweise“ – im Demo-Modus alle automatischen AKs grün (Vitest 504/2 übersprungen, Playwright 186/2 übersprungen, Endlauf reporter auf `7685d8a`), Migration `0003` nicht live angewendet, menschliches Review offen |
 | P6, 09.12.2026 | Nutzertest mit echten Personen (NFR-1, H-2) | Ergebnis offen (Nutzertests laufen, Antworten stehen aus) |
 | P7, 16.12.2026 | Abschluss und Reflexion | offen |
 
@@ -263,8 +263,9 @@ Abbildung: Gantt-Zeitplan der Präsentationen und belegten Projektabschnitte
 Sprints/Iterationen mit geplantem und erreichtem Umfang sind im Repository nicht dokumentiert (keine Retros, Board-Link
 fehlt). Für Release 1 waren 14 Stories geplant (`docs/backlog.md`); Akzeptanztests liegen für alle 14 vor, zusätzlich
 für Teile von F-09, F-14, F-15, F-25 und F-31 (siehe Dokument „Anforderungen“, Abschnitt 7.2). Für den Hallenpilot E-8 hat
-das Team am 07.12.2026 sechs Stories beschlossen (F-33 … F-38, ADR-0011); erreicht: alle sechs „teilweise“ (Demo-Modus grün,
-Supabase-Modus offen).
+das Team am 07.12.2026 sechs Stories beschlossen (damals F-33 … F-38, ADR-0011); erreicht: alle sechs „teilweise“ (Demo-Modus grün,
+Supabase-Modus offen). Nach dem ID-Abgleich mit der Backlog-Gliederung (ADR-0013) verteilt sich die Umsetzung auf
+F-33 bis F-35, F-37, F-39, F-40, F-42, F-43, F-49 und F-50; F-38 und F-41 sind offen.
 
 ## 7. Was lief gut, was lief schlecht (Reflexion)
 
@@ -377,7 +378,7 @@ Grundgerüst, Testberichte und Dokumentation):
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Commits | 20 | 5 | 1 | 10 | 2 | 6 | 4 | 1 | 3 | 1 | 10 | 1 | 7 | 3 |
 
-| Feature-ID (E-8) | F-33 | F-34 | F-35 | F-36 | F-37 | F-38 |
+| Commit-Präfix (E-8, alte Pilot-IDs, ADR-0013) | F-33 | F-34 | F-35 | F-36 (heute F-42/F-43) | F-37 (heute F-49) | F-38 (heute F-50) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Commits | 5 | 0 (gemeinsam mit F-33 unter Präfix F-33) | 3 | 4 | 3 | 3 |
 

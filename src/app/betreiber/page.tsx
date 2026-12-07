@@ -1,4 +1,4 @@
-// Route "/betreiber": Betreiberbereich mit eigenen Hallen und Anfragen (F-36, F-35).
+// Route "/betreiber": Betreiberbereich mit eigenen Hallen und Anfragen (F-42, F-35).
 import type { Metadata } from 'next';
 import { PageFrame } from '@/components/app/page-frame';
 import { OperatorDashboard } from '@/components/venues/operator-dashboard';

@@ -1,4 +1,4 @@
-// Übersetzt zwischen Tabellenzeilen der Hallen (snake_case) und dem Modell des Buchungspilots. Reine Funktionen (F-36).
+// Übersetzt zwischen Tabellenzeilen der Hallen (snake_case) und dem Modell des Buchungspilots. Reine Funktionen (F-43).
 import type { Sport } from '../events/event-model';
 import type { Venue, VenueInput, Weekday } from '../venues/venue-model';
 
@@ -36,7 +36,7 @@ function toClock(time: string): string {
 /**
  * Bildet eine Zeile auf eine Halle ab. Zeitfenster nach Wochentag und Beginn sortiert.
  * Eingaben: Zeile, Kennung der betrachtenden Person oder `null`. Rückgabe: neue `Venue`.
- * Feature: F-36
+ * Feature: F-43
  */
 export function mapVenueRow(row: VenueRow, viewerId: string | null): Venue {
   const openingHours = row.venue_opening_hours
@@ -79,7 +79,7 @@ export type SaveVenueParams = {
 /**
  * Baut die Parameter für `save_venue`.
  * Eingaben: Hallenangaben, Kennung der Halle oder `null` für eine neue. Rückgabe: Objekt mit `p_`-Schlüsseln.
- * Feature: F-36
+ * Feature: F-43
  */
 export function toSaveVenueParams(input: VenueInput, venueId: string | null): SaveVenueParams {
   return {

@@ -1,5 +1,5 @@
 'use client';
-// Liste der buchbaren Zeitfenster im Hallenformular: Wochentag, von, bis; hinzufügen und entfernen (F-36).
+// Liste der buchbaren Zeitfenster im Hallenformular: Wochentag, von, bis; hinzufügen und entfernen (F-43).
 import { Plus, X } from 'lucide-react';
 import wizardStyles from '@/components/create-event/create-wizard.module.css';
 import { weekdays, type Weekday } from '@/lib/venues/venue-model';
@@ -13,7 +13,7 @@ const weekdayNames: Record<Weekday, string> = { 1: 'Montag', 2: 'Dienstag', 3: '
 /**
  * Bearbeitet die Zeitfenster. Jede Zeile hat beschriftete Felder („Wochentag 1“, „Von 1“, „Bis 1“).
  * Eingaben: Zeitfenster, Fehlermeldung, Änderungs-Callback. Rückgabe: `<fieldset>`.
- * Feature: F-36
+ * Feature: F-43
  */
 export function OpeningHoursEditor({ slots, error, onChange }: OpeningHoursEditorProps) {
   const update = (index: number, patch: Partial<SlotDraft>) => onChange(slots.map((slot, current) => (current === index ? { ...slot, ...patch } : slot)));

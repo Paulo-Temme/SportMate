@@ -1,4 +1,4 @@
-// Testhallen für den Demo-Modus ohne Server. Ausdrücklich Testdaten: keine reale Halle ist buchbar (F-36, F-32).
+// Testhallen für den Demo-Modus ohne Server. Ausdrücklich Testdaten: keine reale Halle ist buchbar (F-43, F-32).
 import { weekdays, type Venue } from './venue-model';
 
 /** Gespeicherte Halle ohne Sichtfelder der betrachtenden Person. */
@@ -13,7 +13,7 @@ export const demoVenueId = 'demo-halle';
 /**
  * Erzeugt die Testhallen der Demo-Betreiberin Nora.
  * Rückgabe: neue Liste; jede Halle trägt „(Testdaten)“ im Namen. Koordinaten sind fiktive Punkte in Flensburg.
- * Feature: F-36
+ * Feature: F-43
  */
 export function createDemoVenues(): StoredVenue[] {
   return [
@@ -58,7 +58,7 @@ export function createDemoVenues(): StoredVenue[] {
 /**
  * Leitet die Sicht einer Person auf eine gespeicherte Halle ab.
  * Eingaben: Halle, Kennung der betrachtenden Person oder `null`. Rückgabe: `Venue`.
- * Feature: F-36
+ * Feature: F-43
  */
 export function toViewerVenue(stored: StoredVenue, viewerId: string | null): Venue {
   return { ...stored, isViewerOperator: viewerId !== null && viewerId !== '' && stored.operatorId === viewerId };

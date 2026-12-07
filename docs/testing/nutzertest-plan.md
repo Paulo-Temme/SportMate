@@ -1,7 +1,7 @@
 # Nutzertest P6 – Plan
 
 Stand: 07.12.2026, Entwurf der Agentenrolle reporter; Aufgabe A6 und Testhalle nach dem Merge des Hallenpilots
-(`7685d8a`, F-33 … F-38) an die Umsetzung angepasst. Freigabe durch das Team: offen.
+(`7685d8a`, F-33 bis F-35, F-37, F-39, F-40, F-42, F-43, F-49, F-50) an die Umsetzung angepasst. Freigabe durch das Team: offen.
 Präsentation 6: 09.12.2026. Dieses Dokument enthält **keine Ergebnisse**. Ergebnisse stehen nur in den Protokollen
 (`docs/feedback/roh/`) und danach im Register (`docs/feedback.md`) sowie in `abgabe/testing.md` (Abschnitt 8.2) und
 `abgabe/feedback.md` (Abschnitt 7.1).
@@ -99,10 +99,10 @@ Die Aufgaben werden als Karte vorgelesen und hingelegt. Sie nennen das Ziel, nic
 | A3 | „Bevor du zusagst: Was kostet es, was musst du mitbringen, für welches Niveau ist es, und wie viele Plätze sind noch frei?“ | alle vier Angaben richtig genannt | F-12, F-13, H-4 |
 | A4 | „Melde dich für dieses Treffen an. Danach ist dir etwas dazwischengekommen: Sag wieder ab.“ | Beitritt mit Meldung „Du bist dabei“ (Zeitmessung endet), danach Teilnahme zurückgezogen | F-01, F-02, F-22, F-23, FB-42 |
 | A5 | „Du suchst Leute für Badminton am Samstag um 10 Uhr. Stelle selbst ein Treffen ein.“ | Treffen veröffentlicht; Eingabeschritte gezählt | F-17, NFR-2, FB-54 |
-| A6 | „Eure Volleyballgruppe braucht für nächsten Freitag eine Halle. Frage die Testhalle für 18 bis 20 Uhr an. Ist die Halle danach fest gebucht?“ | Anfrage abgeschickt (Häkchen „Hallenregeln und Stornobedingungen gelesen“ gesetzt); Person erklärt, dass die Anfrage noch nicht bestätigt ist („Angefragt – noch keine verbindliche Buchung“) | F-33, F-34, F-37 (Belegung „Frei“/„Belegt“), FB-24 – FB-27; Annahme hinter ADR-0011 |
-| A6b (optional, nur mit realer Betreiberin) | „Du betreibst die Testhalle. Sieh dir die neue Anfrage an und entscheide.“ Danach: „Würdest du Anfragen so in einer App bestätigen?“ | Anfrage bestätigt oder abgelehnt; Antwort zur Frage wörtlich notiert | F-35, F-36, H-3b, FB-28 |
+| A6 | „Eure Volleyballgruppe braucht für nächsten Freitag eine Halle. Frage die Testhalle für 18 bis 20 Uhr an. Ist die Halle danach fest gebucht?“ | Anfrage abgeschickt (Häkchen „Hallenregeln und Stornobedingungen gelesen“ gesetzt); Person erklärt, dass die Anfrage noch nicht bestätigt ist („Angefragt – noch keine verbindliche Buchung“) | F-33, F-34, F-49 (Belegung „Frei“/„Belegt“), FB-24 – FB-27; Annahme hinter ADR-0011 |
+| A6b (optional, nur mit realer Betreiberin) | „Du betreibst die Testhalle. Sieh dir die neue Anfrage an und entscheide.“ Danach: „Würdest du Anfragen so in einer App bestätigen?“ | Anfrage bestätigt oder abgelehnt; Antwort zur Frage wörtlich notiert | F-35, F-43, H-3b, FB-28 |
 
-Nicht Teil der Aufgaben: Halle anlegen (F-36) und Treffen an eine Buchung koppeln (F-38); beide sind nur mit Betreiberrolle
+Nicht Teil der Aufgaben: Halle anlegen (F-43) und Treffen an eine Buchung koppeln (F-50); beide sind nur mit Betreiberrolle
 bzw. bestätigter Buchung erreichbar und für die Fragen dieses Tests (H-2, Verständnis von „Angefragt“) nicht nötig.
 
 Beobachtungsschwerpunkte: Wird „Jetzt teilnehmen“ gefunden (FB-44)? Wird die Altersangabe richtig gelesen (FB-45)?

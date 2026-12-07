@@ -1,4 +1,6 @@
-# Review F-36
+> Hinweis (07.12.2026, ADR-0013): Dieses Review entstand unter der Story-ID F-37; die IDs im Text sind auf F-49 umgeschrieben.
+
+# Review F-49
 
 Datum: 07.12.2026 · Geprüft: `git diff develop...HEAD` bei Commit 4b72335 (Branch `feature/E-8-hallenpilot`; `main` ist für dieses Epic nicht die Basis) · Leitfaden: `docs/review-leitfaden.md`
 Ergebnis: Freigabe (Agenten-Review; menschliches Review offen)
@@ -6,14 +8,14 @@ Ergebnis: Freigabe (Agenten-Review; menschliches Review offen)
 ## Stufe 1: Spec-Konformität
 | Kriterium | Test vorhanden und aussagekräftig? | Umsetzung erfüllt es? | Bemerkung |
 | --- | --- | --- | --- |
-| AK1 | ja (Repository, Supabase-Ersatz, E2E Schalter) | ja | |
-| AK2 | ja (Repository, Integration, Zeilenabbildung, E2E) | ja | |
-| AK3 | ja, 20 Tabellenfälle + Randwerte | ja | |
-| AK4 | ja | ja | |
-| AK5 | E2E (Liste, `map-venue`, Navigation) | ja | Komponententest durch E2E ersetzt (in Spec vermerkt) |
+| AK1 | ja | ja | öffentliche Sicht ohne Details, auch wenn welche geliefert würden |
+| AK2 | ja | ja | überlappende Anfragen: Details mit „ / “ verbunden |
+| AK3 | ja (7 Tage, geschlossen, Zeitumstellung) | ja | rollierende 7 Tage statt Kalenderwoche (Spec-Änderung) |
+| AK4 | ja (Repository, Supabase-Ersatz) | ja | echte RLS nur manuell (M1) |
+| AK5 | E2E | ja | |
 
-Nicht in der Spec, aber gebaut: Seitenleiste/Tab-Leiste markiert `/hallen` als „Entdecken“ und `/betreiber`, `/meine-anfragen` als „Profil“ (Navigation, unkritisch).
-Tests vor Code committet, Feature-ID in allen Commits: ja. Je Story erst Test-Commit, dann Umsetzung; Testkorrekturen als eigene „Tests korrigiert“-Commits vor der Umsetzung (F-36 1d4448f, F-35 aade797, F-38 1b20050), Orakel jeweils unverändert. F-33 und F-34 haben bewusst einen gemeinsamen Test- und Umsetzungs-Commit (Präfix F-33), siehe Log.
+Nicht in der Spec, aber gebaut: Hinweiszeile „Deine Sicht als Betreiber …“.
+Tests vor Code committet, Feature-ID in allen Commits: ja. Je Story erst Test-Commit, dann Umsetzung; Testkorrekturen als eigene „Tests korrigiert“-Commits vor der Umsetzung (F-43 1d4448f, F-35 aade797, F-50 1b20050), Orakel jeweils unverändert. F-33 und F-34 haben bewusst einen gemeinsamen Test- und Umsetzungs-Commit (Präfix F-33), siehe Log.
 Umgangene Regeln: keine (`any`, `@ts-ignore`, `eslint-disable`, `skip/only` im neuen Code nicht vorhanden; `as never` nur in einem Test für absichtlich ungültige Eingaben, `as unknown as` nur an der Supabase-Grenze mit Kommentar).
 
 ## Stufe 2: Entwurf und Codequalität
@@ -21,10 +23,8 @@ Geprüft: E1–E7, C1–C10, U, S1–S4. Kernlogik in `src/lib/venues` ohne I/O,
 
 | Nr. | Datei:Zeile | Prüfpunkt | Problem | Schweregrad |
 | --- | --- | --- | --- | --- |
-| 1 | src/lib/events/failure-message.ts:3 | E2 | Kernlogik `events` importiert jetzt `venues/venue-error` (nur für die Fehlermeldung). Richtung bleibt innerhalb der Kernlogik, aber `venues` importiert auch `events` → gegenseitige Abhängigkeit der Module (kein Laufzeitzyklus). | sollte |
-| 2 | src/components/map/cluster-pill.tsx | U5 | Gruppen-Marker sagt „N Treffen an dieser Stelle“ auch im Bereich „Hallen“. | Hinweis |
-| 3 | src/lib/venues/venue-presentation.ts (describeOpeningHours) | U | Gleiche Zeitfenster an mehreren Tagen werden einzeln gelistet (7 Zeilen bei täglich gleichen Zeiten). | Hinweis |
-| 4 | src/components/map/location-picker.tsx | U | Ortswahl heißt „Treffpunkt auf der Karte“ auch im Hallenformular. | Hinweis |
+| 1 | src/lib/data/supabase-venue-repository.ts (listOccupancy) | C | Betreibersicht filtert mit `gte('ends_at', von)`; berührende Buchungen werden geladen, im Kalender aber verworfen. | Hinweis |
+| 2 | src/components/venues/occupancy-calendar.tsx | U6 | Bei 390 px werden lange Betreiber-Details umbrochen; lesbar (Screenshot `mobil-390-halle-belegung-betreiber.png`). | Hinweis |
 
 ## Prüfläufe
 `make check` (07.12.2026, Stand 4b72335): ESLint 0 Befunde, `tsc` 0 Fehler, Vitest 51 Dateien bestanden / 1 übersprungen, **504 Tests bestanden, 2 übersprungen** (Supabase-Integration ohne Zugangsdaten).

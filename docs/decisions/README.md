@@ -41,5 +41,6 @@ Positiv, negativ, was jetzt beachtet werden muss. Wann die Entscheidung neu gepr
 | [0010](0010-demo-modus-im-arbeitsspeicher.md) | Demo-Modus hält Treffen nur im Arbeitsspeicher, Produktion nutzt Supabase | vorgeschlagen |
 | [0011](0011-hochstufung-buchungspilot.md) | Hochstufung des Sportstätten-Buchungspilots (E-8) inklusive Betreiberseite | angenommen (Team 07.12.2026) |
 | [0012](0012-doppelbestaetigung-und-betreiberrolle.md) | Doppelbestätigung per Exclusion-Constraint, Betreiberrolle als Profilmerkmal | vorgeschlagen |
+| [0013](0013-id-abgleich-hallenpilot.md) | ID-Abgleich des Hallenpilots mit der Backlog-Gliederung E-7/E-8 | angenommen (Team 07.12.2026) |
 
-Notizen 0001–0010 vom 23.11.2026, 0011–0012 vom 07.12.2026 (architect); Freigabe durch das Team offen.
+Notizen 0001–0010 vom 23.11.2026, 0011–0013 vom 07.12.2026 (0011/0012 architect, 0013 ID-Abgleich beim Merge); Freigabe durch das Team offen.

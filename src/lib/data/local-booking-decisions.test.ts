@@ -56,7 +56,7 @@ describe('F-35: Entscheidungen im Demo-Modus', () => {
     expect((await repository.decideRequest(kimId, 'decline')).status).toBe('declined');
   });
 
-  it('F-35 AK3: Kims überlappende Anfrage lässt sich nicht bestätigen und bleibt angefragt', async () => {
+  it('F-35 AK4: Kims überlappende Anfrage lässt sich nicht bestätigen und bleibt angefragt', async () => {
     const { repository, as } = setup();
     as('nora');
     const kimId = await findRequestId(repository, 'Kim');
@@ -64,7 +64,7 @@ describe('F-35: Entscheidungen im Demo-Modus', () => {
     expect((await repository.listOperatorRequests()).find((request) => request.id === kimId)?.status).toBe('requested');
   });
 
-  it('F-35 AK4: Sam ist nicht Betreiber dieser Halle und sieht keine Anfragen dazu', async () => {
+  it('F-35 AK7: Sam ist nicht Betreiber dieser Halle und sieht keine Anfragen dazu', async () => {
     const { repository, as } = setup();
     as('nora');
     const tomId = await findRequestId(repository, 'Tom');
@@ -74,7 +74,7 @@ describe('F-35: Entscheidungen im Demo-Modus', () => {
     await expect(repository.decideRequest('gibt-es-nicht', 'confirm')).rejects.toThrow('Diese Anfrage gibt es nicht.');
   });
 
-  it('F-35 AK5: Lea storniert ihre bestätigte Buchung, danach lässt sich Kims Anfrage bestätigen', async () => {
+  it('F-40 AK2: Lea storniert ihre bestätigte Buchung, danach lässt sich Kims Anfrage bestätigen', async () => {
     const { repository, as } = setup();
     as('nora');
     const kimId = await findRequestId(repository, 'Kim');

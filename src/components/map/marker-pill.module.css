@@ -107,7 +107,7 @@
   }
 }
 
-/* Hallen-Marker (F-36): eckiger, damit er sich von Treffen unterscheidet. */
+/* Hallen-Marker (F-37): eckiger, damit er sich von Treffen unterscheidet. */
 .marker[data-kind='venue'] .pill {
   border-radius: 8px;
 }

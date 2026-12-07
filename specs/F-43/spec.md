@@ -1,0 +1,93 @@
+# F-43: Halle pflegen
+
+Epic: E-8 Bereich für Hallenbetreiber, Teilziel 8.2 · Priorität: mittel (Should) · Größe: M
+Art: neu · Issue: offen
+Status: freigegeben am 07.12.2026 durch Orchestrator im Auftrag (menschliche Bestätigung offen). Bis zum ID-Abgleich
+(07.12.2026, ADR-0013) Teil der Pilot-Story F-36 „Betreiber bietet Halle an“; deren Rollenteil steht jetzt in F-42.
+
+## Story
+Als Hallenbetreiber möchte ich Adresse, Sportarten, Ausstattung, Richtpreis, Mindestdauer, Stornobedingungen und
+Öffnungszeiten meiner Halle pflegen, damit Gruppen vor der Anfrage richtige Angaben sehen.
+
+## Herkunft
+Quelle: FB-26 (nötige Angaben), FB-27 (Preis und Stornobedingungen), FB-28 (kein zweiter Kalender: nur Stammdaten); SM-R15.
+Teamentscheidung 07.12.2026 (ADR-0011) / Annahme (SIM-05 ist KI-Simulation, INT-03). Kein realer Betreiber hat zugesagt
+(FB-28), Prüfung in P6/P7.
+Stakeholder: Hallenbetreiber (möglicher Partner laut Vision), Gruppenverantwortliche.
+Begründung: Ohne angebotene Hallen gibt es nichts anzufragen.
+
+## Szenario
+Sam hat die Betreiberrolle (im Demo-Modus über „Demo: als Betreiber ansehen“). Er legt „Testhalle Sam (Testdaten)“ in der
+Gutenbergstraße an: Volleyball und Badminton, 24 Personen, 30 € pro Stunde, Stornobedingungen, Hallenregeln, Montag
+17:00–22:00. Die Halle steht danach unter „Deine Hallen“ und in Entdecken unter „Hallen“. Nora ändert den Richtpreis ihrer
+Demohalle auf 28 €.
+
+## Akzeptanzkriterien (funktional)
+AK1–AK6 aus `docs/backlog.md` (Gliederung vom 06.12.2026); AK7 und AK8 sind Ergänzungen aus der Umsetzung des Pilots.
+Je AK steht, was umgesetzt ist und mit welchen Werten getestet wird.
+- AK1 (Unit + Integration): Gegeben „Halle Demo Nord“ mit 25 € pro Stunde. Wenn der Betreiber 30 € speichert, dann zeigen die Hallendetails „Richtpreis 30 € pro Stunde“ (F-39). Umsetzung: erfüllt; getestet mit Noras „Halle Demo (Testdaten)“, 25 € → 28 €, `getVenue` liefert 2800 Cent.
+- AK2 (Unit + E2E): Gegeben das Formular ohne Namen oder ohne Adresse. Wenn gespeichert wird, dann wird nichts gespeichert und das leere Feld ist mit „Pflichtfeld“ markiert. Umsetzung: teilweise; nichts wird gespeichert, das Feld trägt `aria-invalid="true"`, die Meldung lautet „Bitte einen Namen mit 3–80 Zeichen angeben.“ bzw. „Bitte eine Adresse mit 5–200 Zeichen angeben.“ statt „Pflichtfeld“.
+- AK3 (Unit): Gegeben der Preis `-5`. Wenn gespeichert wird, dann erscheint „Der Preis muss 0 € oder mehr betragen“ und nichts wird gespeichert. Umsetzung: teilweise; −1 Cent und 50001 Cent werden abgelehnt mit „Bitte einen Richtpreis zwischen 0 und 500 € pro Stunde angeben.“
+- AK4 (Unit): Gegeben Öffnungszeit von 22:00 bis 08:00. Wenn gespeichert wird, dann erscheint „Das Ende muss nach dem Beginn liegen“. Umsetzung: teilweise; Öffnungszeiten sind buchbare Zeitfenster je Wochentag, 18:00–17:00 ergibt „Ein Zeitfenster muss nach seinem Beginn enden.“
+- AK5 (Unit): Gegeben eine offene Anfrage, die mit Richtpreis 50 € gesendet wurde. Wenn der Betreiber den Preis ändert, dann zeigt die Anfrage weiter 50 € (Preis zum Zeitpunkt des Absendens). Umsetzung: erfüllt über den gespeicherten Richtpreis der Anfrage; Test unter F-34 AK4.
+- AK6 (Unit, manuell gegen die Datenbank): Gegeben der Betreiber von „Halle Demo Süd“. Wenn er per Datenbankaufruf „Halle Demo Nord“ ändern will, dann lehnt die RLS-Regel ab (Integrationstest). Umsetzung: teilweise; Sam darf Noras Halle nicht ändern („Nur der Betreiber dieser Halle darf sie bearbeiten.“) im Demo-Modus (Unit) und als übersetzter Fehler `NOT_VENUE_OPERATOR`; gegen die echte Datenbank nur manuell (M2), weil Migration `0003` nicht angewendet ist.
+- AK7 (Unit + Integration + E2E, Ergänzung): Gegeben eine Person mit Betreiberrolle. Wenn sie Name „Testhalle Sam (Testdaten)“, Adresse „Gutenbergstraße 1, 24941 Flensburg“, Kartenpunkt, Sportarten Volleyball und Badminton, Kapazität 24, Richtpreis 30 €, Stornobedingungen „Kostenlos stornierbar bis 48 Stunden vorher.“, Hallenregeln „Hallenschuhe mit heller Sohle.“ und das Zeitfenster Montag 17:00–22:00 speichert, dann steht die Halle unter „Deine Hallen“ und erscheint für alle in `listVenues` bzw. im Bereich „Hallen“.
+- AK8 (Unit, Ergänzung, Fehlerfälle und Randwerte): Gegeben eine sonst gültige Halle. Dann wird abgelehnt mit Meldung am Feld: Name mit 2 oder 81 Zeichen; Adresse mit 4 Zeichen; Kartenpunkt außerhalb; keine Sportart („Bitte mindestens eine Sportart wählen.“); Kapazität 1 und 201 („Bitte 2 bis 200 Personen angeben.“), 2 und 200 werden angenommen; Stornobedingungen mit 9 Zeichen („Bitte Stornobedingungen mit 10–500 Zeichen angeben.“); Hallenregeln mit 501 Zeichen; kein Zeitfenster („Bitte mindestens ein buchbares Zeitfenster angeben.“); 17:00–20:00 und 19:00–22:00 am selben Tag („Zeitfenster am selben Tag dürfen sich nicht überschneiden.“); 17:00–19:00 und 19:00–22:00 werden angenommen.
+
+## Qualitätsanforderungen
+- Q1 (Barrierefreiheit): Alle Formularfelder haben Beschriftungen; Fehler setzen `aria-invalid="true"`.
+- Q2 (Darstellung): Keine horizontale Scrollleiste bei 390 px Breite auf `/betreiber` und `/betreiber/halle`.
+
+## Randbedingungen
+- Schreiben im Supabase-Modus nur per RPC `save_venue` (ADR-0007, ADR-0012); die Betreiberrolle vergibt das Team (F-42 AK4).
+- Wertelisten (Sportarten) wie `src/lib/events/event-model.ts`; Grenzwerte einmal in `venueLimits`, SQL-Checks gleich.
+
+## Nicht enthalten
+- Fotos, Ausstattungslisten, mehrere Betreiber je Halle, Löschen einer Halle, Feiertage/Ausnahmetage, Adresssuche (Geocoding).
+- Ausstattung und Mindestdauer aus der User Story (fehlen in der Umsetzung, offen).
+
+## Entwurf
+Betroffene Bausteine: `src/lib/venues` (neu), `VenueRepository` (neu), Profil, Entdecken, neue Seiten `/betreiber`, `/betreiber/halle`, `/hallen/[id]`.
+Neue Dateien: `src/lib/venues/venue-model.ts`, `venue-error.ts`, `venue-validation.ts`, `berlin-clock.ts`, `demo-venues.ts`;
+`src/lib/data/venue-repository.ts`, `local-venue-repository.ts`, `supabase-venue-repository.ts`, `venue-row-mapping.ts`;
+`supabase/migrations/0003_venue_booking_pilot.sql` (Teil Rolle, Hallen, Zeitfenster); UI unter `src/components/venues/`.
+Öffentliche Funktionen:
+- `findVenueInputError(input: VenueInput): VenueError | null` – erstes ungültiges Feld in Formularreihenfolge.
+- `validateVenueInput(input: VenueInput): void` – wirft `VenueError`.
+- `describeVenueFieldRule(field: keyof VenueInput): string` – Meldung je Feld (für Übersetzung von `INVALID_INPUT`).
+- `parseClock(text: string): number | null`, `formatClock(minutes: number): string` (berlin-clock).
+- `VenueRepository.saveVenue(input, venueId?)`, `listVenues()`, `getVenue(id)`, `listOwnVenues()` (Rolle und Betreiberbereich: `specs/F-42/spec.md`).
+- `createDemoVenues(): StoredVenue[]`, `toViewerVenue(stored, viewerId): Venue` (demo-venues).
+Änderungen am Datenmodell: `profiles.is_operator`, Tabellen `venues`, `venue_opening_hours` (siehe `docs/architecture.md`, Erweiterung E-8).
+**Besondere Vorsicht: Schema/Rechte – menschliches Review nötig.**
+
+## Oberfläche
+- `/betreiber` (mit Rolle, F-42): „Deine Hallen“ (leer: „Noch keine Halle angelegt“ + „Halle anlegen“), je Halle Link zur Hallen-Seite und „Bearbeiten“.
+- `/betreiber/halle` (neu) bzw. `/betreiber/halle?id=…` (bearbeiten): Formular, lädt (Skelett), Fehler am Feld, Erfolg: Meldung „Halle gespeichert“ und zurück zum Betreiberbereich.
+- Entdecken: Umschalter „Treffen | Hallen“ über der Liste; im Bereich „Hallen“ Hallen-Liste und Hallen-Marker (eckige Pille mit Gebäude-Symbol).
+
+## Offene Fragen
+- Soll eine Halle gelöscht oder pausiert werden können? (nicht enthalten, nach P6 klären)
+- Sollen Ausstattung und Mindestdauer nachgezogen und die Meldungen an den Wortlaut der AKs angepasst werden? (Team)
+
+## Manuelle Testfälle
+| Nr. | Kriterium | Vorbedingung | Schritte und Eingaben | Erwartetes Ergebnis | Ergebnis (Datum, wer, bestanden?) |
+| --- | --- | --- | --- | --- | --- |
+| M1 | AK7 | Supabase-Modus, Migration 0003 angewendet, Testkonto mit `profiles.is_operator = true` (vom Team per SQL gesetzt) | Halle wie AK7 anlegen | Zeile in `venues` mit `operator_id` = Konto | offen |
+| M2 | AK6 | wie M1, zweites Testkonto mit Rolle | `rpc('save_venue', { p_venue_id: <Halle von Konto 1>, … })` mit Token von Konto 2 | Fehler `NOT_VENUE_OPERATOR`, Zeile unverändert | offen |
+
+## Zuordnung Kriterium → Ebene → Test → Datei
+| Kriterium | Ebene | Test | Datei |
+| --- | --- | --- | --- |
+| AK1 | Unit, Integration | `F-43 AK1 und F-43 AK6: Nora ändert ihre Demohalle, Sam darf sie nicht bearbeiten` | `src/lib/data/local-venue-repository.test.ts` |
+| AK2 | Unit, E2E | `F-43 AK2–AK4/AK8: lehnt %s ab` (Name, Adresse), `F-43 AK2: prüft die Eingaben …`, `F-43 AK2: zu kurzer Name …` | `src/lib/venues/venue-validation.test.ts`, `src/lib/data/supabase-venue-repository.test.ts`, `e2e/f-43-halle-pflegen.spec.ts` |
+| AK3 | Unit | `F-43 AK2–AK4/AK8: lehnt %s ab` (Richtpreis), `F-43 AK3/AK8: Randwerte …` | `venue-validation.test.ts` |
+| AK4 | Unit | `F-43 AK2–AK4/AK8: lehnt %s ab` (Zeitfenster), `F-43 AK4: liest … / lehnt … ab` (Uhrzeiten) | `venue-validation.test.ts`, `src/lib/venues/berlin-clock.test.ts` |
+| AK5 | Unit | siehe `F-34 AK4: …gespeichert` | `src/lib/venues/booking-request.test.ts`, `src/lib/data/local-booking-requests.test.ts` |
+| AK6 | Unit, manuell | `F-43 AK1 und F-43 AK6: …`, `F-43 AK6: übersetzt NOT_VENUE_OPERATOR …`; M2 | `local-venue-repository.test.ts`, `supabase-venue-repository.test.ts` |
+| AK7 | Unit, Integration, E2E | `F-43 AK7: …` (Anlegen, getrimmte Texte, unbekannte Halle, `save_venue`, Zeilenabbildung, Ablauf über die Dienste, E2E) | `local-venue-repository.test.ts`, `supabase-venue-repository.test.ts`, `venue-row-mapping.test.ts`, `tests/integration/local-venue-flow.int.test.ts`, `venue-validation.test.ts`, `e2e/f-43-halle-pflegen.spec.ts` |
+| AK8 | Unit | `F-43 AK2–AK4/AK8: lehnt %s ab`, `F-43 AK8: …` (Sportart, Wochentag, Feldregel, angrenzende Zeitfenster) | `venue-validation.test.ts` |
+
+## Änderungen
+- 07.12.2026 (planner): Spec als F-36 „Betreiber bietet Halle an“ freigegeben (Rolle, Anlegen, Prüfung, Rechte, Entdecken).
+- 07.12.2026 (ID-Abgleich, ADR-0013): Rollenteil nach F-42, Hallen in Entdecken nach F-37; AKs der Gliederung vom 06.12.2026 übernommen, Umsetzungsstand je AK vermerkt; bisherige AKs → neue: AK1 → F-42 AK2/AK4, AK2 → AK7, AK3 → AK2/AK3/AK4/AK8, AK4 → AK1/AK6, AK5 → F-37 AK1/AK2.

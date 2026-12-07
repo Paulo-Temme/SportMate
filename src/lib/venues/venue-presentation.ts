@@ -1,4 +1,4 @@
-// Anzeigetexte einer Halle: Eurobetrag, Richtpreis je Stunde, Zeitfenster je Wochentag, Hinweis zur Verfügbarkeit (F-33, F-34, F-36).
+// Anzeigetexte einer Halle: Eurobetrag, Richtpreis je Stunde, Zeitfenster je Wochentag, Hinweis zur Verfügbarkeit (F-33, F-34, F-37).
 import { weekdayLabels, weekdays, type OpeningSlot } from './venue-model';
 
 /** Hinweis an jeder angezeigten freien Zeit: Ohne Kalenderabgleich gibt es keine Garantie (F-33 AK4, FB-25). */
@@ -7,7 +7,7 @@ export const availabilityNotice = 'Verfügbarkeit nicht garantiert – der Betre
 /**
  * Formatiert einen Betrag in Cent, ganze Euro ohne Nachkommastellen.
  * Eingaben: Cent (≥ 0). Rückgabe: Text wie "25 €" oder "37,50 €".
- * Feature: F-34, F-36
+ * Feature: F-34, F-37
  */
 export function formatEuro(cents: number): string {
   if (cents % 100 === 0) return `${cents / 100} €`;
@@ -17,7 +17,7 @@ export function formatEuro(cents: number): string {
 /**
  * Beschreibt den Richtpreis je Stunde.
  * Eingaben: Cent je Stunde. Rückgabe: "Richtpreis 25 € pro Stunde" oder "Kostenlos" bei 0.
- * Feature: F-36
+ * Feature: F-37
  */
 export function describeHourlyPrice(pricePerHourCents: number): string {
   return pricePerHourCents === 0 ? 'Kostenlos' : `Richtpreis ${formatEuro(pricePerHourCents)} pro Stunde`;
@@ -26,7 +26,7 @@ export function describeHourlyPrice(pricePerHourCents: number): string {
 /**
  * Fasst Zeitfenster je Wochentag zu Zeilen zusammen, Wochentage und Zeiten sortiert.
  * Eingaben: Zeitfenster. Rückgabe: Zeilen wie "Mo 08:00–12:00, 19:00–22:00"; Tage ohne Fenster entfallen.
- * Feature: F-36
+ * Feature: F-37
  */
 export function describeOpeningHours(slots: readonly OpeningSlot[]): string[] {
   return weekdays

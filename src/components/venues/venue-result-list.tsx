@@ -1,5 +1,5 @@
 'use client';
-// Hallen-Liste im Sheet von Entdecken: Name, Adresse, Sportarten, Richtpreis je Stunde; Klick öffnet die Halle (F-36).
+// Hallen-Liste im Sheet von Entdecken: Name, Adresse, Sportarten, Richtpreis je Stunde; Klick öffnet die Halle (F-37).
 import { Building2, ChevronRight } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
 import Link from 'next/link';
@@ -11,7 +11,7 @@ import styles from './venue-result-list.module.css';
 /**
  * Liste aller Hallen mit Lade-, Fehler- und Leerzustand.
  * Eingaben: Ladezustand der Hallen. Rückgabe: Liste von Links zu `/hallen/<id>`.
- * Feature: F-36
+ * Feature: F-37
  */
 export function VenueResultList({ state }: { state: VenueQueryState<Venue[]> }) {
   const reduceMotion = useReducedMotion();

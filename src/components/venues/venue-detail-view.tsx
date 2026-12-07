@@ -1,5 +1,5 @@
 'use client';
-// Seite einer Halle: Name, Adresse, Sportarten, Kapazität, Richtpreis, Zeitfenster, Belegungskalender und Anfrage (F-36, F-33, F-34, F-37).
+// Seite einer Halle: Name, Adresse, Sportarten, Kapazität, Richtpreis, Zeitfenster, Belegungskalender und Anfrage (F-39, F-33, F-34, F-49).
 import { ArrowLeft, Clock, Euro, MapPin, UserRound, Users } from 'lucide-react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
@@ -53,7 +53,7 @@ function VenueFacts({ venue }: { venue: Venue }) {
 /**
  * Kopf und Fakten einer Halle.
  * Eingaben: Halle. Rückgabe: Überschrift (h1), Sportarten und Faktenliste.
- * Feature: F-36
+ * Feature: F-39
  */
 export function VenueHeader({ venue }: { venue: Venue }) {
   return (
@@ -81,7 +81,7 @@ export function VenueHeader({ venue }: { venue: Venue }) {
 /**
  * Seite `/hallen/[id]`. Lädt die Halle und zeigt Kopf und Fakten.
  * Eingaben: Kennung. Rückgabe: Ansicht mit Lade-, Fehler- und „nicht gefunden“-Zustand.
- * Feature: F-36
+ * Feature: F-39
  */
 export function VenueDetailView({ venueId }: { venueId: string }) {
   const state = useVenueQuery((repository) => repository.getVenue(venueId), `halle:${venueId}`);
@@ -112,7 +112,7 @@ export function VenueDetailView({ venueId }: { venueId: string }) {
 
 /**
  * Liest die Kennung aus der Route `/hallen/[id]` und zeigt die Halle.
- * Rückgabe: `VenueDetailView`. Feature: F-36
+ * Rückgabe: `VenueDetailView`. Feature: F-39
  */
 export function VenueDetailRoute() {
   const params = useParams<{ id: string }>();

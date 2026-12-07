@@ -1,4 +1,4 @@
-// Treffen im Browser speichern, mit Demodaten befüllt, optional an Hallenbuchungen gekoppelt. Voll nutzbar ohne Server (F-00, F-32, F-38).
+// Treffen im Browser speichern, mit Demodaten befüllt, optional an Hallenbuchungen gekoppelt. Voll nutzbar ohne Server (F-00, F-32, F-50).
 import { createDemoEvents } from '../events/demo-events';
 import { createEvent as buildEvent } from '../events/event-creation';
 import { EventError } from '../events/event-error';
@@ -18,7 +18,7 @@ export type LocalEventRepositoryOptions = {
   session?: LocalSession;
   now?: () => Date;
   createId?: () => string;
-  /** Liefert eine Hallenbuchung für die Kopplung (F-38); ohne Angabe gibt es keine Buchungen. */
+  /** Liefert eine Hallenbuchung für die Kopplung (F-50); ohne Angabe gibt es keine Buchungen. */
   findBooking?: (bookingId: string) => BookingRequest | undefined;
 };
 
@@ -117,14 +117,14 @@ export class LocalEventRepository implements EventRepository {
     return this.toLinkedViewerEvent(updated, viewer.id);
   }
 
-  /** Prüft die Kopplung an eine Hallenbuchung (F-38). Fehler: `EventError` am Feld Beginn. */
+  /** Prüft die Kopplung an eine Hallenbuchung (F-50). Fehler: `EventError` am Feld Beginn. */
   private requireBookingLink(input: EventInput, viewerId: string): void {
     if (!input.bookingId) return;
     const message = findBookingLinkError(input, this.findBooking(input.bookingId), viewerId);
     if (message) throw new EventError(message, 'startsAt');
   }
 
-  /** Sicht einer Person; eine stornierte oder unbekannte Buchung gilt nicht mehr als gekoppelt (F-38 AK5). */
+  /** Sicht einer Person; eine stornierte oder unbekannte Buchung gilt nicht mehr als gekoppelt (F-50 AK5). */
   private toLinkedViewerEvent(event: StoredEvent, viewerId: string | null): SportEvent {
     const viewed = toViewerEvent(event, viewerId);
     if (!viewed.bookingId || isBookingLinkActive(this.findBooking(viewed.bookingId))) return viewed;

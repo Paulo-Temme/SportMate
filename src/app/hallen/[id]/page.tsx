@@ -1,4 +1,4 @@
-// Route "/hallen/[id]": Seite einer Halle mit Fakten, Belegung und Anfrage (F-36, F-33, F-37).
+// Route "/hallen/[id]": Seite einer Halle mit Fakten, Belegung und Anfrage (F-39, F-33, F-49).
 // Die Kennung liest die Ansicht im Browser (useParams), damit die Seite ohne Laufzeitdaten vorab gerendert werden kann.
 import type { Metadata } from 'next';
 import { PageFrame } from '@/components/app/page-frame';

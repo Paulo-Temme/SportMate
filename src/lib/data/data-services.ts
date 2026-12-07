@@ -1,4 +1,4 @@
-// Stellt der Oberfläche Datenzugriff, Hallen und Anmeldung bereit: Supabase, wenn konfiguriert, sonst lokal (F-01, F-32, F-36).
+// Stellt der Oberfläche Datenzugriff, Hallen und Anmeldung bereit: Supabase, wenn konfiguriert, sonst lokal (F-01, F-32, F-43).
 import type { AuthGateway } from './auth-gateway';
 import type { EventRepository } from './event-repository';
 import { createMemoryStorage, type KeyValueStorage } from './key-value-storage';

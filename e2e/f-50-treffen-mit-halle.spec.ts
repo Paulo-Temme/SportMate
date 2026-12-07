@@ -1,4 +1,4 @@
-// Akzeptanztests F-38: Treffen erstellen mit Leas bestätigter Demobuchung (morgen 18–20 Uhr, Halle Demo); Treffen zeigt „Halle gebucht“.
+// Akzeptanztests F-50: Treffen erstellen mit Leas bestätigter Demobuchung (morgen 18–20 Uhr, Halle Demo); Treffen zeigt „Halle gebucht“.
 import { expect, test, type Page } from '@playwright/test';
 import { signInAsDemo } from './support';
 
@@ -11,8 +11,8 @@ async function openPlaceStep(page: Page, name: string) {
   await expect(page.getByRole('heading', { level: 1, name: 'Wo und wann?' })).toBeVisible();
 }
 
-test.describe('F-38 Treffen an bestätigte Hallenbuchung koppeln', () => {
-  test('F-38 AK2/AK4: gebuchte Halle übernimmt Ort und Zeit, das Treffen zeigt "Halle gebucht"', async ({ page }) => {
+test.describe('F-50 Treffen an bestätigte Hallenbuchung koppeln', () => {
+  test('F-50 AK2/AK4: gebuchte Halle übernimmt Ort und Zeit, das Treffen zeigt "Halle gebucht"', async ({ page }) => {
     await openPlaceStep(page, 'Lea');
     const choice = page.getByRole('group', { name: 'Gebuchte Halle verwenden' });
     await choice.getByRole('radio', { name: /Halle Demo \(Testdaten\)/ }).check();
@@ -34,12 +34,12 @@ test.describe('F-38 Treffen an bestätigte Hallenbuchung koppeln', () => {
     await expect(detail.getByText('Halle Demo (Testdaten)', { exact: true })).toBeVisible();
   });
 
-  test('F-38 AK6: ohne bestätigte Buchung gibt es keine Auswahl "Gebuchte Halle verwenden"', async ({ page }) => {
+  test('F-50 AK6: ohne bestätigte Buchung gibt es keine Auswahl "Gebuchte Halle verwenden"', async ({ page }) => {
     await openPlaceStep(page, 'Sam');
     await expect(page.getByRole('group', { name: 'Gebuchte Halle verwenden' })).toHaveCount(0);
   });
 
-  test('F-38 AK4: Treffen ohne Buchung zeigen "Halle gebucht" nicht', async ({ page }) => {
+  test('F-50 AK4: Treffen ohne Buchung zeigen "Halle gebucht" nicht', async ({ page }) => {
     await page.goto('/entdecken');
     await page.getByTestId('event-card').first().getByRole('link').first().click();
     await expect(page.getByTestId('event-detail')).toBeVisible();

@@ -1,4 +1,4 @@
-// Hallen und Anfragen über Supabase: Lesen aus Tabellen (RLS), Schreiben nur per RPC (F-36, F-33, F-35, F-37, ADR-0007, ADR-0012).
+// Hallen und Anfragen über Supabase: Lesen aus Tabellen (RLS), Schreiben nur per RPC (F-43, F-33, F-35, F-49, ADR-0007, ADR-0012).
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { bookingMessages } from '../venues/booking-status';
 import { validateBookingInput } from '../venues/booking-validation';
@@ -17,7 +17,7 @@ const requestsFailedMessage = 'Die Anfragen konnten nicht geladen werden. Bitte 
 /**
  * Supabase-Umsetzung von `VenueRepository`. Die Datenbank ist die Sicherheitsgrenze; Prüfungen hier sind Bedienhilfe.
  * Eingaben: Supabase-Client. Fehler: Fachfehler als `VenueError`, Lade-/Netzfehler als `Error`.
- * Feature: F-36
+ * Feature: F-43
  */
 export class SupabaseVenueRepository implements VenueRepository {
   private readonly client: SupabaseClient;

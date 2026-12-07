@@ -1,6 +1,6 @@
 # F-35: Betreiber bestätigt oder lehnt ab, keine Doppelbestätigung
 
-Epic: E-8 Sportstätten-Buchungspilot · Priorität: mittel (Should, vorher Won't) · Größe: L
+Epic: E-8 Bereich für Hallenbetreiber (bis 07.12.2026: E-8 Sportstätten-Buchungspilot) · Priorität: mittel (Should, vorher Won't) · Größe: L
 Status: freigegeben am 07.12.2026 durch Orchestrator im Auftrag (menschliche Bestätigung offen)
 
 ## Story
@@ -20,16 +20,21 @@ morgen 19:00–21:00 überschneidet sich mit Leas bestätigter Buchung 18:00–2
 Nora lehnt sie ab. Lea storniert später ihre Buchung; die Zeit ist im Kalender wieder frei.
 
 ## Akzeptanzkriterien (funktional)
+Seit dem ID-Abgleich vom 07.12.2026 (ADR-0013) gelten die AKs aus `docs/backlog.md` (Gliederung vom 06.12.2026). Die
+Umsetzung des Hallenpilots wurde vorher mit eigenen AKs gebaut; jede AK nennt unten, was davon umgesetzt ist und mit
+welchen Werten getestet wird. Bisherige AKs → neue: AK1 → AK1, AK2 → AK2 (ohne Grund), AK3 → AK4, AK4 → AK7,
+AK5 (Stornieren) → F-40 AK2, AK6 → AK5.
 „Jetzt“ in Unit- und Integrationstests: 2026-12-07 10:00 (Berlin); Halle „Halle Demo (Testdaten)“ von `nora`.
-- AK1 (Unit + Integration + E2E): Gegeben eine Anfrage `requested` von Tom für 2026-12-08 20:00–22:00. Wenn Nora „Bestätigen“ wählt, dann ist der Status `confirmed`, Nora sieht „Bestätigt – verbindlich gebucht“, und Tom sieht unter „Meine Anfragen“ dieselbe Anfrage als „Bestätigt – verbindlich gebucht“.
-- AK2 (Unit + E2E): Gegeben eine Anfrage `requested`. Wenn Nora „Ablehnen“ wählt, dann ist der Status `declined` und angezeigt wird „Abgelehnt“.
-- AK3 (Unit + Integration + E2E): Gegeben eine bestätigte Buchung 2026-12-08 18:00–20:00. Wenn eine Anfrage 19:00–21:00 bestätigt werden soll, dann erscheint „In dieser Zeit ist die Halle bereits bestätigt vergeben.“ und sie bleibt `requested`. Randwerte: 20:00–22:00 (beginnt genau zum Ende) und 16:00–18:00 lassen sich bestätigen; 17:59–18:01 nicht; eine bestätigte Buchung einer anderen Halle zur selben Zeit stört nicht; eine stornierte Buchung zur selben Zeit stört nicht (NFR-6, SM-R18).
-- AK4 (Unit): Gegeben eine Anfrage `requested`. Wenn Sam (nicht Betreiber der Halle) entscheiden will, dann erscheint „Nur der Betreiber dieser Halle darf Anfragen bestätigen oder ablehnen.“. Gegeben eine Anfrage `confirmed` oder `declined`: erneutes Bestätigen/Ablehnen ergibt „Diese Anfrage wurde bereits entschieden.“. Gegeben eine Anfrage, deren Beginn vorbei ist: Bestätigen ergibt „Der Termin hat bereits begonnen.“
-- AK5 (Unit + Integration + E2E): Gegeben Leas Anfrage `requested` oder `confirmed` mit Beginn in der Zukunft. Wenn Lea „Stornieren“ bestätigt, dann ist der Status `cancelled` („Storniert“) und eine überlappende Anfrage lässt sich danach bestätigen. Fehler: Tom storniert Leas Anfrage → „Nur die anfragende Person darf die Anfrage stornieren.“; bereits `declined`/`cancelled` → „Diese Anfrage ist bereits abgeschlossen.“; Beginn vorbei → „Der Termin hat bereits begonnen.“ (SM-R19, SM-R29)
-- AK6 (manuell, Datenbank): Gegeben zwei überlappende Anfragen derselben Halle mit Status `requested`. Wenn beide per direktem SQL (`update … set status = 'confirmed'`) als Datenbank-Owner bestätigt werden, dann lehnt die zweite Anweisung mit `exclusion_violation` (Constraint `booking_requests_no_double_confirmation`) ab.
+- AK1 (Unit + Integration + E2E): Gegeben eine offene Anfrage für „Halle Demo Nord“, Fr 12.12.2026 18:00–20:00. Wenn die Betreiberin „Bestätigen“ wählt, dann hat die Anfrage den Status „Bestätigt“, und die Gruppenverantwortliche sieht „Bestätigt“ unter „Meine Anfragen“ (F-40). Umsetzung: erfüllt; getestet mit Toms Anfrage 2026-12-08 20:00–22:00 in „Halle Demo (Testdaten)“, Text „Bestätigt – verbindlich gebucht“ bei Nora und bei Tom.
+- AK2 (Unit + E2E): Gegeben dieselbe offene Anfrage. Wenn die Betreiberin „Ablehnen“ mit dem Grund „Halle an diesem Abend belegt“ wählt, dann hat die Anfrage den Status „Abgelehnt“ und zeigt den Grund. Umsetzung: teilweise; Ablehnen setzt `declined` und zeigt „Abgelehnt“, einen Grund gibt es nicht (Abweichung).
+- AK3 (offen): Gegeben „Ablehnen“ ohne Grund. Wenn abgesendet wird, dann erscheint „Bitte gib einen kurzen Grund an“ und der Status bleibt „Angefragt“. Umsetzung: nicht vorhanden.
+- AK4 (Unit + Integration + E2E): Gegeben zwei offene Anfragen für „Halle Demo Nord“ am 12.12.2026, 18:00–20:00 und 19:00–21:00. Wenn die erste bestätigt ist, dann ist „Bestätigen“ bei der zweiten gesperrt und zeigt „Überschneidet sich mit einer bestätigten Anfrage“ (NFR-6). Umsetzung: teilweise; der Knopf ist nicht vorab gesperrt, beim Bestätigen erscheint „In dieser Zeit ist die Halle bereits bestätigt vergeben.“ und die Anfrage bleibt `requested`. Getestete Randwerte: 20:00–22:00 und 16:00–18:00 bestätigbar, 17:59–18:01 nicht; andere Halle und stornierte Buchung stören nicht (SM-R18).
+- AK5 (manuell, Datenbank): Gegeben dieselben zwei Anfragen in zwei gleichzeitigen Sitzungen. Wenn beide gleichzeitig bestätigt werden, dann ist genau eine „Bestätigt“ und die andere bleibt „Angefragt“ mit Hinweis (NFR-6). Umsetzung: Zeilensperre in `decide_booking_request` und Exclusion-Constraint `booking_requests_no_double_confirmation` (ADR-0012); kein automatischer Integrationstest, Prüfung als manueller Testfall M1 (direktes SQL, `exclusion_violation`), noch nicht ausgeführt, weil Migration `0003` nicht angewendet ist.
+- AK6 (offen): Gegeben eine Anfrage, die die Gruppenverantwortliche inzwischen zurückgezogen hat (F-40 AK2). Wenn die Betreiberin sie öffnet, dann steht „Anfrage wurde zurückgezogen“ und es gibt keine Schaltflächen zum Entscheiden. Umsetzung: teilweise; die Anfrage steht als „Storniert“ ohne Schaltflächen, der Text fehlt; kein eigener Test.
+- AK7 (Unit, Ergänzung aus der Umsetzung): Gegeben eine Anfrage `requested`. Wenn Sam (nicht Betreiber der Halle) entscheiden will, dann erscheint „Nur der Betreiber dieser Halle darf Anfragen bestätigen oder ablehnen.“. Gegeben eine Anfrage `confirmed` oder `declined`: erneutes Bestätigen/Ablehnen ergibt „Diese Anfrage wurde bereits entschieden.“. Gegeben eine Anfrage, deren Beginn vorbei ist: Bestätigen ergibt „Der Termin hat bereits begonnen.“
 
 ## Qualitätsanforderungen
-- Q1 (NFR-6): Eine Hallenzeit hat nie zwei überlappende Buchungen mit Status `confirmed` – geprüft in Kernlogik (AK3), RPC (Sperre auf `venues`) und Constraint (AK6).
+- Q1 (NFR-6): Eine Hallenzeit hat nie zwei überlappende Buchungen mit Status `confirmed` – geprüft in Kernlogik (AK4), RPC (Sperre auf `venues`) und Constraint (AK5).
 - Q2 (NFR-7): Der Betreiberbereich zeigt je Anfrage nur Name und Kontakt der verantwortlichen Person, Gruppengröße, Sportart, Zeit, Richtpreis, Status.
 
 ## Randbedingungen
@@ -58,21 +63,25 @@ Neue Dateien: `src/lib/venues/booking-status.ts` (Übergänge), `booking-conflic
 ## Manuelle Testfälle
 | Nr. | Kriterium | Vorbedingung | Schritte und Eingaben | Erwartetes Ergebnis | Ergebnis (Datum, wer, bestanden?) |
 | --- | --- | --- | --- | --- | --- |
-| M1 | AK6 | Testdatenbank mit Migration 0003, Halle mit zwei überlappenden Anfragen `requested` | SQL-Editor: `update public.booking_requests set status='confirmed' where id = '<A>';` dann dasselbe für `<B>` | erste Anweisung erfolgreich, zweite: `conflicting key value violates exclusion constraint "booking_requests_no_double_confirmation"` | offen |
-| M2 | AK3 | Supabase-Modus, Betreiberkonto mit Halle, zwei überlappende Anfragen | im Betreiberbereich beide nacheinander bestätigen | zweite: „In dieser Zeit ist die Halle bereits bestätigt vergeben.“ | offen |
-| M3 | AK4 | Supabase-Modus, fremdes Konto | `rpc('decide_booking_request', { p_request_id, p_decision: 'confirm' })` | Fehler `NOT_VENUE_OPERATOR` | offen |
+| M1 | AK5 | Testdatenbank mit Migration 0003, Halle mit zwei überlappenden Anfragen `requested` | SQL-Editor: `update public.booking_requests set status='confirmed' where id = '<A>';` dann dasselbe für `<B>` | erste Anweisung erfolgreich, zweite: `conflicting key value violates exclusion constraint "booking_requests_no_double_confirmation"` | offen |
+| M2 | AK4 | Supabase-Modus, Betreiberkonto mit Halle, zwei überlappende Anfragen | im Betreiberbereich beide nacheinander bestätigen | zweite: „In dieser Zeit ist die Halle bereits bestätigt vergeben.“ | offen |
+| M3 | AK7 | Supabase-Modus, fremdes Konto | `rpc('decide_booking_request', { p_request_id, p_decision: 'confirm' })` | Fehler `NOT_VENUE_OPERATOR` | offen |
 
 ## Zuordnung Kriterium → Ebene → Test → Datei
 | Kriterium | Ebene | Test | Datei |
 | --- | --- | --- | --- |
 | AK1 | Unit, Integration, E2E | `F-35 AK1: …` (Übergang, Demodaten, Supabase `decide_booking_request`, Ablauf über die Dienste, E2E Bestätigen) | `src/lib/venues/booking-decision.test.ts`, `src/lib/data/local-booking-decisions.test.ts`, `supabase-venue-repository.test.ts`, `tests/integration/local-venue-flow.int.test.ts`, `e2e/f-35-betreiber-entscheidet.spec.ts` |
-| AK2 | Unit, E2E | `F-35 AK2: …ablehnen` | `booking-decision.test.ts`, `local-booking-decisions.test.ts`, `e2e/f-35-betreiber-entscheidet.spec.ts` |
-| AK3 | Unit, E2E | `F-35 AK3: …` (Überlappung halboffen, Randwerte, andere Halle/storniert, Konflikt) | `src/lib/venues/booking-conflict.test.ts`, `booking-decision.test.ts`, `local-booking-decisions.test.ts`, `supabase-venue-repository.test.ts`, `e2e/f-35-betreiber-entscheidet.spec.ts` |
-| AK4 | Unit | `F-35 AK4: …` (fremde Person, bereits entschieden, begonnen, unbekannt, Gast) | `booking-decision.test.ts`, `local-booking-decisions.test.ts`, `supabase-venue-repository.test.ts` |
-| AK5 | Unit, Integration, E2E | `F-35 AK5: …` (Stornieren, danach bestätigbar, Fehlerfälle) | `booking-decision.test.ts`, `local-booking-decisions.test.ts`, `supabase-venue-repository.test.ts`, `tests/integration/local-venue-flow.int.test.ts`, `e2e/f-35-betreiber-entscheidet.spec.ts` |
-| AK6 | manuell | M1 (SQL-Editor, Exclusion-Constraint) | – |
+| AK2 | Unit, E2E | `F-35 AK2: …ablehnen` (ohne Grund) | `booking-decision.test.ts`, `local-booking-decisions.test.ts`, `e2e/f-35-betreiber-entscheidet.spec.ts` |
+| AK3 | – | offen, kein Test | – |
+| AK4 | Unit, E2E | `F-35 AK4: …` (Überlappung halboffen, Randwerte, andere Halle/storniert, Konflikt) | `src/lib/venues/booking-conflict.test.ts`, `booking-decision.test.ts`, `local-booking-decisions.test.ts`, `supabase-venue-repository.test.ts`, `e2e/f-35-betreiber-entscheidet.spec.ts` |
+| AK5 | manuell | M1 (SQL-Editor, Exclusion-Constraint) | – |
+| AK6 | – | offen, kein Test | – |
+| AK7 | Unit | `F-35 AK7: …` (fremde Person, bereits entschieden, begonnen, unbekannt, Gast) | `booking-decision.test.ts`, `local-booking-decisions.test.ts`, `supabase-venue-repository.test.ts` |
 
-Hinweis tester: AK3 „Integration“ wird gegen den Demo-Modus geprüft (lokales Repository); gegen die echte Datenbank nur manuell (M1, M2), weil Migration 0003 noch nicht angewendet ist.
+Stornieren durch die anfragende Person (bisher AK5) steht jetzt in `specs/F-40/spec.md` (F-40 AK2).
+
+Hinweis tester: AK4 „Integration“ wird gegen den Demo-Modus geprüft (lokales Repository); gegen die echte Datenbank nur manuell (M1, M2), weil Migration 0003 noch nicht angewendet ist.
 
 ## Änderungen
 - 07.12.2026 (planner): Akzeptanzkriterien neu formuliert (vorher „erst bei Aufnahme“), Orientierung NFR-6, SM-R17–20, SM-R29.
+- 07.12.2026 (ID-Abgleich, ADR-0013): AKs der Gliederung vom 06.12.2026 übernommen, Umsetzungsstand je AK vermerkt, Testnamen umbenannt (AK3 → AK4, AK4 → AK7, AK5 → F-40 AK2, AK6 → AK5).

@@ -66,7 +66,7 @@ Größe (gezählt am 07.12.2026 mit `git ls-tree -r` auf Commit `7685d8a`): 429 
 | Datei | `supabase/migrations/0003_venue_booking_pilot.sql` (646 Zeilen), Reihenfolge nach `0001` und `0002` |
 | Inhalt | Spalte `profiles.is_operator`; Tabellen `venues`, `venue_opening_hours`, `booking_requests` mit RLS (`venues_select_all`, `venue_opening_hours_select_all`, `booking_requests_select_involved`); RPCs `set_operator_role`, `save_venue`, `request_booking`, `decide_booking_request`, `cancel_booking_request`, `list_venue_occupancy` (auch `anon`), neues `create_event` mit `p_booking_id`; Spalte `events.booking_id`; Erweiterung `btree_gist` und Exclusion-Constraint `booking_requests_no_double_confirmation` (ADR-0012) |
 | Status | **Nicht auf der Live-Datenbank angewendet** und nicht gegen eine Datenbank ausgeführt (Kopfkommentar der Datei: „NICHT gegen eine Datenbank ausgeführt. Der Orchestrator wendet sie an.“). **Menschliches Review offen** (Pflicht laut CLAUDE.md „Besondere Vorsicht“; alle sechs Story-Reviews verlangen es). Supabase-Integrationstests für E-8 fehlen (`docs/tech-debt.md`). |
-| Reihenfolge beim Einspielen | **erst Migration, dann Code bereitstellen:** `eventRowColumns` (`src/lib/data/event-row-mapping.ts`) liest `booking_id`; ohne `0003` scheitert im Supabase-Modus schon das Laden der Treffen (Review F-38, Befund 1). Danach `supabase/seed.sql` (Testhallen). |
+| Reihenfolge beim Einspielen | **erst Migration, dann Code bereitstellen:** `eventRowColumns` (`src/lib/data/event-row-mapping.ts`) liest `booking_id`; ohne `0003` scheitert im Supabase-Modus schon das Laden der Treffen (Review F-50, Befund 1). Danach `supabase/seed.sql` (Testhallen). |
 | Folge für die Live-App | Solange `0003` fehlt, gibt es im Supabase-Modus keine Hallen; der Hallenpilot ist nur im lokalen Demo-Modus bedienbar. Testhallen im Seed haben kein Betreiberkonto; Anfragen an sie bleiben „Angefragt“, bis ein Mensch einer Testhalle ein Testkonto zuordnet (Anleitung im Seed-Kommentar). |
 
 ## 3. Coding-Standards mit Begründung und Durchsetzung
@@ -123,7 +123,7 @@ Review nach `docs/review-leitfaden.md` (Prüfpunkt in Klammern) · SE-Eval (Mess
 #### Schichten und Datenzugriff
 | Regel | Begründung | Durchgesetzt durch |
 | --- | --- | --- |
-| `src/lib/events`, `src/lib/auth` und `src/lib/venues` importieren nichts aus `src/lib/data`, `src/components`, `src/app`, `src/hooks` | Kernlogik bleibt rein und ohne Browser testbar; Mutation Testing zielt auf `src/lib` (ADR-0003) | Review (E2, Prüfbefehl im Leitfaden); für `src/lib/venues` im Review F-33 … F-38 bestätigt |
+| `src/lib/events`, `src/lib/auth` und `src/lib/venues` importieren nichts aus `src/lib/data`, `src/components`, `src/app`, `src/hooks` | Kernlogik bleibt rein und ohne Browser testbar; Mutation Testing zielt auf `src/lib` (ADR-0003) | Review (E2, Prüfbefehl im Leitfaden); für `src/lib/venues` im Review F-33 bis F-35, F-37, F-39, F-40, F-42, F-43, F-49, F-50 bestätigt |
 | Oberfläche nutzt Daten nur über `EventRepository`, `AuthGateway`, `data-services`; kein `@supabase/*` außerhalb `src/lib/data` | Lokaler Demo-Modus und Supabase bleiben austauschbar; Tabellen- und Fehlercodes bleiben verborgen | Review (E3) |
 | Fachlogik (Datum, Plätze, Teilnahme, Filter) nur in `src/lib/events`, nicht in Komponenten | Einmal schreiben, einmal testen, mit Mutation messen (Gegenbeispiel REV-04) | Review (E1, E6) |
 | Zeit wird übergeben (`now`), Kernlogik liest keine Uhr | Wiederholbare Tests mit festem Zeitpunkt, Zeitumstellung prüfbar | Review (E5), Unit-Tests mit festem `now` |
@@ -236,7 +236,7 @@ Bekannte bewusste Abweichungen laut Architektur: Teilnahmeregeln doppelt in Type
 Wertelisten doppelt (ADR-0009), Abhängigkeitsrichtung Datenzugriff → Kernlogik (ADR-0003), gespeicherter
 Belegungszähler (ADR-0006).
 
-**Hallenpilot E-8 (Story-Reviews vom 07.12.2026, `specs/F-33/review.md` … `specs/F-38/review.md`):** geprüft per
+**Hallenpilot E-8 (Story-Reviews vom 07.12.2026, `specs/F-33/review.md` … `specs/F-50/review.md`):** geprüft per
 `git diff develop...HEAD` bei Commit `4b72335` auf Branch `feature/E-8-hallenpilot`, Ergebnis je Story „Freigabe
 (Agenten-Review; menschliches Review offen)“, keine Verhaltensfehler. Bestätigt: Kernlogik in `src/lib/venues` ohne I/O,
 Zeit als Parameter; Datenzugriff nur über `VenueRepository`; keine Komponente importiert `@supabase/*`; Meldungstexte je
@@ -268,9 +268,9 @@ laut Review vor dem Nutzertest mit echten Personen entschieden werden.
 
 | Story | Was | Warum aufgeschoben | Folge, wenn es bleibt |
 | --- | --- | --- | --- |
-| F-33 – F-38 | Supabase-Integrationstests für den Buchungspilot (RLS, RPCs, Exclusion-Constraint) fehlen; nur manuelle Testfälle | Migration `0003` noch nicht angewendet | Rechte- und Konfliktschutz in der echten DB ungeprüft |
-| F-36 | `src/lib/events/failure-message.ts` importiert `VenueError` aus `src/lib/venues` (gegenseitige Modulabhängigkeit der Kernlogik) | einfachste Lösung für einheitliche Fehlermeldungen | Kopplung events ↔ venues; besser: gemeinsamer Fehlertyp in eigenem Modul |
-| F-36 | Gruppen-Marker sagt „Treffen“ auch im Bereich „Hallen“; Zeitfenster gleicher Tage nicht zusammengefasst | Darstellung, kein Fehlverhalten | kleine Unschärfe in der Oberfläche |
+| F-33 bis F-35, F-37, F-39, F-40, F-42, F-43, F-49, F-50 | Supabase-Integrationstests für den Buchungspilot (RLS, RPCs, Exclusion-Constraint) fehlen; nur manuelle Testfälle | Migration `0003` noch nicht angewendet | Rechte- und Konfliktschutz in der echten DB ungeprüft |
+| F-43 | `src/lib/events/failure-message.ts` importiert `VenueError` aus `src/lib/venues` (gegenseitige Modulabhängigkeit der Kernlogik) | einfachste Lösung für einheitliche Fehlermeldungen | Kopplung events ↔ venues; besser: gemeinsamer Fehlertyp in eigenem Modul |
+| F-43 | Gruppen-Marker sagt „Treffen“ auch im Bereich „Hallen“; Zeitfenster gleicher Tage nicht zusammengefasst | Darstellung, kein Fehlverhalten | kleine Unschärfe in der Oberfläche |
 | F-33 | Betreiberin sieht auf eigener Halle das Anfrageformular | nicht in der Spec geregelt | Selbstanfrage möglich, ohne Schaden |
 
 Weitere Hinweise aus den Story-Reviews (Schweregrad „Hinweis“, nicht in `docs/tech-debt.md`):
@@ -281,9 +281,9 @@ Weitere Hinweise aus den Story-Reviews (Schweregrad „Hinweis“, nicht in `doc
 | F-34 | `src/lib/venues/booking-price.ts:10` | Rundung in TS und SQL nur für negative Werte verschieden, die es nicht gibt |
 | F-35 | Migration `0003` (`decide_booking_request`) | Sperrreihenfolge `venues` → `booking_requests`, kein Zyklus erkennbar – **Mensch soll das bestätigen** |
 | F-35 | `supabase-venue-repository.ts` (`decideRequest`) | RPC-Rückgabe ohne Hallennamen; unsichtbar, weil die Oberfläche neu lädt |
-| F-36 | `location-picker.tsx` | Ortswahl heißt „Treffpunkt auf der Karte“ auch im Hallenformular |
-| F-37 | `supabase-venue-repository.ts` (`listOccupancy`) | berührende Buchungen werden geladen, im Kalender verworfen |
-| F-38 | `src/lib/data/event-row-mapping.ts:34` | **sollte (Betriebsrisiko):** `eventRowColumns` liest `booking_id` – Migration vor Deployment |
+| F-43 | `location-picker.tsx` | Ortswahl heißt „Treffpunkt auf der Karte“ auch im Hallenformular |
+| F-49 | `supabase-venue-repository.ts` (`listOccupancy`) | berührende Buchungen werden geladen, im Kalender verworfen |
+| F-50 | `src/lib/data/event-row-mapping.ts:34` | **sollte (Betriebsrisiko):** `eventRowColumns` liest `booking_id` – Migration vor Deployment |
 
 ## 7. Einsatz von KI bei der Programmierung
 
@@ -297,6 +297,6 @@ Auffälligkeiten. Bei Login, Rechten und Schema markiert der Agent „Mensch mus
 Beim Hallenpilot E-8 (07.12.2026) lief die Arbeit erstmals auf einem eigenen Branch `feature/E-8-hallenpilot` (ein Branch
 für das ganze Epic, nicht je Story) mit 18 Commits zwischen 14:07 und 14:54 Uhr, danach der Merge-Commit `7685d8a` in
 `develop` (laut `git log`). Reihenfolge je Story: Spec (planner, `71bc769`) → Test-Commit (tester) → ggf. „Tests korrigiert“
-(`1d4448f` F-36, `aade797` F-35, `1b20050` F-38; Orakel laut Review unverändert) → Umsetzung (coder) → Review (`37e553e`).
+(`1d4448f` F-43, `aade797` F-35, `1b20050` F-50; Orakel laut Review unverändert) → Umsetzung (coder) → Review (`37e553e`).
 F-33 und F-34 haben bewusst einen gemeinsamen Test- und einen gemeinsamen Umsetzungs-Commit. Schema und Rechte sind in den
 Protokollen und Reviews als „Mensch muss diesen Code selbst lesen“ markiert.

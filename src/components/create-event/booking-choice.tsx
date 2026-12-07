@@ -1,5 +1,5 @@
 'use client';
-// Auswahl „Gebuchte Halle verwenden“ in Schritt 2: eigene bestätigte Buchungen übernehmen Ort und Zeit (F-38).
+// Auswahl „Gebuchte Halle verwenden“ in Schritt 2: eigene bestätigte Buchungen übernehmen Ort und Zeit (F-50).
 import { Building2 } from 'lucide-react';
 import { useState } from 'react';
 import { useVenueQuery } from '@/hooks/use-venue-query';
@@ -19,7 +19,7 @@ async function loadOptions(repository: VenueRepository): Promise<Options> {
 /**
  * Zeigt eigene, bestätigte, noch nicht begonnene Buchungen als Radiogruppe; ohne solche Buchungen nichts.
  * Eingaben: gewählte Buchung, Änderungs-Callback des Entwurfs. Rückgabe: `<fieldset>` oder nichts.
- * Feature: F-38
+ * Feature: F-50
  */
 export function BookingChoice({ bookingId, onChange }: { bookingId?: string; onChange: (patch: Partial<EventDraft>) => void }) {
   const [now] = useState(() => new Date());

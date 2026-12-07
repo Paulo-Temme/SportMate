@@ -1,0 +1,63 @@
+# F-40: Meine Anfragen mit Status und Zurückziehen
+
+Epic: E-7 Hallen finden und anfragen, Teilziel 7.3 · Priorität: mittel (Should) · Größe: S
+Art: neu · Issue: offen
+Status: Entwurf. Story und AKs aus `docs/backlog.md` (Gliederung vom 06.12.2026, Freigabe im Teamcall offen). Diese Spec
+ordnet beim ID-Abgleich (07.12.2026, ADR-0013) die gebaute Seite „Meine Anfragen“ und das Stornieren aus dem Hallenpilot
+(vorher F-33 und F-35 AK5) den AKs zu. Kein neuer Code.
+
+## Story
+Als Gruppenverantwortliche möchte ich meine Hallenanfragen mit Status sehen und eine offene Anfrage zurückziehen, damit ich
+weiß, woran ich bin, und keine Halle blockiere, die wir nicht mehr brauchen.
+
+## Herkunft
+Quelle: SM-R19, DR-5.2.1; FB-24, FB-39; Teamentscheidung vom 06.12.2026 (Renat), Bestätigung im Teamcall offen.
+Stakeholder: Gruppenverantwortliche, Hallenbetreiber.
+Begründung: Eine Anfrage ist keine Buchung; der Stand muss sichtbar sein.
+
+## Szenario
+Lea öffnet „Meine Anfragen“ und sieht ihre Anfragen mit Status. Eine nicht mehr gebrauchte Anfrage storniert sie; danach ist
+die Zeit für andere wieder frei.
+
+## Akzeptanzkriterien (funktional)
+Je AK steht, was die Umsetzung erfüllt und mit welchen Werten getestet wird.
+- AK1 (Unit + E2E): Gegeben `lea` hat Anfrage A „Angefragt“, B „Bestätigt“ und C „Abgelehnt“ mit Grund „Halle belegt“. Wenn sie „Meine Anfragen“ öffnet, dann stehen A, B und C mit diesen Status dort, bei C mit dem Grund. Umsetzung: teilweise; Status „Angefragt – noch keine verbindliche Buchung“, „Bestätigt – verbindlich gebucht“, „Abgelehnt“, „Storniert“ (Tests unter F-33 AK1 und F-35 AK1); ein Ablehnungsgrund existiert nicht.
+- AK2 (Unit + Integration + E2E): Gegeben die offene Anfrage A. Wenn `lea` „Anfrage zurückziehen“ bestätigt, dann hat A den Status „Zurückgezogen“ und erscheint beim Betreiber nicht mehr unter den offenen Anfragen. Umsetzung: teilweise; der Knopf heißt „Stornieren“, Dialog „Anfrage stornieren?“, Status „Storniert“; die Anfrage ist beim Betreiber nicht mehr offen und eine überlappende Anfrage lässt sich danach bestätigen. Fehler: Tom storniert Leas Anfrage → „Nur die anfragende Person darf die Anfrage stornieren.“; bereits abgeschlossen → „Diese Anfrage ist bereits abgeschlossen.“; Beginn vorbei → „Der Termin hat bereits begonnen.“
+- AK3 (offen): Gegeben die bestätigte Anfrage B. Wenn `lea` sie öffnet, dann gibt es kein „Zurückziehen“, stattdessen stehen die Stornobedingungen und der Hinweis „Zum Stornieren wende dich an den Betreiber“. Umsetzung: nicht erfüllt; auch bestätigte Buchungen lassen sich vor Beginn stornieren (im Pilot bewusst gebaut, SM-R29; die Tests zu AK2 stornieren auch eine bestätigte Buchung).
+- AK4 (manuell, Datenbank): Gegeben `tom` ist angemeldet. Wenn er per Datenbankaufruf die Anfragen von `lea` lesen will, dann lehnt die RLS-Regel ab. Umsetzung: RLS-Policy `booking_requests_select_involved` in Migration `0003`; Prüfung nur als manueller Testfall M1, noch nicht ausgeführt.
+- AK5 (offen): Gegeben `lea` hat keine Anfragen. Wenn sie „Meine Anfragen“ öffnet, dann erscheint „Noch keine Anfragen“ mit Link zu „Hallen“. Umsetzung: vorhanden („Noch keine Anfragen.“ mit „Hallen ansehen“), kein Test.
+
+## Qualitätsanforderungen
+-
+
+## Randbedingungen
+- Stornieren im Supabase-Modus nur per RPC `cancel_booking_request` (Migration `0003`).
+
+## Nicht enthalten
+- Hinweis bei Entscheidung des Betreibers (F-41).
+
+## Entwurf
+Vorhanden: `src/components/venues/my-requests-view.tsx`, `src/lib/venues/booking-decision.ts` (`cancelBooking`), `VenueRepository.listMyRequests()`, `cancelRequest(id)`.
+
+## Oberfläche
+`/meine-anfragen`: Liste mit Status; „Stornieren“ mit Bestätigungsdialog; leer: „Noch keine Anfragen.“ mit „Hallen ansehen“.
+
+## Offene Fragen
+- Soll das Stornieren bestätigter Buchungen entfallen (AK3) und der Wortlaut auf „Zurückziehen“ umgestellt werden? (Team)
+
+## Manuelle Testfälle
+| Nr. | Kriterium | Vorbedingung | Schritte und Eingaben | Erwartetes Ergebnis | Ergebnis (Datum, wer, bestanden?) |
+| --- | --- | --- | --- | --- | --- |
+| M1 | AK4 | Supabase-Modus, Migration 0003, zwei Testkonten, Anfrage von Konto A | mit Token von Konto B `select * from booking_requests` | keine Zeile von Konto A | offen |
+
+## Zuordnung Kriterium → Ebene → Test → Datei
+| Kriterium | Ebene | Test | Datei |
+| --- | --- | --- | --- |
+| AK1 | Unit, E2E | siehe `F-33 AK1: …` (Statustext Angefragt) und `F-35 AK1: …` (Bestätigt unter „Meine Anfragen“) | `src/lib/venues/booking-request.test.ts`, `e2e/f-33-hallenanfrage.spec.ts`, `e2e/f-35-betreiber-entscheidet.spec.ts` |
+| AK2 | Unit, Integration, E2E | `F-40 AK2: …` (Stornieren, danach bestätigbar, Fehlerfälle, `cancel_booking_request`) | `src/lib/venues/booking-decision.test.ts`, `src/lib/data/local-booking-decisions.test.ts`, `src/lib/data/supabase-venue-repository.test.ts`, `e2e/f-35-betreiber-entscheidet.spec.ts` |
+| AK3 | – | nicht erfüllt | – |
+| AK4 | manuell | M1 | – |
+| AK5 | – | kein Test | – |
+
+## Änderungen
+- 07.12.2026 (ID-Abgleich, ADR-0013): Spec angelegt; Testnamen F-35 AK5 → F-40 AK2.

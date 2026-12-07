@@ -52,8 +52,8 @@ const venueRow = {
   venue_opening_hours: [{ weekday: 1, opens_at: '17:00:00', closes_at: '22:00:00' }],
 };
 
-describe('F-36: Hallen über Supabase ohne Netz', () => {
-  it('F-36 AK1: setzt die Rolle per RPC und lehnt Gäste vorher ab', async () => {
+describe('F-42/F-43: Hallen und Betreiberrolle über Supabase ohne Netz', () => {
+  it('F-42 AK4: setzt die Rolle per RPC und lehnt Gäste vorher ab', async () => {
     const guest = createFakeClient();
     await expect(new SupabaseVenueRepository(guest.client).setOperator(true)).rejects.toThrow('Bitte zuerst anmelden.');
     expect(guest.rpc).not.toHaveBeenCalled();
@@ -63,18 +63,18 @@ describe('F-36: Hallen über Supabase ohne Netz', () => {
     expect(signedIn.rpc).toHaveBeenCalledWith('set_operator_role', { p_enabled: true });
   });
 
-  it('F-36 AK1: liest die Rolle aus dem eigenen Profil, Gäste haben keine', async () => {
+  it('F-42 AK1: liest die Rolle aus dem eigenen Profil, Gäste haben keine', async () => {
     expect(await new SupabaseVenueRepository(createFakeClient().client).isOperator()).toBe(false);
     const { client } = createFakeClient({ userId: 'konto-sam', tables: { profiles: { data: { is_operator: true }, error: null } } });
     expect(await new SupabaseVenueRepository(client).isOperator()).toBe(true);
   });
 
-  it('F-36 AK1: übersetzt NOT_OPERATOR_ROLE in die deutsche Meldung', async () => {
+  it('F-42 AK2: übersetzt NOT_OPERATOR_ROLE in die deutsche Meldung', async () => {
     const { client } = createFakeClient({ userId: 'konto-sam', rpcResult: { data: null, error: { message: 'NOT_OPERATOR_ROLE' } } });
     await expect(new SupabaseVenueRepository(client).saveVenue(validVenueInput)).rejects.toThrow('Bitte zuerst im Profil die Rolle Betreiber wählen.');
   });
 
-  it('F-36 AK4: übersetzt NOT_VENUE_OPERATOR und VENUE_NOT_FOUND', async () => {
+  it('F-43 AK6: übersetzt NOT_VENUE_OPERATOR und VENUE_NOT_FOUND', async () => {
     const foreign = createFakeClient({ userId: 'konto-sam', rpcResult: { data: null, error: { message: 'NOT_VENUE_OPERATOR' } } });
     await expect(new SupabaseVenueRepository(foreign.client).saveVenue(validVenueInput, venueRow.id)).rejects.toThrow(
       'Nur der Betreiber dieser Halle darf sie bearbeiten.',
@@ -83,7 +83,7 @@ describe('F-36: Hallen über Supabase ohne Netz', () => {
     await expect(new SupabaseVenueRepository(missing.client).saveVenue(validVenueInput, venueRow.id)).rejects.toThrow('Diese Halle gibt es nicht.');
   });
 
-  it('F-36 AK3: prüft die Eingaben, bevor Supabase gefragt wird, und übersetzt Constraint-Fehler', async () => {
+  it('F-43 AK2: prüft die Eingaben, bevor Supabase gefragt wird, und übersetzt Constraint-Fehler', async () => {
     const { client, rpc } = createFakeClient({ userId: 'konto-sam' });
     await expect(new SupabaseVenueRepository(client).saveVenue({ ...validVenueInput, sports: [] })).rejects.toThrow(
       'Bitte mindestens eine Sportart wählen.',
@@ -100,7 +100,7 @@ describe('F-36: Hallen über Supabase ohne Netz', () => {
     });
   });
 
-  it('F-36 AK2: speichert per save_venue und liest die Halle danach neu', async () => {
+  it('F-43 AK7: speichert per save_venue und liest die Halle danach neu', async () => {
     const { client, rpc } = createFakeClient({
       userId: 'konto-sam',
       rpcResult: { data: { id: venueRow.id }, error: null },
@@ -111,7 +111,7 @@ describe('F-36: Hallen über Supabase ohne Netz', () => {
     expect(saved).toMatchObject({ id: venueRow.id, name: 'Testhalle Sam (Testdaten)', isViewerOperator: true });
   });
 
-  it('F-36 AK2: listet alle Hallen nach Namen und meldet Ladefehler verständlich', async () => {
+  it('F-37 AK1: listet alle Hallen nach Namen und meldet Ladefehler verständlich', async () => {
     const { client, queries } = createFakeClient({ tables: { venues: { data: [venueRow], error: null } } });
     const venues = await new SupabaseVenueRepository(client).listVenues();
     expect(venues.map((venue) => venue.name)).toEqual(['Testhalle Sam (Testdaten)']);
@@ -219,7 +219,7 @@ describe('F-35: Entscheidung und Stornierung über Supabase ohne Netz', () => {
     ['NOT_VENUE_OPERATOR', 'Nur der Betreiber dieser Halle darf Anfragen bestätigen oder ablehnen.'],
     ['BOOKING_STARTED', 'Der Termin hat bereits begonnen.'],
     ['REQUEST_NOT_FOUND', 'Diese Anfrage gibt es nicht.'],
-  ])('F-35 AK3/AK4: übersetzt %s beim Entscheiden', async (code, message) => {
+  ])('F-35 AK4/AK7: übersetzt %s beim Entscheiden', async (code, message) => {
     const { client } = createFakeClient({ userId: 'konto-sam', rpcResult: { data: null, error: { message: code } } });
     await expect(new SupabaseVenueRepository(client).decideRequest('b1', 'confirm')).rejects.toThrow(message);
   });
@@ -228,12 +228,12 @@ describe('F-35: Entscheidung und Stornierung über Supabase ohne Netz', () => {
     ['NOT_REQUESTER', 'Nur die anfragende Person darf die Anfrage stornieren.'],
     ['REQUEST_CLOSED', 'Diese Anfrage ist bereits abgeschlossen.'],
     ['BOOKING_STARTED', 'Der Termin hat bereits begonnen.'],
-  ])('F-35 AK5: übersetzt %s beim Stornieren', async (code, message) => {
+  ])('F-40 AK2: übersetzt %s beim Stornieren', async (code, message) => {
     const { client } = createFakeClient({ userId: 'konto-lea', rpcResult: { data: null, error: { message: code } } });
     await expect(new SupabaseVenueRepository(client).cancelRequest('b1')).rejects.toThrow(message);
   });
 
-  it('F-35 AK5: storniert per cancel_booking_request', async () => {
+  it('F-40 AK2: storniert per cancel_booking_request', async () => {
     const { client, rpc } = createFakeClient({ userId: 'konto-lea', rpcResult: { data: { ...decidedRow, status: 'cancelled' }, error: null } });
     expect((await new SupabaseVenueRepository(client).cancelRequest('b1')).status).toBe('cancelled');
     expect(rpc).toHaveBeenCalledWith('cancel_booking_request', { p_request_id: 'b1' });
@@ -253,7 +253,7 @@ describe('F-35: Entscheidung und Stornierung über Supabase ohne Netz', () => {
     expect(await new SupabaseVenueRepository(none.client).listOperatorRequests()).toEqual([]);
   });
 
-  it('F-35 AK4: Gäste können nicht entscheiden oder stornieren', async () => {
+  it('F-35 AK7: Gäste können nicht entscheiden oder stornieren', async () => {
     const { client, rpc } = createFakeClient();
     await expect(new SupabaseVenueRepository(client).decideRequest('b1', 'confirm')).rejects.toThrow('Bitte zuerst anmelden.');
     await expect(new SupabaseVenueRepository(client).cancelRequest('b1')).rejects.toThrow('Bitte zuerst anmelden.');
@@ -261,8 +261,8 @@ describe('F-35: Entscheidung und Stornierung über Supabase ohne Netz', () => {
   });
 });
 
-describe('F-37 AK4: Belegung über Supabase ohne Netz', () => {
-  it('F-37 AK4: Gruppen bekommen nur Zeitspannen bestätigter Buchungen über list_venue_occupancy', async () => {
+describe('F-49 AK4: Belegung über Supabase ohne Netz', () => {
+  it('F-49 AK4: Gruppen bekommen nur Zeitspannen bestätigter Buchungen über list_venue_occupancy', async () => {
     const { client, rpc } = createFakeClient({
       userId: 'konto-lea',
       rpcResult: { data: [{ starts_at: '2030-01-07T17:00:00+00:00', ends_at: '2030-01-07T19:00:00+00:00' }], error: null },
@@ -273,7 +273,7 @@ describe('F-37 AK4: Belegung über Supabase ohne Netz', () => {
     expect(blocks).toEqual([{ startsAt: '2030-01-07T17:00:00.000Z', endsAt: '2030-01-07T19:00:00.000Z', status: 'confirmed' }]);
   });
 
-  it('F-37 AK4: die Betreiberin liest angefragte und bestätigte Anfragen ihrer Halle mit Kurzangabe', async () => {
+  it('F-49 AK4: die Betreiberin liest angefragte und bestätigte Anfragen ihrer Halle mit Kurzangabe', async () => {
     const { client, rpc } = createFakeClient({
       userId: 'konto-sam',
       tables: { venues: { data: venueRow, error: null }, booking_requests: { data: [{ ...insertedBooking, venue: { name: 'x' } }], error: null } },

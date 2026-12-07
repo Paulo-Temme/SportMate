@@ -1,7 +1,7 @@
-// Gültige Beispielwerte für Hallen und Hallenanfragen in Unit- und Integrationstests (F-33 bis F-38). Alles Testdaten.
+// Gültige Beispielwerte für Hallen und Hallenanfragen in Unit- und Integrationstests (Hallenpilot: F-33 bis F-35, F-37, F-39, F-40, F-42, F-43, F-49, F-50). Alles Testdaten.
 import type { BookingRequest, BookingRequestInput, Venue, VenueInput } from '../../src/lib/venues/venue-model';
 
-/** Gültige Eingabe einer neuen Halle (Szenario F-36). */
+/** Gültige Eingabe einer neuen Halle (Szenario F-43). */
 export const validVenueInput: VenueInput = {
   name: 'Testhalle Sam (Testdaten)',
   address: 'Gutenbergstraße 1, 24941 Flensburg',

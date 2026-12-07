@@ -2,6 +2,9 @@
 
 Status: vorgeschlagen · Datum: 2026-12-07 · Rolle: architect (im Auftrag des Orchestrators)
 
+> Hinweis (07.12.2026): Die Story-IDs in dieser Notiz sind die des Pilots vor dem ID-Abgleich. Zuordnung alt → neu siehe
+> [ADR-0013](0013-id-abgleich-hallenpilot.md) (u. a. F-36 → F-42/F-43, F-37 → F-49, F-38 → F-50, F-35 AK5 → F-40 AK2).
+
 ## Kontext
 F-35 verlangt NFR-6: „Eine Hallenzeit darf nie zweimal den Status Bestätigt haben.“ Wie bei der Teilnahme (ADR-0006)
 können zwei Bestätigungen gleichzeitig ankommen (zwei Browser-Tabs des Betreibers). Außerdem braucht F-36 eine Rolle

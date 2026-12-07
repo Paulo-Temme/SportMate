@@ -1,4 +1,4 @@
-// Formularwerte des Hallenformulars und Umwandlung in die Eingabe der Kernlogik (F-36).
+// Formularwerte des Hallenformulars und Umwandlung in die Eingabe der Kernlogik (F-43).
 import type { Sport } from '@/lib/events/event-model';
 import { toVenueInput, type Venue, type VenueInput, type Weekday } from '@/lib/venues/venue-model';
 
@@ -21,7 +21,7 @@ export type VenueDraft = {
 
 /**
  * Leeres Formular: Kartenpunkt Flensburg, ein Zeitfenster Montag 17:00–22:00.
- * Rückgabe: Entwurf. Feature: F-36
+ * Rückgabe: Entwurf. Feature: F-43
  */
 export function createEmptyVenueDraft(): VenueDraft {
   return {
@@ -40,7 +40,7 @@ export function createEmptyVenueDraft(): VenueDraft {
 
 /**
  * Füllt das Formular mit einer vorhandenen Halle.
- * Eingaben: Halle. Rückgabe: Entwurf. Feature: F-36
+ * Eingaben: Halle. Rückgabe: Entwurf. Feature: F-43
  */
 export function toVenueDraft(venue: Venue): VenueDraft {
   const input = toVenueInput(venue);
@@ -63,7 +63,7 @@ function toInteger(text: string): number {
 
 /**
  * Wandelt die Formularwerte in `VenueInput` um. Unlesbares wird zu `NaN` bzw. bleibt, damit die Prüfung es meldet.
- * Eingaben: Entwurf. Rückgabe: Eingabe der Kernlogik. Feature: F-36
+ * Eingaben: Entwurf. Rückgabe: Eingabe der Kernlogik. Feature: F-43
  */
 export function buildVenueInput(draft: VenueDraft): VenueInput {
   return {

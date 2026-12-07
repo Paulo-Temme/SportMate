@@ -104,7 +104,7 @@ liegen seit `ebe3eb4` unter `src/lib/ui` bzw. `src/lib/map` und zählen jetzt zu
 
 **Stand 07.12.2026 (Commit `7685d8a`, nach Startseite F-31 und Hallenpilot E-8), gezählt aus dem Vitest-JSON-Bericht:**
 
-| Ebene | Fälle | Dateien | davon mit „F-33“ … „F-38“ im Testnamen |
+| Ebene | Fälle | Dateien | davon mit „F-33“ … „F-50“ im Testnamen |
 | --- | ---: | ---: | ---: |
 | Unit `src/lib` | 444 | 40 | 189 |
 | Komponente `src/components` | 47 | 7 | 0 |
@@ -113,7 +113,7 @@ liegen seit `ebe3eb4` unter `src/lib/ui` bzw. `src/lib/map` und zählen jetzt zu
 | Akzeptanz / E2E `e2e` | 94 Tests × 2 Projekte = 188 Läufe | 15 | 22 Tests (44 Läufe) |
 
 Der Testfallkatalog `docs/testing/testfaelle.md` und der Testbericht `docs/testing/testbericht.md` enthalten die Tests seit
-`004a9fa` (F-31, E-8) noch nicht (offen); die Zuordnung AK → Test für E-8 steht in `specs/F-33/spec.md` … `specs/F-38/spec.md`
+`004a9fa` (F-31, E-8) noch nicht (offen); die Zuordnung AK → Test für E-8 steht in `specs/F-33/spec.md` … `specs/F-50/spec.md`
 und in den Reviews. Die E-8-Akzeptanztests stehen vollständig in Abschnitt 2.6.
 
 ### 2.1 Unit-Tests: Anzahl je Datei (Stand `004a9fa`)
@@ -316,22 +316,22 @@ Alle im lokalen Demo-Modus mit den Demo-Personen Lea, Tom, Kim (Anfragende) und 
 | `f-33-hallenanfrage.spec.ts` | F-34 AK2: ohne Häkchen wird nicht gesendet und das Häkchen ist markiert |
 | `f-33-hallenanfrage.spec.ts` | F-34 AK3: Stornobedingungen und Hallenregeln stehen über dem Knopf „Anfrage senden“ |
 | `f-35-betreiber-entscheidet.spec.ts` | F-35 AK1: Nora bestätigt Toms Anfrage, sie steht als „Bestätigt – verbindlich gebucht“ |
-| `f-35-betreiber-entscheidet.spec.ts` | F-35 AK3: Kims überlappende Anfrage meldet den Konflikt und bleibt angefragt; AK2: Ablehnen |
-| `f-35-betreiber-entscheidet.spec.ts` | F-35 AK5: Lea storniert ihre bestätigte Buchung unter „Meine Anfragen“ |
-| `f-36-halle-anbieten.spec.ts` | F-36 AK1: Schalter im Profil zeigt und verbirgt den Betreiberbereich |
-| `f-36-halle-anbieten.spec.ts` | F-36 AK1: ohne Rolle erklärt der Betreiberbereich, wie man sie wählt |
-| `f-36-halle-anbieten.spec.ts` | F-36 AK2: angelegte Halle steht unter „Deine Hallen“ und in Entdecken unter „Hallen“ |
-| `f-36-halle-anbieten.spec.ts` | F-36 AK3: zu kurzer Name wird am Feld gemeldet und nichts gespeichert |
-| `f-36-halle-anbieten.spec.ts` | F-36 AK5: Bereich „Hallen“ in Entdecken zeigt Liste und Hallen-Marker, Klick öffnet die Halle |
-| `f-36-halle-anbieten.spec.ts` | F-36 Q2: Betreiberbereich und Formular ohne seitliches Scrollen auf 390 px |
-| `f-37-belegung.spec.ts` | F-37 AK5: Lea sieht „Belegt“, aber keine Namen anderer Gruppen |
-| `f-37-belegung.spec.ts` | F-37 AK5: Nora sieht „Angefragt“ und „Bestätigt“ mit verantwortlicher Person |
-| `f-37-belegung.spec.ts` | F-37 AK5: blättert um 7 Tage vor und zurück |
-| `f-38-treffen-mit-halle.spec.ts` | F-38 AK2/AK4: gebuchte Halle übernimmt Ort und Zeit, das Treffen zeigt „Halle gebucht“ |
-| `f-38-treffen-mit-halle.spec.ts` | F-38 AK6: ohne bestätigte Buchung gibt es keine Auswahl „Gebuchte Halle verwenden“ |
-| `f-38-treffen-mit-halle.spec.ts` | F-38 AK4: Treffen ohne Buchung zeigen „Halle gebucht“ nicht |
+| `f-35-betreiber-entscheidet.spec.ts` | F-35 AK4: Kims überlappende Anfrage meldet den Konflikt und bleibt angefragt; AK2: Ablehnen |
+| `f-35-betreiber-entscheidet.spec.ts` | F-40 AK2: Lea storniert ihre bestätigte Buchung unter „Meine Anfragen“ |
+| `f-43-halle-pflegen.spec.ts` | F-42 AK4: Schalter im Profil zeigt und verbirgt den Betreiberbereich |
+| `f-43-halle-pflegen.spec.ts` | F-42 AK2: ohne Rolle erklärt der Betreiberbereich, wie man sie wählt |
+| `f-43-halle-pflegen.spec.ts` | F-43 AK7: angelegte Halle steht unter „Deine Hallen“ und in Entdecken unter „Hallen“ |
+| `f-43-halle-pflegen.spec.ts` | F-43 AK2: zu kurzer Name wird am Feld gemeldet und nichts gespeichert |
+| `f-43-halle-pflegen.spec.ts` | F-37 AK1 und F-37 AK2: Bereich „Hallen“ in Entdecken zeigt Liste und Hallen-Marker, Klick öffnet die Halle |
+| `f-43-halle-pflegen.spec.ts` | F-43 Q2: Betreiberbereich und Formular ohne seitliches Scrollen auf 390 px |
+| `f-49-belegung.spec.ts` | F-49 AK5: Lea sieht „Belegt“, aber keine Namen anderer Gruppen |
+| `f-49-belegung.spec.ts` | F-49 AK5: Nora sieht „Angefragt“ und „Bestätigt“ mit verantwortlicher Person |
+| `f-49-belegung.spec.ts` | F-49 AK5: blättert um 7 Tage vor und zurück |
+| `f-50-treffen-mit-halle.spec.ts` | F-50 AK2/AK4: gebuchte Halle übernimmt Ort und Zeit, das Treffen zeigt „Halle gebucht“ |
+| `f-50-treffen-mit-halle.spec.ts` | F-50 AK6: ohne bestätigte Buchung gibt es keine Auswahl „Gebuchte Halle verwenden“ |
+| `f-50-treffen-mit-halle.spec.ts` | F-50 AK4: Treffen ohne Buchung zeigen „Halle gebucht“ nicht |
 
-Die AK-Nummern in den Titeln folgen den Specs (`specs/F-XX/spec.md`), die bei F-37 und F-38 mehr Kriterien haben als das Backlog.
+Die AK-Nummern in den Titeln folgen den Specs (`specs/F-XX/spec.md`), die bei F-49 und F-50 mehr Kriterien haben als das Backlog.
 
 ## 3. Manuelle Testfälle und Ergebnisse
 
@@ -353,7 +353,7 @@ gegen die DB. Ergebnisse im Testbericht.
 
 ### 3.1 Manuelle Supabase-Testfälle Hallenpilot E-8 – alle offen
 
-Quelle: Abschnitt „Manuelle Testfälle“ in `specs/F-33/spec.md` … `specs/F-38/spec.md`. Voraussetzung für alle: Migration
+Quelle: Abschnitt „Manuelle Testfälle“ in `specs/F-33/spec.md` … `specs/F-50/spec.md`. Voraussetzung für alle: Migration
 `0003` und Seed auf einer Datenbank angewendet. Das ist am 07.12.2026 **nicht** der Fall; deshalb wurde keiner dieser Fälle
 ausgeführt, und die Datenbankseite des Hallenpilots (RLS, RPCs, Exclusion-Constraint) ist ungeprüft.
 
@@ -364,14 +364,14 @@ ausgeführt, und die Datenbankseite des Hallenpilots (RLS, RPCs, Exclusion-Const
 | F-34 | M1 | AK2 | `rpc('request_booking', { …, p_rules_accepted: false })` | Fehler `RULES_NOT_ACCEPTED`, keine Zeile | offen |
 | F-35 | M1 | AK6 | SQL-Editor: zwei überlappende Anfragen nacheinander auf `confirmed` setzen | zweite Anweisung scheitert am Exclusion-Constraint `booking_requests_no_double_confirmation` | offen |
 | F-35 | M2 | AK3 | Betreiberkonto mit Halle, zwei überlappende Anfragen im Betreiberbereich bestätigen | zweite: „In dieser Zeit ist die Halle bereits bestätigt vergeben.“ | offen |
-| F-36 | M1 | AK1, AK2 | Profil → Rolle einschalten → Halle anlegen | Zeile in `venues` mit `operator_id` = Konto; `profiles.is_operator = true` | offen |
-| F-36 | M2 | AK4 | zweites Konto mit Rolle: `rpc('save_venue', …)` für die Halle von Konto 1 | Fehler `NOT_VENUE_OPERATOR`, Zeile unverändert | offen |
-| F-37 | M1 | AK4 | als Gast `rpc('list_venue_occupancy', …)`; als fremdes Konto `select * from booking_requests` | Gast: nur Zeitspannen der bestätigten Buchung; Konto: keine fremden Zeilen | offen |
-| F-38 | M1 | AK3, AK4 | Treffen mit eigener Buchung erstellen; zweites Konto mit fremder `p_booking_id` | erstes: `events.booking_id` gesetzt; zweites: `BOOKING_NOT_OWN` | offen |
+| F-43 | M1 | AK1, AK2 | Profil → Rolle einschalten → Halle anlegen | Zeile in `venues` mit `operator_id` = Konto; `profiles.is_operator = true` | offen |
+| F-43 | M2 | AK4 | zweites Konto mit Rolle: `rpc('save_venue', …)` für die Halle von Konto 1 | Fehler `NOT_VENUE_OPERATOR`, Zeile unverändert | offen |
+| F-49 | M1 | AK4 | als Gast `rpc('list_venue_occupancy', …)`; als fremdes Konto `select * from booking_requests` | Gast: nur Zeitspannen der bestätigten Buchung; Konto: keine fremden Zeilen | offen |
+| F-50 | M1 | AK3, AK4 | Treffen mit eigener Buchung erstellen; zweites Konto mit fremder `p_booking_id` | erstes: `events.booking_id` gesetzt; zweites: `BOOKING_NOT_OWN` | offen |
 
 Hinweis für die Durchführung: Testhallen im Seed haben kein Betreiberkonto; für F-35 M2 muss ein Mensch einer Testhalle ein
 Testkonto als Betreiber zuordnen (Anleitung im Kommentar von `supabase/seed.sql`) oder eine Halle mit einem Testkonto neu
-anlegen (F-36 M1).
+anlegen (F-43 M1).
 
 Alle Befunde aus den manuellen Tests (BUG-02, BUG-03) sind inzwischen behoben (Abschnitt 7).
 
@@ -444,7 +444,7 @@ Befehle, nicht übernommen.
 | Akzeptanz / E2E | `npx playwright test` | 186 | 0 | 2 | „Running 188 tests using 8 workers … 2 skipped, 186 passed (1.3m)“; übersprungen gewollt: `F-05 AK2 … in eine Zeile` (nur mobil) im Desktop-Projekt und `F-31 AK7 … Seitenleiste mit Logo` (nur Desktop) im Mobil-Projekt |
 | Integration gegen echte Supabase-DB | `SUPABASE_INTEGRATION=1 npx vitest run` | – | – | – | **nicht gelaufen** (keine Zugangsdaten in dieser Sitzung; für E-8 gibt es ohnehin noch keine Supabase-Integrationstests, Migration `0003` nicht angewendet) |
 
-Die Zahlen stimmen mit den Prüfläufen der Story-Reviews F-33 … F-38 auf Stand `4b72335` überein (Vitest 504/2, Playwright
+Die Zahlen stimmen mit den Prüfläufen der Story-Reviews des Hallenpilots (`specs/F-33`, `F-34`, `F-35`, `F-43`, `F-49`, `F-50`) auf Stand `4b72335` überein (Vitest 504/2, Playwright
 186/2, Coverage gesamt 94,96 % Zeilen).
 
 #### Vorher / Nachher (Endlauf `004a9fa` → Endlauf `7685d8a`)
@@ -598,10 +598,10 @@ Gesamt-Review vom 23.11.2026 über Commit `9f79927` (Rolle reviewer nach Leitfad
 Ergebnis: **0 blockierend, 6 wichtig, 9 Hinweise.** Sicherheitsmodell schlüssig; Freigabe für die Präsentation unter
 Vorbehalt des menschlichen Reviews der Migration und der Anmelde-/Datenzugriffsdateien.
 
-**Story-Reviews Hallenpilot E-8 (07.12.2026):** `specs/F-33/review.md` … `specs/F-38/review.md`, geprüft bei Commit `4b72335`
+**Story-Reviews Hallenpilot E-8 (07.12.2026):** `specs/F-33/review.md` … `specs/F-50/review.md`, geprüft bei Commit `4b72335`
 auf `feature/E-8-hallenpilot`. Ergebnis je Story „Freigabe (Agenten-Review; menschliches Review offen)“, keine
-Verhaltensfehler, ein Befund „sollte“ (gegenseitige Modulabhängigkeit `lib/events` ↔ `lib/venues`, F-36), ein Betriebsrisiko
-„sollte“ (Migration `0003` vor dem Code bereitstellen, F-38), sonst Hinweise; F-35 AK6 (Exclusion-Constraint) „nicht geprüft“.
+Verhaltensfehler, ein Befund „sollte“ (gegenseitige Modulabhängigkeit `lib/events` ↔ `lib/venues`, F-43), ein Betriebsrisiko
+„sollte“ (Migration `0003` vor dem Code bereitstellen, F-50), sonst Hinweise; F-35 AK5 (Exclusion-Constraint) „nicht geprüft“.
 Einzelheiten im Dokument „Implementierung“, Abschnitte 5 und 6.
 
 **Stand nach Nachprüfung auf `004a9fa`: 10 behoben (je Befund ein Commit), 5 offen.**
@@ -680,7 +680,7 @@ die Aussagen ins Register aus.
 | A3 | Angaben prüfen (Kosten, Mitbringen, Niveau, freie Plätze) | F-12, F-13, H-4 |
 | A4 | Dem Treffen beitreten (inkl. Anmeldung) und Teilnahme zurückziehen | F-01, F-02, F-22, F-23, FB-42 |
 | A5 | Eigenes Treffen erstellen | F-17, NFR-2 |
-| A6 | Testhalle „Halle Demo (Testdaten)“ über Entdecken → „Hallen“ finden, Belegung ansehen, für Freitag 18–20 Uhr anfragen; danach erklären, ob die Halle fest gebucht ist | F-33, F-34, F-37 (Belegung), FB-24 – FB-27; F-35, F-36, F-38 nicht Teil der Aufgabe (Betreiberseite nur mit realer Betreiberin sinnvoll, FB-28) |
+| A6 | Testhalle „Halle Demo (Testdaten)“ über Entdecken → „Hallen“ finden, Belegung ansehen, für Freitag 18–20 Uhr anfragen; danach erklären, ob die Halle fest gebucht ist | F-33, F-34, F-49 (Belegung), FB-24 – FB-27; F-35, F-43, F-50 nicht Teil der Aufgabe (Betreiberseite nur mit realer Betreiberin sinnvoll, FB-28) |
 
 ### 8.2 Nutzertest P6 – Ergebnisse folgen
 

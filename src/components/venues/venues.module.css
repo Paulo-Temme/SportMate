@@ -1,4 +1,4 @@
-/* Gemeinsame Gestaltung der Seiten des Buchungspilots: Hallen, Anfragen, Betreiberbereich (F-33 bis F-37). */
+/* Gemeinsame Gestaltung der Seiten des Buchungspilots: Hallen, Anfragen, Betreiberbereich (Hallenpilot: F-33 bis F-35, F-37, F-39, F-40, F-42, F-43, F-49, F-50). */
 .view {
   display: flex;
   flex-direction: column;

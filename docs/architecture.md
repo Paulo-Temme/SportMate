@@ -589,7 +589,7 @@ Story-IDs aus `docs/backlog.md`, Status nach dem Endlauf vom 23.11.2026.
 | F-24 Meine Treffen, Profilzähler | Meine Treffen, Profil, viewer-events | `listEvents({ mine: true })`, `splitViewerEvents` | participations (eigene) |
 | F-32 Demo-Modus ohne Server | data-services, LocalEventRepository, LocalAuthGateway | `createDataServices`, `signInAsDemo` | Arbeitsspeicher (Treffen), localStorage (Konten, Sitzung) |
 | F-20 Teilnehmerliste | Detail | `listParticipants` → `list_event_participants` | participations, profiles |
-| F-33 – F-38 Buchungspilot | siehe Abschnitt „Erweiterung E-8“ | `VenueRepository` | venues, venue_opening_hours, booking_requests |
+| F-33 bis F-35, F-37, F-39, F-40, F-42, F-43, F-49, F-50 Buchungspilot | siehe Abschnitt „Erweiterung E-8“ | `VenueRepository` | venues, venue_opening_hours, booking_requests |
 
 ## Erweiterung E-8 Sportstätten-Buchungspilot (07.12.2026)
 Grundlage: Teamentscheidung vom 07.12.2026 (ADR-0011), Konfliktschutz und Rolle (ADR-0012). Stil, Schichten und Datenmodi
@@ -665,7 +665,7 @@ Alle Methoden asynchron. Fachfehler: `VenueError` mit deutscher Meldung (optiona
 | `cancelRequest(requestId): Promise<BookingRequest>` | anfragende Person, vor Beginn | `cancelled`; verknüpfte Treffen verlieren „Halle gebucht“ | `NOT_REQUESTER` → „Nur die anfragende Person darf die Anfrage stornieren.“; `REQUEST_CLOSED` → „Diese Anfrage ist bereits abgeschlossen.“; `BOOKING_STARTED` |
 | `listOccupancy(venueId, fromIso, toIso): Promise<OccupancyBlock[]>` | – | Betreiber der Halle: angefragt + bestätigt mit Kurzangabe; alle anderen: nur bestätigte Zeitspannen ohne Personendaten | Netzfehler |
 
-`EventRepository.createEvent` akzeptiert zusätzlich `EventInput.bookingId` (optional, F-38). Fehler: `BOOKING_NOT_FOUND`,
+`EventRepository.createEvent` akzeptiert zusätzlich `EventInput.bookingId` (optional, F-50). Fehler: `BOOKING_NOT_FOUND`,
 `BOOKING_NOT_OWN`, `BOOKING_NOT_CONFIRMED`, `EVENT_OUTSIDE_BOOKING` → Meldungen aus `booking-link` (Feld `startsAt`).
 
 ### Supabase-RPC (Migration `supabase/migrations/0003_venue_booking_pilot.sql`)
@@ -740,7 +740,7 @@ stateDiagram-v2
   Bestaetigt --> [*]: Termin vorbei
   note right of Bestaetigt
     höchstens eine Bestätigung je Halle und Zeit (NFR-6)
-    Treffen kann daran gekoppelt werden (F-38)
+    Treffen kann daran gekoppelt werden (F-50)
   end note
 ```
 Gespeichert: `requested`, `confirmed`, `declined`, `cancelled`. Anzeige: „Angefragt – noch keine verbindliche Buchung“,
@@ -966,9 +966,9 @@ einer Testhalle ein Betreiberkonto zuordnet (Anleitung im Seed-Kommentar).
 | F-33 Hallenanfrage | Hallen-Seite, Meine Anfragen, `booking-validation`, `booking-status`, `operator-view` | `requestBooking` → `request_booking`, `listMyRequests` | booking_requests |
 | F-34 Preis und Storno vorab | Hallen-Seite (Anfrageformular), `booking-price` | `calculateGuidePriceCents`, `describeGuidePrice` | venues.price_per_hour_cents, booking_requests.guide_price_cents, rules_accepted_at |
 | F-35 Betreiberentscheidung | Betreiberbereich, `booking-status`, `booking-conflict` | `decideRequest` → `decide_booking_request`, `cancelRequest` → `cancel_booking_request` | booking_requests.status, Exclusion-Constraint |
-| F-36 Halle anbieten | Profil (Rolle), Betreiberbereich, Hallenformular, Entdecken „Hallen“, `venue-validation` | `setOperator`, `saveVenue` → `save_venue`, `listVenues` | profiles.is_operator, venues, venue_opening_hours |
-| F-37 Belegungskalender | Hallen-Seite, `occupancy-calendar`, `berlin-clock` | `listOccupancy` → `list_venue_occupancy` / RLS | booking_requests |
-| F-38 Treffen mit Halle | Erstellen-Assistent, Detail („Halle gebucht“), `booking-link` | `createEvent({ bookingId })` → `create_event(p_booking_id)` | events.booking_id |
+| F-42/F-43 Halle anbieten und pflegen | Profil (Rolle), Betreiberbereich, Hallenformular, Entdecken „Hallen“, `venue-validation` | `setOperator`, `saveVenue` → `save_venue`, `listVenues` | profiles.is_operator, venues, venue_opening_hours |
+| F-49 Belegungskalender | Hallen-Seite, `occupancy-calendar`, `berlin-clock` | `listOccupancy` → `list_venue_occupancy` / RLS | booking_requests |
+| F-50 Treffen mit Halle | Erstellen-Assistent, Detail („Halle gebucht“), `booking-link` | `createEvent({ bookingId })` → `create_event(p_booking_id)` | events.booking_id |
 
 ### Risiken und offene Punkte (E-8)
 - **Annahmebasis:** kein realer Betreiber (FB-28), SIM-05 ist KI-Simulation; Prüfung in P6/P7 (ADR-0011).

@@ -1,4 +1,4 @@
-// Uhrzeiten ("HH:MM") und Kalendertage in Berliner Zeit für Zeitfenster, Anfragen und Kalender (F-36, F-37).
+// Uhrzeiten ("HH:MM") und Kalendertage in Berliner Zeit für Zeitfenster, Anfragen und Kalender (F-43, F-49).
 import { toBerlinDay } from '../events/event-search';
 import type { Weekday } from './venue-model';
 
@@ -11,7 +11,7 @@ export type BerlinClock = { day: string; weekday: Weekday; minutes: number };
 /**
  * Liest eine Uhrzeit "HH:MM" (00:00–23:59).
  * Eingaben: Text. Rückgabe: Minuten seit Mitternacht oder `null` bei anderem Format.
- * Feature: F-36
+ * Feature: F-43
  */
 export function parseClock(text: string): number | null {
   const match = clockPattern.exec(text);
@@ -21,7 +21,7 @@ export function parseClock(text: string): number | null {
 /**
  * Formatiert Minuten seit Mitternacht als "HH:MM".
  * Eingaben: Minuten (0–1439). Rückgabe: Text.
- * Feature: F-36
+ * Feature: F-43
  */
 export function formatClock(minutes: number): string {
   const hours = Math.floor(minutes / 60);
@@ -41,7 +41,7 @@ function readBerlinOffsetMinutes(moment: Date): number {
 /**
  * Rechnet eine Berliner Wanduhrzeit in einen UTC-Zeitpunkt um.
  * Eingaben: Tag "YYYY-MM-DD", Uhrzeit "HH:MM". Rückgabe: ISO-Text in UTC; leerer Text bei unlesbarer Eingabe.
- * Feature: F-33, F-37
+ * Feature: F-33, F-49
  */
 export function toBerlinIso(day: string, clock: string): string {
   const minutes = parseClock(clock);
@@ -56,7 +56,7 @@ export function toBerlinIso(day: string, clock: string): string {
 /**
  * Liest Kalendertag, ISO-Wochentag und Uhrzeit eines Zeitpunkts in Berliner Zeit.
  * Eingaben: ISO-Zeitpunkt. Rückgabe: Lage in Berliner Zeit. Fehler: `RangeError` bei ungültigem Datum.
- * Feature: F-33, F-37
+ * Feature: F-33, F-49
  */
 export function readBerlinClock(iso: string): BerlinClock {
   const moment = new Date(iso);
@@ -70,7 +70,7 @@ export function readBerlinClock(iso: string): BerlinClock {
 /**
  * Verschiebt einen Kalendertag um ganze Tage.
  * Eingaben: Tag "YYYY-MM-DD", Anzahl (negativ = zurück). Rückgabe: neuer Tag "YYYY-MM-DD".
- * Feature: F-37
+ * Feature: F-49
  */
 export function addDays(day: string, count: number): string {
   const noon = new Date(`${day}T12:00:00Z`);

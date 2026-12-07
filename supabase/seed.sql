@@ -131,7 +131,7 @@ insert into public.events (
 );
 
 -- -------------------------------------------------------------------------------------
--- E-8 Buchungspilot (F-36): Testhallen. AUSDRÜCKLICH TESTDATEN – keine reale Halle ist buchbar.
+-- Hallenpilot (F-37, F-43): Testhallen. AUSDRÜCKLICH TESTDATEN – keine reale Halle ist buchbar.
 -- Voraussetzung: Migration 0003_venue_booking_pilot.sql ist angewendet.
 -- Wiederholbar: löscht zuerst alle Testhallen (is_demo = true); Anfragen an Testhallen werden
 -- dabei mitgelöscht (on delete cascade). Testhallen haben kein Betreiberkonto (operator_id NULL):

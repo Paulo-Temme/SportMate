@@ -2,6 +2,9 @@
 
 Status: angenommen (Teamentscheidung 07.12.2026), menschliche Bestätigung des Dokuments offen · Datum: 2026-12-07 · Rolle: architect (im Auftrag des Orchestrators)
 
+> Hinweis (07.12.2026): Die Story-IDs in dieser Notiz sind die des Pilots vor dem ID-Abgleich. Zuordnung alt → neu siehe
+> [ADR-0013](0013-id-abgleich-hallenpilot.md) (u. a. F-36 → F-42/F-43, F-37 → F-49, F-38 → F-50, F-35 AK5 → F-40 AK2).
+
 ## Kontext
 Bis P5 war E-8 bewusst klein gehalten: F-33/F-34 Could, F-35 (Betreiber bestätigt) Won't. Gründe aus dem Backlog:
 - Kein realer Betreiber hat eine Kooperation zugesagt; die einzige echte Betreiberin (INT-03) will keinen zweiten Kalender

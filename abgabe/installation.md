@@ -128,7 +128,7 @@ Playwright 117/1. Für den Hallenpilot gibt es noch keine Supabase-Integrationst
    nach Migration `0003` möglich).
 5. **Reihenfolge beim Hallenpilot: erst Migration `0003` auf der Datenbank, dann den Code vom 07.12.2026 bereitstellen.**
    Der Code liest `events.booking_id`; ohne die Migration scheitert im Supabase-Modus schon das Laden der Treffen
-   (Review F-38). Vorher muss ein Mensch die Migration lesen (Schema und Rechte).
+   (Review F-50). Vorher muss ein Mensch die Migration lesen (Schema und Rechte).
 
 ## 5. Bekannte Einschränkungen
 

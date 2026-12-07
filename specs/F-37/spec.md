@@ -1,70 +1,64 @@
-# F-37: Belegungskalender je Halle
+# F-37: Hallen mit Standort auf Karte und Liste
 
-Epic: E-8 Sportstätten-Buchungspilot · Priorität: niedrig (Could) · Größe: M
-Status: freigegeben am 07.12.2026 durch Orchestrator im Auftrag (menschliche Bestätigung offen)
+Epic: E-7 Hallen finden und anfragen, Teilziel 7.1 · Priorität: mittel (Should) · Größe: M
+Art: neu · Issue: offen
+Status: Entwurf. Story und AKs aus `docs/backlog.md` (Gliederung vom 06.12.2026, Freigabe im Teamcall offen). Diese Spec
+ordnet beim ID-Abgleich (07.12.2026, ADR-0013) die bereits gebaute Umsetzung aus dem Hallenpilot (Bereich „Hallen“ in
+Entdecken, vorher Teil der Pilot-Story F-36 AK5) den AKs zu. Kein neuer Code.
 
 ## Story
-Als Gruppenverantwortliche möchte ich sehen, wann eine Halle frei oder belegt ist, und als Betreiberin, welche Zeiten
-angefragt oder bestätigt sind, damit Anfragen zu freien Zeiten passen.
+Als Gruppenverantwortliche möchte ich Sporthallen mit Standort auf einer Karte und in einer Liste sehen, damit ich weiß, wo
+meine Gruppe spielen kann.
 
 ## Herkunft
-Quelle: Teamentscheidung 07.12.2026 / Annahme (SIM-05 ist KI-Simulation, INT-03); FB-25 (freie Zeiten nicht als garantiert
-anzeigen), NFR-7 (keine Daten Dritter an Gruppen). Annahme des Teams, nicht validiert; Prüfung in P6/P7.
-Stakeholder: Gruppenverantwortliche, Hallenbetreiber.
-Begründung: Weniger Anfragen für belegte Zeiten; Betreiber sehen ihre Lage auf einen Blick, ohne zweiten Kalender (FB-28).
+Quelle: FB-39, SM-R15; Teamentscheidung vom 06.12.2026 (Renat), Bestätigung im Teamcall offen. Hallen und Betreiber sind
+gekennzeichnete Testdaten, solange kein realer Betreiber zugesagt hat (FB-28).
+Stakeholder: Gruppenverantwortliche.
+Begründung: Ohne Überblick über Hallen gibt es keine Anfrage.
 
 ## Szenario
-Lea öffnet „Halle Demo (Testdaten)“. Für morgen sieht sie 08:00–18:00 „Frei“, 18:00–20:00 „Belegt“, 20:00–22:00 „Frei“ – ohne
-Namen. Nora sieht für denselben Tag 18:00–20:00 „Bestätigt · Lea · 10 Personen · Volleyball“ und angefragte Zeiten.
+Lea öffnet Entdecken und wählt den Bereich „Hallen“. Die Karte zeigt die Testhallen als eigene Marker-Art, die Liste dieselben
+Hallen mit Adresse, Sportarten und Richtpreis. Ein Klick öffnet die Seite der Halle.
 
 ## Akzeptanzkriterien (funktional)
-Halle mit Zeitfenstern Montag–Freitag 16:00–22:00, Samstag 10:00–14:00, Sonntag keines. Start 2026-12-07 (Montag).
-- AK1 (Unit): Gegeben am 2026-12-07 eine bestätigte Buchung 18:00–20:00 und eine Anfrage 20:00–21:00. Wenn die öffentliche Sicht erzeugt wird, dann hat der Tag die Abschnitte 16:00–18:00 „Frei“, 18:00–20:00 „Belegt“, 20:00–22:00 „Frei“ und keinen Abschnitt mit Namen oder Detailtext.
-- AK2 (Unit): Gegeben dieselben Daten mit Detail „Lea · 10 Personen · Volleyball“ an der Buchung und „Tom · 6 Personen · Badminton“ an der Anfrage. Wenn die Betreibersicht erzeugt wird, dann sind die Abschnitte 16:00–18:00 „Frei“, 18:00–20:00 „Bestätigt“ (Detail Lea…), 20:00–21:00 „Angefragt“ (Detail Tom…), 21:00–22:00 „Frei“. Überlappen sich Anfrage und Bestätigung, gewinnt „Bestätigt“. `describeBlockDetail` liefert „Lea · 10 Personen · Volleyball“.
-- AK3 (Unit): Gegeben Start 2026-12-07. Dann liefert die Sicht genau 7 Tage 2026-12-07 bis 2026-12-13 mit Beschriftung wie „Mo, 07.12.“; der Sonntag 2026-12-13 ist `closed` mit Text „Geschlossen“ und ohne Abschnitte; Buchungen außerhalb der Zeitfenster oder außerhalb der 7 Tage erscheinen nicht. Blättern: `addDays('2026-12-07', 7)` = „2026-12-14“, `addDays('2026-12-07', -7)` = „2026-11-30“; über die Zeitumstellung (2027-03-28) bleibt jede Zeile ein Kalendertag.
-- AK4 (Integration): Gegeben die Demodaten (Leas bestätigte Buchung morgen 18:00–20:00, Toms Anfrage morgen 20:00–22:00). Wenn Lea, Tom oder ein Gast `listOccupancy` aufruft, dann kommt nur der bestätigte Block ohne `detail`; ruft Nora (Betreiberin) auf, kommen beide Blöcke mit `detail`.
-- AK5 (E2E): Gegeben die Hallen-Seite der Testhalle. Wenn Lea sie öffnet, dann zeigt der Kalender „Belegt“ und keinen Namen „Tom“; wenn Nora sie öffnet, dann zeigt er „Angefragt“ und „Bestätigt“ mit „Tom“. „Nächste 7 Tage“ blättert weiter, „Vorherige 7 Tage“ zurück.
+Je AK steht, was die Umsetzung erfüllt und mit welchen Werten getestet wird.
+- AK1 (Unit + E2E): Gegeben die Testhallen „Halle Demo Nord“, „Halle Demo Mitte“ und „Halle Demo Süd“. Wenn „Hallen“ geöffnet wird, dann zeigt die Karte drei Markierungen und die Liste drei Einträge mit Name, Stadtteil, Sportarten und Richtpreis („ab 25 € pro Stunde“). Umsetzung: teilweise; Bereich „Hallen“ in Entdecken mit Hallen-Markern (`data-testid="map-venue"`) und Liste; zwei Testhallen („Halle Demo (Testdaten)“, „Sporthalle Nord (Testdaten)“), Eintrag mit Adresse statt Stadtteil, Preis als „Richtpreis 25 € pro Stunde“.
+- AK2 (E2E): Gegeben die Karte mit einer Halle. Wenn ihre Markierung oder ihr Listeneintrag gewählt wird, dann öffnen sich die Hallendetails (F-39). Umsetzung: erfüllt über den Listeneintrag (`/hallen/<id>`, Name als Überschrift).
+- AK3 (offen): Gegeben Testdaten. Wenn die Seite angezeigt wird, dann tragen Seite und jede Halle den Hinweis „Testdaten – keine echte Halle“. Umsetzung: teilweise; „(Testdaten)“ im Namen jeder Testhalle, „Anfragen statt buchen · Testdaten“ über der Liste, Schild „Testdaten“ auf der Hallenseite; wörtlicher Hinweis fehlt, kein Test.
+- AK4 (offen): Gegeben die Kartenkacheln laden nicht. Wenn die Seite angezeigt wird, dann bleibt die Liste bedienbar und die Karte zeigt „Karte nicht verfügbar“ (wie F-08 AK3). Umsetzung: dieselbe Offline-Karte wie für Treffen; für den Bereich „Hallen“ kein eigener Test.
+- AK5 (offen): Gegeben keine Halle ist eingetragen. Wenn „Hallen“ geöffnet wird, dann erscheint „Noch keine Hallen eingetragen“. Umsetzung: Text vorhanden (`venue-result-list.tsx`), kein Test.
+- AK6 (offen): Gegeben Bildschirmbreite 360 px. Wenn Karte und Liste angezeigt werden, dann gibt es kein horizontales Scrollen (NFR-3). Umsetzung: kein eigener Test für den Bereich „Hallen“.
 
 ## Qualitätsanforderungen
-- Q1 (Barrierefreiheit): Jeder Abschnitt ist als Text lesbar („18:00–20:00 Belegt“), Farbe ist nicht die einzige Unterscheidung.
+-
 
 ## Randbedingungen
-- Öffentliche Belegung im Supabase-Modus nur über `list_venue_occupancy` (Zeitspannen bestätigter Buchungen, höchstens 31 Tage).
+- Hallen kommen aus `VenueRepository.listVenues()` (Demo-Modus lokal, Supabase-Modus Tabelle `venues`, Migration `0003`).
 
 ## Nicht enthalten
-- Monatsansicht, Ziehen zum Anfragen, Export in externe Kalender.
+- Filter nach Sportart und Zeit (F-38).
 
 ## Entwurf
-Neue Dateien: `src/lib/venues/occupancy-calendar.ts`, `berlin-clock.ts` (falls nicht schon durch F-36).
-Öffentliche Funktionen:
-- `buildOccupancyDays(venue: Pick<Venue, 'openingHours'>, blocks: readonly OccupancyBlock[], startDay: string, perspective: OccupancyPerspective, dayCount = 7): OccupancyDay[]`.
-- `describeSegmentState(state: SegmentState): string` – „Frei“, „Belegt“, „Angefragt“, „Bestätigt“.
-- `describeBlockDetail(request: Pick<BookingRequest, 'responsibleName' | 'groupSize' | 'sport'>): string` (operator-view).
-- `addDays(day: string, count: number): string`, `readBerlinClock(iso)`, `toBerlinIso(day, clock)` (berlin-clock).
-- `VenueRepository.listOccupancy(venueId, fromIso, toIso)`.
-Änderungen am Datenmodell: RPC `list_venue_occupancy`. **Besondere Vorsicht: Rechte – menschliches Review nötig.**
+Vorhanden: `src/components/discover/discover-area-tabs.tsx`, `discover-screen.tsx` (Hallen-Marker), `src/components/venues/venue-result-list.tsx`,
+`src/lib/venues/venue-presentation.ts` (`describeHourlyPrice`), Marker-Art `venue` in `src/components/map/map-marker-item.ts`.
 
 ## Oberfläche
-Hallen-Seite, Abschnitt „Belegung“: Kopf mit Zeitraum („07.12. – 13.12.“) und Knöpfen „Vorherige 7 Tage“ / „Nächste 7 Tage“, je Tag eine Zeile mit Abschnitten (Text + Farbton: Frei = Ok-Ton, Belegt/Bestätigt = dunkel, Angefragt = Warnton), darunter der Hinweis aus F-33 AK4. Zustände: lädt (Skelett), Fehler („Belegung konnte nicht geladen werden.“).
+Entdecken: Umschalter „Treffen | Hallen“; im Bereich „Hallen“ Liste und eckige Hallen-Marker. Zustände: lädt (Skelett), Fehler, leer.
 
 ## Offene Fragen
-- keine
+- Testdaten an die AKs anpassen (drei Hallen mit Stadtteil) oder AKs an die Umsetzung? (Team)
 
 ## Manuelle Testfälle
 | Nr. | Kriterium | Vorbedingung | Schritte und Eingaben | Erwartetes Ergebnis | Ergebnis (Datum, wer, bestanden?) |
 | --- | --- | --- | --- | --- | --- |
-| M1 | AK4 | Supabase-Modus, Migration 0003, bestätigte und angefragte Buchung | als Gast `rpc('list_venue_occupancy', …)`; als fremdes Konto `select * from booking_requests` | Gast: nur Zeitspannen der bestätigten Buchung; Konto: keine fremden Zeilen | offen |
+| M1 | AK1 | Supabase-Modus, Migration 0003 und Seed angewendet | Entdecken → „Hallen“ | Testhallen aus der Datenbank in Liste und Karte | offen |
 
 ## Zuordnung Kriterium → Ebene → Test → Datei
 | Kriterium | Ebene | Test | Datei |
 | --- | --- | --- | --- |
-| AK1 | Unit | `F-37 AK1: Gruppen sehen nur Frei und Belegt, ohne Namen`, `… zeigt die öffentliche Sicht keine` | `src/lib/venues/occupancy-calendar.test.ts` |
-| AK2 | Unit | `F-37 AK2: Betreiberin sieht …`, `… gewinnt Bestätigt`, `Kurzangabe` | `occupancy-calendar.test.ts` |
-| AK3 | Unit | `F-37 AK3: genau 7 Tage …`, `außerhalb …`, `Zeitumstellung`, `Zeitraum und Zustände`, Blättern (`addDays`) | `occupancy-calendar.test.ts`, `src/lib/venues/berlin-clock.test.ts` |
-| AK4 | Unit (Repository), Unit (Supabase-Ersatz) | `F-37 AK4: …` | `src/lib/data/local-occupancy.test.ts`, `supabase-venue-repository.test.ts` |
-| AK5 | E2E | `F-37 AK5: …` | `e2e/f-37-belegung.spec.ts` |
-
-Hinweis tester: AK4 „Integration“ über das lokale Repository und den Supabase-Ersatz; gegen die echte DB manuell (M1). Bei Überschneidung zweier Anfragen zeigt die Betreibersicht beide Kurzangaben, getrennt durch „ / “.
+| AK1 | Unit, E2E | `F-37 AK1: …` (Preistext, Zeitfenster-Text, `listVenues` über Supabase), `F-37 AK1 und F-37 AK2: Bereich "Hallen" …` | `src/lib/venues/venue-presentation.test.ts`, `src/lib/data/supabase-venue-repository.test.ts`, `e2e/f-43-halle-pflegen.spec.ts` |
+| AK2 | E2E | `F-37 AK1 und F-37 AK2: …` | `e2e/f-43-halle-pflegen.spec.ts` |
+| AK3–AK6 | – | kein Test | – |
 
 ## Änderungen
-- 07.12.2026 (planner): Rollierende 7-Tage-Ansicht ab heute statt Kalenderwoche, damit „morgen“ auch an einem Sonntag sichtbar ist.
+- 07.12.2026 (ID-Abgleich, ADR-0013): Spec angelegt; Umsetzung aus der Pilot-Story F-36 (AK5) zugeordnet, Testnamen F-36 AK5 → F-37 AK1/AK2.

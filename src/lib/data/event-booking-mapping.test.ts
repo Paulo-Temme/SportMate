@@ -30,14 +30,14 @@ const row: EventRow = {
   booking_id: 'buchung-1',
 };
 
-describe('F-38: Kopplung an eine Hallenbuchung im Supabase-Modus', () => {
-  it('F-38 AK4: liest booking_id als bookingId, ohne Buchung bleibt sie leer', () => {
+describe('F-50: Kopplung an eine Hallenbuchung im Supabase-Modus', () => {
+  it('F-50 AK4: liest booking_id als bookingId, ohne Buchung bleibt sie leer', () => {
     const viewer = { userId: null, participatingIds: new Set<string>() };
     expect(mapEventRow(row, viewer).bookingId).toBe('buchung-1');
     expect(mapEventRow({ ...row, booking_id: null }, viewer).bookingId).toBeUndefined();
   });
 
-  it('F-38 AK4: sendet p_booking_id nur, wenn eine Buchung gewählt ist', () => {
+  it('F-50 AK4: sendet p_booking_id nur, wenn eine Buchung gewählt ist', () => {
     expect(toCreateEventParams({ ...validInput, bookingId: 'buchung-1' }).p_booking_id).toBe('buchung-1');
     expect(toCreateEventParams(validInput)).not.toHaveProperty('p_booking_id');
   });
@@ -47,7 +47,7 @@ describe('F-38: Kopplung an eine Hallenbuchung im Supabase-Modus', () => {
     ['BOOKING_NOT_OWN', 'Nur eigene Hallenbuchungen können verknüpft werden.'],
     ['BOOKING_NOT_CONFIRMED', 'Nur bestätigte Hallenbuchungen können verknüpft werden.'],
     ['EVENT_OUTSIDE_BOOKING', 'Das Treffen muss im Zeitraum der Hallenbuchung liegen.'],
-  ])('F-38 AK3: übersetzt %s am Feld Beginn', (code, message) => {
+  ])('F-50 AK3: übersetzt %s am Feld Beginn', (code, message) => {
     const error = translateEventError({ message: code });
     expect(error.message).toBe(message);
     expect(error.field).toBe('startsAt');

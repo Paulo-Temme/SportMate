@@ -1,4 +1,4 @@
-// Kopplung eines Treffens an eine bestätigte Hallenbuchung: Auswahl, Übernahme von Ort und Zeit, Prüfung (F-38, SM-R20).
+// Kopplung eines Treffens an eine bestätigte Hallenbuchung: Auswahl, Übernahme von Ort und Zeit, Prüfung (F-50, SM-R20).
 import { formatEventSchedule } from '../events/event-presentation';
 import type { BookingRequest, Venue } from './venue-model';
 
@@ -24,7 +24,7 @@ export const bookingLinkMessages = {
 /**
  * Wählt die Buchungen, die sich an ein neues Treffen koppeln lassen: bestätigt und noch nicht begonnen.
  * Eingaben: eigene Anfragen, aktueller Zeitpunkt. Rückgabe: neue Liste, aufsteigend nach Beginn.
- * Feature: F-38
+ * Feature: F-50
  */
 export function selectLinkableBookings(bookings: readonly BookingRequest[], now: Date): BookingRequest[] {
   return bookings
@@ -35,7 +35,7 @@ export function selectLinkableBookings(bookings: readonly BookingRequest[], now:
 /**
  * Übernimmt Ort (Hallenname, Adresse, Kartenpunkt) und Zeit einer Buchung für ein Treffen.
  * Eingaben: Buchung, zugehörige Halle. Rückgabe: Felder für das Treffen samt `bookingId`.
- * Feature: F-38
+ * Feature: F-50
  */
 export function buildEventLocationFromBooking(booking: BookingRequest, venue: Venue): EventLocationFromBooking {
   return {
@@ -53,7 +53,7 @@ export function buildEventLocationFromBooking(booking: BookingRequest, venue: Ve
  * Prüft, ob ein Treffen an eine Buchung gekoppelt werden darf.
  * Eingaben: Zeiten des Treffens, Buchung (oder `undefined`, wenn unbekannt), Kennung der organisierenden Person.
  * Rückgabe: Meldung aus `bookingLinkMessages` oder `null`, wenn die Kopplung erlaubt ist.
- * Feature: F-38
+ * Feature: F-50
  */
 export function findBookingLinkError(times: { startsAt: string; endsAt: string }, booking: BookingRequest | undefined, userId: string): string | null {
   if (!booking) return bookingLinkMessages.notFound;
@@ -66,7 +66,7 @@ export function findBookingLinkError(times: { startsAt: string; endsAt: string }
 /**
  * Prüft, ob eine Kopplung noch gilt (nur bestätigte Buchungen).
  * Eingaben: Buchung oder `undefined`. Rückgabe: `true` bei bestätigter Buchung.
- * Feature: F-38
+ * Feature: F-50
  */
 export function isBookingLinkActive(booking: BookingRequest | undefined): boolean {
   return booking?.status === 'confirmed';
@@ -75,7 +75,7 @@ export function isBookingLinkActive(booking: BookingRequest | undefined): boolea
 /**
  * Beschreibt eine Buchung für die Auswahl, z. B. „Halle Demo (Testdaten) · Di, 08.12., 18:00–20:00 Uhr · 2 Std.“.
  * Eingaben: Buchung. Rückgabe: Text. Fehler: `RangeError` bei ungültigem Datum.
- * Feature: F-38
+ * Feature: F-50
  */
 export function describeBookingOption(booking: BookingRequest): string {
   return `${booking.venueName} · ${formatEventSchedule(booking.startsAt, booking.endsAt)}`;

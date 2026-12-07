@@ -1,4 +1,4 @@
-// Formularwerte des Erstellen-Assistenten, Umwandlung in die Eingabe der Kernlogik, Prüfung je Schritt, Übernahme einer Hallenbuchung (F-17, F-38).
+// Formularwerte des Erstellen-Assistenten, Umwandlung in die Eingabe der Kernlogik, Prüfung je Schritt, Übernahme einer Hallenbuchung (F-17, F-50).
 import { EventError } from '@/lib/events/event-error';
 import type { AgeGroup, EventInput, Level, Sport } from '@/lib/events/event-model';
 import { findEventInputError } from '@/lib/events/event-validation';
@@ -25,7 +25,7 @@ export type EventDraft = {
   bringAlong: string;
   meetingPoint: string;
   description: string;
-  /** Gewählte bestätigte Hallenbuchung (F-38); fehlt ohne Halle. */
+  /** Gewählte bestätigte Hallenbuchung (F-50); fehlt ohne Halle. */
   bookingId?: string;
 };
 
@@ -79,7 +79,7 @@ function toLocalTime(moment: Date): string {
 /**
  * Übernimmt Ort und Zeit einer Hallenbuchung in den Entwurf. Datum und Uhrzeit in der Zeitzone des Geräts, wie `buildEventInput`.
  * Eingaben: Felder aus `buildEventLocationFromBooking`. Rückgabe: Änderungen für den Entwurf.
- * Feature: F-38
+ * Feature: F-50
  */
 export function toBookingDraftPatch(location: EventLocationFromBooking): Partial<EventDraft> {
   const start = new Date(location.startsAt);

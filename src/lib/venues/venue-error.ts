@@ -1,4 +1,4 @@
-// Fachlicher Fehler des Buchungspilots mit deutscher Meldung und betroffenem Feld; Meldungen zu Zugriff und Rechten (F-33 bis F-38).
+// Fachlicher Fehler des Buchungspilots mit deutscher Meldung und betroffenem Feld; Meldungen zu Zugriff und Rechten (Hallenpilot: F-33 bis F-35, F-37, F-39, F-40, F-42, F-43, F-49, F-50).
 import type { BookingRequestInput, VenueInput } from './venue-model';
 
 /** Feld einer Halle oder Anfrage, an dem ein Fehler angezeigt wird. */
@@ -6,7 +6,7 @@ export type VenueField = keyof VenueInput | keyof BookingRequestInput;
 
 /**
  * Wird geworfen, wenn eine Regel des Buchungspilots verletzt ist.
- * Eingaben: deutsche Meldung, optional das Feld. Feature: F-33, F-36
+ * Eingaben: deutsche Meldung, optional das Feld. Feature: F-33, F-43
  */
 export class VenueError extends Error {
   readonly field?: VenueField;

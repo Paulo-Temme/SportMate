@@ -1,5 +1,5 @@
 'use client';
-// Hauptnavigation: Tab-Leiste unten (mobil) bzw. schmale Leiste links (Desktop) mit Entdecken, Meine Treffen, Erstellen, Profil (F-05, F-17, F-24, F-31, F-36).
+// Hauptnavigation: Tab-Leiste unten (mobil) bzw. schmale Leiste links (Desktop) mit Entdecken, Meine Treffen, Erstellen, Profil (F-05, F-17, F-24, F-31, F-43).
 import { CalendarCheck, Compass, Plus, UserRound } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';

@@ -1,4 +1,4 @@
-// Anfragen und Buchungen für den Demo-Modus, relativ zu "jetzt" (morgen in „Halle Demo (Testdaten)“). Ausdrücklich Testdaten (F-35, F-37, F-38).
+// Anfragen und Buchungen für den Demo-Modus, relativ zu "jetzt" (morgen in „Halle Demo (Testdaten)“). Ausdrücklich Testdaten (F-35, F-49, F-50).
 import { toBerlinDay } from '../events/event-search';
 import { addDays, toBerlinIso } from './berlin-clock';
 import { demoVenueId } from './demo-venues';
@@ -11,8 +11,8 @@ function tomorrowAt(now: Date, clock: string): string {
 }
 
 /**
- * Erzeugt die Demo-Anfragen für morgen: Lea bestätigt 18–20 Uhr (für F-38 koppelbar), Tom angefragt 20–22 Uhr,
- * Kim angefragt 19–21 Uhr (überschneidet Leas Buchung, zeigt den Konflikt aus F-35 AK3).
+ * Erzeugt die Demo-Anfragen für morgen: Lea bestätigt 18–20 Uhr (für F-50 koppelbar), Tom angefragt 20–22 Uhr,
+ * Kim angefragt 19–21 Uhr (überschneidet Leas Buchung, zeigt den Konflikt aus F-35 AK4).
  * Eingaben: aktueller Zeitpunkt. Rückgabe: neue Liste.
  * Feature: F-35
  */

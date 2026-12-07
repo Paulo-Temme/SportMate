@@ -1,5 +1,5 @@
 'use client';
-// Umschalter „Treffen | Hallen“ über der Liste in Entdecken; die aktive Wahl gleitet mit (F-36 AK5).
+// Umschalter „Treffen | Hallen“ über der Liste in Entdecken; die aktive Wahl gleitet mit (F-37 AK1).
 import { motion, useReducedMotion } from 'motion/react';
 import styles from './discover-area-tabs.module.css';
 
@@ -14,7 +14,7 @@ const areas: Array<{ id: DiscoverArea; label: string }> = [
 /**
  * Zwei Reiter als Tablist; per Tastatur mit Tab und Leertaste bedienbar.
  * Eingaben: aktiver Bereich, Callback. Rückgabe: `role="tablist"`.
- * Feature: F-36
+ * Feature: F-37
  */
 export function DiscoverAreaTabs({ area, onChange }: { area: DiscoverArea; onChange: (area: DiscoverArea) => void }) {
   const reduceMotion = useReducedMotion();

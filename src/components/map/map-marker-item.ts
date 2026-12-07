@@ -1,10 +1,10 @@
-// Darstellungsdaten eines Kartenmarkers, gemeinsam für die MapLibre-Karte und die Offline-Karte (F-08, F-36).
+// Darstellungsdaten eines Kartenmarkers, gemeinsam für die MapLibre-Karte und die Offline-Karte (F-08, F-37).
 import type { Sport } from '@/lib/events/event-model';
 
 /** Zustand eines Markers: normal, ausgewählt (Akzent) oder ausgebucht (gedämpft). */
 export type MarkerState = 'default' | 'selected' | 'full';
 
-/** Art des Markers: Treffen (Sport-Icon und Uhrzeit) oder Halle (Gebäude-Icon, eigene Marker-Art, F-36 AK5). */
+/** Art des Markers: Treffen (Sport-Icon und Uhrzeit) oder Halle (Gebäude-Icon, eigene Marker-Art, F-37 AK1). */
 export type MarkerKind = 'event' | 'venue';
 
 /** Ein Treffen oder eine Halle als Marker. */

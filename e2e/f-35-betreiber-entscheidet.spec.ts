@@ -24,7 +24,7 @@ test.describe('F-35 Betreiber bestätigt oder lehnt ab', () => {
     await expect(tom.getByRole('button', { name: 'Bestätigen' })).toHaveCount(0);
   });
 
-  test('F-35 AK3: Kims überlappende Anfrage meldet den Konflikt und bleibt angefragt; AK2: Ablehnen', async ({ page }) => {
+  test('F-35 AK4: Kims überlappende Anfrage meldet den Konflikt und bleibt angefragt; AK2: Ablehnen', async ({ page }) => {
     await openOperatorArea(page);
     const kim = operatorRequest(page, 'Kim');
     await kim.getByRole('button', { name: 'Bestätigen' }).click();
@@ -34,7 +34,7 @@ test.describe('F-35 Betreiber bestätigt oder lehnt ab', () => {
     await expect(kim).toContainText('Abgelehnt');
   });
 
-  test('F-35 AK5: Lea storniert ihre bestätigte Buchung unter "Meine Anfragen"', async ({ page }) => {
+  test('F-40 AK2: Lea storniert ihre bestätigte Buchung unter "Meine Anfragen"', async ({ page }) => {
     await signInAsDemo(page, 'Lea');
     await page.getByRole('link', { name: 'Meine Anfragen' }).click();
     const booking = page.getByTestId('booking-request').filter({ hasText: 'Bestätigt – verbindlich gebucht' });

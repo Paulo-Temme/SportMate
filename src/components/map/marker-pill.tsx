@@ -1,5 +1,5 @@
 'use client';
-// Weiße Marker-Pille mit Sport-Icon und Uhrzeit bzw. Hallen-Marker mit Gebäude-Icon; ausgewählt in Akzentfarbe, ausgebucht gedämpft (F-08, F-36).
+// Weiße Marker-Pille mit Sport-Icon und Uhrzeit bzw. Hallen-Marker mit Gebäude-Icon; ausgewählt in Akzentfarbe, ausgebucht gedämpft (F-08, F-37).
 import { Building2 } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
 import { SportIcon } from '@/components/event/sport-icon';
@@ -11,7 +11,7 @@ import styles from './marker-pill.module.css';
  * Inhalt einer Marker-Pille (Pille mit Sport-Icon und Uhrzeit, darunter die Spitze), ohne Bedienelement drumherum.
  * Den Zustand (ausgewählt, ausgebucht) setzt das umgebende Element mit `styles.marker` und `data-state`.
  * Eingaben: Sportart, Uhrzeit bzw. Kurztext, ob Halle. Rückgabe: Pille und Spitze.
- * Feature: F-08, F-31, F-36
+ * Feature: F-08, F-31, F-37
  */
 export function MarkerPillFace({ sport, timeLabel, venue = false }: { sport: Sport; timeLabel: string; venue?: boolean }) {
   return (

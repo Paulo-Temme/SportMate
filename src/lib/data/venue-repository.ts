@@ -1,10 +1,10 @@
-// Schnittstelle des Datenzugriffs auf Hallen und Hallenanfragen. Oberfläche kennt nur diese Schnittstelle (F-33 bis F-38).
+// Schnittstelle des Datenzugriffs auf Hallen und Hallenanfragen. Oberfläche kennt nur diese Schnittstelle (Hallenpilot: F-33 bis F-35, F-37, F-39, F-40, F-42, F-43, F-49, F-50).
 import type { BookingDecision, BookingRequest, BookingRequestInput, OccupancyBlock, OperatorRequestView, Venue, VenueInput } from '../venues/venue-model';
 
 /**
  * Speicher für Hallen, Betreiberrolle und Anfragen. Umsetzungen: Demo-Modus (`LocalVenueRepository`) und Supabase.
  * Fehler: Fachregelverstöße werfen `VenueError` mit deutscher Meldung; technische Fehler werfen `Error`.
- * Feature: F-36
+ * Feature: F-43
  */
 export interface VenueRepository {
   /** Alle Hallen, nach Namen sortiert. Auch für Gäste. */
@@ -37,12 +37,12 @@ export interface VenueRepository {
   /** Bestätigt oder lehnt eine Anfrage zu einer eigenen Halle ab. Fehler: Gast, fremde Halle, bereits entschieden, begonnen, Konflikt (F-35). */
   decideRequest(requestId: string, decision: BookingDecision): Promise<OperatorRequestView>;
 
-  /** Storniert eine eigene Anfrage oder Buchung vor Beginn. Fehler: Gast, fremde Anfrage, abgeschlossen, begonnen (F-35). */
+  /** Storniert eine eigene Anfrage oder Buchung vor Beginn. Fehler: Gast, fremde Anfrage, abgeschlossen, begonnen (F-40). */
   cancelRequest(requestId: string): Promise<BookingRequest>;
 
   /**
    * Belegung einer Halle im Zeitraum [von, bis). Betreiberin der Halle: angefragt und bestätigt mit Kurzangabe;
-   * alle anderen (auch Gäste): nur bestätigte Zeitspannen ohne Personendaten (F-37, NFR-7).
+   * alle anderen (auch Gäste): nur bestätigte Zeitspannen ohne Personendaten (F-49, NFR-7).
    */
   listOccupancy(venueId: string, fromIso: string, toIso: string): Promise<OccupancyBlock[]>;
 }

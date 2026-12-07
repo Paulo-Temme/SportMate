@@ -1,5 +1,5 @@
 'use client';
-// Formular zum Anlegen und Bearbeiten einer Halle: Name, Adresse, Kartenpunkt, Sportarten, Kapazität, Richtpreis, Regeln, Zeitfenster (F-36).
+// Formular zum Anlegen und Bearbeiten einer Halle: Name, Adresse, Kartenpunkt, Sportarten, Kapazität, Richtpreis, Regeln, Zeitfenster (F-43).
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useState } from 'react';
 import { useAppServices } from '@/components/app/app-services';
@@ -143,7 +143,7 @@ function EditExisting({ venueId }: { venueId: string }) {
 /**
  * Seite `/betreiber/halle`: neue Halle, mit `?id=` eine eigene Halle bearbeiten.
  * Rückgabe: Überschrift und Formular.
- * Feature: F-36
+ * Feature: F-43
  */
 export function VenueFormPage() {
   const venueId = useSearchParams().get('id');

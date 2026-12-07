@@ -23,8 +23,8 @@ const row: VenueRow = {
   ],
 };
 
-describe('F-36 AK2: Abbildung zwischen Tabellenzeilen und Hallen', () => {
-  it('F-36 AK2: bildet eine Zeile mit Zeitfenstern sortiert und Sicht der Betreiberin ab', () => {
+describe('F-43 AK7: Abbildung zwischen Tabellenzeilen und Hallen', () => {
+  it('F-43 AK7: bildet eine Zeile mit Zeitfenstern sortiert und Sicht der Betreiberin ab', () => {
     expect(mapVenueRow(row, 'konto-sam')).toEqual({
       id: '6f1d0c1e-0000-4000-8000-000000000001',
       operatorId: 'konto-sam',
@@ -47,12 +47,12 @@ describe('F-36 AK2: Abbildung zwischen Tabellenzeilen und Hallen', () => {
     });
   });
 
-  it('F-36 AK2: Testhalle ohne Konto nutzt den hinterlegten Namen, Gäste sind nie Betreiber', () => {
+  it('F-43 AK7: Testhalle ohne Konto nutzt den hinterlegten Namen, Gäste sind nie Betreiber', () => {
     const demo = mapVenueRow({ ...row, operator_id: null, operator_name: 'Demo-Betreiber (Testdaten)', operator: null, is_demo: true }, null);
     expect(demo).toMatchObject({ operatorId: '', operatorName: 'Demo-Betreiber (Testdaten)', isDemo: true, isViewerOperator: false });
   });
 
-  it('F-36 AK2: baut die Parameter für save_venue, neu ohne Kennung', () => {
+  it('F-43 AK7: baut die Parameter für save_venue, neu ohne Kennung', () => {
     expect(toSaveVenueParams(validVenueInput, null)).toEqual({
       p_venue_id: null,
       p_name: 'Testhalle Sam (Testdaten)',

@@ -1,4 +1,4 @@
-// Belegungskalender einer Halle für mehrere Tage: Abschnitte je Zeitfenster als frei, belegt, angefragt oder bestätigt (F-37, NFR-7).
+// Belegungskalender einer Halle für mehrere Tage: Abschnitte je Zeitfenster als frei, belegt, angefragt oder bestätigt (F-49, NFR-7).
 import { addDays, formatClock, parseClock, readBerlinClock } from './berlin-clock';
 import { weekdayLabels, type OccupancyBlock, type OpeningSlot, type Weekday } from './venue-model';
 
@@ -26,7 +26,7 @@ const segmentLabels: Readonly<Record<SegmentState, string>> = {
 /**
  * Beschreibt den Zustand eines Abschnitts.
  * Eingaben: Zustand. Rückgabe: „Frei“, „Belegt“, „Angefragt“ oder „Bestätigt“.
- * Feature: F-37
+ * Feature: F-49
  */
 export function describeSegmentState(state: SegmentState): string {
   return segmentLabels[state];
@@ -39,7 +39,7 @@ function formatShortDay(day: string): string {
 /**
  * Beschreibt den Zeitraum des Kalenders, z. B. „07.12. – 13.12.“.
  * Eingaben: erster Tag "YYYY-MM-DD", Anzahl Tage. Rückgabe: Text.
- * Feature: F-37
+ * Feature: F-49
  */
 export function describeDayRange(startDay: string, dayCount: number): string {
   return `${formatShortDay(startDay)} – ${formatShortDay(addDays(startDay, dayCount - 1))}`;
@@ -93,7 +93,7 @@ function buildSlotSegments(slot: OpeningSlot, blocks: DayBlock[], perspective: O
  * Rückgabe: je Tag Beschriftung („Mo, 07.12.“), `closed` und Abschnitte innerhalb der Zeitfenster.
  * Öffentliche Sicht: nur „frei“/„belegt“ ohne Details; Betreibersicht: „frei“/„angefragt“/„bestätigt“ mit Details,
  * bei Überschneidung gewinnt „bestätigt“.
- * Feature: F-37
+ * Feature: F-49
  */
 export function buildOccupancyDays(
   venue: { openingHours: readonly OpeningSlot[] },

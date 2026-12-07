@@ -1,4 +1,4 @@
-// Integration im Demo-Modus: Treffen mit bestätigter Hallenbuchung erstellen (Treffen- und Hallen-Speicher teilen die Sitzung) (F-38).
+// Integration im Demo-Modus: Treffen mit bestätigter Hallenbuchung erstellen (Treffen- und Hallen-Speicher teilen die Sitzung) (F-50).
 import { describe, expect, it } from 'vitest';
 import { buildLocalServices } from '../../src/lib/data/data-services';
 import { createMemoryStorage } from '../../src/lib/data/key-value-storage';
@@ -12,8 +12,8 @@ async function setupWithLeasBooking() {
   return { services, booking };
 }
 
-describe('F-38: Treffen mit gebuchter Halle im Demo-Modus', () => {
-  it('F-38 AK4: Lea erstellt mit ihrer bestätigten Buchung ein Treffen, es trägt die Buchung', async () => {
+describe('F-50: Treffen mit gebuchter Halle im Demo-Modus', () => {
+  it('F-50 AK4: Lea erstellt mit ihrer bestätigten Buchung ein Treffen, es trägt die Buchung', async () => {
     const { services, booking } = await setupWithLeasBooking();
     const created = await services.events.createEvent({
       ...validInput,
@@ -26,13 +26,13 @@ describe('F-38: Treffen mit gebuchter Halle im Demo-Modus', () => {
     expect((await services.events.getEvent(created.id))?.bookingId).toBe(booking.id);
   });
 
-  it('F-38 AK4: Treffen ohne Buchung haben keine', async () => {
+  it('F-50 AK4: Treffen ohne Buchung haben keine', async () => {
     const { services } = await setupWithLeasBooking();
     const events = await services.events.listEvents();
     expect(events.every((event) => event.bookingId === undefined)).toBe(true);
   });
 
-  it('F-38 AK3: Treffen außerhalb der Buchungszeit oder mit fremder Buchung wird abgelehnt (Feld Beginn)', async () => {
+  it('F-50 AK3: Treffen außerhalb der Buchungszeit oder mit fremder Buchung wird abgelehnt (Feld Beginn)', async () => {
     const { services, booking } = await setupWithLeasBooking();
     const outside = new Date(Date.parse(booking.endsAt) + 30 * 60_000).toISOString();
     await expect(services.events.createEvent({ ...validInput, startsAt: booking.startsAt, endsAt: outside, bookingId: booking.id })).rejects.toMatchObject({
@@ -48,7 +48,7 @@ describe('F-38: Treffen mit gebuchter Halle im Demo-Modus', () => {
     );
   });
 
-  it('F-38 AK5: nach dem Stornieren der Buchung zeigt das Treffen keine gebuchte Halle mehr', async () => {
+  it('F-50 AK5: nach dem Stornieren der Buchung zeigt das Treffen keine gebuchte Halle mehr', async () => {
     const { services, booking } = await setupWithLeasBooking();
     const created = await services.events.createEvent({ ...validInput, startsAt: booking.startsAt, endsAt: booking.endsAt, bookingId: booking.id });
     await services.venues.cancelRequest(booking.id);

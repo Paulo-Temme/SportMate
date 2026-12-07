@@ -23,8 +23,8 @@ function setup() {
   return { session, persistent, repository };
 }
 
-describe('F-36: Hallen im Demo-Modus', () => {
-  it('F-36 AK1: ohne Rolle wird nichts gespeichert, Gäste müssen sich anmelden', async () => {
+describe('F-42/F-43: Hallen und Betreiberrolle im Demo-Modus', () => {
+  it('F-42 AK2: ohne Rolle wird nichts gespeichert, Gäste müssen sich anmelden', async () => {
     const { session, repository } = setup();
     await expect(repository.saveVenue(validVenueInput)).rejects.toThrow('Bitte zuerst anmelden.');
     await expect(repository.setOperator(true)).rejects.toThrow('Bitte zuerst anmelden.');
@@ -36,7 +36,7 @@ describe('F-36: Hallen im Demo-Modus', () => {
     expect((await repository.listVenues()).map((venue) => venue.name)).not.toContain('Testhalle Sam (Testdaten)');
   });
 
-  it('F-36 AK1: die Rolle lässt sich ein- und ausschalten und bleibt im dauerhaften Speicher', async () => {
+  it('F-42 AK4: die Rolle lässt sich ein- und ausschalten und bleibt im dauerhaften Speicher', async () => {
     const { session, persistent, repository } = setup();
     session.setUser(sam);
     await repository.setOperator(true);
@@ -49,13 +49,13 @@ describe('F-36: Hallen im Demo-Modus', () => {
     expect(await repository.isOperator()).toBe(false);
   });
 
-  it('F-36 AK1: die Demo-Betreiberin Nora hat die Rolle von Anfang an', async () => {
+  it('F-42 AK1: die Demo-Betreiberin Nora hat die Rolle von Anfang an', async () => {
     const { session, repository } = setup();
     session.setUser(nora);
     expect(await repository.isOperator()).toBe(true);
   });
 
-  it('F-36 AK2: eine angelegte Halle steht unter "Deine Hallen" und für alle in der Liste', async () => {
+  it('F-43 AK7: eine angelegte Halle steht unter "Deine Hallen" und für alle in der Liste', async () => {
     const { session, repository } = setup();
     session.setUser(sam);
     await repository.setOperator(true);
@@ -80,7 +80,7 @@ describe('F-36: Hallen im Demo-Modus', () => {
     expect((await repository.getVenue('halle-neu-1'))?.isViewerOperator).toBe(false);
   });
 
-  it('F-36 AK2: speichert getrimmte Texte und prüft die Eingaben vor dem Speichern', async () => {
+  it('F-43 AK7: speichert getrimmte Texte und prüft die Eingaben vor dem Speichern', async () => {
     const { session, repository } = setup();
     session.setUser(sam);
     await repository.setOperator(true);
@@ -89,7 +89,7 @@ describe('F-36: Hallen im Demo-Modus', () => {
     await expect(repository.saveVenue({ ...validVenueInput, capacity: 201 })).rejects.toThrow('Bitte 2 bis 200 Personen angeben.');
   });
 
-  it('F-36 AK4: Nora ändert ihre Demohalle, Sam darf sie nicht bearbeiten', async () => {
+  it('F-43 AK1 und F-43 AK6: Nora ändert ihre Demohalle, Sam darf sie nicht bearbeiten', async () => {
     const { session, repository } = setup();
     const demo = (await repository.listVenues()).find((venue) => venue.name === 'Halle Demo (Testdaten)');
     expect(demo).toBeDefined();
@@ -108,7 +108,7 @@ describe('F-36: Hallen im Demo-Modus', () => {
     await expect(repository.saveVenue(input, 'gibt-es-nicht')).rejects.toThrow('Diese Halle gibt es nicht.');
   });
 
-  it('F-36 AK2: unbekannte Halle ergibt null', async () => {
+  it('F-43 AK7: unbekannte Halle ergibt null', async () => {
     const { repository } = setup();
     expect(await repository.getVenue('gibt-es-nicht')).toBeNull();
   });

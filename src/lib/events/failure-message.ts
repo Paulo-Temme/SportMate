@@ -9,7 +9,7 @@ export const connectionFailureMessage = 'Das hat nicht geklappt. Bitte prüfe de
 /**
  * Beschreibt einen Fehler für Nutzerinnen und Nutzer.
  * Eingaben: beliebiger gefangener Fehler. Rückgabe: Meldung von `EventError`/`AuthError`/`VenueError`, sonst `connectionFailureMessage`.
- * Feature: F-22, F-17, F-01, F-36
+ * Feature: F-22, F-17, F-01, F-43
  */
 export function describeActionFailure(error: unknown): string {
   if (error instanceof EventError || error instanceof AuthError || error instanceof VenueError) return error.message;

@@ -1,4 +1,4 @@
-// Übersetzt Fehler von Supabase (Datenbankcodes, Auth-Codes) in deutsche Meldungen. Die einzige Stelle dafür (F-01, F-22, F-33 bis F-38).
+// Übersetzt Fehler von Supabase (Datenbankcodes, Auth-Codes) in deutsche Meldungen. Die einzige Stelle dafür (F-01, F-22, Hallenpilot).
 import { AuthError, authMessages, type AuthField } from '../auth/auth-error';
 import { EventError } from '../events/event-error';
 import type { EventInput } from '../events/event-model';
@@ -64,7 +64,7 @@ const authCodes: Record<string, { message: string; field?: AuthField }> = {
 
 const unexpectedMessage = 'Das hat nicht geklappt. Bitte später erneut versuchen.';
 
-// Kopplung Treffen ↔ Hallenbuchung (F-38): Meldung am Feld Beginn.
+// Kopplung Treffen ↔ Hallenbuchung (F-50): Meldung am Feld Beginn.
 const bookingLinkCodes: Record<string, string> = {
   BOOKING_NOT_FOUND: bookingLinkMessages.notFound,
   BOOKING_NOT_OWN: bookingLinkMessages.notOwn,
@@ -83,7 +83,7 @@ function translateInvalidInput(details: string | null | undefined): EventError {
  * Übersetzt einen Fehler der Datenbankfunktionen in einen `EventError`.
  * Eingaben: Fehler mit Code in `message`. Rückgabe: `EventError` mit deutscher Meldung, bei Eingabefehlern mit Feld;
  * unbekannte Codes ergeben eine allgemeine Meldung.
- * Feature: F-17, F-18, F-22, F-23, F-38
+ * Feature: F-17, F-18, F-22, F-23, F-50
  */
 export function translateEventError(error: DatabaseError): EventError {
   if (error.message === 'START_IN_PAST') return new EventError('Der Termin muss in der Zukunft liegen.', 'startsAt');
@@ -167,7 +167,7 @@ function translateVenueInvalidInput(details: string | null | undefined): VenueEr
  * Eingaben: Fehler mit Code in `message`, bei INVALID_INPUT der Constraint in `details`; optional Meldungen je Code,
  * die im Zusammenhang genauer sind (z. B. NOT_VENUE_OPERATOR beim Entscheiden statt beim Bearbeiten).
  * Rückgabe: `VenueError` mit deutscher Meldung; unbekannte Codes ergeben eine allgemeine Meldung.
- * Feature: F-36, F-35
+ * Feature: F-43, F-35
  */
 export function translateVenueError(error: DatabaseError, contextMessages: Readonly<Record<string, string>> = {}): VenueError {
   if (error.message === 'INVALID_INPUT') return translateVenueInvalidInput(error.details);

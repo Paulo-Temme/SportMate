@@ -1,4 +1,4 @@
-// Prüft die Angaben einer Halle in Formularreihenfolge und liefert verständliche Meldungen (F-36).
+// Prüft die Angaben einer Halle in Formularreihenfolge und liefert verständliche Meldungen (F-43).
 import { sports } from '../events/event-model';
 import { parseClock } from './berlin-clock';
 import { VenueError } from './venue-error';
@@ -88,7 +88,7 @@ function findSlotMessage(slots: readonly OpeningSlot[]): string | null {
 /**
  * Findet das erste ungültige Feld einer Halle in Formularreihenfolge.
  * Eingaben: Hallenangaben. Rückgabe: `VenueError` mit Feld und Meldung oder `null`, wenn alles gültig ist.
- * Feature: F-36
+ * Feature: F-43
  */
 export function findVenueInputError(input: VenueInput): VenueError | null {
   const broken = fieldRules.find((rule) => !rule.isValid(input));
@@ -100,7 +100,7 @@ export function findVenueInputError(input: VenueInput): VenueError | null {
 /**
  * Prüft eine Halle vollständig.
  * Eingaben: Hallenangaben. Rückgabe: nichts. Fehler: `VenueError` beim ersten ungültigen Feld.
- * Feature: F-36
+ * Feature: F-43
  */
 export function validateVenueInput(input: VenueInput): void {
   const error = findVenueInputError(input);
@@ -110,7 +110,7 @@ export function validateVenueInput(input: VenueInput): void {
 /**
  * Liefert die Grundregel eines Feldes, z. B. für Datenbankfehler mit Constraint-Namen.
  * Eingaben: Feld. Rückgabe: Meldung; für Felder ohne eigene Regel eine allgemeine Bitte.
- * Feature: F-36
+ * Feature: F-43
  */
 export function describeVenueFieldRule(field: keyof VenueInput): string {
   return fieldRules.find((rule) => rule.field === field)?.message ?? 'Bitte die Angaben prüfen.';

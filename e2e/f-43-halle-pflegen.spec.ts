@@ -1,4 +1,4 @@
-// Akzeptanztests F-36: Rolle „Betreiber“ im Profil, Halle anlegen, Fehler am Feld, Hallen in Entdecken.
+// Akzeptanztests F-42 (Betreiberrolle, Betreiberbereich), F-43 (Halle anlegen, Fehler am Feld) und F-37 (Hallen in Entdecken).
 import { expect, test, type Page } from '@playwright/test';
 import { expectNoHorizontalOverflow, signInAsDemo } from './support';
 
@@ -17,8 +17,8 @@ async function openNewVenueForm(page: Page) {
   await expect(page.getByRole('heading', { level: 1, name: 'Halle anlegen' })).toBeVisible();
 }
 
-test.describe('F-36 Betreiber bietet Halle an', () => {
-  test('F-36 AK1: Schalter im Profil zeigt und verbirgt den Betreiberbereich', async ({ page }) => {
+test.describe('F-42/F-43 Betreiberzugang und Halle pflegen', () => {
+  test('F-42 AK4: Schalter im Profil zeigt und verbirgt den Betreiberbereich', async ({ page }) => {
     await signInAsDemo(page, 'Sam');
     const toggle = page.getByRole('switch', { name: 'Ich biete Hallen an (Betreiber)' });
     await expect(toggle).toHaveAttribute('aria-checked', 'false');
@@ -30,14 +30,14 @@ test.describe('F-36 Betreiber bietet Halle an', () => {
     await expect(page.getByRole('link', { name: 'Betreiberbereich' })).toHaveCount(0);
   });
 
-  test('F-36 AK1: ohne Rolle erklärt der Betreiberbereich, wie man sie wählt', async ({ page }) => {
+  test('F-42 AK2: ohne Rolle erklärt der Betreiberbereich, wie man sie wählt', async ({ page }) => {
     await signInAsDemo(page, 'Sam');
     await page.goto('/betreiber');
     await expect(page.getByText('Bitte zuerst im Profil die Rolle Betreiber wählen.')).toBeVisible();
     await expect(page.getByRole('link', { name: 'Halle anlegen' })).toHaveCount(0);
   });
 
-  test('F-36 AK2: angelegte Halle steht unter "Deine Hallen" und in Entdecken unter "Hallen"', async ({ page }) => {
+  test('F-43 AK7: angelegte Halle steht unter "Deine Hallen" und in Entdecken unter "Hallen"', async ({ page }) => {
     await openNewVenueForm(page);
     await page.getByLabel('Name der Halle').fill('Testhalle Sam (Testdaten)');
     await page.getByLabel('Adresse').fill('Gutenbergstraße 1, 24941 Flensburg');
@@ -62,7 +62,7 @@ test.describe('F-36 Betreiber bietet Halle an', () => {
     await expect(page.getByRole('link', { name: /Testhalle Sam \(Testdaten\)/ })).toBeVisible();
   });
 
-  test('F-36 AK3: zu kurzer Name wird am Feld gemeldet und nichts gespeichert', async ({ page }) => {
+  test('F-43 AK2: zu kurzer Name wird am Feld gemeldet und nichts gespeichert', async ({ page }) => {
     await openNewVenueForm(page);
     await page.getByLabel('Name der Halle').fill('Ha');
     await page.getByRole('button', { name: 'Halle speichern' }).click();
@@ -71,7 +71,7 @@ test.describe('F-36 Betreiber bietet Halle an', () => {
     await expect(page).toHaveURL(/\/betreiber\/halle$/);
   });
 
-  test('F-36 AK5: Bereich "Hallen" in Entdecken zeigt Liste und Hallen-Marker, Klick öffnet die Halle', async ({ page }) => {
+  test('F-37 AK1 und F-37 AK2: Bereich "Hallen" in Entdecken zeigt Liste und Hallen-Marker, Klick öffnet die Halle', async ({ page }) => {
     await page.goto('/entdecken');
     await page.getByRole('tab', { name: 'Hallen' }).click();
     const venueLink = page.getByRole('link', { name: /Halle Demo \(Testdaten\)/ });
@@ -84,7 +84,7 @@ test.describe('F-36 Betreiber bietet Halle an', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Halle Demo (Testdaten)' })).toBeVisible();
   });
 
-  test('F-36 Q2: Betreiberbereich und Formular ohne seitliches Scrollen auf 390 px', async ({ page }) => {
+  test('F-43 Q2: Betreiberbereich und Formular ohne seitliches Scrollen auf 390 px', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await openNewVenueForm(page);
     await expectNoHorizontalOverflow(page);

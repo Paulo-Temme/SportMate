@@ -1,5 +1,5 @@
 'use client';
-// Detailansicht eines Treffens: Zeit, Plätze, Status, Treffpunkt, Niveau, Alter, Kosten, Mitbringen, Organisator, Teilnehmende, „Halle gebucht“ (F-12, F-13, F-14, F-20, F-25, F-38).
+// Detailansicht eines Treffens: Zeit, Plätze, Status, Treffpunkt, Niveau, Alter, Kosten, Mitbringen, Organisator, Teilnehmende, „Halle gebucht“ (F-12, F-13, F-14, F-20, F-25, F-50).
 import { Backpack, CalendarDays, Euro, Gauge, MapPin, UserRound, Users } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import Link from 'next/link';

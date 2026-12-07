@@ -4,8 +4,8 @@ import { describeVenueFieldRule, findVenueInputError, validateVenueInput } from 
 import { VenueError } from './venue-error';
 import type { VenueInput } from './venue-model';
 
-describe('F-36 AK3: Prüfung der Hallenangaben', () => {
-  it('F-36 AK3: nimmt eine vollständige Halle an', () => {
+describe('F-43 AK2, F-43 AK3, F-43 AK4, F-43 AK8: Prüfung der Hallenangaben', () => {
+  it('F-43 AK7: nimmt eine vollständige Halle an', () => {
     expect(findVenueInputError(validVenueInput)).toBeNull();
     expect(() => validateVenueInput(validVenueInput)).not.toThrow();
   });
@@ -51,20 +51,20 @@ describe('F-36 AK3: Prüfung der Hallenangaben', () => {
       'openingHours',
       'Zeitfenster am selben Tag dürfen sich nicht überschneiden.',
     ],
-  ] satisfies Array<[string, Partial<VenueInput>, string, string]>)('F-36 AK3: lehnt %s ab', (_label, patch, field, message) => {
+  ] satisfies Array<[string, Partial<VenueInput>, string, string]>)('F-43 AK2–AK4/AK8: lehnt %s ab', (_label, patch, field, message) => {
     const error = findVenueInputError({ ...validVenueInput, ...patch });
     expect(error?.message).toBe(message);
     expect(error?.field).toBe(field);
     expect(() => validateVenueInput({ ...validVenueInput, ...patch })).toThrow(VenueError);
   });
 
-  it('F-36 AK3: Randwerte 2 und 200 Personen, Preis 0 und 500 €, Name 80 Zeichen werden angenommen', () => {
+  it('F-43 AK3/AK8: Randwerte 2 und 200 Personen, Preis 0 und 500 €, Name 80 Zeichen werden angenommen', () => {
     expect(findVenueInputError({ ...validVenueInput, capacity: 2, pricePerHourCents: 0 })).toBeNull();
     expect(findVenueInputError({ ...validVenueInput, capacity: 200, pricePerHourCents: 50000, name: 'H'.repeat(80) })).toBeNull();
     expect(findVenueInputError({ ...validVenueInput, houseRules: '' })).toBeNull();
   });
 
-  it('F-36 AK3: angrenzende Zeitfenster 17:00–19:00 und 19:00–22:00 sowie gleiche Zeiten an verschiedenen Tagen sind erlaubt', () => {
+  it('F-43 AK8: angrenzende Zeitfenster 17:00–19:00 und 19:00–22:00 sowie gleiche Zeiten an verschiedenen Tagen sind erlaubt', () => {
     expect(
       findVenueInputError({
         ...validVenueInput,
@@ -77,14 +77,14 @@ describe('F-36 AK3: Prüfung der Hallenangaben', () => {
     ).toBeNull();
   });
 
-  it('F-36 AK3: lehnt eine unbekannte Sportart und einen ungültigen Wochentag ab', () => {
+  it('F-43 AK8: lehnt eine unbekannte Sportart und einen ungültigen Wochentag ab', () => {
     expect(findVenueInputError({ ...validVenueInput, sports: ['Schach' as never] })?.message).toBe('Bitte mindestens eine Sportart wählen.');
     expect(findVenueInputError({ ...validVenueInput, openingHours: [{ weekday: 8 as never, opensAt: '17:00', closesAt: '22:00' }] })?.message).toBe(
       'Bitte Uhrzeiten im Format HH:MM angeben.',
     );
   });
 
-  it('F-36 AK3: liefert die Feldregel für die Übersetzung von Datenbankfehlern', () => {
+  it('F-43 AK8: liefert die Feldregel für die Übersetzung von Datenbankfehlern', () => {
     expect(describeVenueFieldRule('capacity')).toBe('Bitte 2 bis 200 Personen angeben.');
     expect(describeVenueFieldRule('openingHours')).toBe('Bitte mindestens ein buchbares Zeitfenster angeben.');
   });

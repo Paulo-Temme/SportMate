@@ -1,6 +1,6 @@
-# F-38: Treffen an bestätigte Hallenbuchung koppeln
+# F-50: Treffen an bestätigte Hallenbuchung koppeln
 
-Epic: E-8 Sportstätten-Buchungspilot · Priorität: niedrig (Could) · Größe: M
+Epic: E-7 Hallen finden und anfragen, Teilziel 7.4 (bis 07.12.2026 als F-38 im Epic „E-8 Sportstätten-Buchungspilot“, ID-Abgleich ADR-0013) · Priorität: niedrig (Could) · Größe: M
 Status: freigegeben am 07.12.2026 durch Orchestrator im Auftrag (menschliche Bestätigung offen)
 
 ## Story
@@ -63,11 +63,12 @@ Erstellen, Schritt 2: über der Karte Abschnitt „Gebuchte Halle verwenden“ (
 ## Zuordnung Kriterium → Ebene → Test → Datei
 | Kriterium | Ebene | Test | Datei |
 | --- | --- | --- | --- |
-| AK1 | Unit | `F-38 AK1: zur Auswahl stehen nur bestätigte …` | `src/lib/venues/booking-link.test.ts` |
-| AK2 | Unit, E2E | `F-38 AK2: die Wahl übernimmt …`, `beschreibt eine Buchung`, E2E „gebuchte Halle übernimmt Ort und Zeit“ | `booking-link.test.ts`, `e2e/f-38-treffen-mit-halle.spec.ts` |
-| AK3 | Unit, Integration | `F-38 AK3: lehnt … ab`, `übersetzt … am Feld Beginn`, Demo-Modus | `booking-link.test.ts`, `src/lib/data/event-booking-mapping.test.ts`, `tests/integration/event-booking-link.int.test.ts` |
-| AK4 | Unit, Integration, E2E | `F-38 AK4: …` | `event-booking-mapping.test.ts`, `tests/integration/event-booking-link.int.test.ts`, `e2e/f-38-treffen-mit-halle.spec.ts` |
-| AK5 | Unit, Integration | `F-38 AK5: …` | `booking-link.test.ts`, `tests/integration/event-booking-link.int.test.ts` |
-| AK6 | E2E | `F-38 AK6: ohne bestätigte Buchung …` | `e2e/f-38-treffen-mit-halle.spec.ts` |
+| AK1 | Unit | `F-50 AK1: zur Auswahl stehen nur bestätigte …` | `src/lib/venues/booking-link.test.ts` |
+| AK2 | Unit, E2E | `F-50 AK2: die Wahl übernimmt …`, `beschreibt eine Buchung`, E2E „gebuchte Halle übernimmt Ort und Zeit“ | `booking-link.test.ts`, `e2e/f-50-treffen-mit-halle.spec.ts` |
+| AK3 | Unit, Integration | `F-50 AK3: lehnt … ab`, `übersetzt … am Feld Beginn`, Demo-Modus | `booking-link.test.ts`, `src/lib/data/event-booking-mapping.test.ts`, `tests/integration/event-booking-link.int.test.ts` |
+| AK4 | Unit, Integration, E2E | `F-50 AK4: …` | `event-booking-mapping.test.ts`, `tests/integration/event-booking-link.int.test.ts`, `e2e/f-50-treffen-mit-halle.spec.ts` |
+| AK5 | Unit, Integration | `F-50 AK5: …` | `booking-link.test.ts`, `tests/integration/event-booking-link.int.test.ts` |
+| AK6 | E2E | `F-50 AK6: ohne bestätigte Buchung …` | `e2e/f-50-treffen-mit-halle.spec.ts` |
 
 ## Änderungen
+- 07.12.2026 (ID-Abgleich, ADR-0013): Story-ID F-38 → F-50, Ordner und Testnamen umbenannt; AKs unverändert.

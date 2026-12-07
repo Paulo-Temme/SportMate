@@ -1,5 +1,5 @@
 -- =====================================================================================
--- SportMate · Migration 0003 · Sportstätten-Buchungspilot (E-8: F-33 bis F-38)
+-- SportMate · Migration 0003 · Sportstätten-Buchungspilot (E-7/E-8: F-33 bis F-35, F-37, F-39, F-40, F-42, F-43, F-49, F-50)
 --
 -- BESONDERE VORSICHT: Schema/Rechte – menschliches Review nötig.
 -- (CLAUDE.md "Besondere Vorsicht". Vor dem Anwenden von einem Menschen lesen lassen.)
@@ -17,15 +17,15 @@
 begin;
 
 -- -------------------------------------------------------------------------------------
--- F-36: Rolle "Betreiber" im Profil (nur per RPC set_operator_role änderbar)
+-- F-42: Rolle "Betreiber" im Profil (nur per RPC set_operator_role änderbar)
 -- -------------------------------------------------------------------------------------
 alter table public.profiles add column is_operator boolean not null default false;
 
 comment on column public.profiles.is_operator is
-  'Rolle Betreiber (F-36). Schaltet das Anlegen von Hallen frei; Rechte an einer Halle hängen an venues.operator_id.';
+  'Rolle Betreiber (F-42). Schaltet das Anlegen von Hallen frei; Rechte an einer Halle hängen an venues.operator_id.';
 
 -- -------------------------------------------------------------------------------------
--- F-36: Tabelle venues (Hallen). Wertelisten und Grenzen wie src/lib/venues/venue-model.ts
+-- F-43: Tabelle venues (Hallen). Wertelisten und Grenzen wie src/lib/venues/venue-model.ts
 -- und src/lib/events/event-model.ts (ADR-0009).
 -- -------------------------------------------------------------------------------------
 create table public.venues (
@@ -65,12 +65,12 @@ create table public.venues (
 );
 
 comment on table public.venues is
-  'Hallen des Buchungspilots (F-36). Öffentlich lesbar; Schreiben nur per save_venue.';
+  'Hallen des Buchungspilots (F-43). Öffentlich lesbar; Schreiben nur per save_venue.';
 
 create index venues_operator_idx on public.venues (operator_id);
 
 -- -------------------------------------------------------------------------------------
--- F-36: buchbare Zeitfenster je Wochentag (ISO: 1 = Montag), Berliner Wanduhrzeit
+-- F-43: buchbare Zeitfenster je Wochentag (ISO: 1 = Montag), Berliner Wanduhrzeit
 -- -------------------------------------------------------------------------------------
 create table public.venue_opening_hours (
   venue_id  uuid not null references public.venues (id) on delete cascade,
@@ -85,7 +85,7 @@ comment on table public.venue_opening_hours is
   'Zeitfenster einer Halle. Keine Überschneidung am selben Tag (geprüft in save_venue).';
 
 -- -------------------------------------------------------------------------------------
--- RLS und Tabellenrechte (F-36)
+-- RLS und Tabellenrechte (F-43)
 -- -------------------------------------------------------------------------------------
 alter table public.venues              enable row level security;
 alter table public.venue_opening_hours enable row level security;
@@ -99,7 +99,7 @@ revoke all on public.venues, public.venue_opening_hours from public, anon, authe
 grant select on public.venues, public.venue_opening_hours to anon, authenticated;
 
 -- -------------------------------------------------------------------------------------
--- RPC set_operator_role: eigene Rolle "Betreiber" schalten (F-36)
+-- RPC set_operator_role: eigene Rolle "Betreiber" schalten (F-42)
 -- Fehler: AUTH_REQUIRED, PROFILE_MISSING
 -- -------------------------------------------------------------------------------------
 create function public.set_operator_role(p_enabled boolean)
@@ -117,7 +117,7 @@ end;
 $$;
 
 -- -------------------------------------------------------------------------------------
--- RPC save_venue: Halle anlegen (p_venue_id NULL) oder eigene Halle ändern (F-36)
+-- RPC save_venue: Halle anlegen (p_venue_id NULL) oder eigene Halle ändern (F-43)
 -- Zeitfenster werden vollständig ersetzt. p_opening_hours: [{"weekday":1,"opens_at":"17:00","closes_at":"22:00"}]
 -- Fehler: AUTH_REQUIRED, PROFILE_MISSING, NOT_OPERATOR_ROLE, VENUE_NOT_FOUND, NOT_VENUE_OPERATOR,
 --         INVALID_INPUT (detail = Constraint oder venue_opening_hours_missing/_overlap/_format)
@@ -215,7 +215,7 @@ end;
 $$;
 
 -- -------------------------------------------------------------------------------------
--- Ausführungsrechte (F-36)
+-- Ausführungsrechte (F-43)
 -- -------------------------------------------------------------------------------------
 revoke all on function public.set_operator_role(boolean) from public, anon, authenticated;
 revoke all on function public.save_venue(uuid, text, text, double precision, double precision, text[],
@@ -292,7 +292,7 @@ revoke all on function private.fits_opening_hours(uuid, timestamptz, timestamptz
 
 -- -------------------------------------------------------------------------------------
 -- RLS booking_requests: anfragende Person sieht eigene, Betreiber sieht Anfragen zu eigenen Hallen.
--- Alle anderen sehen nur Zeitspannen bestätigter Buchungen über list_venue_occupancy (F-37).
+-- Alle anderen sehen nur Zeitspannen bestätigter Buchungen über list_venue_occupancy (F-49).
 -- -------------------------------------------------------------------------------------
 alter table public.booking_requests enable row level security;
 
@@ -467,9 +467,9 @@ end;
 $$;
 
 -- -------------------------------------------------------------------------------------
--- RPC cancel_booking_request: anfragende Person storniert vor Beginn (F-35, SM-R19, SM-R29)
+-- RPC cancel_booking_request: anfragende Person storniert vor Beginn (F-40, SM-R19, SM-R29)
 -- Fehler: AUTH_REQUIRED, PROFILE_MISSING, REQUEST_NOT_FOUND, NOT_REQUESTER, REQUEST_CLOSED, BOOKING_STARTED
--- Setzt events.booking_id gekoppelter Treffen zurück (F-38).
+-- Setzt events.booking_id gekoppelter Treffen zurück (F-50).
 -- -------------------------------------------------------------------------------------
 create function public.cancel_booking_request(p_request_id uuid)
 returns public.booking_requests
@@ -499,7 +499,7 @@ begin
      set status = 'cancelled', cancelled_at = clock_timestamp()
    where id = p_request_id
   returning * into v_request;
-  -- Gekoppelte Treffen zeigen danach nicht mehr "Halle gebucht" (F-38 AK5). Spalte entsteht weiter unten (F-38).
+  -- Gekoppelte Treffen zeigen danach nicht mehr "Halle gebucht" (F-50 AK5). Spalte entsteht weiter unten (F-50).
   update public.events set booking_id = null, updated_at = clock_timestamp() where booking_id = p_request_id;
   return v_request;
 end;
@@ -511,7 +511,7 @@ grant execute on function public.decide_booking_request(uuid, text) to authentic
 grant execute on function public.cancel_booking_request(uuid)       to authenticated;
 
 -- -------------------------------------------------------------------------------------
--- RPC list_venue_occupancy: öffentliche Belegung einer Halle (F-37, NFR-7)
+-- RPC list_venue_occupancy: öffentliche Belegung einer Halle (F-49, NFR-7)
 -- Liefert NUR Zeitspannen bestätigter Buchungen, keine Personendaten. Auch für Gäste (anon).
 -- Fehler: INVALID_INPUT (detail = occupancy_range), wenn der Zeitraum fehlt oder länger als 31 Tage ist.
 -- -------------------------------------------------------------------------------------
@@ -541,7 +541,7 @@ revoke all on function public.list_venue_occupancy(uuid, timestamptz, timestampt
 grant execute on function public.list_venue_occupancy(uuid, timestamptz, timestamptz) to anon, authenticated;
 
 -- -------------------------------------------------------------------------------------
--- F-38: Treffen an eine bestätigte Hallenbuchung koppeln
+-- F-50: Treffen an eine bestätigte Hallenbuchung koppeln
 -- events.booking_id ist öffentlich lesbar (wie alle Treffen-Spalten); es verrät nur die Kennung der Buchung.
 -- -------------------------------------------------------------------------------------
 alter table public.events
@@ -550,7 +550,7 @@ alter table public.events
 create index events_booking_idx on public.events (booking_id) where booking_id is not null;
 
 comment on column public.events.booking_id is
-  'Gekoppelte, bestätigte Hallenbuchung (F-38). Wird beim Stornieren der Buchung auf NULL gesetzt.';
+  'Gekoppelte, bestätigte Hallenbuchung (F-50). Wird beim Stornieren der Buchung auf NULL gesetzt.';
 
 -- create_event bekommt den optionalen Parameter p_booking_id. Die alte Signatur wird ersetzt;
 -- Aufrufe ohne p_booking_id verhalten sich wie bisher (Standardwert NULL).

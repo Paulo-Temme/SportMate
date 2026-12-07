@@ -1,4 +1,4 @@
-// Integration im Demo-Modus: Anmeldung (Demo-Person), Hallen und Anfragen teilen dieselbe Sitzung (F-36, F-33, F-35, F-37, F-38).
+// Integration im Demo-Modus: Anmeldung (Demo-Person), Hallen und Anfragen teilen dieselbe Sitzung (F-43, F-33, F-35, F-49, F-50).
 import { describe, expect, it } from 'vitest';
 import { buildLocalServices } from '../../src/lib/data/data-services';
 import { createMemoryStorage } from '../../src/lib/data/key-value-storage';
@@ -8,8 +8,8 @@ function createServices() {
   return buildLocalServices({ events: createMemoryStorage(), persistent: createMemoryStorage() });
 }
 
-describe('F-36: Halle anbieten über die Dienste des Demo-Modus', () => {
-  it('F-36 AK2: Sam schaltet die Rolle ein, legt eine Halle an, sie ist für Gäste auffindbar', async () => {
+describe('F-42/F-43: Halle anbieten über die Dienste des Demo-Modus', () => {
+  it('F-43 AK7: Sam schaltet die Rolle ein, legt eine Halle an, sie ist für Gäste auffindbar', async () => {
     const services = createServices();
     await services.auth.signInAsDemo('sam');
     await services.venues.setOperator(true);
@@ -21,7 +21,7 @@ describe('F-36: Halle anbieten über die Dienste des Demo-Modus', () => {
     expect(await services.venues.getVenue(saved.id)).toMatchObject({ operatorName: 'Sam', isViewerOperator: false });
   });
 
-  it('F-36 AK4: Nora sieht ihre beiden Demohallen als eigene', async () => {
+  it('F-42 AK1: Nora sieht ihre beiden Demohallen als eigene', async () => {
     const services = createServices();
     await services.auth.signInAsDemo('nora');
     expect((await services.venues.listOwnVenues()).map((venue) => venue.name)).toEqual(['Halle Demo (Testdaten)', 'Sporthalle Nord (Testdaten)']);
