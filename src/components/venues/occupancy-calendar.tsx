@@ -58,7 +58,7 @@ export function OccupancyCalendar({ venue }: { venue: Venue }) {
           <button type="button" className={styles.pageButton} aria-label="Vorherige 7 Tage" disabled={startDay <= today} onClick={() => setStartDay(addDays(startDay, -dayCount))}>
             <ChevronLeft size={18} aria-hidden="true" />
           </button>
-          <span className={`${styles.range} tabular`} data-testid="occupancy-range">
+          <span className={styles.range} data-testid="occupancy-range">
             {describeDayRange(startDay, dayCount)}
           </span>
           <button type="button" className={styles.pageButton} aria-label="Nächste 7 Tage" onClick={() => setStartDay(addDays(startDay, dayCount))}>
