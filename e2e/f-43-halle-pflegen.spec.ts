@@ -60,7 +60,7 @@ test.describe('F-42/F-43 Betreiberzugang und Halle pflegen', () => {
     // Ohne Neuladen wechseln: Im Demo-Modus liegen Hallen nur im Arbeitsspeicher (ADR-0010).
     await page.getByRole('navigation', { name: 'Hauptnavigation' }).getByRole('link', { name: 'Entdecken' }).click();
     await page.getByRole('tab', { name: 'Hallen' }).click();
-    await expect(page.getByRole('link', { name: /Testhalle Sam \(Testdaten\)/ })).toBeVisible();
+    await expect(page.getByRole('button', { name: /^Testhalle Sam \(Testdaten\)/ })).toBeVisible();
   });
 
   test('F-43 AK2: zu kurzer Name wird am Feld gemeldet und nichts gespeichert', async ({ page }) => {
