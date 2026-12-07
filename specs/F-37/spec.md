@@ -10,6 +10,7 @@ Status: freigegeben am 07.12.2026 von Renat Schentler (Sammelfreigabe `/aenderun
   - AK2 alt: „Gegeben die Karte mit „Halle Demo Nord“. Wenn ihre Markierung oder ihr Listeneintrag gewählt wird, dann öffnen sich die Hallendetails (F-39).“
   - AK2 neu: ersetzt durch AK2a–AK2h (unten). AK1, AK3–AK6 bleiben unverändert.
 - Wegfallende Tests: der Teil „Klick öffnet die Halle“ in `e2e/f-43-halle-pflegen.spec.ts`, Test „F-37 AK1 und F-37 AK2: Bereich "Hallen" in Entdecken zeigt Liste und Hallen-Marker, Klick öffnet die Halle“ – nur dieser Teil wird an AK2a angepasst; die Prüfung von Liste und Markern (AK1) bleibt.
+- Fassung 2 (07.12.2026), wegfallend: Test „F-37 AK2d: "Freie Zeiten ansehen" zeigt Frei und Belegt ohne Namen und den Hinweis zur Verfügbarkeit“ in `e2e/f-37-hallen-aufklappen.spec.ts` (AK2d entfällt). Angepasst: AK2a (ersetzt durch drei Tests), AK2e (ohne Klick auf „Freie Zeiten ansehen“), AK1-Test in `e2e/f-43-halle-pflegen.spec.ts` (Preis „25 € / Std.“, keine Sportarten).
 - Ebenfalls angepasst (nur Locator): `e2e/f-43-halle-pflegen.spec.ts`, Test „F-43 AK7: angelegte Halle steht unter 'Deine Hallen' und in Entdecken unter 'Hallen'“ – die Halle wird in Entdecken als Schaltfläche (statt Link) gesucht; geprüft wird weiter, dass sie dort steht.
 - Geänderter Code: `src/components/venues/venue-result-list.tsx` (Eintrag ist kein Link mehr), `src/components/discover/discover-screen.tsx` (Klick auf Hallen-Marker), Wiederverwendung von `src/components/venues/occupancy-calendar.tsx`.
 - Betroffene Doku und Diagramme: `docs/backlog.md` (F-37), `docs/requirements/use-cases.md` (Use Case 7.1), `docs/diagramme/design-29-halle-finden.md`, `abgabe/requirements.md`, `abgabe/design.md`, `abgabe/testing.md`.
@@ -94,13 +95,13 @@ Bisher: Entdecken: Umschalter „Treffen | Hallen“; im Bereich „Hallen“ Li
 | --- | --- | --- | --- |
 | AK1 | Unit, E2E | `F-37 AK1: …` (Preistext, Zeitfenster-Text, `listVenues` über Supabase), `F-37 AK1: Bereich "Hallen" in Entdecken zeigt Liste und Hallen-Marker` (angepasst 07.12.2026, Klick-Teil entfällt, jetzt AK2a) | `src/lib/venues/venue-presentation.test.ts`, `src/lib/data/supabase-venue-repository.test.ts`, `e2e/f-43-halle-pflegen.spec.ts` |
 | AK2 | – | entfällt (07.12.2026) | – |
-| AK2a | E2E | `F-37 AK2a: Klick klappt die Zeile auf und zeigt Adresse, Personen, Öffnungszeiten und Betreiberin ohne neue Seite` | `e2e/f-37-hallen-aufklappen.spec.ts` |
+| AK2a | E2E | `F-37 AK2a: geschlossene Zeile zeigt nur Name, Straße und Preis "18 € / Std." ohne Sportarten`, `F-37 AK2a: Klick klappt die Zeile auf und zeigt sofort den Belegungskalender, Personen und Betreiberin, keine Öffnungszeiten`, `F-37 AK2a: der Kalender der offenen Zeile zeigt Frei und Belegt ohne Namen (Sicht für Gruppen, F-49)` | `e2e/f-37-hallen-aufklappen.spec.ts` |
 | AK2a | Unit | `F-37 AK2a: klappt die angeklickte Zeile auf, wenn keine offen ist` | `src/lib/venues/venue-list-expansion.test.ts` |
 | AK2b | E2E | `F-37 AK2b: erneuter Klick auf dieselbe Zeile klappt sie wieder zu` | `e2e/f-37-hallen-aufklappen.spec.ts` |
 | AK2b | Unit | `F-37 AK2b: klappt dieselbe Zeile beim erneuten Klick zu` | `src/lib/venues/venue-list-expansion.test.ts` |
 | AK2c | Unit | `F-37 AK2c: klappt die offene Zeile zu, wenn eine andere angeklickt wird (die andere bleibt zu)`, `F-37 AK2c: klappt die andere Zeile beim nächsten Klick auf, Reihenfolge Nord, Demo, Demo`, `F-37 AK2c: behandelt Kennungen unterscheidbar nach Groß- und Kleinschreibung` | `src/lib/venues/venue-list-expansion.test.ts` |
 | AK2c | E2E | `F-37 AK2c: Klick auf eine andere Halle schließt die offene, erst der nächste Klick öffnet die andere` | `e2e/f-37-hallen-aufklappen.spec.ts` |
-| AK2d | E2E | `F-37 AK2d: "Freie Zeiten ansehen" zeigt Frei und Belegt ohne Namen und den Hinweis zur Verfügbarkeit` | `e2e/f-37-hallen-aufklappen.spec.ts` |
+| AK2d | – | entfällt seit Fassung 2 (07.12.2026); Test `F-37 AK2d: "Freie Zeiten ansehen" zeigt Frei und Belegt ohne Namen und den Hinweis zur Verfügbarkeit` gelöscht, Hinweis und Kalender in AK2a geprüft | – |
 | AK2e | E2E | `F-37 AK2e: Klick auf die Kopfzeile schließt Zeile und Kalender, Klicks in der Zeile schließen nichts`, `F-37 AK2e: Klick auf die Karte (Zentrieren-Knopf) schließt die offene Zeile` | `e2e/f-37-hallen-aufklappen.spec.ts` |
 | AK2f | E2E | `F-37 AK2f: Klick auf den Hallen-Marker klappt die Zeile auf, scrollt sie ins Bild und schließt sie beim zweiten Klick`, `F-37 AK2f: Klick auf den Marker einer anderen Halle schließt die offene Zeile (wie AK2c)` | `e2e/f-37-hallen-aufklappen.spec.ts` |
 | AK2g | E2E | `F-37 AK2g: in der offenen Zeile führt "Halle anfragen" zur Hallenseite mit dem Anfrageformular` | `e2e/f-37-hallen-aufklappen.spec.ts` |

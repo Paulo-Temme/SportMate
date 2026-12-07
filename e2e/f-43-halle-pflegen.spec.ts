@@ -77,7 +77,8 @@ test.describe('F-42/F-43 Betreiberzugang und Halle pflegen', () => {
     await page.getByRole('tab', { name: 'Hallen' }).click();
     await expect(page.getByText('Halle Demo (Testdaten)', { exact: true })).toBeVisible();
     await expect(page.getByText('Sporthalle Nord (Testdaten)', { exact: true })).toBeVisible();
-    await expect(page.getByText('Richtpreis 25 € pro Stunde').first()).toBeVisible();
+    await expect(page.getByText('25 € / Std.').first()).toBeVisible();
+    await expect(page.getByTestId('venue-card').filter({ hasText: 'Halle Demo (Testdaten)' })).not.toContainText('Volleyball');
     await expect(page.getByTestId('map-venue').or(page.getByTestId('map-cluster')).first()).toBeAttached();
     await expect(page.getByTestId('map-marker')).toHaveCount(0);
   });
