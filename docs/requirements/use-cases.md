@@ -352,8 +352,12 @@ Im Pilot sind alle Hallen gekennzeichnete Testdaten („Testdaten – keine echt
   3. Das System zeigt nur Hallen, die die Sportart anbieten, zu der Zeit geöffnet sind und keine bestätigte
      Anfrage zur gleichen Zeit haben; dabei steht „Verfügbarkeit nicht garantiert – der Betreiber bestätigt“.
      - a) Keine Halle passt: „Keine passende Halle gefunden“ mit „Filter zurücksetzen“.
-  4. Sie wählt eine Halle; das System zeigt Adresse, Sportarten, Öffnungszeiten, Ausstattung, Richtpreis pro Stunde
-     und Mindestbuchung.
+  4. Sie wählt eine Halle in der Liste oder auf der Karte; die Zeile klappt auf und zeigt Adresse, „bis … Personen“,
+     Öffnungszeiten und „Betrieben von …“ (F-37, seit 07.12.2026); Ausstattung, Richtpreis und Mindestbuchung zeigt die
+     Hallenseite (F-39), erreichbar über „Halle anfragen“.
+     - b) Eine andere Halle ist offen: der Klick schließt sie; die gewählte öffnet sich beim nächsten Klick.
+     - c) „Freie Zeiten ansehen“: Kalender der nächsten 7 Tage mit „Frei“ und „Belegt“ in der Zeile (F-49).
+     - d) Klick außerhalb der Liste oder Escape: Zeile und Kalender schließen sich.
      - a) Kein Preis hinterlegt: „Preis auf Anfrage“; eine Anfrage bleibt möglich.
 - **Ergebnis:** Die Person kennt eine passende Halle mit Kosten und kann sie anfragen (Use Case 7.2).
 

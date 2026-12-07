@@ -61,7 +61,7 @@ Gemeinsame Begriffe für alle Akzeptanzkriterien:
 | E-6 | F-27 | Hinweis an Organisator bei Zu- und Absage | DR-4.3.1, DR-4.2.1, FB-06, FB-55 | S | Could | nein | offen |  |  |
 | E-6 | F-28 | Hinweis, wenn Mindestzahl 2 Stunden vor Beginn fehlt | DR-3.2.3 | M | Could | nein | offen |  |  |
 | E-6 | F-30 | Nachricht an alle Teilnehmenden | FB-56 (Widerspruch FB-40, FB-21) | M | Won't | nein | offen |  |  |
-| E-7 Hallen finden und anfragen | F-37 | Hallen mit Standort auf Karte und Liste | FB-39, SM-R15, Teamentscheidung 06.12.2026 | M | Should | nein | teilweise |  |  |
+| E-7 Hallen finden und anfragen | F-37 | Hallen mit Standort auf Karte und Liste, Details aufklappen | FB-39, SM-R15, Teamentscheidung 06.12.2026; Änderung 07.12.2026: Annahme (Renat) | M | Should | nein | in Arbeit | Renat Schentler | #2 |
 | E-7 | F-38 | Hallen nach Sportart, Datum und Uhrzeit filtern | FB-39, FB-25 | M | Should | nein | offen |  |  |
 | E-7 | F-39 | Hallendetails mit Ausstattung, Richtpreis und Mindestpreis | DR-5.4.1, SM-R15, FB-27, FB-39 | S | Should | nein | teilweise |  |  |
 | E-7 | F-34 | Preis und Stornobedingungen vor dem Absenden | DR-5.4.1–2, SM-R15, FB-27, FB-39 | S | Should | nein | teilweise |  |  |
@@ -492,7 +492,16 @@ Teilziele:
 - **Priorität / Größe / Release 1:** Should / M / nein · **Status:** teilweise (Umsetzung aus dem Hallenpilot, Bereich „Hallen“ in Entdecken; `specs/F-37/spec.md`). AK2 erfüllt; AK5 vorhanden („Noch keine Hallen eingetragen.“), aber ohne Test. Abweichend: AK1 zwei Testhallen „Halle Demo (Testdaten)“ und „Sporthalle Nord (Testdaten)“ statt drei, Eintrag mit Adresse statt Stadtteil und „Richtpreis 25 € pro Stunde“ statt „ab 25 € pro Stunde“; AK3 Kennzeichnung über „(Testdaten)“ im Namen, Schild „Testdaten“ auf der Hallenseite und „Anfragen statt buchen · Testdaten“, nicht wörtlich „Testdaten – keine echte Halle“; AK4 (Karte nicht verfügbar) und AK6 (360 px) für den Bereich „Hallen“ ohne eigenen Test.
 - **Akzeptanzkriterien:**
   - AK1: Gegeben die Testhallen „Halle Demo Nord“, „Halle Demo Mitte“ und „Halle Demo Süd“. Wenn „Hallen“ geöffnet wird, dann zeigt die Karte drei Markierungen und die Liste drei Einträge mit Name, Stadtteil, Sportarten und Richtpreis („ab 25 € pro Stunde“).
-  - AK2: Gegeben die Karte mit „Halle Demo Nord“. Wenn ihre Markierung oder ihr Listeneintrag gewählt wird, dann öffnen sich die Hallendetails (F-39).
+  - AK2 (bis 07.12.2026, ersetzt durch AK2a–AK2h): ~~Gegeben die Karte mit „Halle Demo Nord“. Wenn ihre Markierung oder ihr Listeneintrag gewählt wird, dann öffnen sich die Hallendetails (F-39).~~
+  - AK2a: Gegeben die Liste der Hallen, keine ist offen. Wenn „Sporthalle Nord (Testdaten)“ angeklickt wird, dann klappt die Zeile auf und zeigt Adresse, „bis <Kapazität> Personen“, die Öffnungszeiten je Wochentag und „Betrieben von <Name der Betreiberin>“; die Seite bleibt `/entdecken`.
+  - AK2b: Gegeben eine offene Halle. Wenn dieselbe Zeile erneut angeklickt wird, dann ist sie wieder zugeklappt.
+  - AK2c: Gegeben „Sporthalle Nord (Testdaten)“ ist offen. Wenn „Halle Demo (Testdaten)“ angeklickt wird, dann schließt sich nur „Sporthalle Nord (Testdaten)“; „Halle Demo (Testdaten)“ klappt erst beim nächsten Klick auf.
+  - AK2d: Gegeben eine offene Halle. Wenn „Freie Zeiten ansehen“ gewählt wird, dann erscheint in der Zeile ein Kalender der nächsten 7 Tage mit „Frei“ und „Belegt“ (Sicht für Gruppen laut F-49) und der Hinweis „Verfügbarkeit nicht garantiert – der Betreiber bestätigt“.
+  - AK2e: Gegeben eine offene Halle mit offenem Kalender. Wenn außerhalb der Hallenliste geklickt wird, dann sind Zeile und Kalender zugeklappt; Klicks innerhalb der offenen Zeile schließen nichts.
+  - AK2f: Gegeben die Hallen-Marker auf der Karte. Wenn ein Marker angeklickt wird, dann wirkt das wie ein Klick auf die zugehörige Zeile.
+  - AK2g: Gegeben eine offene Halle. Dann führt der Link „Halle anfragen“ zur Seite `/hallen/<id>` mit dem Anfrageformular.
+  - AK2h: Gegeben die Liste. Wenn eine Zeile per Tastatur erreicht und Enter gedrückt wird, dann klappt sie auf; Escape klappt sie zu.
+  - Änderung 07.12.2026 (Wunsch des Teams, Renat, freigegeben in `/aenderung`, Issue #2): AK2 durch AK2a–AK2h ersetzt; Spec `specs/F-37/spec.md`.
   - AK3: Gegeben Testdaten. Wenn die Seite angezeigt wird, dann tragen Seite und jede Halle den Hinweis „Testdaten – keine echte Halle“.
   - AK4: Gegeben die Kartenkacheln laden nicht (Netzwerkfehler simuliert). Wenn die Seite angezeigt wird, dann bleibt die Liste bedienbar und die Karte zeigt „Karte nicht verfügbar“ (wie F-08 AK3).
   - AK5: Gegeben keine Halle ist eingetragen. Wenn „Hallen“ geöffnet wird, dann erscheint „Noch keine Hallen eingetragen“.

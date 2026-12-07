@@ -5,6 +5,9 @@ Vor jedem neuen Epic durchsehen und entscheiden, was zuerst abgebaut wird.
 
 | Datum | Story | Was | Warum aufgeschoben | Folge, wenn es bleibt | Status |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-07 | F-37 | Texte „bis X Personen“ und „Betrieben von …“ doppelt in `venue-result-list.tsx` und `venue-detail-view.tsx`, schon leicht verschieden (REV-02) | Story-Umfang klein halten | Texte laufen weiter auseinander | offen |
+| 2026-12-07 | F-37 | `venue-result-list.tsx` hat vier Aufgaben; Hook `useCloseOnOutside` gehört nach `src/hooks/` (REV-03) | Story-Umfang klein halten | Datei wird schwer lesbar | offen |
+| 2026-12-07 | F-37 | Q3 (360 px mit offenem Kalender) ohne Test im Repo, nur Probe des reviewers bestanden (REV-07) | zusammen mit F-37 AK6 testen | Rückschritt bei schmalen Handys fällt nicht auf | offen |
 | 2026-12-07 | F-33 bis F-35, F-37, F-39, F-40, F-42, F-43, F-49, F-50 | Supabase-Integrationstests für den Buchungspilot (RLS, RPCs, Exclusion-Constraint) fehlen; nur manuelle Testfälle | Migration 0003 noch nicht angewendet (Orchestrator) | Rechte- und Konfliktschutz in der echten DB ungeprüft | offen |
 | 2026-12-07 | F-43 | `src/lib/events/failure-message.ts` importiert `VenueError` aus `src/lib/venues` (gegenseitige Modulabhängigkeit der Kernlogik) | einfachste Lösung für einheitliche Fehlermeldungen | Kopplung events ↔ venues; besser: gemeinsamer Fehlertyp in eigenem Modul | offen |
 | 2026-12-07 | F-43 | Gruppen-Marker sagt „Treffen“ auch im Bereich „Hallen“; Zeitfenster gleicher Tage nicht zusammengefasst | Darstellung, kein Fehlverhalten | kleine Unschärfe in der Oberfläche | offen |

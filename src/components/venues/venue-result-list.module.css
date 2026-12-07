@@ -7,12 +7,13 @@
 
 .card {
   display: flex;
+  width: 100%;
+  text-align: left;
   align-items: center;
   gap: var(--space-3);
   min-height: 72px;
   padding: var(--space-3) 0;
   border-bottom: 1px solid var(--line);
-  text-decoration: none;
   transition: background-color var(--duration-fast) var(--ease-out);
 }
 
@@ -51,9 +52,79 @@
   overflow-wrap: anywhere;
 }
 
+.card:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+}
+
 .chevron {
   flex: none;
   color: var(--ink-3);
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+
+.chevron[data-open='true'] {
+  transform: rotate(180deg);
+}
+
+.reveal {
+  overflow: hidden;
+  border-bottom: 1px solid var(--line);
+}
+
+.details {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-3) 0 var(--space-4);
+  font-size: var(--text-s);
+}
+
+.detailLine {
+  overflow-wrap: anywhere;
+}
+
+.hours {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  list-style: none;
+  font-size: var(--text-xs);
+  color: var(--ink-2);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.primary,
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-pill);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.primary {
+  background: var(--ink);
+  color: var(--on-accent);
+}
+
+.secondary {
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.primary:focus-visible,
+.secondary:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
 }
 
 .message {

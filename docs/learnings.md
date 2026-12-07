@@ -4,3 +4,4 @@ Bestätigte Fehler und was daraus folgt. Neueste oben. Kurz halten.
 
 | Datum | Story | Was ist passiert | Regel für die Zukunft |
 | --- | --- | --- | --- |
+| 2026-12-07 | F-37 | Der Test-Commit scheiterte an der Typprüfung im pre-commit-Hook, weil der Test ein Modul importiert, das es noch nicht gibt. Frühere Stories hatten trotz roter Typprüfung committet. | Erst die Schnittstelle ohne Logik committen (coder, Rumpf wirft „noch nicht umgesetzt“), dann die Tests, dann die Umsetzung. Hook nie umgehen. |

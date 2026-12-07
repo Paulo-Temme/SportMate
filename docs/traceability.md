@@ -108,12 +108,12 @@ Erzeugt von `make trace`. Nicht von Hand ändern.
 | F-27 | DR-4.3.1, DR-4.2.1, FB-06, FB-55 | nein | – | – | – |
 | F-28 | DR-3.2.3 | nein | – | – | – |
 | F-30 | FB-56 (Widerspruch FB-40, FB-21) | nein | – | – | – |
-| F-37 | FB-39, SM-R15, Teamentscheidung 06.12.2026 | nein | AK1 | Unit + E2E | src/lib/data/supabase-venue-repository.test.ts<br>src/lib/venues/venue-presentation.test.ts<br>e2e/f-43-halle-pflegen.spec.ts |
-| F-37 | FB-39, SM-R15, Teamentscheidung 06.12.2026 | nein | AK2 | E2E | e2e/f-43-halle-pflegen.spec.ts |
-| F-37 | FB-39, SM-R15, Teamentscheidung 06.12.2026 | nein | AK3 | offen | – |
-| F-37 | FB-39, SM-R15, Teamentscheidung 06.12.2026 | nein | AK4 | offen | – |
-| F-37 | FB-39, SM-R15, Teamentscheidung 06.12.2026 | nein | AK5 | offen | – |
-| F-37 | FB-39, SM-R15, Teamentscheidung 06.12.2026 | nein | AK6 | offen | – |
+| F-37 | FB-39, SM-R15, Teamentscheidung 06.12.2026; Änderung 07.12.2026: Annahme (Renat) | nein | AK1 | Unit + E2E | src/lib/data/supabase-venue-repository.test.ts<br>src/lib/venues/venue-presentation.test.ts<br>e2e/f-43-halle-pflegen.spec.ts |
+| F-37 | FB-39, SM-R15, Teamentscheidung 06.12.2026; Änderung 07.12.2026: Annahme (Renat) | nein | AK2 | entfällt seit 07.12.2026, ersetzt durch AK2a–AK2h | – |
+| F-37 | FB-39, SM-R15, Teamentscheidung 06.12.2026; Änderung 07.12.2026: Annahme (Renat) | nein | AK3 | offen | – |
+| F-37 | FB-39, SM-R15, Teamentscheidung 06.12.2026; Änderung 07.12.2026: Annahme (Renat) | nein | AK4 | offen | – |
+| F-37 | FB-39, SM-R15, Teamentscheidung 06.12.2026; Änderung 07.12.2026: Annahme (Renat) | nein | AK5 | offen | – |
+| F-37 | FB-39, SM-R15, Teamentscheidung 06.12.2026; Änderung 07.12.2026: Annahme (Renat) | nein | AK6 | offen | – |
 | F-38 | FB-39, FB-25 | nein | – | – | – |
 | F-39 | DR-5.4.1, SM-R15, FB-27, FB-39 | nein | – | – | – |
 | F-34 | DR-5.4.1–2, SM-R15, FB-27, FB-39 | nein | AK1 | Unit + E2E | src/lib/venues/booking-price.test.ts<br>e2e/f-33-hallenanfrage.spec.ts |

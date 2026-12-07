@@ -1,9 +1,9 @@
 # Konsistenzbericht
 
-Stand: `058cd5a` · Umfang: Hallenpilot nach Merge `origin/develop` und ID-Abgleich (ADR-0013): Code, Migration `0003`, Specs, Backlog, Architektur, Abgabetexte · Prüfbefehle: `make check`, `npm run build`, `npx playwright test`, `make trace`, `npm run docs-check`, gezielte `grep`-Abgleiche (siehe unten)
+Stand: `fca1fbe` · Umfang: F-37 (Hallen aufklappen, Branch `feature/F-37-hallen-aufklappen`): Backlog, Spec, Use Case 7.1, design-29, Architektur, Abgabetexte requirements/design/testing, Traceability · Prüfbefehle: `make check`, `make trace`, `make diagrams`, `npm run docs-check`, `grep` nach altem Wortlaut
 
-Diese Datei schreibt nur der auditor (`/audit`, `/sync`, `/abgabe`). Dieser Lauf (07.12.2026) wurde im Auftrag des
-Orchestrators beim Merge durchgeführt und prüft den Hallenpilot gezielt, nicht die gesamte Doku vollständig.
+Diese Datei schreibt nur der auditor (`/audit`, `/sync`, `/abgabe`). Dieser Lauf (07.12.2026, abends) wurde im Auftrag des Orchestrators für F-37 durchgeführt und prüft die Änderung
+gezielt, nicht die gesamte Doku vollständig. Die Befunde K-01 bis K-03 des vorigen Laufs bleiben bestehen.
 
 ## Befunde
 | ID | Prüfung | Schwere | Stelle A (Wahrheit) | Stelle B (veraltet) | Problem | Behebt |
@@ -13,6 +13,7 @@ Orchestrators beim Merge durchgeführt und prüft den Hallenpilot gezielt, nicht
 | K-03 | Historische Reviews | Hinweis | Migration `0003` (ohne Rollen-RPC) | `specs/F-33`, `F-34`, `F-35`, `F-43`, `F-49`, `F-50`/review.md | nennen die entfernte RPC `set_operator_role`; Reviews sind Stand `4b72335` und bleiben unverändert | – (ADR-0013 erklärt) |
 
 ## Geprüft ohne Befund
+- F-37: AK2a–AK2h stehen gleich in `docs/backlog.md`, `specs/F-37/spec.md`, `abgabe/requirements.md`; Use Case 7.1 Schritt 4 und `design-29` beschreiben das Aufklappen; kein alter Wortlaut „Klick öffnet die Halle“ mehr in `docs/` und `abgabe/`; neuer Baustein `venue-list-expansion` in `docs/architecture.md`; Testnamen in `abgabe/testing.md` = Testdateien.
 - `VenueRepository` (`src/lib/data/venue-repository.ts`) ↔ Methodentabelle in `docs/architecture.md`: gleiche Methoden, `setDemoOperatorRole` optional.
 - RPCs in `supabase/migrations/0003_venue_booking_pilot.sql` ↔ RPC-Tabelle in `docs/architecture.md` und `abgabe/design.md`: `save_venue`, `request_booking`, `decide_booking_request`, `cancel_booking_request`, `list_venue_occupancy`, `create_event`; keine `set_operator_role` mehr (auch statisch getestet).
 - Keine alten Pilot-IDs (F-36, F-38; F-37 im Sinn „Belegung“) mehr in `src/`, `tests/`, `e2e/`, `supabase/`.

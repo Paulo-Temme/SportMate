@@ -14,6 +14,7 @@ import { useEventList } from '@/hooks/use-event-list';
 import { useMediaQuery } from '@/hooks/use-media-query';
 import { useParticipation } from '@/hooks/use-participation';
 import { useVenueQuery } from '@/hooks/use-venue-query';
+import { toggleVenueRow } from '@/lib/venues/venue-list-expansion';
 import { readSportParam } from '@/lib/events/discover-link';
 import { emptyFilters, type EventFilters, type SportEvent } from '@/lib/events/event-model';
 import { describeDayLabel, formatEventTime, summarizePlaces } from '@/lib/events/event-presentation';
@@ -179,7 +180,17 @@ export function DiscoverScreen() {
     [router],
   );
 
-  const openVenue = useCallback((id: string) => router.push(`/hallen/${encodeURIComponent(id)}`), [router]);
+  // Hallen-Marker verhalten sich wie die Zeile (F-37 AK2f); ein eingeklapptes Sheet wird dafür auf halbe Höhe gebracht.
+  const [openVenueId, setOpenVenueId] = useState<string | null>(null);
+  const toggleVenue = useCallback((id: string) => setOpenVenueId((current) => toggleVenueRow(current, id)), []);
+  const selectVenueMarker = useCallback(
+    (id: string) => {
+      setSnap((current) => (current === 'peek' ? 'half' : current));
+      toggleVenue(id);
+    },
+    [toggleVenue],
+  );
+  const closeVenue = useCallback(() => setOpenVenueId(null), []);
   const showList = useCallback(() => router.push('/entdecken', { scroll: false }), [router]);
   const closeFilters = useCallback(() => setFiltersOpen(false), []);
   const resetFilters = useCallback(() => setFilters(emptyFilters), []);
@@ -223,7 +234,7 @@ export function DiscoverScreen() {
   return (
     <div className={styles.screen}>
       <div className={styles.mapArea}>
-        <EventMap markers={markers} cameraRequest={cameraRequest} onSelectMarker={showVenues ? openVenue : selectEvent} />
+        <EventMap markers={markers} cameraRequest={cameraRequest} onSelectMarker={showVenues ? selectVenueMarker : selectEvent} />
       </div>
       <div className={styles.floating}>{showVenues ? null : controls}</div>
       <button type="button" className={styles.centerButton} onClick={centerOnFlensburg} aria-label="Auf Flensburg zentrieren">
@@ -250,7 +261,7 @@ export function DiscoverScreen() {
         {selectedId ? (
           <EventDetail eventId={selectedId} now={now} />
         ) : showVenues ? (
-          <VenueResultList state={venueList} />
+          <VenueResultList state={venueList} openId={openVenueId} onToggle={toggleVenue} onClose={closeVenue} />
         ) : (
           <ResultList
             state={list}
