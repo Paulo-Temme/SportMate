@@ -40,7 +40,7 @@ test.describe('F-35 Betreiber bestätigt oder lehnt ab', () => {
     const booking = page.getByTestId('booking-request').filter({ hasText: 'Bestätigt – verbindlich gebucht' });
     await expect(booking).toHaveCount(1);
     await booking.getByRole('button', { name: 'Stornieren' }).click();
-    const dialog = page.getByRole('dialog', { name: 'Anfrage stornieren?' });
+    const dialog = page.getByRole('alertdialog', { name: 'Anfrage stornieren?' });
     await expect(dialog).toBeVisible();
     await dialog.getByRole('button', { name: 'Stornieren' }).click();
     await expect(page.getByTestId('booking-request').filter({ hasText: 'Halle Demo (Testdaten)' }).first()).toContainText('Storniert');
