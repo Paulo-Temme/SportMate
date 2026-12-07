@@ -158,11 +158,17 @@ Erzeugt von `make trace`. Nicht von Hand ändern.
 | F-35 | DR-5.2.2, SM-R17–18, NFR-6, FB-24, FB-28 | nein | AK5 | manuell, Datenbank | manueller Testfall in der Spec |
 | F-35 | DR-5.2.2, SM-R17–18, NFR-6, FB-24, FB-28 | nein | AK6 | offen | – |
 | F-35 | DR-5.2.2, SM-R17–18, NFR-6, FB-24, FB-28 | nein | AK7 | Unit, Ergänzung aus der Umsetzung | src/lib/data/local-booking-decisions.test.ts<br>src/lib/data/supabase-venue-repository.test.ts<br>src/lib/venues/booking-decision.test.ts |
-| F-49 | Teamentscheidung 07.12.2026 (ADR-0011) / Annahme (SIM-05 ist KI-Simulation, INT-03), FB-25, NFR-7 | nein | AK1 | Unit | src/lib/venues/occupancy-calendar.test.ts |
-| F-49 | Teamentscheidung 07.12.2026 (ADR-0011) / Annahme (SIM-05 ist KI-Simulation, INT-03), FB-25, NFR-7 | nein | AK2 | Unit | src/lib/venues/occupancy-calendar.test.ts |
-| F-49 | Teamentscheidung 07.12.2026 (ADR-0011) / Annahme (SIM-05 ist KI-Simulation, INT-03), FB-25, NFR-7 | nein | AK3 | Unit | src/lib/venues/berlin-clock.test.ts<br>src/lib/venues/occupancy-calendar.test.ts |
-| F-49 | Teamentscheidung 07.12.2026 (ADR-0011) / Annahme (SIM-05 ist KI-Simulation, INT-03), FB-25, NFR-7 | nein | AK4 | Integration | src/lib/data/local-occupancy.test.ts<br>src/lib/data/supabase-venue-repository.test.ts |
-| F-49 | Teamentscheidung 07.12.2026 (ADR-0011) / Annahme (SIM-05 ist KI-Simulation, INT-03), FB-25, NFR-7 | nein | AK5 | E2E | e2e/f-49-belegung.spec.ts |
+| F-49 | Teamentscheidung 07.12.2026 (ADR-0011) / Annahme (SIM-05 ist KI-Simulation, INT-03), FB-25, NFR-7; Änderung 07.12.2026: Annahme (Renat) | nein | AK1 | Unit | src/lib/venues/occupancy-calendar.test.ts |
+| F-49 | Teamentscheidung 07.12.2026 (ADR-0011) / Annahme (SIM-05 ist KI-Simulation, INT-03), FB-25, NFR-7; Änderung 07.12.2026: Annahme (Renat) | nein | AK2 | Unit | src/lib/venues/occupancy-calendar.test.ts |
+| F-49 | Teamentscheidung 07.12.2026 (ADR-0011) / Annahme (SIM-05 ist KI-Simulation, INT-03), FB-25, NFR-7; Änderung 07.12.2026: Annahme (Renat) | nein | AK3 | Unit | src/lib/venues/berlin-clock.test.ts<br>src/lib/venues/occupancy-calendar.test.ts |
+| F-49 | Teamentscheidung 07.12.2026 (ADR-0011) / Annahme (SIM-05 ist KI-Simulation, INT-03), FB-25, NFR-7; Änderung 07.12.2026: Annahme (Renat) | nein | AK4 | Integration | src/lib/data/local-occupancy.test.ts<br>src/lib/data/supabase-venue-repository.test.ts |
+| F-49 | Teamentscheidung 07.12.2026 (ADR-0011) / Annahme (SIM-05 ist KI-Simulation, INT-03), FB-25, NFR-7; Änderung 07.12.2026: Annahme (Renat) | nein | AK5 | E2E | e2e/f-49-belegung.spec.ts |
+| F-49 | Teamentscheidung 07.12.2026 (ADR-0011) / Annahme (SIM-05 ist KI-Simulation, INT-03), FB-25, NFR-7; Änderung 07.12.2026: Annahme (Renat) | nein | AK6 | Unit | src/lib/venues/occupancy-grid.test.ts |
+| F-49 | Teamentscheidung 07.12.2026 (ADR-0011) / Annahme (SIM-05 ist KI-Simulation, INT-03), FB-25, NFR-7; Änderung 07.12.2026: Annahme (Renat) | nein | AK7 | Unit | src/lib/venues/occupancy-grid.test.ts |
+| F-49 | Teamentscheidung 07.12.2026 (ADR-0011) / Annahme (SIM-05 ist KI-Simulation, INT-03), FB-25, NFR-7; Änderung 07.12.2026: Annahme (Renat) | nein | AK8 | Unit | src/components/venues/occupancy-calendar.test.tsx<br>src/lib/venues/occupancy-grid.test.ts<br>e2e/f-49-belegung.spec.ts |
+| F-49 | Teamentscheidung 07.12.2026 (ADR-0011) / Annahme (SIM-05 ist KI-Simulation, INT-03), FB-25, NFR-7; Änderung 07.12.2026: Annahme (Renat) | nein | AK9 | E2E | src/components/venues/occupancy-calendar.test.tsx<br>e2e/f-49-belegung.spec.ts |
+| F-49 | Teamentscheidung 07.12.2026 (ADR-0011) / Annahme (SIM-05 ist KI-Simulation, INT-03), FB-25, NFR-7; Änderung 07.12.2026: Annahme (Renat) | nein | AK11 | Unit + E2E, ergänzt 07.12.2026, Entscheidung Renat zu REV-04 | src/lib/venues/occupancy-grid.test.ts<br>e2e/f-49-belegung.spec.ts |
+| F-49 | Teamentscheidung 07.12.2026 (ADR-0011) / Annahme (SIM-05 ist KI-Simulation, INT-03), FB-25, NFR-7; Änderung 07.12.2026: Annahme (Renat) | nein | AK10 | E2E | e2e/f-49-belegung.spec.ts |
 | F-31 | FB-58, H-2 | nein | – | – | – |
 | F-32 | C-2, Z5, SM-R30 | ja | – | – | – |
 | F-44 | rechtliche Vorgabe (Anbieterkennzeichnung) | nein | – | – | – |

@@ -16,8 +16,8 @@ Stakeholder: Gruppenverantwortliche, Hallenbetreiber.
 Begründung: Weniger Anfragen für belegte Zeiten; Betreiber sehen ihre Lage auf einen Blick, ohne zweiten Kalender (FB-28).
 
 ## Szenario
-Lea öffnet „Halle Demo (Testdaten)“. Für morgen sieht sie 08:00–18:00 „Frei“, 18:00–20:00 „Belegt“, 20:00–22:00 „Frei“ – ohne
-Namen. Nora sieht für denselben Tag 18:00–20:00 „Bestätigt · Lea · 10 Personen · Volleyball“ und angefragte Zeiten.
+Lea öffnet „Halle Demo (Testdaten)“. (Seit Fassung 2 als Raster: Zeile „morgen“, Zellen 18 und 19 rot gestreift.) Für morgen sieht sie 08:00–18:00 „Frei“, 18:00–20:00 „Belegt“, 20:00–22:00 „Frei“ – ohne
+Namen. Nora sieht für denselben Tag 18:00–20:00 „Bestätigt · Lea · 10 Personen · Volleyball“ und angefragte Zeiten; seit Fassung 2 stehen diese Angaben in der Liste unter dem Raster (AK11).
 
 ## Akzeptanzkriterien (funktional)
 Halle mit Zeitfenstern Montag–Freitag 16:00–22:00, Samstag 10:00–14:00, Sonntag keines. Start 2026-12-07 (Montag).
@@ -58,7 +58,7 @@ Fassung 2: neue Datei `src/lib/venues/occupancy-grid.ts` mit `buildOccupancyGrid
 Änderungen am Datenmodell: RPC `list_venue_occupancy`. **Besondere Vorsicht: Rechte – menschliches Review nötig.**
 
 ## Oberfläche
-Hallen-Seite, Abschnitt „Belegung“: Kopf mit Zeitraum („07.12. – 13.12.“) und Knöpfen „Vorherige 7 Tage“ / „Nächste 7 Tage“, je Tag eine Zeile mit Abschnitten (Text + Farbton: Frei = Ok-Ton, Belegt/Bestätigt = dunkel, Angefragt = Warnton), darunter der Hinweis aus F-33 AK4. Zustände: lädt (Skelett), Fehler („Belegung konnte nicht geladen werden.“).
+Hallen-Seite, Abschnitt „Belegung“: Kopf mit Zeitraum („07.12. – 13.12.“) und Knöpfen „Vorherige 7 Tage“ / „Nächste 7 Tage“, je Tag eine Zeile mit Abschnitten (Fassung 1; seit Fassung 2 ersetzt durch das Raster, siehe unten), darunter der Hinweis aus F-33 AK4. Zustände: lädt (Skelett), Fehler („Belegung konnte nicht geladen werden.“).
 
 Fassung 2: Tabelle „Belegung“ mit fester erster Spalte (Wochentag, `position: sticky`) und Stundenköpfen; Legende mit Farbfeldern unter dem Kopf; Kasten mit eigenem seitlichem Scrollen (`overflow-x: auto`).
 

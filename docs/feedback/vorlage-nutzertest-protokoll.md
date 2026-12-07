@@ -70,7 +70,7 @@ Je Aufgabe: was die Person tat (Klickweg), wo sie zögerte, was sie wörtlich sa
   - Sagte:
 - **A6:** Erklärung der Person zum Status der Anfrage (wörtlich):
   - Bereich „Hallen“ in Entdecken gefunden? ja / nein / mit Hilfe
-  - Belegungskalender angesehen? „Frei“/„Belegt“ richtig gelesen? Hinweis „Verfügbarkeit nicht garantiert – der Betreiber
+  - Belegungskalender (Raster) angesehen? „Frei“/„Belegt“/„Geschlossen“ an Farbe und Muster richtig gelesen? Hinweis „Verfügbarkeit nicht garantiert – der Betreiber
     bestätigt“ bemerkt? ja / nein
   - Richtpreis („Richtpreis 50 € – endgültiger Preis laut Angebot des Betreibers“) bemerkt und richtig verstanden? ja / nein
   - Häkchen „Hallenregeln und Stornobedingungen gelesen“ ohne Hilfe gesetzt? Stornobedingungen gelesen? ja / nein

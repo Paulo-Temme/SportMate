@@ -325,9 +325,12 @@ Alle im lokalen Demo-Modus mit den Demo-Personen Lea, Tom, Kim (Anfragende) und 
 | `f-43-halle-pflegen.spec.ts` | F-37 AK1: Bereich „Hallen“ in Entdecken zeigt Liste und Hallen-Marker |
 | `f-37-hallen-aufklappen.spec.ts` | F-37 AK2a–AK2h: Zeile mit Richtpreis, aufklappen mit Kalender, zuklappen, andere Halle schließt, Klick außerhalb, Marker, „Halle anfragen“, Tastatur (11 Tests je Gerät) |
 | `f-43-halle-pflegen.spec.ts` | F-43 Q2: Betreiberbereich und Formular ohne seitliches Scrollen auf 390 px |
-| `f-49-belegung.spec.ts` | F-49 AK5: Lea sieht „Belegt“, aber keine Namen anderer Gruppen |
-| `f-49-belegung.spec.ts` | F-49 AK5: Nora sieht „Angefragt“ und „Bestätigt“ mit verantwortlicher Person |
+| `f-49-belegung.spec.ts` | F-49 AK5: Lea sieht „belegt“, aber keine Namen anderer Gruppen |
+| `f-49-belegung.spec.ts` | F-49 AK5: Nora sieht „angefragt“ und „bestätigt“ mit verantwortlicher Person |
 | `f-49-belegung.spec.ts` | F-49 AK5: blättert um 7 Tage vor und zurück |
+| `f-49-belegung.spec.ts` | F-49 AK9: Raster mit 7 Tageszeilen und Legende; Betreiberin sieht zusätzlich „Angefragt“; Blättern (3 Tests) |
+| `f-49-belegung.spec.ts` | F-49 AK10: bei 360 px scrollt nur das Raster im eigenen Kasten, die Tagesspalte bleibt sichtbar |
+| `f-49-belegung.spec.ts` | F-49 AK11: Nora sieht die Liste der Anfragen und Buchungen, Lea nicht (2 Tests) |
 | `f-50-treffen-mit-halle.spec.ts` | F-50 AK2/AK4: gebuchte Halle übernimmt Ort und Zeit, das Treffen zeigt „Halle gebucht“ |
 | `f-50-treffen-mit-halle.spec.ts` | F-50 AK6: ohne bestätigte Buchung gibt es keine Auswahl „Gebuchte Halle verwenden“ |
 | `f-50-treffen-mit-halle.spec.ts` | F-50 AK4: Treffen ohne Buchung zeigen „Halle gebucht“ nicht |

@@ -67,7 +67,7 @@ Rundgang Hallenpilot (E-8) im Demo-Modus – alle Hallen sind gekennzeichnete Te
 
 1. **Halle finden:** In Entdecken den Bereich „Hallen“ wählen; Liste und Hallen-Marker auf der Karte zeigen
    „Halle Demo (Testdaten)“ und „Sporthalle Nord (Testdaten)“.
-2. **Belegung und Anfrage:** Halle öffnen. Der Belegungskalender zeigt die nächsten 7 Tage („Frei“, „Belegt“, „Geschlossen“)
+2. **Belegung und Anfrage:** Halle öffnen. Der Belegungskalender zeigt die nächsten 7 Tage als Raster aus Wochentagen und Stunden („Frei“, „Belegt“, „Geschlossen“)
    mit dem Hinweis „Verfügbarkeit nicht garantiert – der Betreiber bestätigt“. Als Demo-Person (z. B. Lea) anmelden, Datum,
    Zeit, Sportart, Personenzahl, Name und Kontakt eingeben; vor dem Absenden stehen Richtpreis, Hallenregeln und
    Stornobedingungen mit Pflicht-Häkchen. Danach steht die Anfrage unter „Meine Anfragen“ als „Angefragt – noch keine

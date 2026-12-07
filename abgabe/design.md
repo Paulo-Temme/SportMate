@@ -266,7 +266,7 @@ src/
     ui/                     sheet-snap (Rastpunkte), focus-trap (Fokusfalle der Dialoge)
     venues/                 Kernlogik Hallen und Anfragen (E-8, rein): venue-model, venue-error, venue-validation,
                             venue-presentation, booking-validation, booking-creation, booking-price, booking-status,
-                            booking-conflict, booking-link, occupancy-calendar, berlin-clock, operator-view,
+                            booking-conflict, booking-link, occupancy-calendar, occupancy-grid, berlin-clock, operator-view,
                             demo-venues, demo-bookings
     data/                   Datenzugriff: event-repository und auth-gateway (Schnittstellen), local-event-repository,
                             local-auth-gateway, local-session, key-value-storage, supabase-event-repository,
@@ -1195,7 +1195,7 @@ sequenceDiagram
     S-->>P: passende Hallen, „Verfügbarkeit nicht garantiert – der Betreiber bestätigt“
   end
   P->>S: Halle in Liste oder Karte wählen
-  S-->>P: Zeile klappt auf: 7 Tage „Frei“ / „Belegt“, „bis … Personen“, „Betrieben von …“
+  S-->>P: Zeile klappt auf: Raster 7 Tage × Stunden („Frei“ / „Belegt“ / „Geschlossen“), „bis … Personen“, „Betrieben von …“
   P->>S: „Halle anfragen“
   S-->>P: Hallenseite: Ausstattung, Richtpreis, Mindestbuchung
   Note over S,P: ohne Preis „Preis auf Anfrage“, Anfrage bleibt möglich
@@ -1801,6 +1801,13 @@ classDiagram
     <<module>>
     +buildOccupancyDays(venue, blocks, startDay, perspective) OccupancyDay[]
   }
+  class OccupancyGrid {
+    <<module>>
+    +buildOccupancyGrid(days) OccupancyGrid
+    +describeGridCell(shortWeekday, hour, halves) string
+    +listOperatorEntries(blocks, startDay, dayCount) string[]
+  }
+  OccupancyGrid ..> OccupancyCalendar
   class BookingLink {
     <<module>>
     +selectLinkableBookings(bookings, now) BookingRequest[]
