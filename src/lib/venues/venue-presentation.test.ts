@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { describeHourlyPrice, describeOpeningHours, formatEuro } from './venue-presentation';
+import { describeHourlyPrice, describeHourlyPriceShort, describeOpeningHours, formatEuro } from './venue-presentation';
 
 describe('F-37 AK1: Anzeigetexte einer Halle in der Hallen-Liste', () => {
   it.each([
@@ -24,5 +24,19 @@ describe('F-37 AK1: Anzeigetexte einer Halle in der Hallen-Liste', () => {
         { weekday: 1, opensAt: '08:00', closesAt: '12:00' },
       ]),
     ).toEqual(['Mo 08:00–12:00, 19:00–22:00', 'Mi 17:00–22:00']);
+  });
+});
+
+describe('F-37 AK2a: Kurzpreis in der geschlossenen Hallenzeile', () => {
+  it('F-37 AK2a: zeigt den Richtpreis kurz als „25 € / Std.“', () => {
+    expect(describeHourlyPriceShort(2500)).toBe('25 € / Std.');
+  });
+
+  it('F-37 AK2a: zeigt 0 Cent als „Kostenlos“', () => {
+    expect(describeHourlyPriceShort(0)).toBe('Kostenlos');
+  });
+
+  it('F-37 AK2a: zeigt krumme Eurobeträge mit zwei Nachkommastellen als „37,50 € / Std.“', () => {
+    expect(describeHourlyPriceShort(3750)).toBe('37,50 € / Std.');
   });
 });
