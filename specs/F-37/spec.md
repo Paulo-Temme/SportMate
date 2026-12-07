@@ -58,7 +58,13 @@ Hallen-Seite, Abschnitt „Belegung“: Kopf mit Zeitraum („07.12. – 13.12.�
 ## Zuordnung Kriterium → Ebene → Test → Datei
 | Kriterium | Ebene | Test | Datei |
 | --- | --- | --- | --- |
-| AK1 | | wird vom tester eingetragen | |
+| AK1 | Unit | `F-37 AK1: Gruppen sehen nur Frei und Belegt, ohne Namen`, `… zeigt die öffentliche Sicht keine` | `src/lib/venues/occupancy-calendar.test.ts` |
+| AK2 | Unit | `F-37 AK2: Betreiberin sieht …`, `… gewinnt Bestätigt`, `Kurzangabe` | `occupancy-calendar.test.ts` |
+| AK3 | Unit | `F-37 AK3: genau 7 Tage …`, `außerhalb …`, `Zeitumstellung`, `Zeitraum und Zustände`, Blättern (`addDays`) | `occupancy-calendar.test.ts`, `src/lib/venues/berlin-clock.test.ts` |
+| AK4 | Unit (Repository), Unit (Supabase-Ersatz) | `F-37 AK4: …` | `src/lib/data/local-occupancy.test.ts`, `supabase-venue-repository.test.ts` |
+| AK5 | E2E | `F-37 AK5: …` | `e2e/f-37-belegung.spec.ts` |
+
+Hinweis tester: AK4 „Integration“ über das lokale Repository und den Supabase-Ersatz; gegen die echte DB manuell (M1). Bei Überschneidung zweier Anfragen zeigt die Betreibersicht beide Kurzangaben, getrennt durch „ / “.
 
 ## Änderungen
 - 07.12.2026 (planner): Rollierende 7-Tage-Ansicht ab heute statt Kalenderwoche, damit „morgen“ auch an einem Sonntag sichtbar ist.

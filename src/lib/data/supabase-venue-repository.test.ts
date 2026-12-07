@@ -260,3 +260,28 @@ describe('F-35: Entscheidung und Stornierung über Supabase ohne Netz', () => {
     expect(rpc).not.toHaveBeenCalled();
   });
 });
+
+describe('F-37 AK4: Belegung über Supabase ohne Netz', () => {
+  it('F-37 AK4: Gruppen bekommen nur Zeitspannen bestätigter Buchungen über list_venue_occupancy', async () => {
+    const { client, rpc } = createFakeClient({
+      userId: 'konto-lea',
+      rpcResult: { data: [{ starts_at: '2030-01-07T17:00:00+00:00', ends_at: '2030-01-07T19:00:00+00:00' }], error: null },
+      tables: { venues: { data: { ...venueRow, operator_id: 'konto-sam' }, error: null } },
+    });
+    const blocks = await new SupabaseVenueRepository(client).listOccupancy(venueRow.id, '2030-01-07T00:00:00.000Z', '2030-01-14T00:00:00.000Z');
+    expect(rpc).toHaveBeenCalledWith('list_venue_occupancy', { p_venue_id: venueRow.id, p_from: '2030-01-07T00:00:00.000Z', p_to: '2030-01-14T00:00:00.000Z' });
+    expect(blocks).toEqual([{ startsAt: '2030-01-07T17:00:00.000Z', endsAt: '2030-01-07T19:00:00.000Z', status: 'confirmed' }]);
+  });
+
+  it('F-37 AK4: die Betreiberin liest angefragte und bestätigte Anfragen ihrer Halle mit Kurzangabe', async () => {
+    const { client, rpc } = createFakeClient({
+      userId: 'konto-sam',
+      tables: { venues: { data: venueRow, error: null }, booking_requests: { data: [{ ...insertedBooking, venue: { name: 'x' } }], error: null } },
+    });
+    const blocks = await new SupabaseVenueRepository(client).listOccupancy(venueRow.id, '2030-01-07T00:00:00.000Z', '2030-01-14T00:00:00.000Z');
+    expect(rpc).not.toHaveBeenCalled();
+    expect(blocks).toEqual([
+      { startsAt: '2030-01-07T17:00:00.000Z', endsAt: '2030-01-07T19:00:00.000Z', status: 'requested', detail: 'Lea · 10 Personen · Volleyball' },
+    ]);
+  });
+});

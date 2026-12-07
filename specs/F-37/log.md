@@ -20,3 +20,8 @@ Freigaben in diesem Epic: Freigabe durch Orchestrator im Auftrag am 07.12.2026, 
 - Ausgeführte Befehle und Ergebnis: keine (nur Spec). Freigabe durch Orchestrator im Auftrag am 07.12.2026, menschliche Bestätigung offen.
 - Versuche: 1
 - Auffälligkeiten / Mensch muss selbst lesen: Herkunft ist Annahme bzw. Teamentscheidung, nicht validiert (Prüfung P6/P7).
+
+## 2026-12-07 17:50 · tester
+- Geänderte Dateien: `src/lib/venues/occupancy-calendar.test.ts`, `src/lib/data/local-occupancy.test.ts`, `supabase-venue-repository.test.ts` (Abschnitt F-37), `e2e/f-37-belegung.spec.ts`, Zuordnung in `spec.md`. Uhrzeit-/Tageshilfen (`addDays`, `toBerlinIso`, `readBerlinClock`) sind schon in F-36 getestet (`berlin-clock.test.ts`, Testnamen F-37 AK3).
+- Ausgeführte Befehle und Ergebnis: `npx eslint .` grün. `npx vitest run`: 3 Dateien / 7 Tests rot aus dem richtigen Grund (`occupancy-calendar` fehlt, `describeBlockDetail` fehlt, `listOccupancy` fehlt); 468 alte grün.
+- Versuche: 1
