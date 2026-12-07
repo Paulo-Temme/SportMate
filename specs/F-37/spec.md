@@ -28,11 +28,11 @@ Begründung: Ohne Überblick über Hallen gibt es keine Anfrage.
 
 ## Szenario
 Lea öffnet Entdecken und wählt den Bereich „Hallen“. Die Karte zeigt die Testhallen als eigene Marker-Art, die Liste dieselben
-Hallen mit Adresse, Sportarten und Richtpreis. Ein Klick klappt die Halle in der Liste auf (Adresse, Personen, Öffnungszeiten, Betreiberin); „Freie Zeiten ansehen“ zeigt die Belegung der nächsten 7 Tage. Ein Klick neben die Liste schließt alles.
+Hallen mit Name, Straße und hervorgehobenem Richtpreis („25 € / Std.“). Ein Klick klappt die Halle in der Liste auf und zeigt sofort die Belegung der nächsten 7 Tage, darunter Personen und Betreiberin. Ein Klick neben die Liste schließt alles.
 
 ## Akzeptanzkriterien (funktional)
 Je AK steht, was die Umsetzung erfüllt und mit welchen Werten getestet wird.
-- AK1 (Unit + E2E): Gegeben die Testhallen „Halle Demo Nord“, „Halle Demo Mitte“ und „Halle Demo Süd“. Wenn „Hallen“ geöffnet wird, dann zeigt die Karte drei Markierungen und die Liste drei Einträge mit Name, Stadtteil und Richtpreis („ab 25 € pro Stunde“), ohne Sportarten (Fassung 2 vom 07.12.2026: Sportarten entfernt). Umsetzung: teilweise; Bereich „Hallen“ in Entdecken mit Hallen-Markern (`data-testid="map-venue"`) und Liste; zwei Testhallen („Halle Demo (Testdaten)“, „Sporthalle Nord (Testdaten)“), Eintrag mit Adresse statt Stadtteil, Preis als „Richtpreis 25 € pro Stunde“.
+- AK1 (Unit + E2E): Gegeben die Testhallen „Halle Demo Nord“, „Halle Demo Mitte“ und „Halle Demo Süd“. Wenn „Hallen“ geöffnet wird, dann zeigt die Karte drei Markierungen und die Liste drei Einträge mit Name, Stadtteil und Richtpreis („ab 25 € pro Stunde“), ohne Sportarten (Fassung 2 vom 07.12.2026: Sportarten entfernt). Umsetzung: teilweise; Bereich „Hallen“ in Entdecken mit Hallen-Markern (`data-testid="map-venue"`) und Liste; zwei Testhallen („Halle Demo (Testdaten)“, „Sporthalle Nord (Testdaten)“), Eintrag mit Adresse statt Stadtteil, Preis seit Fassung 2 als „25 € / Std.“.
 - AK2 (entfällt seit 07.12.2026, ersetzt durch AK2a–AK2h): Gegeben die Karte mit einer Halle. Wenn ihre Markierung oder ihr Listeneintrag gewählt wird, dann öffnen sich die Hallendetails (F-39).
 - AK2a (E2E) (Fassung 2, 07.12.2026): Gegeben die Liste der Hallen, keine ist offen. Dann zeigt jede Zeile nur Hallenname, Straße und den Richtpreis hervorgehoben („25 € / Std.“), keine Sportarten. Wenn „Sporthalle Nord (Testdaten)“ angeklickt wird, dann klappt die Zeile auf und zeigt sofort den Belegungskalender (F-49), darunter „bis <Kapazität> Personen“ und „Betrieben von <Name der Betreiberin>“; keine Liste der Öffnungszeiten; die Seite bleibt `/entdecken`.
 - AK2b (E2E): Gegeben „Sporthalle Nord (Testdaten)“ ist offen. Wenn dieselbe Zeile erneut angeklickt wird, dann ist sie wieder zugeklappt (`aria-expanded="false"`) und die Details sind nicht mehr sichtbar.
@@ -87,7 +87,7 @@ Bisher: Entdecken: Umschalter „Treffen | Hallen“; im Bereich „Hallen“ Li
 ## Manuelle Testfälle
 | Nr. | Kriterium | Vorbedingung | Schritte und Eingaben | Erwartetes Ergebnis | Ergebnis (Datum, wer, bestanden?) |
 | --- | --- | --- | --- | --- | --- |
-| M2 | AK2a–AK2e | Handy, 390 px, Demo-Modus | Entdecken → Hallen → Halle antippen → „Freie Zeiten ansehen“ → neben die Liste tippen | Zeile klappt auf, Kalender erscheint, alles schließt sich | offen |
+| M2 | AK2a–AK2e | Handy, 390 px, Demo-Modus | Entdecken → Hallen → Halle antippen → neben die Liste tippen | Zeile klappt auf, Kalender erscheint sofort, alles schließt sich | offen |
 | M1 | AK1 | Supabase-Modus, Migration 0003 und Seed angewendet | Entdecken → „Hallen“ | Testhallen aus der Datenbank in Liste und Karte | offen |
 
 ## Zuordnung Kriterium → Ebene → Test → Datei
