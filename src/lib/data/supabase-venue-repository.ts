@@ -1,13 +1,16 @@
-// Hallen und Anfragen über Supabase: Lesen aus Tabellen (RLS), Schreiben nur per RPC (F-36, ADR-0007, ADR-0012).
+// Hallen und Anfragen über Supabase: Lesen aus Tabellen (RLS), Schreiben nur per RPC (F-36, F-33, ADR-0007, ADR-0012).
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { validateBookingInput } from '../venues/booking-validation';
 import { VenueError, venueAccessMessages } from '../venues/venue-error';
-import type { Venue, VenueInput } from '../venues/venue-model';
+import type { BookingRequest, BookingRequestInput, Venue, VenueInput } from '../venues/venue-model';
 import { validateVenueInput } from '../venues/venue-validation';
+import { bookingRowColumns, mapBookingRow, toRequestBookingParams, type BookingRow } from './booking-row-mapping';
 import { translateVenueError } from './supabase-error-translation';
 import type { VenueRepository } from './venue-repository';
 import { mapVenueRow, toSaveVenueParams, venueRowColumns, type VenueRow } from './venue-row-mapping';
 
 const loadFailedMessage = 'Die Hallen konnten nicht geladen werden. Bitte später erneut versuchen.';
+const requestsFailedMessage = 'Die Anfragen konnten nicht geladen werden. Bitte später erneut versuchen.';
 
 /**
  * Supabase-Umsetzung von `VenueRepository`. Die Datenbank ist die Sicherheitsgrenze; Prüfungen hier sind Bedienhilfe.
@@ -66,6 +69,24 @@ export class SupabaseVenueRepository implements VenueRepository {
     const saved = await this.getVenue((data as { id: string }).id);
     if (!saved) throw new VenueError(venueAccessMessages.venueNotFound);
     return saved;
+  }
+
+  async requestBooking(input: BookingRequestInput): Promise<BookingRequest> {
+    await this.requireUserId();
+    const venue = await this.getVenue(input.venueId);
+    if (!venue) throw new VenueError(venueAccessMessages.venueNotFound);
+    validateBookingInput(input, venue, new Date());
+    const { data, error } = await this.client.rpc('request_booking', toRequestBookingParams(input));
+    if (error) throw translateVenueError(error);
+    return mapBookingRow(data as BookingRow, venue.name);
+  }
+
+  async listMyRequests(): Promise<BookingRequest[]> {
+    const viewerId = await this.readUserId();
+    if (!viewerId) return [];
+    const { data, error } = await this.client.from('booking_requests').select(bookingRowColumns).eq('requester_id', viewerId).order('starts_at');
+    if (error) throw new Error(requestsFailedMessage);
+    return (data as unknown as BookingRow[]).map((row) => mapBookingRow(row));
   }
 
   private async readUserId(): Promise<string | null> {

@@ -27,3 +27,10 @@ Freigaben in diesem Epic: Freigabe durch Orchestrator im Auftrag am 07.12.2026, 
 - Ausgeführte Befehle und Ergebnis: `npx eslint .` grün. `npx vitest run`: 4 Dateien rot (Module `booking-price`, `booking-creation`, `booking-validation`, `booking-row-mapping` fehlen), 15 Tests rot (`requestBooking`/`listMyRequests` fehlen); alle anderen grün. `tsc` erwartungsgemäß rot.
 - Versuche: 1
 - Auffälligkeiten / Mensch muss selbst lesen: E2E navigieren nach dem Anmelden nur innerhalb der App (Demo-Modus im Arbeitsspeicher, Erfahrung aus F-36).
+
+## 2026-12-07 16:40 · coder
+- Gemeinsamer Umsetzungs-Commit F-33/F-34 (Formular, Häkchen und Richtpreis in einer Komponente).
+- Geänderte Dateien: `src/lib/venues/` (booking-validation, booking-price, booking-creation, booking-status (Anzeigetexte), operator-view, venue-presentation: `availabilityNotice`), `src/lib/data/` (booking-row-mapping, venue-repository: `requestBooking`/`listMyRequests`, local-venue-repository, supabase-venue-repository, supabase-error-translation), `src/components/venues/` (booking-draft, booking-request-form, my-requests-view, venue-detail-view: Belegungshinweis + Anfrage, `VenueDetailRoute`, operator-role-section: Link „Meine Anfragen“), Route `/meine-anfragen`, `/hallen/[id]` liest die Kennung jetzt im Browser (Next meldete Laufzeitdaten beim Vorab-Rendern); `supabase/migrations/0003_venue_booking_pilot.sql` (Teil F-33/F-34: `booking_requests`, RLS `booking_requests_select_involved`, `private.fits_opening_hours`, `request_booking` mit serverseitigem Richtpreis und `rules_accepted_at`).
+- Ausgeführte Befehle und Ergebnis: `make check` grün (ESLint 0, tsc 0, Vitest 427 bestanden/2 übersprungen). `npx playwright test e2e/f-33-hallenanfrage.spec.ts e2e/f-36-halle-anbieten.spec.ts`: 26 bestanden.
+- Versuche: 2 (Fehler „runtime data during prerendering“ auf `/hallen/[id]` behoben)
+- Auffälligkeiten / Mensch muss selbst lesen: **Besondere Vorsicht: Schema/Rechte – menschliches Review nötig** (RLS und RPC in `0003`). Die Architekturzeile zu `booking_requests` (≤ 12 h entfernt, weil ein ganzes Zeitfenster 08–22 Uhr buchbar sein soll) wurde im Test-Commit mitgenommen.

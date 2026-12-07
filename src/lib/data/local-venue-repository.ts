@@ -1,7 +1,8 @@
-// Hallen, Betreiberrolle und Anfragen im Demo-Modus: Hallen im Arbeitsspeicher, Rollen im dauerhaften Speicher (F-36, F-32).
+// Hallen, Betreiberrolle und Anfragen im Demo-Modus: Hallen und Anfragen im Arbeitsspeicher, Rollen im dauerhaften Speicher (F-36, F-33, F-32).
+import { createBookingRequest } from '../venues/booking-creation';
 import { createDemoVenues, demoOperatorIds, toViewerVenue, type StoredVenue } from '../venues/demo-venues';
 import { VenueError, venueAccessMessages } from '../venues/venue-error';
-import type { Venue, VenueInput } from '../venues/venue-model';
+import type { BookingRequest, BookingRequestInput, Venue, VenueInput } from '../venues/venue-model';
 import { validateVenueInput } from '../venues/venue-validation';
 import { createMemoryStorage, readJson, type KeyValueStorage } from './key-value-storage';
 import { LocalSession } from './local-session';
@@ -18,19 +19,23 @@ export type LocalVenueRepositoryOptions = {
   createId?: () => string;
 };
 
-type StoredState = { version: 1; venues: StoredVenue[] };
+type StoredState = { version: 2; venues: StoredVenue[]; requests: BookingRequest[] };
 
-const stateKey = 'sportmate.venues.v1';
+const stateKey = 'sportmate.venues.v2';
 const operatorsKey = 'sportmate.operators.v1';
 
 function isStoredState(value: unknown): value is StoredState {
   if (typeof value !== 'object' || value === null) return false;
   const candidate = value as Partial<StoredState>;
-  return candidate.version === 1 && Array.isArray(candidate.venues);
+  return candidate.version === 2 && Array.isArray(candidate.venues) && Array.isArray(candidate.requests);
 }
 
 function isIdList(value: unknown): value is string[] {
   return Array.isArray(value) && value.every((entry) => typeof entry === 'string');
+}
+
+function byStart(first: BookingRequest, second: BookingRequest): number {
+  return Date.parse(first.startsAt) - Date.parse(second.startsAt);
 }
 
 function byName(first: Venue, second: Venue): number {
@@ -107,6 +112,24 @@ export class LocalVenueRepository implements VenueRepository {
     return toViewerVenue(saved, viewer.id);
   }
 
+  async requestBooking(input: BookingRequestInput): Promise<BookingRequest> {
+    const viewer = this.requireViewer();
+    const state = this.readState();
+    const venue = state.venues.find((candidate) => candidate.id === input.venueId);
+    if (!venue) throw new VenueError(venueAccessMessages.venueNotFound);
+    const created = createBookingRequest(input, toViewerVenue(venue, viewer.id), viewer.id, this.createId(), this.now());
+    this.writeState({ ...state, requests: [...state.requests, created] });
+    return created;
+  }
+
+  async listMyRequests(): Promise<BookingRequest[]> {
+    const viewerId = this.readViewerId();
+    if (!viewerId) return [];
+    return this.readState()
+      .requests.filter((request) => request.requesterId === viewerId)
+      .sort(byStart);
+  }
+
   /** Angemeldete Person oder `VenueError` „Bitte zuerst anmelden.“ */
   private requireViewer(): { id: string; displayName: string } {
     const user = this.session.getUser();
@@ -121,7 +144,7 @@ export class LocalVenueRepository implements VenueRepository {
   private readState(): StoredState {
     const stored = readJson(this.storage, stateKey, isStoredState);
     if (stored) return stored;
-    const fresh: StoredState = { version: 1, venues: createDemoVenues() };
+    const fresh: StoredState = { version: 2, venues: createDemoVenues(), requests: [] };
     this.writeState(fresh);
     return fresh;
   }

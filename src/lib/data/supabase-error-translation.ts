@@ -4,6 +4,7 @@ import { EventError } from '../events/event-error';
 import type { EventInput } from '../events/event-model';
 import { describeFieldRule, maxDurationMessage } from '../events/event-validation';
 import { fullEventMessage } from '../events/participation';
+import { bookingInputMessages } from '../venues/booking-validation';
 import { VenueError, venueAccessMessages } from '../venues/venue-error';
 import type { VenueInput } from '../venues/venue-model';
 import { describeVenueFieldRule } from '../venues/venue-validation';
@@ -105,6 +106,18 @@ const venueMessages: Record<string, string> = {
   NOT_OPERATOR_ROLE: venueAccessMessages.operatorRoleRequired,
   VENUE_NOT_FOUND: venueAccessMessages.venueNotFound,
   NOT_VENUE_OPERATOR: venueAccessMessages.notVenueOperator,
+  RULES_NOT_ACCEPTED: bookingInputMessages.rulesNotAccepted,
+  SPORT_NOT_OFFERED: bookingInputMessages.sportNotOffered,
+  START_IN_PAST: bookingInputMessages.startInPast,
+  OUTSIDE_OPENING_HOURS: bookingInputMessages.outsideOpeningHours,
+};
+
+// Constraint-Namen der Anfragen → Feld und Meldung (Migration 0003).
+const bookingConstraints: Record<string, { field: 'startsAt' | 'endsAt' | 'groupSize' | 'responsibleName' | 'contact'; message: string }> = {
+  booking_requests_end_after_start: { field: 'endsAt', message: bookingInputMessages.endBeforeStart },
+  booking_requests_responsible_name_length: { field: 'responsibleName', message: bookingInputMessages.responsibleName },
+  booking_requests_contact_length: { field: 'contact', message: bookingInputMessages.contact },
+  booking_requests_group_size_capacity: { field: 'groupSize', message: bookingInputMessages.groupSizeOverCapacity },
 };
 
 // Constraint-Namen aus supabase/migrations/0003_venue_booking_pilot.sql → Feld der Halle.
@@ -126,6 +139,8 @@ const venueConstraintFields: Record<string, keyof VenueInput> = {
 };
 
 function translateVenueInvalidInput(details: string | null | undefined): VenueError {
+  const booking = details && Object.hasOwn(bookingConstraints, details) ? bookingConstraints[details] : undefined;
+  if (booking) return new VenueError(booking.message, booking.field);
   const field = details && Object.hasOwn(venueConstraintFields, details) ? venueConstraintFields[details] : undefined;
   return field ? new VenueError(describeVenueFieldRule(field), field) : new VenueError('Bitte die Eingaben prüfen.');
 }

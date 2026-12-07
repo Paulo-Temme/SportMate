@@ -1,12 +1,14 @@
 'use client';
-// Seite einer Halle: Name, Adresse, Sportarten, Kapazität, Richtpreis, Zeitfenster; Einstieg für Anfragen (F-36, F-33).
+// Seite einer Halle: Name, Adresse, Sportarten, Kapazität, Richtpreis, Zeitfenster, Belegungshinweis und Anfrage (F-36, F-33, F-34).
 import { ArrowLeft, Clock, Euro, MapPin, UserRound, Users } from 'lucide-react';
 import Link from 'next/link';
+import { useParams } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { SportIcon } from '@/components/event/sport-icon';
 import { useVenueQuery } from '@/hooks/use-venue-query';
 import type { Venue } from '@/lib/venues/venue-model';
-import { describeHourlyPrice, describeOpeningHours } from '@/lib/venues/venue-presentation';
+import { availabilityNotice, describeHourlyPrice, describeOpeningHours } from '@/lib/venues/venue-presentation';
+import { BookingRequestSection } from './booking-request-form';
 import styles from './venues.module.css';
 
 function Fact({ icon, label, children }: { icon: ReactNode; label: string; children: ReactNode }) {
@@ -101,6 +103,22 @@ export function VenueDetailView({ venueId }: { venueId: string }) {
     <div className={styles.view}>
       {back}
       <VenueHeader venue={state.value} />
+      <section className={styles.section} aria-labelledby="belegung-titel">
+        <h2 id="belegung-titel" className={styles.sectionTitle}>
+          Belegung
+        </h2>
+        <p className={styles.notice}>{availabilityNotice}</p>
+      </section>
+      <BookingRequestSection venue={state.value} />
     </div>
   );
+}
+
+/**
+ * Liest die Kennung aus der Route `/hallen/[id]` und zeigt die Halle.
+ * Rückgabe: `VenueDetailView`. Feature: F-36
+ */
+export function VenueDetailRoute() {
+  const params = useParams<{ id: string }>();
+  return <VenueDetailView venueId={decodeURIComponent(params.id)} />;
 }

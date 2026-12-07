@@ -1,5 +1,5 @@
 'use client';
-// Profil-Abschnitt „Hallen“: Rolle „Betreiber“ schalten und Link zum Betreiberbereich (F-36).
+// Profil-Abschnitt „Hallen“: Rolle „Betreiber“ schalten, Links zu „Meine Anfragen“ und zum Betreiberbereich (F-36, F-33).
 import { ChevronRight } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
 import Link from 'next/link';
@@ -58,6 +58,10 @@ export function OperatorRoleSection() {
           />
         </button>
       </div>
+      <Link href="/meine-anfragen" className={styles.linkRow}>
+        Meine Anfragen
+        <ChevronRight size={18} aria-hidden="true" />
+      </Link>
       {enabled && (
         <Link href="/betreiber" className={styles.linkRow}>
           Betreiberbereich

@@ -225,4 +225,164 @@ grant execute on function public.set_operator_role(boolean) to authenticated;
 grant execute on function public.save_venue(uuid, text, text, double precision, double precision, text[],
   integer, integer, text, text, jsonb) to authenticated;
 
+-- -------------------------------------------------------------------------------------
+-- F-33/F-34: Tabelle booking_requests (Anfragen und Buchungen)
+-- Personendaten nur der verantwortlichen Person (NFR-7). Status-Übergänge nur per RPC.
+-- -------------------------------------------------------------------------------------
+create table public.booking_requests (
+  id                uuid primary key default gen_random_uuid(),
+  venue_id          uuid not null references public.venues (id) on delete cascade,
+  requester_id      uuid not null references public.profiles (id) on delete cascade,
+  sport             text not null
+                    constraint booking_requests_sport_allowed
+                    check (sport in ('Fußball', 'Volleyball', 'Badminton', 'Basketball', 'Laufen', 'Tischtennis')),
+  starts_at         timestamptz not null,
+  ends_at           timestamptz not null,
+  group_size        smallint not null
+                    constraint booking_requests_group_size_range check (group_size between 1 and 200),
+  responsible_name  text not null
+                    constraint booking_requests_responsible_name_length
+                    check (char_length(btrim(responsible_name)) between 2 and 60),
+  contact           text not null
+                    constraint booking_requests_contact_length check (char_length(btrim(contact)) between 5 and 120),
+  -- Beim Absenden gezeigter Richtpreis (F-34); serverseitig neu berechnet.
+  guide_price_cents integer not null
+                    constraint booking_requests_guide_price_positive check (guide_price_cents >= 0),
+  -- Zeitpunkt, zu dem das Häkchen "Hallenregeln und Stornobedingungen gelesen" bestätigt wurde (F-34).
+  rules_accepted_at timestamptz not null,
+  status            text not null default 'requested'
+                    constraint booking_requests_status_allowed
+                    check (status in ('requested', 'confirmed', 'declined', 'cancelled')),
+  decided_at        timestamptz,
+  cancelled_at      timestamptz,
+  created_at        timestamptz not null default now(),
+
+  constraint booking_requests_end_after_start check (ends_at > starts_at)
+);
+
+comment on table public.booking_requests is
+  'Hallenanfragen (F-33). requested ist keine Buchung (FB-24); verbindlich erst confirmed (F-35).';
+
+create index booking_requests_venue_idx     on public.booking_requests (venue_id, starts_at);
+create index booking_requests_requester_idx on public.booking_requests (requester_id);
+
+-- -------------------------------------------------------------------------------------
+-- Interne Hilfsfunktion: liegt eine Zeitspanne in einem Zeitfenster der Halle?
+-- Berliner Wanduhrzeit, Beginn und Ende am selben Kalendertag (wie fitsOpeningHours in TS).
+-- -------------------------------------------------------------------------------------
+create function private.fits_opening_hours(p_venue_id uuid, p_starts_at timestamptz, p_ends_at timestamptz)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select (p_starts_at at time zone 'Europe/Berlin')::date = (p_ends_at at time zone 'Europe/Berlin')::date
+     and exists (
+       select 1
+         from public.venue_opening_hours h
+        where h.venue_id = p_venue_id
+          and h.weekday = extract(isodow from p_starts_at at time zone 'Europe/Berlin')
+          and h.opens_at <= (p_starts_at at time zone 'Europe/Berlin')::time
+          and h.closes_at >= (p_ends_at at time zone 'Europe/Berlin')::time
+     );
+$$;
+
+revoke all on function private.fits_opening_hours(uuid, timestamptz, timestamptz) from public, anon, authenticated;
+
+-- -------------------------------------------------------------------------------------
+-- RLS booking_requests: anfragende Person sieht eigene, Betreiber sieht Anfragen zu eigenen Hallen.
+-- Alle anderen sehen nur Zeitspannen bestätigter Buchungen über list_venue_occupancy (F-37).
+-- -------------------------------------------------------------------------------------
+alter table public.booking_requests enable row level security;
+
+create policy booking_requests_select_involved on public.booking_requests
+  for select to authenticated
+  using (
+    requester_id = (select auth.uid())
+    or exists (select 1 from public.venues v
+                where v.id = booking_requests.venue_id and v.operator_id = (select auth.uid()))
+  );
+
+revoke all on public.booking_requests from public, anon, authenticated;
+grant select on public.booking_requests to authenticated;
+
+-- -------------------------------------------------------------------------------------
+-- RPC request_booking: Halle anfragen (F-33, F-34)
+-- Fehler: AUTH_REQUIRED, PROFILE_MISSING, VENUE_NOT_FOUND, RULES_NOT_ACCEPTED, START_IN_PAST,
+--         SPORT_NOT_OFFERED, OUTSIDE_OPENING_HOURS,
+--         INVALID_INPUT (detail = Constraint oder booking_requests_group_size_capacity)
+-- -------------------------------------------------------------------------------------
+create function public.request_booking(
+  p_venue_id         uuid,
+  p_sport            text,
+  p_starts_at        timestamptz,
+  p_ends_at          timestamptz,
+  p_group_size       integer,
+  p_responsible_name text,
+  p_contact          text,
+  p_rules_accepted   boolean
+)
+returns public.booking_requests
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_user_id    uuid := private.require_profile();
+  v_venue      public.venues;
+  v_request    public.booking_requests;
+  v_constraint text;
+begin
+  select * into v_venue from public.venues where id = p_venue_id;
+  if not found then
+    raise exception 'VENUE_NOT_FOUND' using errcode = 'P0001';
+  end if;
+  if p_starts_at is null or p_starts_at <= clock_timestamp() then
+    raise exception 'START_IN_PAST' using errcode = 'P0001';
+  end if;
+  if p_ends_at is null or p_ends_at <= p_starts_at then
+    raise exception 'INVALID_INPUT' using errcode = 'P0001', detail = 'booking_requests_end_after_start';
+  end if;
+  if not private.fits_opening_hours(p_venue_id, p_starts_at, p_ends_at) then
+    raise exception 'OUTSIDE_OPENING_HOURS' using errcode = 'P0001';
+  end if;
+  if p_sport is null or not (p_sport = any (v_venue.sports)) then
+    raise exception 'SPORT_NOT_OFFERED' using errcode = 'P0001';
+  end if;
+  if p_group_size is null or p_group_size > v_venue.capacity then
+    raise exception 'INVALID_INPUT' using errcode = 'P0001', detail = 'booking_requests_group_size_capacity';
+  end if;
+  if p_rules_accepted is distinct from true then
+    raise exception 'RULES_NOT_ACCEPTED' using errcode = 'P0001';
+  end if;
+
+  begin
+    insert into public.booking_requests (
+      venue_id, requester_id, sport, starts_at, ends_at, group_size, responsible_name, contact,
+      guide_price_cents, rules_accepted_at
+    ) values (
+      p_venue_id, v_user_id, p_sport, p_starts_at, p_ends_at, p_group_size, btrim(p_responsible_name),
+      btrim(p_contact),
+      round(v_venue.price_per_hour_cents * extract(epoch from (p_ends_at - p_starts_at)) / 3600)::integer,
+      clock_timestamp()
+    )
+    returning * into v_request;
+  exception
+    when check_violation or not_null_violation then
+      get stacked diagnostics v_constraint = constraint_name;
+      raise exception 'INVALID_INPUT' using errcode = 'P0001', detail = coalesce(nullif(v_constraint, ''), 'not_null');
+    when numeric_value_out_of_range then
+      raise exception 'INVALID_INPUT' using errcode = 'P0001', detail = 'numeric_range';
+  end;
+
+  return v_request;
+end;
+$$;
+
+revoke all on function public.request_booking(uuid, text, timestamptz, timestamptz, integer, text, text, boolean)
+  from public, anon, authenticated;
+grant execute on function public.request_booking(uuid, text, timestamptz, timestamptz, integer, text, text, boolean)
+  to authenticated;
+
 commit;

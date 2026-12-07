@@ -1,5 +1,8 @@
-// Anzeigetexte einer Halle: Eurobetrag, Richtpreis je Stunde und Zeitfenster je Wochentag (F-34, F-36).
+// Anzeigetexte einer Halle: Eurobetrag, Richtpreis je Stunde, Zeitfenster je Wochentag, Hinweis zur Verfügbarkeit (F-33, F-34, F-36).
 import { weekdayLabels, weekdays, type OpeningSlot } from './venue-model';
+
+/** Hinweis an jeder angezeigten freien Zeit: Ohne Kalenderabgleich gibt es keine Garantie (F-33 AK4, FB-25). */
+export const availabilityNotice = 'Verfügbarkeit nicht garantiert – der Betreiber bestätigt';
 
 /**
  * Formatiert einen Betrag in Cent, ganze Euro ohne Nachkommastellen.
