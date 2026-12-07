@@ -1185,7 +1185,7 @@ sequenceDiagram
   alt keine Halle eingetragen
     S-->>P: „Noch keine Hallen eingetragen“
   else
-    S-->>P: Karte und Liste mit Stadtteil, Sportarten, Richtpreis
+    S-->>P: Karte und Liste: Name, Adresse, Richtpreis
   end
   P->>S: Sportart, Datum, Uhrzeit wählen
   S->>S: Hallen filtern: Sportart, Öffnungszeit, keine bestätigte Anfrage zur Zeit
@@ -1194,8 +1194,10 @@ sequenceDiagram
   else
     S-->>P: passende Hallen, „Verfügbarkeit nicht garantiert – der Betreiber bestätigt“
   end
-  P->>S: Halle wählen
-  S-->>P: Adresse, Sportarten, Öffnungszeiten, Ausstattung, Richtpreis, Mindestbuchung
+  P->>S: Halle in Liste oder Karte wählen
+  S-->>P: Zeile klappt auf: 7 Tage „Frei“ / „Belegt“, „bis … Personen“, „Betrieben von …“
+  P->>S: „Halle anfragen“
+  S-->>P: Hallenseite: Ausstattung, Richtpreis, Mindestbuchung
   Note over S,P: ohne Preis „Preis auf Anfrage“, Anfrage bleibt möglich
   Note over S: im Pilot nur gekennzeichnete Testdaten („Testdaten – keine echte Halle“)
 ```

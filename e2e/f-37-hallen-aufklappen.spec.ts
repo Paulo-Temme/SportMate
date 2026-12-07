@@ -1,4 +1,4 @@
-// Akzeptanztests F-37 AK2a–AK2h: Hallen klappen in der Liste von Entdecken auf (Details, Freie Zeiten, Link zur Anfrage), Bedienung per Maus, Karte und Tastatur.
+// Akzeptanztests F-37 AK2a–AK2h (Fassung 2): Hallen klappen in der Liste von Entdecken auf (Kalender sofort, Personen, Betreiberin, Link zur Anfrage), Bedienung per Maus, Karte und Tastatur.
 // Testdaten (demo-venues.ts): "Halle Demo (Testdaten)" und "Sporthalle Nord (Testdaten)", beide von Nora; Nord: bis 16 Personen, Mo–Fr 17:00–22:00, Sa 10:00–14:00.
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { revealMap } from './support';
@@ -24,19 +24,42 @@ async function detailsOf(row: Locator, page: Page): Promise<Locator> {
 }
 
 test.describe('F-37 Hallen aufklappen', () => {
-  test('F-37 AK2a: Klick klappt die Zeile auf und zeigt Adresse, Personen, Öffnungszeiten und Betreiberin ohne neue Seite', async ({ page }) => {
+  test('F-37 AK2a: geschlossene Zeile zeigt nur Name, Straße und Preis "18 € / Std." ohne Sportarten', async ({ page }) => {
     await openVenues(page);
     const row = venueRow(page, nordName);
     await expect(row).toHaveAttribute('aria-expanded', 'false');
+    await expect(row).toContainText('Nordstraße 5');
+    await expect(row).toContainText('18 € / Std.');
+    await expect(row).not.toContainText('Badminton');
+    await expect(row).not.toContainText('Tischtennis');
+    await expect(venueRow(page, demoName)).toContainText('25 € / Std.');
+    await expect(venueRow(page, demoName)).not.toContainText('Volleyball');
+  });
+
+  test('F-37 AK2a: Klick klappt die Zeile auf und zeigt sofort den Belegungskalender, Personen und Betreiberin, keine Öffnungszeiten', async ({ page }) => {
+    await openVenues(page);
+    const row = venueRow(page, nordName);
     await row.click();
     await expect(row).toHaveAttribute('aria-expanded', 'true');
     const details = await detailsOf(row, page);
-    await expect(details).toContainText('Nordstraße 5, 24939 Flensburg (Testdaten)');
+    await expect(details.getByRole('region', { name: 'Belegung' })).toBeVisible();
+    await expect(details.getByText('Verfügbarkeit nicht garantiert – der Betreiber bestätigt')).toBeVisible();
     await expect(details).toContainText('bis 16 Personen');
-    await expect(details).toContainText('Mo 17:00–22:00');
-    await expect(details).toContainText('Sa 10:00–14:00');
     await expect(details).toContainText('Betrieben von Nora');
+    await expect(details).not.toContainText('Mo 17:00–22:00');
+    await expect(details).not.toContainText('Sa 10:00–14:00');
+    await expect(details.getByRole('button', { name: /Freie Zeiten/ })).toHaveCount(0);
     await expect(page).toHaveURL(/\/entdecken(\?.*)?$/);
+  });
+
+  test('F-37 AK2a: der Kalender der offenen Zeile zeigt Frei und Belegt ohne Namen (Sicht für Gruppen, F-49)', async ({ page }) => {
+    await openVenues(page);
+    const row = venueRow(page, demoName);
+    await row.click();
+    const calendar = (await detailsOf(row, page)).getByRole('region', { name: 'Belegung' });
+    await expect(calendar.getByText(/\d\d:\d\d–\d\d:\d\d Frei/).first()).toBeVisible();
+    await expect(calendar.getByText('18:00–20:00 Belegt')).toBeVisible();
+    for (const hidden of ['Lea', 'Tom', 'Kim', 'Angefragt']) await expect(calendar).not.toContainText(hidden);
   });
 
   test('F-37 AK2b: erneuter Klick auf dieselbe Zeile klappt sie wieder zu', async ({ page }) => {
@@ -65,27 +88,11 @@ test.describe('F-37 Hallen aufklappen', () => {
     await expect(nord).toHaveAttribute('aria-expanded', 'false');
   });
 
-  test('F-37 AK2d: "Freie Zeiten ansehen" zeigt Frei und Belegt ohne Namen und den Hinweis zur Verfügbarkeit', async ({ page }) => {
-    await openVenues(page);
-    const row = venueRow(page, demoName);
-    await row.click();
-    const details = await detailsOf(row, page);
-    await details.getByRole('button', { name: 'Freie Zeiten ansehen' }).click();
-    await expect(details.getByRole('button', { name: 'Freie Zeiten ausblenden' })).toBeVisible();
-    await expect(details.getByRole('button', { name: 'Freie Zeiten ansehen' })).toHaveCount(0);
-    const calendar = details.getByRole('region', { name: 'Belegung' });
-    await expect(calendar.getByText(/\d\d:\d\d–\d\d:\d\d Frei/).first()).toBeVisible();
-    await expect(calendar.getByText('18:00–20:00 Belegt')).toBeVisible();
-    await expect(details.getByText('Verfügbarkeit nicht garantiert – der Betreiber bestätigt')).toBeVisible();
-    for (const hidden of ['Lea', 'Tom', 'Kim', 'Angefragt']) await expect(calendar).not.toContainText(hidden);
-  });
-
   test('F-37 AK2e: Klick auf die Kopfzeile schließt Zeile und Kalender, Klicks in der Zeile schließen nichts', async ({ page }) => {
     await openVenues(page);
     const row = venueRow(page, demoName);
     await row.click();
     const details = await detailsOf(row, page);
-    await details.getByRole('button', { name: 'Freie Zeiten ansehen' }).click();
     const calendar = details.getByRole('region', { name: 'Belegung' });
     const range = calendar.getByTestId('occupancy-range');
     const first = await range.textContent();

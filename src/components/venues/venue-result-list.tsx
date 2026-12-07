@@ -1,12 +1,12 @@
 'use client';
-// Hallen-Liste im Sheet von Entdecken: Name, Adresse, Sportarten, Richtpreis; Klick klappt die Halle mit Details und Belegung auf (F-37).
+// Hallen-Liste im Sheet von Entdecken: Name, Straße, Richtpreis; Klick klappt die Halle mit Belegungskalender auf (F-37).
 import { Building2, ChevronDown } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import Link from 'next/link';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import type { VenueQueryState } from '@/hooks/use-venue-query';
 import type { Venue } from '@/lib/venues/venue-model';
-import { describeHourlyPrice, describeOpeningHours } from '@/lib/venues/venue-presentation';
+import { describeHourlyPriceShort } from '@/lib/venues/venue-presentation';
 import { OccupancyCalendar } from './occupancy-calendar';
 import styles from './venue-result-list.module.css';
 
@@ -19,27 +19,14 @@ type VenueResultListProps = {
 };
 
 function VenueDetails({ venue, regionId }: { venue: Venue; regionId: string }) {
-  const [calendarOpen, setCalendarOpen] = useState(false);
-  const calendarId = `${regionId}-belegung`;
   return (
     <div className={styles.details} id={regionId}>
-      <p className={styles.detailLine}>{venue.address}</p>
+      <OccupancyCalendar venue={venue} />
       <p className={styles.detailLine}>bis {venue.capacity} Personen</p>
-      <ul className={styles.hours} aria-label="Öffnungszeiten">
-        {describeOpeningHours(venue.openingHours).map((line) => (
-          <li key={line}>{line}</li>
-        ))}
-      </ul>
       <p className={styles.detailLine}>Betrieben von {venue.operatorName}</p>
-      <div className={styles.actions}>
-        <button type="button" className={styles.secondary} aria-expanded={calendarOpen} aria-controls={calendarId} onClick={() => setCalendarOpen((open) => !open)}>
-          {calendarOpen ? 'Freie Zeiten ausblenden' : 'Freie Zeiten ansehen'}
-        </button>
-        <Link href={`/hallen/${encodeURIComponent(venue.id)}`} className={styles.primary}>
-          Halle anfragen
-        </Link>
-      </div>
-      <div id={calendarId}>{calendarOpen && <OccupancyCalendar venue={venue} />}</div>
+      <Link href={`/hallen/${encodeURIComponent(venue.id)}`} className={styles.primary}>
+        Halle anfragen
+      </Link>
     </div>
   );
 }
@@ -63,10 +50,8 @@ function VenueRow({ venue, open, onToggle }: { venue: Venue; open: boolean; onTo
         <span className={styles.body}>
           <span className={styles.name}>{venue.name}</span>
           <span className={styles.meta}>{venue.address}</span>
-          <span className={styles.meta}>
-            {venue.sports.join(', ')} · {describeHourlyPrice(venue.pricePerHourCents)}
-          </span>
         </span>
+        <span className={styles.price}>{describeHourlyPriceShort(venue.pricePerHourCents)}</span>
         <ChevronDown size={18} aria-hidden="true" className={styles.chevron} data-open={open} />
       </button>
       <AnimatePresence initial={false}>
@@ -112,7 +97,7 @@ function useCloseOnOutside(listRef: React.RefObject<HTMLUListElement | null>, ac
 /**
  * Liste aller Hallen mit Lade-, Fehler- und Leerzustand; höchstens eine Zeile ist aufgeklappt.
  * Eingaben: Ladezustand der Hallen, Kennung der offenen Halle, Callbacks zum Umschalten und Schließen.
- * Rückgabe: Liste von Zeilen-Schaltflächen mit `aria-expanded`; die offene Zeile zeigt Details, Freie Zeiten und den Link zu `/hallen/<id>`.
+ * Rückgabe: Liste von Zeilen-Schaltflächen mit `aria-expanded`; die offene Zeile zeigt Kalender, Personen, Betreiberin und den Link zu `/hallen/<id>`.
  * Feature: F-37
  */
 export function VenueResultList({ state, openId, onToggle, onClose }: VenueResultListProps) {

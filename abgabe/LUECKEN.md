@@ -85,7 +85,7 @@ Betreiberrolle). Alle anderen Abweichungen sind dokumentiert, nicht umgebaut; De
 | --- | --- | --- |
 | F-33 | AK1: Tests nutzen den 10.12.2026 statt des 05.12.2026 (lag vor dem Umsetzungstag) | – |
 | F-35 | AK2 Ablehnen ohne Grund; AK3 (Grund Pflicht) fehlt; AK4 „Bestätigen“ nicht vorab gesperrt, Meldung erst beim Versuch; AK5 nur Exclusion-Constraint, manueller Test nicht ausgeführt; AK6 „Storniert“ statt „Anfrage wurde zurückgezogen“ | Ablehnungsgrund bauen? |
-| F-37 | AK1 zwei statt drei Testhallen, Adresse statt Stadtteil, „Richtpreis 25 € pro Stunde“ statt „ab 25 €“; AK3 Kennzeichnung nicht wörtlich; AK4, AK5, AK6 ohne Test | Testdaten oder AKs anpassen |
+| F-37 | AK1 zwei statt drei Testhallen, Adresse statt Stadtteil, „25 € / Std.“ statt „ab 25 €“; AK3 Kennzeichnung nicht wörtlich; AK4, AK5, AK6 ohne Test | Testdaten oder AKs anpassen |
 | F-38 | offen (kein Filter) | – |
 | F-39 | keine Spec; Mindestdauer, Mindestpreis, Ausstattung, „Preis auf Anfrage“ fehlen; kein Test nennt F-39 | – |
 | F-40 | „Stornieren“/„Storniert“ statt „Zurückziehen“/„Zurückgezogen“; kein Ablehnungsgrund (AK1); AK3 nicht erfüllt: bestätigte Buchungen lassen sich stornieren (Pilotentscheidung, SM-R29); AK4 nur manuell; AK5 ohne Test | Stornieren bestätigter Buchungen streichen? |

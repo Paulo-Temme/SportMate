@@ -345,19 +345,18 @@ Im Pilot sind alle Hallen gekennzeichnete Testdaten („Testdaten – keine echt
 - **Ablauf im Entwurf:** [design-29](../diagramme/design-29-halle-finden.md)
 - **Vorbedingung:** keine; Stöbern geht ohne Konto.
 - **Schritte:**
-  1. Die Person öffnet „Hallen“; das System zeigt Hallen auf Karte und Liste mit Stadtteil, Sportarten und Richtpreis.
+  1. Die Person öffnet „Hallen“; das System zeigt Hallen auf Karte und Liste mit Name, Adresse und hervorgehobenem Richtpreis.
      - a) Keine Halle eingetragen: „Noch keine Hallen eingetragen“.
      - b) Kartenkacheln laden nicht: „Karte nicht verfügbar“, die Liste bleibt bedienbar.
   2. Sie wählt Sportart, Datum und Uhrzeit.
   3. Das System zeigt nur Hallen, die die Sportart anbieten, zu der Zeit geöffnet sind und keine bestätigte
      Anfrage zur gleichen Zeit haben; dabei steht „Verfügbarkeit nicht garantiert – der Betreiber bestätigt“.
      - a) Keine Halle passt: „Keine passende Halle gefunden“ mit „Filter zurücksetzen“.
-  4. Sie wählt eine Halle in der Liste oder auf der Karte; die Zeile klappt auf und zeigt Adresse, „bis … Personen“,
-     Öffnungszeiten und „Betrieben von …“ (F-37, seit 07.12.2026); Ausstattung, Richtpreis und Mindestbuchung zeigt die
+  4. Sie wählt eine Halle in der Liste oder auf der Karte; die Zeile klappt auf und zeigt sofort den Kalender der nächsten
+     7 Tage (F-49), darunter „bis … Personen“ und „Betrieben von …“ (F-37, Fassung 2 vom 07.12.2026); Ausstattung, Richtpreis und Mindestbuchung zeigt die
      Hallenseite (F-39), erreichbar über „Halle anfragen“.
      - b) Eine andere Halle ist offen: der Klick schließt sie; die gewählte öffnet sich beim nächsten Klick.
-     - c) „Freie Zeiten ansehen“: Kalender der nächsten 7 Tage mit „Frei“ und „Belegt“ in der Zeile (F-49).
-     - d) Klick außerhalb der Liste oder Escape: Zeile und Kalender schließen sich.
+     - c) Klick außerhalb der Liste oder Escape: Zeile und Kalender schließen sich.
      - a) Kein Preis hinterlegt: „Preis auf Anfrage“; eine Anfrage bleibt möglich.
 - **Ergebnis:** Die Person kennt eine passende Halle mit Kosten und kann sie anfragen (Use Case 7.2).
 

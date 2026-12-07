@@ -4,7 +4,7 @@ Datum: 2026-12-07 · Geprüft: `git diff origin/develop...HEAD` bei Commit `994a
 Prüfende Rolle: reviewer (Agent) · Umfang: `src/lib/venues/venue-list-expansion*`, `src/components/venues/venue-result-list.*`,
 `src/components/discover/discover-screen.tsx`, `src/components/sheet/bottom-sheet.tsx`, `src/components/map/event-map.module.css`,
 `e2e/f-37-hallen-aufklappen.spec.ts`, `e2e/f-43-halle-pflegen.spec.ts`, `specs/F-37/spec.md`, `docs/backlog.md`
-Ergebnis: Freigabe (nichts Blockierendes; 1 wichtig, 8 Hinweise)
+Ergebnis: Freigabe (nichts Blockierendes; 1 wichtig, 8 Hinweise) · Fassung 2 bei `54574e5`: Freigabe (0 blockierend, 3 wichtig, 7 Hinweise), siehe Abschnitt „Fassung 2“ am Ende
 
 ## Stufe 1: Spec-Konformität
 | Kriterium | Test vorhanden und aussagekräftig? | Umsetzung erfüllt es? | Bemerkung |
@@ -88,3 +88,66 @@ Datenschutz: Gruppensicht des Kalenders ohne Namen und ohne „Angefragt“ (Tes
 Nichts: kein Login, keine Rechte, keine Zahlungen, kein Datenbankschema betroffen.
 
 Zusammenfassung: 0 blockierend, 1 wichtig (REV-01), 8 Hinweise. Freigabe.
+
+## Fassung 2
+
+Datum: 2026-12-07 · Geprüft: `git diff 994a1f2..54574e5` (Code und Tests: `5b35ff8`, `59ff79b`; Spec/Backlog `a5e7c26`; Doku `3ef1f05`–`8bf6cc5`) · Ergebnis: Freigabe
+
+### Stufe 1: Spec-Konformität (Fassung 2)
+| Kriterium | Test vorhanden und aussagekräftig? | Umsetzung erfüllt es? | Bemerkung |
+| --- | --- | --- | --- |
+| AK1 | ja, `F-37 AK1` (`e2e/f-43-halle-pflegen.spec.ts:75`) prüft „25 € / Std.“ und keine „Volleyball“ in der Zeile | ja | Unit-Teil prüft nur noch `describeHourlyPrice`, das die Liste nicht mehr nutzt (REV-10) |
+| AK2a | ja, 3 E2E: geschlossene Zeile („Nordstraße 5“, „18 € / Std.“, keine Sportarten); offene Zeile (Kalender sofort, Hinweis, „bis 16 Personen“, „Betrieben von Nora“, keine Öffnungszeiten, kein Knopf „Freie Zeiten“, URL); Kalender Frei/Belegt ohne Namen | ja, bis auf „Straße“ (REV-11) | NFR-7 weiter geprüft (ehemals AK2d-Test, jetzt AK2a) |
+| AK2b, AK2c, AK2e–AK2h | ja, unverändert bzw. AK2e ohne Klick auf „Freie Zeiten ansehen“ | ja | – |
+| AK2d | entfällt; Test gelöscht | – | Löschung ist in der Spec unter „Wegfallende Tests“ genannt (`spec.md:13`) und vom tester gemacht; Prüfinhalt (Kalender, Hinweis, keine Namen) lebt in AK2a weiter. Zulässig, obwohl die Story Art „ändern“ hat: die freigegebene Spec nennt den Test ausdrücklich |
+| Q3 | kein Test im Repo | ja (Probe: `scrollWidth` 360 = `clientWidth` 360 bei offener Zeile, Mobile und Desktop) | REV-07 bleibt |
+
+Tests vor Code: ja. `5b35ff8` (Tests) liegt vor `59ff79b` (Code); laut tester-Protokoll waren die neuen Tests vorher rot. `git diff 5b35ff8 HEAD -- e2e '*.test.ts'` ist leer.
+Feature-ID in allen Commits: ja. Umgangene Regeln: keine. Nichts gebaut, was nicht in der Spec steht (Preis-Pille, Kalender sofort, Öffnungszeiten und Knopf entfernt, ungenutztes CSS `.hours`, `.actions`, `.secondary` mit entfernt).
+
+### Stufe 2: Befunde (Fassung 2)
+| Nr. | Datei:Zeile | Prüfpunkt | Problem | Schweregrad |
+| --- | --- | --- | --- | --- |
+| REV-10 | `src/lib/venues/venue-presentation.ts:26–33` | A1/C9, E6 | Neue Kernlogik `describeHourlyPriceShort` ohne Unit-Test. Die E2E-Tests decken nur Beträge > 0 („18 € / Std.“, „25 € / Std.“); der Zweig „Kostenlos“ (0 Cent) ist nirgends geprüft. Coverage `src/lib/venues` sank von 98,98 % auf 98 % Funktionen und von 100 % auf 99,5 % Zeilen; im Mutation Testing (SE-Eval prüft `src/lib`) überlebt jede Mutante des 0-Zweigs. Nicht blockierend, weil AK2a auf der festgelegten Ebene (E2E) getestet ist und die Funktion eine Zeile lang ist. Die Unterscheidung 0 → „Kostenlos“ steht jetzt zweimal (neben `describeHourlyPrice`). Empfehlung: Unit-Test `F-37 AK2a: describeHourlyPriceShort(2500) = "25 € / Std.", (0) = "Kostenlos"` in `venue-presentation.test.ts` (tester); die Spec-Zuordnung von AK1 „Unit: Preistext“ auf die neue Funktion umstellen. | wichtig |
+| REV-11 | `src/components/venues/venue-result-list.tsx:52`, `e2e/f-37-hallen-aufklappen.spec.ts:31` | A2, D1 | AK2a verlangt „nur Hallenname, Straße und den Richtpreis“. Die Zeile zeigt die ganze Adresse („Nordstraße 5, 24939 Flensburg (Testdaten)“). Der Test prüft nur `toContainText('Nordstraße 5')` und würde eine reine Straßenanzeige genauso bestehen wie die ganze Adresse; das Orakel unterscheidet die beiden Fälle also nicht. Empfehlung: Team entscheidet, ob „Straße“ wörtlich gemeint ist (dann Kernfunktion für die Straße, Test mit `not.toContainText('24939')`) oder die Spec „Adresse“ sagt. | wichtig |
+| REV-12 | `specs/F-37/spec.md:31–32,35,90` | D1 | Die Spec beschreibt an mehreren Stellen noch die alte Fassung: Szenario (Sportarten, Öffnungszeiten, „Freie Zeiten ansehen“), Umsetzungsnotiz zu AK1 („Preis als ‚Richtpreis 25 € pro Stunde‘“), manueller Test M2 („→ ‚Freie Zeiten ansehen‘“). Auch der Abschnitt „Oberfläche“ nennt den Zustand „Kalender offen“ getrennt von „Zeile offen“. M2 ist so nicht mehr ausführbar (A7). | Hinweis |
+
+### Stand der früheren Befunde
+| Nr. | Stand bei `54574e5` |
+| --- | --- |
+| REV-01 | gilt weiter, jetzt `venue-result-list.tsx:86`. Probe erneut: Fokus auf „Halle anfragen“ oder im Kalender, Escape → `document.activeElement` = `BODY` (Mobile und Desktop). Bereits als BUG-05 (Issue #5) erfasst; im Fehlerprotokoll steht noch das alte Beispiel „Freie Zeiten ansehen“. wichtig. |
+| REV-02 | gilt weiter, jetzt `venue-result-list.tsx:25–26` gegen `venue-detail-view.tsx:34,47`. Hinweis. |
+| REV-03 | gilt abgeschwächt: `VenueDetails` ist kleiner (kein Zustand mehr), die Datei hat aber weiter Liste, Zeile, Details und den Hook (`venue-result-list.tsx:77`). Hinweis. |
+| REV-04 | gilt weiter (`venue-list-expansion.ts:1`, Testdatei ohne Kopfsatz). Hinweis. |
+| REV-05 | gilt weiter, unverändert (keine Änderung an `bottom-sheet.tsx`, `event-map.module.css`, `discover-screen.tsx`). Hinweis. |
+| REV-06 | gilt weiter (`venue-result-list.tsx:81,88`). Hinweis. |
+| REV-07 | gilt weiter; Probe bestanden, Test fehlt. Hinweis. |
+| REV-08 | gilt weiter und betrifft jetzt jede offene Zeile, da der Kalender sofort erscheint. Hinweis. |
+| REV-09 | behoben: `spec.md:11` nennt jetzt AK2a–AK2h. |
+
+### Prüfläufe (Fassung 2)
+- `npm run lint`: grün (Exit 0). `npm run typecheck`: grün (Exit 0).
+- `npm run test`: 53 Dateien bestanden, 1 übersprungen; 511 Tests bestanden, 2 übersprungen, 0 rot.
+- Coverage `src/lib/venues`: 98,03 % Anweisungen, 92,67 % Zweige, 98 % Funktionen, 99,5 % Zeilen.
+- E2E in der Kopie (Port 3071) nach Abgleich von `src/` und `e2e/`: `f-37-hallen-aufklappen` und `f-43-halle-pflegen` 34 bestanden
+  (Mobile und Desktop), dazu 2 temporäre Proben (Q3, Fokus nach Escape), danach gelöscht. Gesamte Suite laut coder: 208 bestanden, 2 übersprungen, 0 rot.
+
+### Doku, die noch die alte Zeile beschreibt (nicht geändert, für `sync`)
+- `docs/requirements/use-cases.md:348` (Schritt 1 „mit Stadtteil, Sportarten und Richtpreis“), `:355–357` (Schritt 4: Adresse, Öffnungszeiten), `:359` (Alternative c „Freie Zeiten ansehen“).
+- `docs/diagramme/design-29-halle-finden.md:19` (Liste mit Sportarten), `:29` (Zeile mit Öffnungszeiten), `:30–32` (`opt „Freie Zeiten ansehen“`); SVG neu rendern.
+- `abgabe/design.md:1188` und `:1198`: Kopie von design-29 auf noch älterem Stand (Sportarten, Öffnungszeiten, Hallendetails ohne Aufklappen).
+- `abgabe/requirements.md:658` (AK1 mit Sportarten), `:660` (AK2a–AK2h mit Öffnungszeiten und „Freie Zeiten“), `:1429` (UC 7.1 Schritt 1 mit Sportarten).
+- `abgabe/testing.md:326` („freie Zeiten“, „10 Tests je Gerät“; jetzt 11 Tests je Gerät).
+- `docs/traceability.md:111–116`: AK2a–AK2h fehlen als Zeilen (nur „AK2 entfällt … ersetzt durch AK2a–AK2h“), Testdateien `e2e/f-37-hallen-aufklappen.spec.ts` und `src/lib/venues/venue-list-expansion.test.ts` nicht genannt.
+- `docs/testing/fehlerprotokoll.md:11` (BUG-05 nennt als Beispiel „Freie Zeiten ansehen“, das es nicht mehr gibt).
+- `abgabe/LUECKEN.md:88` (AK1: „Richtpreis 25 € pro Stunde“ statt „ab 25 €“; jetzt „25 € / Std.“).
+- `specs/F-37/spec.md` siehe REV-12. `docs/architecture.md:613,970–971` passt zu Fassung 2.
+
+### Technische Schulden (Fassung 2)
+- REV-10 bevorzugt sofort beheben (ein Unit-Test, tester), sonst eintragen: Mutation Testing in `src/lib` zeigt die Lücke.
+- REV-11: bis zur Entscheidung des Teams als offene Frage in der Spec führen.
+
+### Mensch muss selbst lesen (Fassung 2)
+Nichts: kein Login, keine Rechte, keine Zahlungen, kein Datenbankschema.
+
+Zusammenfassung Fassung 2: 0 blockierend, 3 wichtig (REV-01, REV-10, REV-11), 7 Hinweise (REV-02–REV-08, REV-12; REV-09 behoben). Freigabe.

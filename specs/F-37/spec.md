@@ -2,7 +2,7 @@
 
 Epic: E-7 Hallen finden und anfragen, Teilziel 7.1 · Priorität: mittel (Should) · Größe: M
 Art: ändern (07.12.2026; vorher: neu, aus dem Hallenpilot zugeordnet) · Issue: #2
-Status: freigegeben am 07.12.2026 von Renat Schentler (Sammelfreigabe `/aenderung`, Änderung AK2 → AK2a–AK2h). AK1, AK3–AK6 wie beim ID-Abgleich (ADR-0013), Freigabe im Teamcall offen.
+Status: freigegeben am 07.12.2026 von Renat Schentler (Sammelfreigabe `/aenderung`, Änderung AK2 → AK2a–AK2h; Fassung 2 von AK2a/AK2d ebenfalls am 07.12.2026 freigegeben). AK1, AK3–AK6 wie beim ID-Abgleich (ADR-0013), Freigabe im Teamcall offen.
 
 ## Änderung oder Entfernung
 - Anlass: Wunsch des Teams (Renat, 07.12.2026): Eine Halle soll sich in der Liste aufklappen, statt eine neue Seite zu öffnen.
@@ -10,6 +10,7 @@ Status: freigegeben am 07.12.2026 von Renat Schentler (Sammelfreigabe `/aenderun
   - AK2 alt: „Gegeben die Karte mit „Halle Demo Nord“. Wenn ihre Markierung oder ihr Listeneintrag gewählt wird, dann öffnen sich die Hallendetails (F-39).“
   - AK2 neu: ersetzt durch AK2a–AK2h (unten). AK1, AK3–AK6 bleiben unverändert.
 - Wegfallende Tests: der Teil „Klick öffnet die Halle“ in `e2e/f-43-halle-pflegen.spec.ts`, Test „F-37 AK1 und F-37 AK2: Bereich "Hallen" in Entdecken zeigt Liste und Hallen-Marker, Klick öffnet die Halle“ – nur dieser Teil wird an AK2a angepasst; die Prüfung von Liste und Markern (AK1) bleibt.
+- Fassung 2 (07.12.2026), wegfallend: Test „F-37 AK2d: "Freie Zeiten ansehen" zeigt Frei und Belegt ohne Namen und den Hinweis zur Verfügbarkeit“ in `e2e/f-37-hallen-aufklappen.spec.ts` (AK2d entfällt). Angepasst: AK2a (ersetzt durch drei Tests), AK2e (ohne Klick auf „Freie Zeiten ansehen“), AK1-Test in `e2e/f-43-halle-pflegen.spec.ts` (Preis „25 € / Std.“, keine Sportarten).
 - Ebenfalls angepasst (nur Locator): `e2e/f-43-halle-pflegen.spec.ts`, Test „F-43 AK7: angelegte Halle steht unter 'Deine Hallen' und in Entdecken unter 'Hallen'“ – die Halle wird in Entdecken als Schaltfläche (statt Link) gesucht; geprüft wird weiter, dass sie dort steht.
 - Geänderter Code: `src/components/venues/venue-result-list.tsx` (Eintrag ist kein Link mehr), `src/components/discover/discover-screen.tsx` (Klick auf Hallen-Marker), Wiederverwendung von `src/components/venues/occupancy-calendar.tsx`.
 - Betroffene Doku und Diagramme: `docs/backlog.md` (F-37), `docs/requirements/use-cases.md` (Use Case 7.1), `docs/diagramme/design-29-halle-finden.md`, `abgabe/requirements.md`, `abgabe/design.md`, `abgabe/testing.md`.
@@ -27,16 +28,16 @@ Begründung: Ohne Überblick über Hallen gibt es keine Anfrage.
 
 ## Szenario
 Lea öffnet Entdecken und wählt den Bereich „Hallen“. Die Karte zeigt die Testhallen als eigene Marker-Art, die Liste dieselben
-Hallen mit Adresse, Sportarten und Richtpreis. Ein Klick klappt die Halle in der Liste auf (Adresse, Personen, Öffnungszeiten, Betreiberin); „Freie Zeiten ansehen“ zeigt die Belegung der nächsten 7 Tage. Ein Klick neben die Liste schließt alles.
+Hallen mit Name, Adresse und hervorgehobenem Richtpreis („25 € / Std.“). Ein Klick klappt die Halle in der Liste auf und zeigt sofort die Belegung der nächsten 7 Tage, darunter Personen und Betreiberin. Ein Klick neben die Liste schließt alles.
 
 ## Akzeptanzkriterien (funktional)
 Je AK steht, was die Umsetzung erfüllt und mit welchen Werten getestet wird.
-- AK1 (Unit + E2E): Gegeben die Testhallen „Halle Demo Nord“, „Halle Demo Mitte“ und „Halle Demo Süd“. Wenn „Hallen“ geöffnet wird, dann zeigt die Karte drei Markierungen und die Liste drei Einträge mit Name, Stadtteil, Sportarten und Richtpreis („ab 25 € pro Stunde“). Umsetzung: teilweise; Bereich „Hallen“ in Entdecken mit Hallen-Markern (`data-testid="map-venue"`) und Liste; zwei Testhallen („Halle Demo (Testdaten)“, „Sporthalle Nord (Testdaten)“), Eintrag mit Adresse statt Stadtteil, Preis als „Richtpreis 25 € pro Stunde“.
+- AK1 (Unit + E2E): Gegeben die Testhallen „Halle Demo Nord“, „Halle Demo Mitte“ und „Halle Demo Süd“. Wenn „Hallen“ geöffnet wird, dann zeigt die Karte drei Markierungen und die Liste drei Einträge mit Name, Stadtteil und Richtpreis („ab 25 € pro Stunde“), ohne Sportarten (Fassung 2 vom 07.12.2026: Sportarten entfernt). Umsetzung: teilweise; Bereich „Hallen“ in Entdecken mit Hallen-Markern (`data-testid="map-venue"`) und Liste; zwei Testhallen („Halle Demo (Testdaten)“, „Sporthalle Nord (Testdaten)“), Eintrag mit Adresse statt Stadtteil, Preis seit Fassung 2 als „25 € / Std.“.
 - AK2 (entfällt seit 07.12.2026, ersetzt durch AK2a–AK2h): Gegeben die Karte mit einer Halle. Wenn ihre Markierung oder ihr Listeneintrag gewählt wird, dann öffnen sich die Hallendetails (F-39).
-- AK2a (E2E): Gegeben die Liste der Hallen, keine ist offen. Wenn „Sporthalle Nord (Testdaten)“ angeklickt wird, dann klappt diese Zeile auf (`aria-expanded="true"`), die Adresse der Halle erscheint, „bis <Kapazität> Personen“, die Öffnungszeiten je Wochentag (z. B. „Mo 18:00–22:00“) und „Betrieben von <Name der Betreiberin>“; die Adresse der Seite bleibt `/entdecken`.
+- AK2a (E2E) (Fassung 2, 07.12.2026): Gegeben die Liste der Hallen, keine ist offen. Dann zeigt jede Zeile nur Hallenname, Adresse (Straße, PLZ, Ort) und den Richtpreis hervorgehoben („25 € / Std.“), keine Sportarten. Wenn „Sporthalle Nord (Testdaten)“ angeklickt wird, dann klappt die Zeile auf und zeigt sofort den Belegungskalender (F-49), darunter „bis <Kapazität> Personen“ und „Betrieben von <Name der Betreiberin>“; keine Liste der Öffnungszeiten; die Seite bleibt `/entdecken`.
 - AK2b (E2E): Gegeben „Sporthalle Nord (Testdaten)“ ist offen. Wenn dieselbe Zeile erneut angeklickt wird, dann ist sie wieder zugeklappt (`aria-expanded="false"`) und die Details sind nicht mehr sichtbar.
 - AK2c (Unit + E2E): Gegeben „Sporthalle Nord (Testdaten)“ ist offen. Wenn „Halle Demo (Testdaten)“ angeklickt wird, dann ist „Sporthalle Nord (Testdaten)“ zugeklappt und „Halle Demo (Testdaten)“ bleibt zu. Wenn „Halle Demo (Testdaten)“ danach noch einmal angeklickt wird, dann klappt sie auf.
-- AK2d (E2E): Gegeben eine offene Halle. Wenn „Freie Zeiten ansehen“ gewählt wird, dann erscheint in der Zeile ein Kalender der nächsten 7 Tage mit „Frei“ und „Belegt“ (Sicht für Gruppen laut F-49, ohne Namen) und der Hinweis „Verfügbarkeit nicht garantiert – der Betreiber bestätigt“; der Knopf heißt danach „Freie Zeiten ausblenden“.
+- AK2d (entfällt seit Fassung 2, 07.12.2026): ~~Knopf „Freie Zeiten ansehen“~~ – der Kalender erscheint beim Aufklappen sofort (AK2a). Der Hinweis „Verfügbarkeit nicht garantiert – der Betreiber bestätigt“ steht beim Kalender.
 - AK2e (E2E): Gegeben eine offene Halle mit offenem Kalender. Wenn außerhalb der Hallenliste geklickt wird (z. B. auf die Karte oder die Kopfzeile), dann sind Zeile und Kalender zugeklappt. Klicks innerhalb der offenen Zeile (Details, Kalender, Blättern) schließen nichts.
 - AK2f (E2E): Gegeben die Karte zeigt die Hallen-Marker. Wenn ein Hallen-Marker angeklickt wird, dann verhält sich das wie ein Klick auf die zugehörige Zeile (AK2a–AK2c) und die Zeile wird in den sichtbaren Bereich gescrollt.
 - AK2g (E2E): Gegeben eine offene Halle. Dann steht in der Zeile der Link „Halle anfragen“, der zur Seite `/hallen/<id>` mit dem Anfrageformular führt.
@@ -86,7 +87,7 @@ Bisher: Entdecken: Umschalter „Treffen | Hallen“; im Bereich „Hallen“ Li
 ## Manuelle Testfälle
 | Nr. | Kriterium | Vorbedingung | Schritte und Eingaben | Erwartetes Ergebnis | Ergebnis (Datum, wer, bestanden?) |
 | --- | --- | --- | --- | --- | --- |
-| M2 | AK2a–AK2e | Handy, 390 px, Demo-Modus | Entdecken → Hallen → Halle antippen → „Freie Zeiten ansehen“ → neben die Liste tippen | Zeile klappt auf, Kalender erscheint, alles schließt sich | offen |
+| M2 | AK2a–AK2e | Handy, 390 px, Demo-Modus | Entdecken → Hallen → Halle antippen → neben die Liste tippen | Zeile klappt auf, Kalender erscheint sofort, alles schließt sich | offen |
 | M1 | AK1 | Supabase-Modus, Migration 0003 und Seed angewendet | Entdecken → „Hallen“ | Testhallen aus der Datenbank in Liste und Karte | offen |
 
 ## Zuordnung Kriterium → Ebene → Test → Datei
@@ -94,13 +95,13 @@ Bisher: Entdecken: Umschalter „Treffen | Hallen“; im Bereich „Hallen“ Li
 | --- | --- | --- | --- |
 | AK1 | Unit, E2E | `F-37 AK1: …` (Preistext, Zeitfenster-Text, `listVenues` über Supabase), `F-37 AK1: Bereich "Hallen" in Entdecken zeigt Liste und Hallen-Marker` (angepasst 07.12.2026, Klick-Teil entfällt, jetzt AK2a) | `src/lib/venues/venue-presentation.test.ts`, `src/lib/data/supabase-venue-repository.test.ts`, `e2e/f-43-halle-pflegen.spec.ts` |
 | AK2 | – | entfällt (07.12.2026) | – |
-| AK2a | E2E | `F-37 AK2a: Klick klappt die Zeile auf und zeigt Adresse, Personen, Öffnungszeiten und Betreiberin ohne neue Seite` | `e2e/f-37-hallen-aufklappen.spec.ts` |
+| AK2a | E2E | `F-37 AK2a: geschlossene Zeile zeigt nur Name, Straße und Preis "18 € / Std." ohne Sportarten`, `F-37 AK2a: Klick klappt die Zeile auf und zeigt sofort den Belegungskalender, Personen und Betreiberin, keine Öffnungszeiten`, `F-37 AK2a: der Kalender der offenen Zeile zeigt Frei und Belegt ohne Namen (Sicht für Gruppen, F-49)` | `e2e/f-37-hallen-aufklappen.spec.ts` |
 | AK2a | Unit | `F-37 AK2a: klappt die angeklickte Zeile auf, wenn keine offen ist` | `src/lib/venues/venue-list-expansion.test.ts` |
 | AK2b | E2E | `F-37 AK2b: erneuter Klick auf dieselbe Zeile klappt sie wieder zu` | `e2e/f-37-hallen-aufklappen.spec.ts` |
 | AK2b | Unit | `F-37 AK2b: klappt dieselbe Zeile beim erneuten Klick zu` | `src/lib/venues/venue-list-expansion.test.ts` |
 | AK2c | Unit | `F-37 AK2c: klappt die offene Zeile zu, wenn eine andere angeklickt wird (die andere bleibt zu)`, `F-37 AK2c: klappt die andere Zeile beim nächsten Klick auf, Reihenfolge Nord, Demo, Demo`, `F-37 AK2c: behandelt Kennungen unterscheidbar nach Groß- und Kleinschreibung` | `src/lib/venues/venue-list-expansion.test.ts` |
 | AK2c | E2E | `F-37 AK2c: Klick auf eine andere Halle schließt die offene, erst der nächste Klick öffnet die andere` | `e2e/f-37-hallen-aufklappen.spec.ts` |
-| AK2d | E2E | `F-37 AK2d: "Freie Zeiten ansehen" zeigt Frei und Belegt ohne Namen und den Hinweis zur Verfügbarkeit` | `e2e/f-37-hallen-aufklappen.spec.ts` |
+| AK2d | – | entfällt seit Fassung 2 (07.12.2026); Test `F-37 AK2d: "Freie Zeiten ansehen" zeigt Frei und Belegt ohne Namen und den Hinweis zur Verfügbarkeit` gelöscht, Hinweis und Kalender in AK2a geprüft | – |
 | AK2e | E2E | `F-37 AK2e: Klick auf die Kopfzeile schließt Zeile und Kalender, Klicks in der Zeile schließen nichts`, `F-37 AK2e: Klick auf die Karte (Zentrieren-Knopf) schließt die offene Zeile` | `e2e/f-37-hallen-aufklappen.spec.ts` |
 | AK2f | E2E | `F-37 AK2f: Klick auf den Hallen-Marker klappt die Zeile auf, scrollt sie ins Bild und schließt sie beim zweiten Klick`, `F-37 AK2f: Klick auf den Marker einer anderen Halle schließt die offene Zeile (wie AK2c)` | `e2e/f-37-hallen-aufklappen.spec.ts` |
 | AK2g | E2E | `F-37 AK2g: in der offenen Zeile führt "Halle anfragen" zur Hallenseite mit dem Anfrageformular` | `e2e/f-37-hallen-aufklappen.spec.ts` |
@@ -110,3 +111,5 @@ Bisher: Entdecken: Umschalter „Treffen | Hallen“; im Bereich „Hallen“ Li
 ## Änderungen
 - 07.12.2026 (ID-Abgleich, ADR-0013): Spec angelegt; Umsetzung aus der Pilot-Story F-36 (AK5) zugeordnet, Testnamen F-36 AK5 → F-37 AK1/AK2.
 - 07.12.2026 (Wunsch des Teams, Renat; Sammelfreigabe `/aenderung`; Issue #2): AK2 durch AK2a–AK2h ersetzt, Hallen klappen in der Liste auf statt eine neue Seite zu öffnen.
+- 07.12.2026, Fassung 2 (Wunsch des Teams, Renat; Sammelfreigabe `/aenderung`, Issue #2): Zeile ohne Sportarten, Preis hervorgehoben; Kalender sofort beim Aufklappen; Öffnungszeiten-Liste und Knopf „Freie Zeiten ansehen“ entfallen (AK2a neu, AK2d entfällt). Tests der alten AK2a/AK2d werden angepasst.
+- 07.12.2026, Klärung REV-11 (Entscheidung Renat Schentler): Die Zeile zeigt die ganze Adresse (Straße, PLZ, Ort), nicht nur die Straße. AK2a sagt jetzt „Adresse“; Code und Tests bleiben unverändert.
