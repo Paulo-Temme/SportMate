@@ -657,7 +657,7 @@ Teilziele:
 - **Akzeptanzkriterien:**
   - AK1: Gegeben die Testhallen „Halle Demo Nord“, „Halle Demo Mitte“ und „Halle Demo Süd“. Wenn „Hallen“ geöffnet wird, dann zeigt die Karte drei Markierungen und die Liste drei Einträge mit Name, Stadtteil und Richtpreis („ab 25 € pro Stunde“), ohne Sportarten (Fassung 2 vom 07.12.2026).
   - AK2 (bis 07.12.2026, ersetzt durch AK2a–AK2h): Gegeben die Karte mit „Halle Demo Nord“. Wenn ihre Markierung oder ihr Listeneintrag gewählt wird, dann öffnen sich die Hallendetails (F-39).
-  - AK2a–AK2h (seit 07.12.2026, Fassung 2): Die Zeile zeigt Name, Straße und den Richtpreis hervorgehoben („25 € / Std.“); beim Aufklappen erscheint sofort der Kalender der nächsten 7 Tage („Frei“/„Belegt“), darunter „bis … Personen“ und „Betrieben von …“; erneuter Klick klappt zu; ist eine andere Halle offen, schließt der Klick nur diese; Klick außerhalb schließt alles; Marker-Klick wirkt wie Zeilen-Klick; Link „Halle anfragen“; Bedienung mit Tastatur. Wortlaut in `docs/backlog.md`.
+  - AK2a–AK2h (seit 07.12.2026, Fassung 2): Die Zeile zeigt Name, Adresse und den Richtpreis hervorgehoben („25 € / Std.“); beim Aufklappen erscheint sofort der Kalender der nächsten 7 Tage („Frei“/„Belegt“), darunter „bis … Personen“ und „Betrieben von …“; erneuter Klick klappt zu; ist eine andere Halle offen, schließt der Klick nur diese; Klick außerhalb schließt alles; Marker-Klick wirkt wie Zeilen-Klick; Link „Halle anfragen“; Bedienung mit Tastatur. Wortlaut in `docs/backlog.md`.
   - AK3: Gegeben Testdaten. Wenn die Seite angezeigt wird, dann tragen Seite und jede Halle den Hinweis „Testdaten – keine echte Halle“.
   - AK4: Gegeben die Kartenkacheln laden nicht (Netzwerkfehler simuliert). Wenn die Seite angezeigt wird, dann bleibt die Liste bedienbar und die Karte zeigt „Karte nicht verfügbar“ (wie F-08 AK3).
   - AK5: Gegeben keine Halle ist eingetragen. Wenn „Hallen“ geöffnet wird, dann erscheint „Noch keine Hallen eingetragen“.
@@ -1426,7 +1426,7 @@ Im Pilot sind alle Hallen gekennzeichnete Testdaten („Testdaten – keine echt
 - **Ablauf im Entwurf:** design-29 (design, Kapitel 5)
 - **Vorbedingung:** keine; Stöbern geht ohne Konto.
 - **Schritte:**
-  1. Die Person öffnet „Hallen“; das System zeigt Hallen auf Karte und Liste mit Name, Straße und hervorgehobenem Richtpreis.
+  1. Die Person öffnet „Hallen“; das System zeigt Hallen auf Karte und Liste mit Name, Adresse und hervorgehobenem Richtpreis.
      - a) Keine Halle eingetragen: „Noch keine Hallen eingetragen“.
      - b) Kartenkacheln laden nicht: „Karte nicht verfügbar“, die Liste bleibt bedienbar.
   2. Sie wählt Sportart, Datum und Uhrzeit.

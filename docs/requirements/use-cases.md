@@ -345,7 +345,7 @@ Im Pilot sind alle Hallen gekennzeichnete Testdaten („Testdaten – keine echt
 - **Ablauf im Entwurf:** [design-29](../diagramme/design-29-halle-finden.md)
 - **Vorbedingung:** keine; Stöbern geht ohne Konto.
 - **Schritte:**
-  1. Die Person öffnet „Hallen“; das System zeigt Hallen auf Karte und Liste mit Name, Straße und hervorgehobenem Richtpreis.
+  1. Die Person öffnet „Hallen“; das System zeigt Hallen auf Karte und Liste mit Name, Adresse und hervorgehobenem Richtpreis.
      - a) Keine Halle eingetragen: „Noch keine Hallen eingetragen“.
      - b) Kartenkacheln laden nicht: „Karte nicht verfügbar“, die Liste bleibt bedienbar.
   2. Sie wählt Sportart, Datum und Uhrzeit.

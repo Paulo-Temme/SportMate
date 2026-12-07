@@ -1185,7 +1185,7 @@ sequenceDiagram
   alt keine Halle eingetragen
     S-->>P: „Noch keine Hallen eingetragen“
   else
-    S-->>P: Karte und Liste: Name, Straße, Richtpreis
+    S-->>P: Karte und Liste: Name, Adresse, Richtpreis
   end
   P->>S: Sportart, Datum, Uhrzeit wählen
   S->>S: Hallen filtern: Sportart, Öffnungszeit, keine bestätigte Anfrage zur Zeit
