@@ -544,7 +544,7 @@ src/
     map/                    map-theme (Kartenfarben aus Tokens), marker-grouping (Gruppen, Auffächern, Offline-Projektion)
     ui/                     sheet-snap (Rastpunkte), focus-trap (Fokusfalle der Dialoge)
     venues/                 Kernlogik Hallen und Anfragen (E-8, rein): venue-model, venue-error, venue-validation,
-                            booking-validation, booking-price, booking-status, booking-conflict, occupancy-calendar,
+                            booking-validation, booking-price, booking-status, booking-conflict, occupancy-calendar, occupancy-grid (F-49 Raster),
                             berlin-clock, booking-link, operator-view, demo-venues, venue-list-expansion (F-37)
     data/                   Datenzugriff: event-repository und auth-gateway (Schnittstellen), local-event-repository,
                             local-auth-gateway, local-session, key-value-storage, supabase-event-repository,
@@ -620,7 +620,7 @@ flowchart TD
     VPrice["booking-price"]
     VState["booking-status (Zustandsübergänge)"]
     VConflict["booking-conflict"]
-    VCal["occupancy-calendar, berlin-clock"]
+    VCal["occupancy-calendar, occupancy-grid, berlin-clock"]
     VLink["booking-link (Treffen ↔ Buchung)"]
     VOperator["operator-view (NFR-7)"]
     VDemo["demo-venues"]
@@ -849,6 +849,13 @@ classDiagram
     <<module>>
     +buildOccupancyDays(venue, blocks, startDay, perspective) OccupancyDay[]
   }
+  class OccupancyGrid {
+    <<module>>
+    +buildOccupancyGrid(days) OccupancyGrid
+    +describeGridCell(shortWeekday, hour, halves) string
+    +listOperatorEntries(blocks, startDay, dayCount) string[]
+  }
+  OccupancyGrid ..> OccupancyCalendar
   class BookingLink {
     <<module>>
     +selectLinkableBookings(bookings, now) BookingRequest[]
@@ -968,7 +975,7 @@ einer Testhalle ein Betreiberkonto zuordnet (Anleitung im Seed-Kommentar).
 | F-35 Betreiberentscheidung | Betreiberbereich, `booking-status`, `booking-conflict` | `decideRequest` → `decide_booking_request`, `cancelRequest` → `cancel_booking_request` | booking_requests.status, Exclusion-Constraint |
 | F-42/F-43 Halle anbieten und pflegen | Profil (Rolle), Betreiberbereich, Hallenformular, Entdecken „Hallen“, `venue-validation` | `isOperator`, `saveVenue` → `save_venue`, `listVenues` | profiles.is_operator, venues, venue_opening_hours |
 | F-37 Hallen aufklappen (07.12.2026) | Entdecken: `venue-result-list` (Zeilen mit `aria-expanded`), `venue-list-expansion` (`toggleVenueRow`), Kalender aus F-49 in der Zeile | `listVenues`, `listOccupancy` | venues, booking_requests |
-| F-49 Belegungskalender | Hallen-Seite und aufklappbare Zeile in Entdecken, `occupancy-calendar`, `berlin-clock` | `listOccupancy` → `list_venue_occupancy` / RLS | booking_requests |
+| F-49 Belegungskalender (Fassung 2: Raster Tage × Stunden, 07.12.2026) | Hallen-Seite und aufklappbare Zeile in Entdecken, `occupancy-calendar` (Tage und Abschnitte), `occupancy-grid` (Raster, Zellbeschriftung, Anfragenliste der Betreiberin), `berlin-clock` | `listOccupancy` → `list_venue_occupancy` / RLS | booking_requests |
 | F-50 Treffen mit Halle | Erstellen-Assistent, Detail („Halle gebucht“), `booking-link` | `createEvent({ bookingId })` → `create_event(p_booking_id)` | events.booking_id |
 
 ### Risiken und offene Punkte (E-8)

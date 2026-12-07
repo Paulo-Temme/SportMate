@@ -1,7 +1,7 @@
 // Akzeptanztests F-37 AK2a–AK2h (Fassung 2): Hallen klappen in der Liste von Entdecken auf (Kalender sofort, Personen, Betreiberin, Link zur Anfrage), Bedienung per Maus, Karte und Tastatur.
 // Testdaten (demo-venues.ts): "Halle Demo (Testdaten)" und "Sporthalle Nord (Testdaten)", beide von Nora; Nord: bis 16 Personen, Mo–Fr 17:00–22:00, Sa 10:00–14:00.
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { revealMap } from './support';
+import { revealMap, tomorrowShortWeekday } from './support';
 
 const nordName = 'Sporthalle Nord (Testdaten)';
 const demoName = 'Halle Demo (Testdaten)';
@@ -57,8 +57,8 @@ test.describe('F-37 Hallen aufklappen', () => {
     const row = venueRow(page, demoName);
     await row.click();
     const calendar = (await detailsOf(row, page)).getByRole('region', { name: 'Belegung' });
-    await expect(calendar.getByText(/\d\d:\d\d–\d\d:\d\d Frei/).first()).toBeVisible();
-    await expect(calendar.getByText('18:00–20:00 Belegt')).toBeVisible();
+    await expect(calendar.getByRole('cell', { name: /\d\d:\d\d–\d\d:\d\d frei/ }).first()).toBeVisible();
+    await expect(calendar.getByRole('cell', { name: `${tomorrowShortWeekday()} 18:00–19:00 belegt` })).toBeVisible();
     for (const hidden of ['Lea', 'Tom', 'Kim', 'Angefragt']) await expect(calendar).not.toContainText(hidden);
   });
 

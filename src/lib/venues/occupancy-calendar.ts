@@ -49,6 +49,24 @@ function toWeekday(day: string): Weekday {
   return (new Date(`${day}T12:00:00Z`).getUTCDay() || 7) as Weekday;
 }
 
+/**
+ * Kurzname des Wochentags eines Tages, z. B. „Mo“.
+ * Eingaben: Tag "YYYY-MM-DD". Rückgabe: Text.
+ * Feature: F-49
+ */
+export function describeWeekday(day: string): string {
+  return weekdayLabels[toWeekday(day)];
+}
+
+/**
+ * Beschriftung eines Tages, z. B. „Mo, 07.12.“.
+ * Eingaben: Tag "YYYY-MM-DD". Rückgabe: Text.
+ * Feature: F-49
+ */
+export function describeDayLabel(day: string): string {
+  return `${describeWeekday(day)}, ${formatShortDay(day)}`;
+}
+
 // Öffentlich zählen nur bestätigte Buchungen, ohne Details (NFR-7); eine Anfrage ist keine Belegung (FB-24).
 function collectDayBlocks(blocks: readonly OccupancyBlock[], day: string, perspective: OccupancyPerspective): DayBlock[] {
   return blocks.flatMap((block) => {
@@ -109,7 +127,7 @@ export function buildOccupancyDays(
     const dayBlocks = collectDayBlocks(blocks, day, perspective);
     return {
       day,
-      label: `${weekdayLabels[weekday]}, ${formatShortDay(day)}`,
+      label: describeDayLabel(day),
       closed: slots.length === 0,
       segments: slots.flatMap((slot) => buildSlotSegments(slot, dayBlocks, perspective)),
     };

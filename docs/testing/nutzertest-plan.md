@@ -74,7 +74,7 @@ Umgebung:
   Volleyball, Badminton, Basketball; Kapazität 30; Richtpreis 25 € pro Stunde (für 18–20 Uhr also „Richtpreis 50 € –
   endgültiger Preis laut Angebot des Betreibers“); Zeitfenster täglich 08:00–22:00 Uhr; Stornobedingungen und Hallenregeln
   mit dem Zusatz „(Testdaten)“. Weg in der App: Entdecken → Bereich „Hallen“ → „Halle Demo (Testdaten)“ → Belegungskalender
-  und Anfrageformular; Gäste werden zur Anmeldung geleitet (F-33 AK6), das Ergebnis steht danach unter „Meine Anfragen“.
+  (Raster aus Wochentagen und Stunden mit Legende „Frei · Belegt · Geschlossen“) und Anfrageformular; Gäste werden zur Anmeldung geleitet (F-33 AK6), das Ergebnis steht danach unter „Meine Anfragen“.
 - **Voraussetzung für A6 in der Live-App:** Migration `0003` auf der Live-Datenbank angewendet, Seed mit Testhallen
   ausgeführt und der Code vom 07.12.2026 bereitgestellt (in dieser Reihenfolge). Am 07.12.2026 ist die Migration **nicht**
   angewendet. Ohne sie gibt es in der Live-App keine Hallen; dann A6 entweder auf einem Laptop im lokalen Demo-Modus

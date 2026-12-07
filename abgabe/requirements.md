@@ -239,8 +239,8 @@ Basisfall auf den eingeschlossenen Fall, `«extend»` vom erweiternden Fall auf 
 „Betreiber“; sie wird nur vom Team in der Datenbank vergeben, nicht von der Person selbst (F-42 AK4; im Demo-Modus gibt es
 dafür den Umschalter „Demo: als Betreiber ansehen“). „Treffen mit gebuchter Halle
 erstellen“ erweitert „Treffen erstellen“, weil der Assistent die Auswahl „Gebuchte Halle verwenden“ nur anbietet, wenn eine
-eigene bestätigte Buchung vorliegt (F-50 AK1, AK6). Den Belegungskalender sehen beide Seiten, aber verschieden:
-Gruppen nur „Frei“/„Belegt“, der Betreiber zusätzlich „Angefragt“ mit Kurzangaben (F-49 AK1/AK2).
+eigene bestätigte Buchung vorliegt (F-50 AK1, AK6). Den Belegungskalender (Raster Tage × Stunden) sehen beide Seiten, aber verschieden:
+Gruppen nur „Frei“/„Belegt“/„Geschlossen“, der Betreiber zusätzlich „Angefragt“ und darunter die Liste seiner Anfragen und Buchungen mit Kurzangaben (F-49 AK1/AK2, AK9, AK11).
 
 Was das Diagramm bewusst weglässt: offene Stories ohne Umsetzung (z. B. F-03 Profil, F-10 Umkreis, F-19 Bearbeiten,
 F-26 bis F-30 Hinweise) und die Startseite (F-31) sowie den Demo-Modus (F-32), die keine eigenen fachlichen
@@ -1694,7 +1694,7 @@ Tabelle: Stories mit Priorität und Umsetzungsstand
 | E-8 Bereich für Hallenbetreiber | F-42 Betreiberzugang mit eigener Rolle | Should | nein | teilweise | Betreiberbereich `/betreiber`; keine Selbstvergabe der Rolle (AK4); RLS-Test nur manuell |
 | E-8 | F-43 Halle pflegen | Should | nein | teilweise | Hallenformular; Meldungen anders formuliert, Ausstattung und Mindestdauer fehlen |
 | E-8 | F-35 Betreiber bestätigt oder lehnt ab, keine Doppelbestätigung | Should | nein | teilweise | AK1 grün; Ablehnungsgrund (AK2/AK3) fehlt; Doppelbestätigung beim Versuch abgewiesen, Constraint ungeprüft |
-| E-8 | F-49 Belegungskalender je Halle | Could | nein | teilweise | neu am 07.12.2026 (vorher F-37 des Pilots); AK1–AK5 grün im Demo-Modus |
+| E-8 | F-49 Belegungskalender je Halle | Could | nein | teilweise | neu am 07.12.2026 (vorher F-37 des Pilots); Fassung 2 vom 07.12.2026: Raster Tage × Stunden mit Legende und Mustern, Anfragenliste für den Betreiber; AK1–AK11 grün im Demo-Modus |
 | E-9 Vertrauen, Recht und Bedienbarkeit | F-31 Startseite mit Erklärung und zwei Einstiegen | Should | nein | umgesetzt | Startseite unter `/`, AK1–AK9 E2E grün (`e2e/f-31-landing.spec.ts`) |
 | E-9 | F-32 Lokaler Demo-Modus ohne Server | Must | ja | umgesetzt | AK1 E2E, AK2–AK4 Unit grün; AK4 zusätzlich manuell (TC-M-01) |
 | E-9 | F-44 Impressum | Must | nein | offen | neu am 06.12.2026 |

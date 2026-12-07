@@ -93,3 +93,11 @@ export async function expectNoHorizontalOverflow(page: Page): Promise<void> {
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(overflow).toBeLessThanOrEqual(0);
 }
+
+/** Kurzer Wochentag von morgen in Berliner Zeit ("Di"), unabhängig von der Zeitzone des Rechners (F-37, F-49). */
+export function tomorrowShortWeekday(): string {
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Berlin' }).format(new Date());
+  const tomorrow = new Date(`${today}T12:00:00Z`);
+  tomorrow.setUTCDate(tomorrow.getUTCDate() + 1);
+  return ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'][tomorrow.getUTCDay()];
+}
