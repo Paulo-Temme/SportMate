@@ -2,7 +2,7 @@
 
 Epic: E-7 Hallen finden und anfragen, Teilziel 7.1 · Priorität: mittel (Should) · Größe: M
 Art: ändern (07.12.2026; vorher: neu, aus dem Hallenpilot zugeordnet) · Issue: #2
-Status: freigegeben am 07.12.2026 von Renat Schentler (Sammelfreigabe `/aenderung`, Änderung AK2 → AK2a–AK2h). AK1, AK3–AK6 wie beim ID-Abgleich (ADR-0013), Freigabe im Teamcall offen.
+Status: freigegeben am 07.12.2026 von Renat Schentler (Sammelfreigabe `/aenderung`, Änderung AK2 → AK2a–AK2h; Fassung 2 von AK2a/AK2d ebenfalls am 07.12.2026 freigegeben). AK1, AK3–AK6 wie beim ID-Abgleich (ADR-0013), Freigabe im Teamcall offen.
 
 ## Änderung oder Entfernung
 - Anlass: Wunsch des Teams (Renat, 07.12.2026): Eine Halle soll sich in der Liste aufklappen, statt eine neue Seite zu öffnen.
@@ -31,12 +31,12 @@ Hallen mit Adresse, Sportarten und Richtpreis. Ein Klick klappt die Halle in der
 
 ## Akzeptanzkriterien (funktional)
 Je AK steht, was die Umsetzung erfüllt und mit welchen Werten getestet wird.
-- AK1 (Unit + E2E): Gegeben die Testhallen „Halle Demo Nord“, „Halle Demo Mitte“ und „Halle Demo Süd“. Wenn „Hallen“ geöffnet wird, dann zeigt die Karte drei Markierungen und die Liste drei Einträge mit Name, Stadtteil, Sportarten und Richtpreis („ab 25 € pro Stunde“). Umsetzung: teilweise; Bereich „Hallen“ in Entdecken mit Hallen-Markern (`data-testid="map-venue"`) und Liste; zwei Testhallen („Halle Demo (Testdaten)“, „Sporthalle Nord (Testdaten)“), Eintrag mit Adresse statt Stadtteil, Preis als „Richtpreis 25 € pro Stunde“.
+- AK1 (Unit + E2E): Gegeben die Testhallen „Halle Demo Nord“, „Halle Demo Mitte“ und „Halle Demo Süd“. Wenn „Hallen“ geöffnet wird, dann zeigt die Karte drei Markierungen und die Liste drei Einträge mit Name, Stadtteil und Richtpreis („ab 25 € pro Stunde“), ohne Sportarten (Fassung 2 vom 07.12.2026: Sportarten entfernt). Umsetzung: teilweise; Bereich „Hallen“ in Entdecken mit Hallen-Markern (`data-testid="map-venue"`) und Liste; zwei Testhallen („Halle Demo (Testdaten)“, „Sporthalle Nord (Testdaten)“), Eintrag mit Adresse statt Stadtteil, Preis als „Richtpreis 25 € pro Stunde“.
 - AK2 (entfällt seit 07.12.2026, ersetzt durch AK2a–AK2h): Gegeben die Karte mit einer Halle. Wenn ihre Markierung oder ihr Listeneintrag gewählt wird, dann öffnen sich die Hallendetails (F-39).
-- AK2a (E2E): Gegeben die Liste der Hallen, keine ist offen. Wenn „Sporthalle Nord (Testdaten)“ angeklickt wird, dann klappt diese Zeile auf (`aria-expanded="true"`), die Adresse der Halle erscheint, „bis <Kapazität> Personen“, die Öffnungszeiten je Wochentag (z. B. „Mo 18:00–22:00“) und „Betrieben von <Name der Betreiberin>“; die Adresse der Seite bleibt `/entdecken`.
+- AK2a (E2E) (Fassung 2, 07.12.2026): Gegeben die Liste der Hallen, keine ist offen. Dann zeigt jede Zeile nur Hallenname, Straße und den Richtpreis hervorgehoben („25 € / Std.“), keine Sportarten. Wenn „Sporthalle Nord (Testdaten)“ angeklickt wird, dann klappt die Zeile auf und zeigt sofort den Belegungskalender (F-49), darunter „bis <Kapazität> Personen“ und „Betrieben von <Name der Betreiberin>“; keine Liste der Öffnungszeiten; die Seite bleibt `/entdecken`.
 - AK2b (E2E): Gegeben „Sporthalle Nord (Testdaten)“ ist offen. Wenn dieselbe Zeile erneut angeklickt wird, dann ist sie wieder zugeklappt (`aria-expanded="false"`) und die Details sind nicht mehr sichtbar.
 - AK2c (Unit + E2E): Gegeben „Sporthalle Nord (Testdaten)“ ist offen. Wenn „Halle Demo (Testdaten)“ angeklickt wird, dann ist „Sporthalle Nord (Testdaten)“ zugeklappt und „Halle Demo (Testdaten)“ bleibt zu. Wenn „Halle Demo (Testdaten)“ danach noch einmal angeklickt wird, dann klappt sie auf.
-- AK2d (E2E): Gegeben eine offene Halle. Wenn „Freie Zeiten ansehen“ gewählt wird, dann erscheint in der Zeile ein Kalender der nächsten 7 Tage mit „Frei“ und „Belegt“ (Sicht für Gruppen laut F-49, ohne Namen) und der Hinweis „Verfügbarkeit nicht garantiert – der Betreiber bestätigt“; der Knopf heißt danach „Freie Zeiten ausblenden“.
+- AK2d (entfällt seit Fassung 2, 07.12.2026): ~~Knopf „Freie Zeiten ansehen“~~ – der Kalender erscheint beim Aufklappen sofort (AK2a). Der Hinweis „Verfügbarkeit nicht garantiert – der Betreiber bestätigt“ steht beim Kalender.
 - AK2e (E2E): Gegeben eine offene Halle mit offenem Kalender. Wenn außerhalb der Hallenliste geklickt wird (z. B. auf die Karte oder die Kopfzeile), dann sind Zeile und Kalender zugeklappt. Klicks innerhalb der offenen Zeile (Details, Kalender, Blättern) schließen nichts.
 - AK2f (E2E): Gegeben die Karte zeigt die Hallen-Marker. Wenn ein Hallen-Marker angeklickt wird, dann verhält sich das wie ein Klick auf die zugehörige Zeile (AK2a–AK2c) und die Zeile wird in den sichtbaren Bereich gescrollt.
 - AK2g (E2E): Gegeben eine offene Halle. Dann steht in der Zeile der Link „Halle anfragen“, der zur Seite `/hallen/<id>` mit dem Anfrageformular führt.
@@ -110,3 +110,4 @@ Bisher: Entdecken: Umschalter „Treffen | Hallen“; im Bereich „Hallen“ Li
 ## Änderungen
 - 07.12.2026 (ID-Abgleich, ADR-0013): Spec angelegt; Umsetzung aus der Pilot-Story F-36 (AK5) zugeordnet, Testnamen F-36 AK5 → F-37 AK1/AK2.
 - 07.12.2026 (Wunsch des Teams, Renat; Sammelfreigabe `/aenderung`; Issue #2): AK2 durch AK2a–AK2h ersetzt, Hallen klappen in der Liste auf statt eine neue Seite zu öffnen.
+- 07.12.2026, Fassung 2 (Wunsch des Teams, Renat; Sammelfreigabe `/aenderung`, Issue #2): Zeile ohne Sportarten, Preis hervorgehoben; Kalender sofort beim Aufklappen; Öffnungszeiten-Liste und Knopf „Freie Zeiten ansehen“ entfallen (AK2a neu, AK2d entfällt). Tests der alten AK2a/AK2d werden angepasst.
