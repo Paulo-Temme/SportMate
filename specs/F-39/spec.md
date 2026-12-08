@@ -122,7 +122,10 @@ die Nadel `aria-label="Halle <Name>"`. Nicht bedienbar (AK9, Mausrad) ist nur im
 - M1 (Q1, AK9, echte Karte, Rechner 1280 × 800 und Handy 390 × 844): `/hallen/demo-halle` öffnen. Mit Tab durch die Seite
   gehen: kein Fokus im Bereich „Lage der Halle“; Mausrad über dem Ausschnitt scrollt die Seite; die Kartenquelle steht als
   Text; beim Scrollen bis „Halle anfragen“ bleibt der Ausschnitt rechts sichtbar mit gleichem Abstand nach oben.
-  Ergebnis: offen.
+  Ergebnis 08.12.2026 (Orchestrator, Dev-Server mit echter Karte, 1280 × 800): kein fokussierbares Element im Bereich, die
+  MapLibre-Fläche liegt unter `aria-hidden`, die Quelle steht als Text; Abstand nach oben vor und nach dem Scrollen zu
+  „Halle anfragen“ 88 px wie der Seiteninhalt. Mausrad nicht von Hand geprüft (Karte mit `interactive: false`
+  erzeugt); Handy 375 × 812: Streifen 160 px über dem Namen. Teilweise bestanden, Mausrad offen für einen Menschen.
 
 ## Offene Fragen
 - Soll der Ausschnitt per Klick zur großen Karte in Entdecken führen? (nach P6 klären)

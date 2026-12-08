@@ -74,3 +74,12 @@ Nicht geprüft: Mausrad scrollt die Seite über der Karte (manuell laut Spec), B
 nichts (kein Login, keine Rechte, keine Zahlungen, kein Datenbankschema).
 
 Freigabe mit Auflagen
+
+## Nachtrag (Orchestrator, 08.12.2026)
+- REV-01 behoben (a8ed92b): Trennregel nach Spec-Nachtrag AK6, benannte Liste `houseRuleAbbreviations`, Prüfung je Satzende-Kandidat; Tests 433d8aa mit allen Fällen aus REV-01.
+- REV-02 behoben: Kartenfläche `aria-hidden`, Quelle als Text „Karte: © OpenFreeMap, © OpenStreetMap“, MapLibre ohne Attributions-Steuerelement (neue Option `attribution` in `themed-map.ts`, Standard unverändert), Nadelname als verborgener Text. Gemessen mit echter Karte: 0 fokussierbare Elemente im Bereich (M1 in der Spec).
+- REV-03 behoben: Sticky-`top` = oberer Inhaltsabstand des Seitenrahmens; gemessen 88 px vor und nach dem Scrollen.
+- REV-04, REV-05, REV-09 behoben; REV-07 Testname korrigiert; REV-08 akzeptiert.
+- REV-06 (Canvas ohne Test) als technische Schuld eingetragen.
+- Prüfläufe nach den Korrekturen: `make check` grün (Vitest 603 bestanden, 2 übersprungen); Playwright komplett 244 bestanden, 2 übersprungen.
+- Kein erneutes Review: nur „wichtig“-Befunde, je mit Test belegt (Vorgehen wie F-43/F-33).
