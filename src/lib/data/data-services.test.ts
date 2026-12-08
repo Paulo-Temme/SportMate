@@ -101,4 +101,24 @@ describe('F-52: Auswahl der Ortssuche', () => {
     const { placeSearch } = buildLocalServices({ events: createMemoryStorage(), persistent: createMemoryStorage() });
     expect(await placeSearch.findPlace({ postalCode: '99999', city: 'Nirgendwo', street: '' })).toBeNull();
   });
+
+  it.each(['OFF', 'Off', ' off ', 'off\n'])('F-52 AK9 (SEC-05): selectPlaceSearch(%j) schaltet ab, ohne Anfrage', async (setting) => {
+    const fetchSpy = vi.fn();
+    vi.stubGlobal('fetch', fetchSpy);
+    await expect(selectPlaceSearch(setting).findPlace(kiel)).rejects.toBeInstanceOf(PlaceSearchUnavailable);
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
+  it('F-52 AK9 (SEC-05): buildDataServices schaltet im lokalen Modus auch bei " OFF " ab', async () => {
+    const services = buildDataServices({}, undefined, ' OFF ');
+    await expect(services.placeSearch.findPlace(kiel)).rejects.toBeInstanceOf(PlaceSearchUnavailable);
+  });
+
+  it('F-52 AK9 (SEC-05): buildDataServices schaltet im Supabase-Modus auch bei "Off" ab, ohne Anfrage', async () => {
+    const fetchSpy = vi.fn();
+    vi.stubGlobal('fetch', fetchSpy);
+    const services = buildDataServices({ url: 'https://beispiel.supabase.co', anonKey: 'oeffentlicher-schluessel' }, undefined, 'Off');
+    await expect(services.placeSearch.findPlace(kiel)).rejects.toBeInstanceOf(PlaceSearchUnavailable);
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
 });

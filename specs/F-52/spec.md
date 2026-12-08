@@ -93,6 +93,7 @@ gefunden (Karte springt, Nadel hüpft), nicht gefunden, Dienst nicht erreichbar.
 | AK9 | Unit | `F-52 AK9: wirft immer PlaceSearchUnavailable …`; `selectPlaceSearch("off")` und `buildDataServices(..., 'off')` senden nie eine Anfrage (`fetch` gestubbt) | `src/lib/geocoding/unavailable-place-search.test.ts`, `src/lib/data/data-services.test.ts` |
 | AK9 | Komponente, E2E | `F-52 AK9: neben "Suchen" steht die Quellenangabe …`; E2E `F-52 AK1 (Q2) … Quelle …` | `src/components/create-event/place-search-fields.test.tsx`, `e2e/f-52-ortssuche.spec.ts` |
 | Q2 | E2E, Komponente | Höhe von „Suchen“ ≥ 44 px (E2E, `boundingBox`), Labels, `role="alert"` | `e2e/f-52-ortssuche.spec.ts`, `src/components/create-event/place-search-fields.test.tsx` |
+| AK1, AK5, AK6, AK7, AK4, AK9 (Nachbesserung 08.12.2026) | Unit, Komponente | REV-01: `F-52 AK1 (REV-01)`, `F-52 AK5 (REV-01)` (Ergebnis nach Aushängen verworfen); SEC-02/REV-05: `F-52 AK6 (SEC-02/REV-05)` (12 ungültige Antworten) und `F-52 AK1 (SEC-02)` (Grenzwerte ±90/±180 gelten); SEC-03: `F-52 AK6 (SEC-03)`; SEC-06/REV-07: `F-52 AK3 (SEC-06/REV-07)`; SEC-04: `F-52 AK4 (SEC-04)`; SEC-05: `F-52 AK9 (SEC-05)` (`OFF`, `Off`, ` off `, `selectPlaceSearch` und `buildDataServices` in beiden Modi); REV-04: `F-52 AK1 (REV-04)` (`role="search"`, Name „Ort suchen“), `F-52 AK7 (REV-04)` (`aria-disabled` statt `disabled`, Fokus bleibt) | `src/lib/geocoding/nominatim-place-search.test.ts`, `src/lib/data/data-services.test.ts`, `src/components/create-event/place-search-fields.test.tsx` |
 
 **Festlegungen tester (08.12.2026)**
 
@@ -119,3 +120,5 @@ gefunden (Karte springt, Nadel hüpft), nicht gefunden, Dienst nicht erreichbar.
   - REV-04: Das Suchformular hat `role="search"` und die Beschriftung „Ort suchen“; „Suchen“ wird während der Suche mit `aria-disabled` statt `disabled` gesperrt (Fokus bleibt).
   - REV-02: Die Suche steht über der Hallenauswahl, nicht direkt über der Karte (getrennte Formulare, siehe Protokoll); bewusst so belassen.
   - REV-03, REV-06, REV-08, SEC-07, SEC-08: bewusst nicht in dieser Story; SEC-01 (Datenschutzerklärung) als technische Schuld bis F-45.
+
+**Festlegungen tester zu Review und Sicherheitsprüfung (08.12.2026):** Die Fälle `lat`/`lon` als Zahl statt Text, `null`, `true` und außerhalb ±90/±180 ergeben `PlaceSearchUnavailable`; die Grenzwerte selbst gelten. `fetch` bekommt `signal`, `credentials: 'omit'` und `referrerPolicy: 'strict-origin-when-cross-origin'`. Ein Test prüft, dass „Suchen“ während der Suche `aria-disabled="true"` trägt und nicht `disabled` ist. Die Feldgrenzen werden als `maxLength` 5/100/100 geprüft; `validatePlaceQuery` bleibt unverändert (keine Längenprüfung gefordert).

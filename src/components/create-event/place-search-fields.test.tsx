@@ -171,4 +171,67 @@ describe('PlaceSearchFields', () => {
     expect(search).toHaveBeenCalledTimes(1);
     await act(async () => finish(null));
   });
+
+  it('F-52 AK1 (REV-04): das Formular ist ein Bereich mit role="search" und dem Namen "Ort suchen"', () => {
+    setup();
+    const region = screen.getByRole('search', { name: 'Ort suchen' });
+    expect(region.contains(screen.getByRole('button', { name: 'Suchen' }))).toBe(true);
+    expect(region.contains(screen.getByLabelText('PLZ'))).toBe(true);
+  });
+
+  it('F-52 AK7 (REV-04): während der Suche ist "Sucht …" aria-disabled statt disabled, danach wieder frei', async () => {
+    let finish: (point: GeoPoint | null) => void = () => {};
+    setup(() => new Promise<GeoPoint | null>((resolve) => (finish = resolve)));
+    fillKiel();
+    await act(async () => pressSearch());
+    const running = screen.getByRole('button', { name: 'Sucht …' }) as HTMLButtonElement;
+    expect(running.getAttribute('aria-disabled')).toBe('true');
+    expect(running.disabled).toBe(false);
+    await act(async () => finish(null));
+    const idle = screen.getByRole('button', { name: 'Suchen' }) as HTMLButtonElement;
+    expect(idle.getAttribute('aria-disabled')).not.toBe('true');
+    expect(idle.disabled).toBe(false);
+  });
+
+  it('F-52 AK7 (REV-04): der Fokus bleibt während der Suche auf dem Knopf', async () => {
+    let finish: (point: GeoPoint | null) => void = () => {};
+    setup(() => new Promise<GeoPoint | null>((resolve) => (finish = resolve)));
+    fillKiel();
+    screen.getByRole('button', { name: 'Suchen' }).focus();
+    await act(async () => pressSearch());
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Sucht …' }));
+    await act(async () => finish(null));
+  });
+
+  it('F-52 AK4 (SEC-04): die Felder begrenzen die Eingabe: PLZ 5, Ort 100, Straße 100 Zeichen', () => {
+    setup();
+    expect(screen.getByLabelText('PLZ').getAttribute('maxlength')).toBe('5');
+    expect(screen.getByLabelText('Ort').getAttribute('maxlength')).toBe('100');
+    expect(screen.getByLabelText('Straße (optional)').getAttribute('maxlength')).toBe('100');
+  });
+
+  it('F-52 AK1 (REV-01): ein Treffer, der nach dem Verlassen von Schritt 2 eintrifft, wird verworfen', async () => {
+    let finish: (point: GeoPoint | null) => void = () => {};
+    const onPlaceFound = vi.fn();
+    const view = render(<PlaceSearchFields placeSearch={{ findPlace: () => new Promise<GeoPoint | null>((resolve) => (finish = resolve)) }} onPlaceFound={onPlaceFound} />);
+    fillKiel();
+    await act(async () => pressSearch());
+    view.unmount();
+    await act(async () => finish(kielPoint));
+    expect(onPlaceFound).not.toHaveBeenCalled();
+  });
+
+  it('F-52 AK5 (REV-01): "nicht gefunden" nach dem Aushängen löst weder Aufruf noch Fehler aus', async () => {
+    let finish: (point: GeoPoint | null) => void = () => {};
+    const onPlaceFound = vi.fn();
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const view = render(<PlaceSearchFields placeSearch={{ findPlace: () => new Promise<GeoPoint | null>((resolve) => (finish = resolve)) }} onPlaceFound={onPlaceFound} />);
+    fillKiel();
+    await act(async () => pressSearch());
+    view.unmount();
+    await act(async () => finish(null));
+    expect(onPlaceFound).not.toHaveBeenCalled();
+    expect(errors).not.toHaveBeenCalled();
+    errors.mockRestore();
+  });
 });

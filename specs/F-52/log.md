@@ -32,3 +32,10 @@ Freigabe: Sammelfreigabe `/aenderung` am 07.12.2026 von Renat Schentler (gilt au
 - Formular-Lösung: Schritt 2 liegt im `<form>` des Assistenten, die Suche ist ein eigenes `<form>`. Der Assistent rendert in Schritt 2 einen leeren Platz neben (vor) seinem Formular; `StepPlaceTime` zeigt `PlaceSearchFields` per Portal dorthin, im DOM also nicht verschachtelt. Da React Ereignisse durch Portale weiterreicht, ruft das Suchformular `stopPropagation()` auf, sonst würde Enter den Assistenten absenden. Folge: Die Suche steht über der Hallenauswahl und der Karte, nicht direkt über der Karte.
 - Kartensprung: `LocationPickerMap` ruft `jumpTo` bei neuem `initial` auf, außer die Karte steht schon dort (verhindert Schleife über `moveend`). Kein eigenes Nadel-Hüpfen; das bestehende Hüpfen aus F-17 greift nach dem Sprung.
 - Auffälligkeiten: Testfehler gemeldet: `getByRole('alert')` zählte den Next.js-Routenansager mit (`toHaveCount(0)`); der tester hat ihn behoben (Commit 5da9a28). Datenweitergabe an OSMF weiter Mensch-Review (siehe erster Eintrag).
+
+## 2026-12-08 · tester (Tests zu Review- und Sicherheitsbefunden)
+- Geänderte Dateien: `src/lib/geocoding/nominatim-place-search.test.ts`, `src/lib/data/data-services.test.ts`, `src/components/create-event/place-search-fields.test.tsx` (nur ergänzt), `specs/F-52/spec.md` (Zuordnungstabelle, Festlegungen), `specs/F-52/log.md`. Kein Anwendungscode.
+- Befunde abgedeckt: REV-01, SEC-02/REV-05, SEC-03, SEC-06/REV-07, SEC-04, SEC-05, REV-04.
+- Bestehende Tests angepasst: keine nötig. Kein bestehender Test erwartete `disabled === true` während der Suche (nur `disabled === false` nach Fehler, bleibt gültig); die Festlegung „Knopf während der Suche gesperrt“ gilt nun als `aria-disabled`, geprüft im neuen Test REV-04.
+- Ergebnis: eslint 0 Fehler, tsc grün; `npx vitest run`: 20 rot (alle neu), 797 grün, 2 übersprungen. Einige neue Fälle sind schon grün, weil die Umsetzung sie zufällig erfüllt (Grenzwerte, `lat` leer/fehlt/Infinity, Fokus in jsdom, REV-01 mit `null`); sie sichern die Festlegung ab.
+- Versuche: 1

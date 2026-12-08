@@ -42,6 +42,15 @@ describe('buildNominatimUrl', () => {
     expect(url.searchParams.get('street')).toBe('Straße #1');
   });
 
+  it('F-52 AK3 (SEC-06/REV-07): leere PLZ oder leerer Ort werden nicht gesendet, auch nicht aus Leerzeichen', () => {
+    const onlyCity = new URL(buildNominatimUrl({ postalCode: '', city: 'Kiel', street: '' })).searchParams;
+    expect(onlyCity.has('postalcode')).toBe(false);
+    expect(onlyCity.get('city')).toBe('Kiel');
+    const onlyPostalCode = new URL(buildNominatimUrl({ postalCode: '24103', city: '  ', street: '' })).searchParams;
+    expect(onlyPostalCode.has('city')).toBe(false);
+    expect(onlyPostalCode.get('postalcode')).toBe('24103');
+  });
+
   it('F-52 AK3: eine eigene Basis-URL wird verwendet', () => {
     const url = new URL(buildNominatimUrl(kiel, 'http://localhost:9999/search'));
     expect(url.origin + url.pathname).toBe('http://localhost:9999/search');
@@ -144,5 +153,41 @@ describe('createNominatimPlaceSearch', () => {
     const result = search.findPlace(kiel);
     await vi.advanceTimersByTimeAsync(100);
     expect(await result).toEqual({ latitude: 54.3, longitude: 10.1 });
+  });
+
+  it.each([
+    ['lat null', { lat: null, lon: null }],
+    ['lat 91', { lat: '91', lon: '10' }],
+    ['lat -91', { lat: '-91', lon: '10' }],
+    ['lon 181', { lat: '54', lon: '181' }],
+    ['lon -181', { lat: '54', lon: '-181' }],
+    ['lat true, lon Leerzeichen', { lat: true, lon: ' ' }],
+    ['lat leer', { lat: '', lon: '10' }],
+    ['lon kein Zahlentext', { lat: '54', lon: 'zehn' }],
+    ['lat als Zahl statt Text', { lat: 54.3, lon: '10.1' }],
+    ['lon als Zahl statt Text', { lat: '54.3', lon: 10.1 }],
+    ['lat fehlt', { lon: '10.1' }],
+    ['lat Unendlich', { lat: 'Infinity', lon: '10' }],
+  ])('F-52 AK6 (SEC-02/REV-05): ungültige Koordinaten (%s) ergeben PlaceSearchUnavailable', async (_name, entry) => {
+    const search = createNominatimPlaceSearch({ fetchImpl: async () => jsonResponse([entry]) });
+    await expect(search.findPlace(kiel)).rejects.toBeInstanceOf(PlaceSearchUnavailable);
+  });
+
+  it.each([
+    ['90', '180', { latitude: 90, longitude: 180 }],
+    ['-90', '-180', { latitude: -90, longitude: -180 }],
+    ['0', '0', { latitude: 0, longitude: 0 }],
+  ])('F-52 AK1 (SEC-02): die Grenzwerte lat %s, lon %s gelten noch', async (lat, lon, expected) => {
+    const search = createNominatimPlaceSearch({ fetchImpl: async () => jsonResponse([{ lat, lon }]) });
+    expect(await search.findPlace(kiel)).toEqual(expected);
+  });
+
+  it('F-52 AK6 (SEC-03): fetch bekommt credentials "omit" und referrerPolicy "strict-origin-when-cross-origin"', async () => {
+    const fetchImpl = vi.fn<typeof fetch>(async () => jsonResponse([{ lat: '54.3', lon: '10.1' }]));
+    await createNominatimPlaceSearch({ fetchImpl }).findPlace(kiel);
+    const init = fetchImpl.mock.calls[0][1];
+    expect(init?.credentials).toBe('omit');
+    expect(init?.referrerPolicy).toBe('strict-origin-when-cross-origin');
+    expect(init?.signal).toBeInstanceOf(AbortSignal);
   });
 });
