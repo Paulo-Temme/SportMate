@@ -17,7 +17,7 @@ sequenceDiagram
   opt nicht angemeldet
     S-->>P: Anmeldung, danach zurück zum Formular (design-07)
   end
-  P->>S: Datum, Beginn, Ende, Sportart, Gruppengröße, Name und Kontakt
+  P->>S: Datum, Beginn, Ende, Gruppengröße (Name und Kontakt aus dem Konto)
   alt Ende vor Beginn
     S-->>P: „Das Ende muss nach dem Beginn liegen“
   else
@@ -29,7 +29,7 @@ sequenceDiagram
       S->>S: Anfrage speichern mit Preis zum Zeitpunkt des Absendens
       S-->>P: „Angefragt – noch keine verbindliche Buchung“
       S-->>B: offene Anfrage in „Mein Betrieb“ (design-33)
-      Note over S,B: nur Name und Kontakt der verantwortlichen Person, Sportart, Gruppengröße, Zeit (NFR-7)
+      Note over S,B: nur Name und Kontakt der verantwortlichen Person, Gruppengröße, Zeit (NFR-7)
     end
   end
 ```

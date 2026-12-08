@@ -1448,7 +1448,7 @@ Im Pilot sind alle Hallen gekennzeichnete Testdaten („Testdaten – keine echt
 - **Schritte:**
   1. Die Person wählt „Anfrage stellen“.
      - a) Nicht angemeldet: Use Case 1.2, danach zurück zum Formular.
-  2. Sie gibt Datum, Beginn, Ende, Sportart, Gruppengröße sowie Name und Kontakt der verantwortlichen Person ein.
+  2. Sie gibt Datum, Beginn, Ende und Gruppengröße ein; Name und Kontakt der verantwortlichen Person kommen fest aus ihrem Konto (F-33 Fassung 2, 08.12.2026; die Sportart wird nicht mehr abgefragt).
      - a) Ende vor Beginn: „Das Ende muss nach dem Beginn liegen“, nichts wird gespeichert.
   3. Das System zeigt den Richtpreis für die gewählte Dauer, zum Beispiel „Richtpreis 50 € – endgültiger Preis laut
      Angebot des Betreibers“, und die Stornobedingungen.
@@ -1456,7 +1456,7 @@ Im Pilot sind alle Hallen gekennzeichnete Testdaten („Testdaten – keine echt
      - a) Häkchen fehlt: Es wird nicht gesendet.
   5. Das System speichert die Anfrage mit „Angefragt – noch keine verbindliche Buchung“ und dem Preis zum Zeitpunkt des Absendens.
 - **Ergebnis:** Die Anfrage steht unter „Meine Anfragen“. Der Betreiber sieht nur Name und Kontakt der verantwortlichen
-  Person, Sportart, Gruppengröße und Zeit, keine Daten weiterer Personen.
+  Person, Gruppengröße, Zeit und, falls angegeben, die Sportart, keine Daten weiterer Personen.
 
 #### Use Case 7.3: Anfrage verfolgen und zurückziehen
 

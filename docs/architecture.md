@@ -4,7 +4,7 @@ Wird vom architect erstellt und bei jedem Epic geprüft. Vom Menschen freigegebe
 Status: Entwurf vom 23.11.2026 (architect), Erweiterung E-8 vom 07.12.2026 · Freigabe offen
 
 > **Besondere Vorsicht:** Abschnitte "Datenmodell", "Sicherheitskonzept" und die Dateien
-> `supabase/migrations/0001_initial_schema.sql`, `0003_venue_booking_pilot.sql`, `0004_venue_equipment.sql` und `supabase/seed.sql` betreffen Rechte und Schema.
+> `supabase/migrations/0001_initial_schema.sql`, `0003_venue_booking_pilot.sql`, `0004_venue_equipment.sql`, `0005_booking_without_sport.sql` und `supabase/seed.sql` betreffen Rechte und Schema.
 > Ein Mensch liest sie vor der Freigabe selbst.
 
 ## Änderungen
@@ -552,7 +552,7 @@ src/
 e2e/                        Playwright-Akzeptanztests (lokaler Modus, Offline-Karte), 59 Tests × 2 Projekte
 tests/integration/          Vitest-Integrationstests (lokal; Supabase nur mit SUPABASE_INTEGRATION=1)
 supabase/
-  migrations/0001_initial_schema.sql, 0002_cost_limit.sql, 0003_venue_booking_pilot.sql (E-8), 0004_venue_equipment.sql (F-43 Ausstattung)
+  migrations/0001_initial_schema.sql, 0002_cost_limit.sql, 0003_venue_booking_pilot.sql (E-8), 0004_venue_equipment.sql (F-43 Ausstattung), 0005_booking_without_sport.sql (F-33 Fassung 2)
   seed.sql
   README.md
 docs/decisions/             ADRs 0001–0012
@@ -669,14 +669,14 @@ Alle Methoden asynchron. Fachfehler: `VenueError` mit deutscher Meldung (optiona
 `EventRepository.createEvent` akzeptiert zusätzlich `EventInput.bookingId` (optional, F-50). Fehler: `BOOKING_NOT_FOUND`,
 `BOOKING_NOT_OWN`, `BOOKING_NOT_CONFIRMED`, `EVENT_OUTSIDE_BOOKING` → Meldungen aus `booking-link` (Feld `startsAt`).
 
-### Supabase-RPC (Migration `supabase/migrations/0003_venue_booking_pilot.sql`, `save_venue` ersetzt durch `0004_venue_equipment.sql`)
+### Supabase-RPC (Migration `supabase/migrations/0003_venue_booking_pilot.sql`, `save_venue` ersetzt durch `0004_venue_equipment.sql`, `request_booking` ersetzt durch `0005_booking_without_sport.sql`)
 Wie bisher `security definer`, `set search_path = ''`, Identität nur aus `auth.uid()`, `EXECUTE` nur für `authenticated`
 (Ausnahme `list_venue_occupancy`: auch `anon`, liefert nur Zeitspannen).
 
 | Funktion | Rückgabe | Fehlercodes |
 | --- | --- | --- |
 | `save_venue(p_venue_id uuid, p_name, p_address, p_latitude, p_longitude, p_sports text[], p_equipment text[], p_capacity, p_price_per_hour_cents, p_cancellation_terms, p_house_rules, p_opening_hours jsonb)` | `venues`-Zeile | `NOT_OPERATOR_ROLE`, `VENUE_NOT_FOUND`, `NOT_VENUE_OPERATOR`, `INVALID_INPUT` |
-| `request_booking(p_venue_id, p_sport, p_starts_at, p_ends_at, p_group_size, p_responsible_name, p_contact, p_rules_accepted boolean)` | `booking_requests`-Zeile | `VENUE_NOT_FOUND`, `RULES_NOT_ACCEPTED`, `SPORT_NOT_OFFERED`, `START_IN_PAST`, `OUTSIDE_OPENING_HOURS`, `INVALID_INPUT` |
+| `request_booking(p_venue_id, p_starts_at, p_ends_at, p_group_size, p_rules_accepted boolean, p_sport text default null)` – Name aus `profiles.display_name`, Kontakt aus der E-Mail des Kontos (seit 0005) | `booking_requests`-Zeile | `VENUE_NOT_FOUND`, `RULES_NOT_ACCEPTED`, `SPORT_NOT_OFFERED` (nur mit Sportart), `START_IN_PAST`, `OUTSIDE_OPENING_HOURS`, `INVALID_INPUT`, `CONTACT_MISSING` |
 | `decide_booking_request(p_request_id uuid, p_decision text)` | `booking_requests`-Zeile | `REQUEST_NOT_FOUND`, `NOT_VENUE_OPERATOR`, `REQUEST_DECIDED`, `BOOKING_STARTED`, `BOOKING_CONFLICT`, `INVALID_INPUT` |
 | `cancel_booking_request(p_request_id uuid)` | `booking_requests`-Zeile | `REQUEST_NOT_FOUND`, `NOT_REQUESTER`, `REQUEST_CLOSED`, `BOOKING_STARTED` |
 | `list_venue_occupancy(p_venue_id uuid, p_from timestamptz, p_to timestamptz)` | `table(starts_at, ends_at)` nur bestätigt | `INVALID_INPUT` (Zeitraum > 31 Tage) |
@@ -973,7 +973,7 @@ einer Testhalle ein Betreiberkonto zuordnet (Anleitung im Seed-Kommentar).
 ### Anforderung → Realisierung (E-8)
 | Story | Bausteine | Schnittstellen | Daten |
 | --- | --- | --- | --- |
-| F-33 Hallenanfrage | Hallen-Seite, Meine Anfragen, `booking-validation`, `booking-status`, `operator-view` | `requestBooking` → `request_booking`, `listMyRequests` | booking_requests |
+| F-33 Hallenanfrage (Fassung 2 vom 08.12.2026: ohne Sportart, Person aus dem Konto) | Hallen-Seite, Meine Anfragen, `booking-validation`, `booking-status`, `operator-view`, `responsible-person` | `requestBooking` → `request_booking`, `listMyRequests` | booking_requests |
 | F-34 Preis und Storno vorab | Hallen-Seite (Anfrageformular), `booking-price` | `calculateGuidePriceCents`, `describeGuidePrice` | venues.price_per_hour_cents, booking_requests.guide_price_cents, rules_accepted_at |
 | F-35 Betreiberentscheidung | Betreiberbereich, `booking-status`, `booking-conflict` | `decideRequest` → `decide_booking_request`, `cancelRequest` → `cancel_booking_request` | booking_requests.status, Exclusion-Constraint |
 | F-42/F-43 Halle anbieten und pflegen | Profil (Rolle), Betreiberbereich, Hallenformular mit Ausstattung (`equipment-choice`, Fassung 2 vom 08.12.2026), Hallenseite „Ausstattung“, Entdecken „Hallen“, `venue-validation` | `isOperator`, `saveVenue` → `save_venue(p_equipment)`, `listVenues` | profiles.is_operator, venues (equipment), venue_opening_hours |
