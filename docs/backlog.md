@@ -61,7 +61,7 @@ Gemeinsame Begriffe für alle Akzeptanzkriterien:
 | E-6 | F-27 | Hinweis an Organisator bei Zu- und Absage | DR-4.3.1, DR-4.2.1, FB-06, FB-55 | S | Could | nein | offen |  |  |
 | E-6 | F-28 | Hinweis, wenn Mindestzahl 2 Stunden vor Beginn fehlt | DR-3.2.3 | M | Could | nein | offen |  |  |
 | E-6 | F-30 | Nachricht an alle Teilnehmenden | FB-56 (Widerspruch FB-40, FB-21) | M | Won't | nein | offen |  |  |
-| E-7 Hallen finden und anfragen | F-37 | Hallen mit Standort auf Karte und Liste, Details aufklappen | FB-39, SM-R15, Teamentscheidung 06.12.2026; Änderung 07.12.2026: Annahme (Renat) | M | Should | nein | in Arbeit | Renat Schentler | #2 |
+| E-7 Hallen finden und anfragen | F-37 | Hallen mit Standort auf Karte und Liste, Details aufklappen | FB-39, SM-R15, Teamentscheidung 06.12.2026; Änderung 07.12.2026: Annahme (Renat) | M | Should | nein | teilweise | Renat Schentler | #2 |
 | E-7 | F-38 | Hallen nach Sportart, Datum und Uhrzeit filtern | FB-39, FB-25 | M | Should | nein | offen |  |  |
 | E-7 | F-39 | Hallendetails mit Ausstattung, Richtpreis und Mindestpreis | DR-5.4.1, SM-R15, FB-27, FB-39 | S | Should | nein | teilweise |  |  |
 | E-7 | F-34 | Preis und Stornobedingungen vor dem Absenden | DR-5.4.1–2, SM-R15, FB-27, FB-39 | S | Should | nein | teilweise |  |  |
@@ -72,7 +72,7 @@ Gemeinsame Begriffe für alle Akzeptanzkriterien:
 | E-8 Bereich für Hallenbetreiber | F-42 | Betreiberzugang mit eigener Rolle | Z4, DR-5.2.2, NFR-7, FB-26 | M | Should | nein | teilweise |  |  |
 | E-8 | F-43 | Halle pflegen | FB-26, FB-27, FB-28, SM-R15 | M | Should | nein | teilweise |  |  |
 | E-8 | F-35 | Betreiber bestätigt oder lehnt ab, keine Doppelbestätigung | DR-5.2.2, SM-R17–18, NFR-6, FB-24, FB-28 | L | Should | nein | teilweise |  |  |
-| E-8 | F-49 | Belegungskalender je Halle (Fassung 2: Raster) | Teamentscheidung 07.12.2026 (ADR-0011) / Annahme (SIM-05 ist KI-Simulation, INT-03), FB-25, NFR-7; Änderung 07.12.2026: Annahme (Renat) | M | Could | nein | in Arbeit | Renat Schentler | #10 |
+| E-8 | F-49 | Belegungskalender je Halle (Fassung 2: Raster) | Teamentscheidung 07.12.2026 (ADR-0011) / Annahme (SIM-05 ist KI-Simulation, INT-03), FB-25, NFR-7; Änderung 07.12.2026: Annahme (Renat) | M | Could | nein | teilweise | Renat Schentler | #10 |
 | E-9 Vertrauen, Recht und Bedienbarkeit | F-31 | Startseite mit Erklärung und zwei Einstiegen | FB-58, H-2 | S | Should | nein | umgesetzt |  |  |
 | E-9 | F-32 | Lokaler Demo-Modus ohne Server | C-2, Z5, SM-R30 | M | Must | ja | umgesetzt |  |  |
 | E-9 | F-44 | Impressum | rechtliche Vorgabe (Anbieterkennzeichnung) | S | Must | nein | offen |  |  |
@@ -489,7 +489,7 @@ Teilziele:
 #### F-37 Hallen mit Standort auf Karte und Liste
 - **User Story:** Als Gruppenverantwortliche möchte ich Sporthallen mit Standort auf einer Karte und in einer Liste sehen, damit ich weiß, wo meine Gruppe spielen kann.
 - **Quelle:** FB-39 (Hallenbuchung ist in der Gruppe praktisch), SM-R15 (Sportstätten und Konditionen); Teamentscheidung vom 06.12.2026 (Renat), Bestätigung im Teamcall offen. Hallen und Betreiber sind gekennzeichnete Testdaten, solange kein realer Betreiber zugesagt hat (FB-28).
-- **Priorität / Größe / Release 1:** Should / M / nein · **Status:** teilweise (Umsetzung aus dem Hallenpilot, Bereich „Hallen“ in Entdecken; `specs/F-37/spec.md`). AK2 erfüllt; AK5 vorhanden („Noch keine Hallen eingetragen.“), aber ohne Test. Abweichend: AK1 zwei Testhallen „Halle Demo (Testdaten)“ und „Sporthalle Nord (Testdaten)“ statt drei, Eintrag mit Adresse statt Stadtteil und „Richtpreis 25 € pro Stunde“ statt „ab 25 € pro Stunde“; AK3 Kennzeichnung über „(Testdaten)“ im Namen, Schild „Testdaten“ auf der Hallenseite und „Anfragen statt buchen · Testdaten“, nicht wörtlich „Testdaten – keine echte Halle“; AK4 (Karte nicht verfügbar) und AK6 (360 px) für den Bereich „Hallen“ ohne eigenen Test.
+- **Priorität / Größe / Release 1:** Should / M / nein · **Status:** teilweise (Umsetzung aus dem Hallenpilot, Bereich „Hallen“ in Entdecken; `specs/F-37/spec.md`). Änderung AK2a–AK2h (Fassung 2) gemergt am 07.12.2026 (#6, #11), Issue #2 geschlossen; BUG-05 (#5) offen. AK2 erfüllt; AK5 vorhanden („Noch keine Hallen eingetragen.“), aber ohne Test. Abweichend: AK1 zwei Testhallen „Halle Demo (Testdaten)“ und „Sporthalle Nord (Testdaten)“ statt drei, Eintrag mit Adresse statt Stadtteil und „Richtpreis 25 € pro Stunde“ statt „ab 25 € pro Stunde“; AK3 Kennzeichnung über „(Testdaten)“ im Namen, Schild „Testdaten“ auf der Hallenseite und „Anfragen statt buchen · Testdaten“, nicht wörtlich „Testdaten – keine echte Halle“; AK4 (Karte nicht verfügbar) und AK6 (360 px) für den Bereich „Hallen“ ohne eigenen Test.
 - **Akzeptanzkriterien:**
   - AK1: Gegeben die Testhallen „Halle Demo Nord“, „Halle Demo Mitte“ und „Halle Demo Süd“. Wenn „Hallen“ geöffnet wird, dann zeigt die Karte drei Markierungen und die Liste drei Einträge mit Name, Stadtteil und Richtpreis („ab 25 € pro Stunde“), ohne Sportarten (Fassung 2 vom 07.12.2026: Sportarten entfernt).
   - AK2 (bis 07.12.2026, ersetzt durch AK2a–AK2h): ~~Gegeben die Karte mit „Halle Demo Nord“. Wenn ihre Markierung oder ihr Listeneintrag gewählt wird, dann öffnen sich die Hallendetails (F-39).~~
@@ -647,7 +647,7 @@ Teilziele:
 #### F-49 Belegungskalender je Halle
 - **User Story:** Als Gruppenverantwortliche möchte ich sehen, wann eine Halle frei oder belegt ist, und als Betreiberin, welche Zeiten angefragt oder bestätigt sind, damit Anfragen zu freien Zeiten passen.
 - **Quelle:** Teamentscheidung 07.12.2026 (ADR-0011) / Annahme (SIM-05 ist KI-Simulation, INT-03); FB-25 (keine Garantie), NFR-7. Vor dem Abgleich (ADR-0013) als F-37 geführt. Die Belegung wird nicht gepflegt, sondern aus den Anfragen abgeleitet (passt zu FB-28: kein zweiter Kalender).
-- **Priorität / Größe / Release 1:** Could / M / nein · **Status:** teilweise (Demo-Modus: AK1–AK5 grün; Supabase-Modus erst nach Migration `0003`, manueller Testfall offen; `specs/F-49/spec.md`)
+- **Priorität / Größe / Release 1:** Could / M / nein · **Status:** teilweise (Demo-Modus: AK1–AK11 grün, Fassung 2 „Raster“ gemergt am 07.12.2026 (#12), Issue #10 geschlossen; Supabase-Modus erst nach Migration `0003`, manueller Testfall offen; `specs/F-49/spec.md`)
 - **Akzeptanzkriterien:** (Einzelheiten und Werte in `specs/F-49/spec.md`)
   - AK1: Gruppen sehen je Tag der nächsten 7 Tage nur „Frei“ und „Belegt“ (bestätigte Buchungen), ohne Namen.
   - AK2: Der Betreiber sieht „Frei“, „Angefragt“ und „Bestätigt“ mit verantwortlicher Person, Gruppengröße und Sportart.
