@@ -137,6 +137,18 @@ describe('F-51 AK2/AK3/AK4: eigene Sportart prüfen und normalisiert speichern',
     expect(findEventInputError({ ...validInput, sport }, fixedNow)).toBeNull();
   });
 
+  it('F-51 AK3 (REV-03): zählt Zeichen, nicht UTF-16-Einheiten: „🏓“ ist zu kurz, „🏓🏓“ gültig', () => {
+    expect(findEventInputError({ ...validInput, sport: '🏓' }, fixedNow)?.field).toBe('sport');
+    expect(findEventInputError({ ...validInput, sport: '🏓🏓' }, fixedNow)).toBeNull();
+  });
+
+  it('F-51 AK3 (REV-03): 30 Emoji sind gültig, 31 Emoji ungültig', () => {
+    expect(findEventInputError({ ...validInput, sport: '🏓'.repeat(30) }, fixedNow)).toBeNull();
+    const error = findEventInputError({ ...validInput, sport: '🏓'.repeat(31) }, fixedNow);
+    expect(error?.field).toBe('sport');
+    expect(error?.message).toBe(sportMessage);
+  });
+
   it('F-51 AK3: liefert die Längenmeldung auch als Feldmeldung für Serverfehler', () => {
     expect(describeFieldRule('sport')).toBe(sportMessage);
   });

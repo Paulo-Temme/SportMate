@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 // Komponententests der Assistenten-Schritte: Fehlermeldungen erscheinen direkt am Feld und sind verknüpft (F-17).
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createEmptyDraft, findStepErrors } from './event-draft';
 import { StepBasics } from './step-basics';
@@ -35,5 +36,30 @@ describe('Erstellen-Assistent, Validierung am Feld', () => {
     fireEvent.change(screen.getByLabelText('Titel'), { target: { value: 'Volleyball am Abend' } });
     expect(onChange).toHaveBeenCalledWith({ sport: 'Volleyball' });
     expect(onChange).toHaveBeenCalledWith({ title: 'Volleyball am Abend' });
+  });
+});
+
+function StatefulBasics() {
+  const [draft, setDraft] = useState(createEmptyDraft(now));
+  return <StepBasics draft={draft} errors={{}} onChange={(patch) => setDraft((current) => ({ ...current, ...patch }))} />;
+}
+
+describe('Erstellen-Assistent, Schritt 1: eigene Sportart (F-51)', () => {
+  it('F-51 AK1 (REV-04): ein getippter Name bleibt erhalten, wenn kurz eine feste Sportart gewählt wird', () => {
+    render(<StatefulBasics />);
+    fireEvent.click(screen.getByRole('radio', { name: 'Andere Sportart' }));
+    fireEvent.change(screen.getByLabelText('Deine Sportart'), { target: { value: 'Padel' } });
+    fireEvent.click(screen.getByRole('radio', { name: 'Volleyball' }));
+    expect(screen.queryByLabelText('Deine Sportart')).toBeNull();
+    fireEvent.click(screen.getByRole('radio', { name: 'Andere Sportart' }));
+    expect((screen.getByLabelText('Deine Sportart') as HTMLInputElement).value).toBe('Padel');
+  });
+
+  it('F-51 AK3 (REV-05): das Feld „Deine Sportart“ nennt „2–30 Zeichen“ in einem verknüpften Hinweis', () => {
+    render(<StatefulBasics />);
+    fireEvent.click(screen.getByRole('radio', { name: 'Andere Sportart' }));
+    const field = screen.getByLabelText('Deine Sportart');
+    const hint = document.getElementById(field.getAttribute('aria-describedby') ?? '');
+    expect(hint?.textContent).toContain('2–30 Zeichen');
   });
 });

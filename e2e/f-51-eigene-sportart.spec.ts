@@ -54,6 +54,18 @@ test.describe('F-51 Eigene Sportart', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Wo und wann?' })).toHaveCount(0);
   });
 
+  test('F-51 AK1 (REV-06): nach „Weiter“ und „Zurück“ ist „Andere Sportart“ gewählt und das Feld zeigt „Padel“', async ({ page }) => {
+    await openWizard(page);
+    await chooseOtherSport(page, 'Padel');
+    await page.getByLabel('Titel').fill(padelTitle);
+    await page.getByRole('button', { name: 'Weiter' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Wo und wann?' })).toBeVisible();
+    await page.getByRole('button', { name: 'Zurück zum vorigen Schritt' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Was wird gespielt?' })).toBeVisible();
+    await expect(page.getByRole('radio', { name: 'Andere Sportart' })).toBeChecked();
+    await expect(page.getByLabel('Deine Sportart')).toHaveValue('Padel');
+  });
+
   test('F-51 AK5: „Padel“ erscheint auf der Detailseite mit neutralem Symbol', async ({ page }) => {
     await publishPadel(page);
     const detail = page.getByTestId('event-detail');

@@ -27,6 +27,11 @@ describe('F-51 AK2/AK4: Name einer Sportart bereinigen', () => {
     expect(isFixedSport(normalizeSport(input))).toBe(true);
   });
 
+  it.each(['Fussball', 'FUSSBALL', 'fussball', ' fussball ', 'FUßBALL'])('F-51 AK4 (REV-02): ordnet %j wegen ss = ß „Fußball“ zu', (input) => {
+    expect(normalizeSport(input)).toBe('Fußball');
+    expect(isFixedSport(normalizeSport(input))).toBe(true);
+  });
+
   it('F-51 AK4: eine eigene Sportart gilt danach nicht als feste Sportart', () => {
     expect(isFixedSport(normalizeSport(' Padel '))).toBe(false);
   });

@@ -14,7 +14,11 @@ function iconMarker(sport: string): string | null | undefined {
 describe('SportIcon', () => {
   it('F-51 AK5: eine eigene Sportart („Padel“) zeigt das neutrale Symbol, nicht das Fußball-Symbol', () => {
     expect(iconMarker('Padel')).toBe('neutral');
-    expect(iconMarker('Padel')).not.toBe('Fußball');
+    // Das Fußball-Symbol ist der bisherige Ersatz: Sein Ball (Kreis mit Fünfeck) darf bei „Padel“ nicht gezeichnet werden.
+    const { container } = render(<SportIcon sport="Padel" />);
+    expect(container.querySelector('path[d^="m12 7 4.2 3"]')).toBeNull();
+    const { container: soccer } = render(<SportIcon sport="Fußball" />);
+    expect(container.querySelector('svg')?.innerHTML).not.toBe(soccer.querySelector('svg')?.innerHTML);
   });
 
   it.each(['Fußball', 'Volleyball', 'Badminton', 'Basketball', 'Laufen', 'Tischtennis'])(

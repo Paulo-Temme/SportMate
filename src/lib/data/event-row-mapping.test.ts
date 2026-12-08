@@ -100,3 +100,13 @@ describe('F-17: Eingaben für create_event', () => {
     });
   });
 });
+
+describe('F-51: eigene Sportart an create_event übergeben', () => {
+  it('F-51 AK2 (REV-01): übergibt „ Padel “ getrimmt als p_sport „Padel“', () => {
+    expect(toCreateEventParams({ ...validInput, sport: ' Padel ' }).p_sport).toBe('Padel');
+  });
+
+  it('F-51 AK4 (REV-01): übergibt „ volleyball “ als feste Schreibweise „Volleyball“', () => {
+    expect(toCreateEventParams({ ...validInput, sport: ' volleyball ' }).p_sport).toBe('Volleyball');
+  });
+});

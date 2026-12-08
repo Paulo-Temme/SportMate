@@ -45,6 +45,12 @@ describe('F-22: Fehlercodes der Datenbank in deutsche Meldungen übersetzen', ()
     expect(error.message.length).toBeGreaterThan(5);
   });
 
+  it('F-51 AK3 (SEC-06): INVALID_INPUT mit events_sport_allowed ergibt die Sportart-Meldung am Feld sport', () => {
+    const error = translateEventError({ message: 'INVALID_INPUT', details: 'events_sport_allowed' });
+    expect(error.field).toBe('sport');
+    expect(error.message).toBe('Bitte eine Sportart mit 2–30 Zeichen angeben.');
+  });
+
   it('F-17 AK4 (BUG-04): events_max_duration ergibt die Meldung zur Höchstdauer, nicht die zur Reihenfolge', () => {
     const error = translateEventError({ message: 'INVALID_INPUT', details: 'events_max_duration' });
     expect(error.field).toBe('endsAt');

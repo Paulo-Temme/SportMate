@@ -76,6 +76,13 @@ Schritt 1: Kachel „Andere Sportart“ nach den 6 Sportarten; bei Wahl Feld „
 | AK5 | E2E | F-51 AK5: „Padel“ in Detailseite, Liste und Karte mit neutralem Symbol | `e2e/f-51-eigene-sportart.spec.ts` |
 | AK6 | Unit | F-51 AK6: „Weitere“ nur eigene; „Volleyball“ nur Volleyball; beide zusammen ODER | `src/lib/events/event-search.test.ts` |
 | AK6 | E2E | F-51 AK5/AK6: Chip „Weitere“ zeigt Padel, „Volleyball“ nicht | `e2e/f-51-eigene-sportart.spec.ts` |
+| AK2/AK4 | Unit | F-51 AK2/AK4 (REV-01): `p_sport` „Padel“ bzw. „Volleyball“ (Schutztest) | `src/lib/data/event-row-mapping.test.ts` |
+| AK4 | Unit | F-51 AK4 (REV-02): „Fussball“, „FUSSBALL“, „fussball“ → „Fußball“ | `src/lib/events/sport-name.test.ts` |
+| AK3 | Unit | F-51 AK3 (REV-03): „🏓“ ungültig, „🏓🏓“ gültig, 30 Emoji gültig, 31 ungültig | `src/lib/events/event-creation.test.ts` |
+| AK1 | Komponente | F-51 AK1 (REV-04): getippter Name bleibt nach Wechsel auf feste Sportart und zurück erhalten | `src/components/create-event/step-fields.test.tsx` |
+| AK3 | Komponente | F-51 AK3 (REV-05): Hinweis „2–30 Zeichen“ per `aria-describedby` am Feld „Deine Sportart“ | `src/components/create-event/step-fields.test.tsx` |
+| AK1 | E2E | F-51 AK1 (REV-06): „Weiter“, „Zurück“ → „Andere Sportart“ gewählt, Feld „Padel“ | `e2e/f-51-eigene-sportart.spec.ts` |
+| AK3 | Unit | F-51 AK3 (SEC-06): `events_sport_allowed` → Feld `sport`, Sportart-Meldung (Schutztest) | `src/lib/data/supabase-error-translation.test.ts` |
 | AK7 | manuell | M1 (siehe oben) | – |
 
 Festlegungen des testers (Spec lässt sie offen):

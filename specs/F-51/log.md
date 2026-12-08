@@ -55,3 +55,10 @@ Freigabe: Sammelfreigabe `/aenderung` am 07.12.2026 von Renat Schentler; Nachtra
 - Ausgeführte Befehle und Ergebnis: `source ~/.nvm/nvm.sh && make check` grün (65 Dateien bestanden, 1 übersprungen; 701 Tests bestanden, 2 übersprungen); `vitest run --coverage`: `sport-name.ts`, `event-validation.ts`, `event-creation.ts`, `event-search.ts` 100 %. E2E nicht selbst gelaufen (Orchestrator).
 - **Besondere Vorsicht: Datenbankschema – Mensch muss `supabase/migrations/0007_custom_sport.sql` selbst lesen** (SEC-01 vor dem Anwenden).
 - Versuche: 1
+
+## 2026-12-08 · tester (Nachtrag zu Review und Sicherheitsprüfung)
+- Schritt: Tests zu REV-01 bis REV-06 und SEC-06 ergänzt, Zuordnung in der Spec; schwache Assertion in `sport-icon.test.tsx` ersetzt (Padel zeichnet nicht den Fußball-Ball, Markup unterscheidet sich vom Fußball-Symbol).
+- Geänderte Dateien: `src/lib/data/event-row-mapping.test.ts`, `src/lib/data/supabase-error-translation.test.ts`, `src/lib/events/sport-name.test.ts`, `src/lib/events/event-creation.test.ts`, `src/components/create-event/step-fields.test.tsx`, `src/components/event/sport-icon.test.tsx`, `e2e/f-51-eigene-sportart.spec.ts`, `specs/F-51/spec.md`, `specs/F-51/log.md`.
+- Ergebnis `npx vitest run`: 8 rot, 705 grün, 2 übersprungen. Rot (richtiger Grund): REV-02 (4 Fälle, „ss“ noch nicht wie „ß“), REV-03 (2 Fälle, Zeichen statt UTF-16-Einheiten), REV-04 (Name geht verloren), REV-05 (Hinweis fehlt). Grün als Schutztests: REV-01, SEC-06, 31 Emoji (ist nur wegen Zählweise gültig/ungültig gleich), Icon-Assertion.
+- E2E (REV-06) nur gelistet, nicht ausgeführt. `npx eslint .` und `npx tsc --noEmit` grün.
+- Versuche: 1
