@@ -53,6 +53,7 @@ Gemeinsame Begriffe für alle Akzeptanzkriterien:
 | E-4 | F-20 | Teilnehmerliste sehen | SM-R13, FB-18, FB-37, FB-56 | S | Should | nein | teilweise |  |  |
 | E-4 | F-21 | Teilnehmende aus eigenem Treffen entfernen | FB-55 | S | Could | nein | offen |  |  |
 | E-5 Teilnahme | F-22 | Einem Treffen beitreten („Jetzt teilnehmen“) | DR-4.1.1–4, SM-R10–11, NFR-5, FB-44, FB-34, FB-19 | M | Must | ja | teilweise |  |  |
+| E-5 | F-53 | Keine Teilnahme an zeitlich überschneidenden Treffen | Annahme (Renat, 07.12.2026) | M | Must | nein | in Arbeit | Renat Schentler | #17 |
 | E-5 | F-23 | Teilnahme zurückziehen | DR-4.2.1, SM-R12, FB-34, FB-16 | S | Must | ja | umgesetzt |  |  |
 | E-5 | F-24 | Meine Treffen | DR-4.1.2, FB-57, FB-37 | S | Must | ja | umgesetzt |  |  |
 | E-5 | F-25 | Mindestteilnehmerzahl mit Status „Sucht noch Mitspielende“ / „Findet statt“ | DR-3.2.1–2, FB-06, FB-41 | S | Should | nein | umgesetzt |  |  |
@@ -380,6 +381,16 @@ Teilziele:
   - AK3: Gegeben `lea` ist bereits Teilnehmerin. Wenn der Beitritt erneut ausgelöst wird (Doppelklick oder Wiederholung nach Netzfehler), dann bleibt die Teilnehmerzahl gleich.
   - AK4: Gegeben 1 freier Platz und zwei Personen treten gleichzeitig bei. Wenn beide Anfragen an Supabase gehen, dann wird genau eine angenommen, die andere sieht „Leider gerade ausgebucht“ (Integrationstest, NFR-5).
   - AK5: Gegeben die Liste. Wenn ein Treffen mit freien Plätzen angezeigt wird, dann trägt seine Karte einen sichtbaren Button „Jetzt teilnehmen“.
+
+#### F-53 Keine Teilnahme an zeitlich überschneidenden Treffen
+- **User Story:** Als Teilnehmerin möchte ich nicht an zwei Treffen teilnehmen können, die sich zeitlich überschneiden, damit ich keine Zusage gebe, die ich nicht halten kann.
+- **Quelle:** Annahme des Teams (Renat Schentler, 07.12.2026), nicht durch Feedback belegt.
+- **Priorität / Größe / Release 1:** Must / M / nein · **Status:** in Arbeit (`specs/F-53/spec.md`, Issue #17)
+- **Akzeptanzkriterien (Kurzfassung, vollständig in der Spec):**
+  - AK1: 17:00–18:00 und 17:00–18:00 überschneiden sich, 17:00–18:00 und 18:00–19:00 nicht (direkt anschließend ist erlaubt); abgesagte Treffen zählen nicht.
+  - AK2/AK3: Beitritt zu einem überschneidenden Treffen wird abgelehnt mit „Zur selben Zeit bist du schon bei „<Titel>“ dabei.“; die Detailseite zeigt das vorab.
+  - AK4: Gleiche Regel beim Erstellen eines Treffens.
+  - AK5–AK7: E2E mit Demo-Daten, Fehlercode `EVENT_OVERLAP`, Migration 0006 mit Sperre der Profilzeile.
 
 #### F-23 Teilnahme zurückziehen
 - **User Story:** Als Teilnehmerin möchte ich meine Zusage zurückziehen, damit mein Platz frei wird, wenn etwas dazwischenkommt.
