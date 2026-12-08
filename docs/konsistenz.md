@@ -1,6 +1,6 @@
 # Konsistenzbericht
 
-Stand: `542d551` · Umfang: F-39 Fassung 2 (P6-Folie 6 mit neuem Screenshot, kompakte Hallenseite „Auf einen Blick“, Kartenausschnitt „Lage der Halle“, Issue #9): Backlog, Spec, Use Case 7.2, design-29, Architektur, design.md, Abgabetexte requirements/design/implementation/testing/LUECKEN, Traceability, Tech-Debt · davor F-33/F-43/F-49/F-37 Fassung 2 (Stand `88ab56e`) · Prüfbefehle: `make check`, `make trace`, `make diagrams`, `npm run docs-check`
+Stand: `8f23d36` · Umfang: F-53 neu (keine Teilnahme an überschneidenden Treffen, Migration 0006, Issue #17): Backlog, Spec, Use Cases 4.1/5.1, Architektur, Tech-Debt, Probleme, Abgabetexte requirements/design/implementation/testing/LUECKEN, Traceability · davor F-39 Fassung 2 (Stand `542d551`) · Prüfbefehle: `make check`, `make trace`, `npm run docs-check`
 
 Diese Datei schreibt nur der auditor (`/audit`, `/sync`, `/abgabe`). Dieser Lauf (07.12.2026, abends) wurde im Auftrag des Orchestrators für F-37 durchgeführt und prüft die Änderung
 gezielt, nicht die gesamte Doku vollständig. Die Befunde K-01 bis K-03 des vorigen Laufs bleiben bestehen.
