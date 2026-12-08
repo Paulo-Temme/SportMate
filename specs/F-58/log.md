@@ -37,3 +37,9 @@ Freigabe: Renat Schentler am 08.12.2026 im Chat (Inhalte); Wortlaut der AKs von 
 - Ausgeführte Befehle und Ergebnis: `make lint` grün, `make typecheck` grün, `make test`: 5 fehlgeschlagen, 910 bestanden, 2 übersprungen. Rot: F-58 AK1 Kurzform (3), F-12 AK2 und F-58 AK3 in `event-card.test.tsx` (2), jeweils aus dem richtigen Grund (erhalten „Empfohlen: … Jahre“, erwartet „Empfohlen: …“). E2E nicht ausgeführt (macht der Mensch).
 - Versuche: 1
 - Auffälligkeiten: Langform- und AK2-Tests der Kurzform sind bewusst schon grün (heutiges Verhalten). Im Unit-Test wird `describeAgeGroup` einer Variablen mit Typ `(ageGroup: unknown, form: 'short' | 'long') => string` zugewiesen (ohne Typumwandlung), damit `make typecheck` vor dem zweiten Parameter grün bleibt.
+
+## 2026-12-08 · coder (Nachtrag Kurzform)
+- Geänderte Dateien: `src/lib/events/event-presentation.ts` (`describeAgeGroup(ageGroup, form: 'short' | 'long' = 'long')`, Kurzform „Empfohlen: 20–25“, Kommentar aktualisiert), `src/components/event/event-card.tsx` (übergibt `'short'`), `specs/F-58/log.md`.
+- Ausgeführte Befehle und Ergebnis: `make check` grün (Exit 0); Tests: 915 bestanden, 2 übersprungen (917), 78 Testdateien bestanden, 1 übersprungen. E2E nicht ausgeführt (macht der Mensch).
+- Versuche: 1
+- Auffälligkeiten: `event-detail.tsx` und übrige Aufrufer unverändert (Standard `'long'`). Kein Login-, Rechte- oder Datenbankcode betroffen.

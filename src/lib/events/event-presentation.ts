@@ -12,15 +12,17 @@ const berlinTimeZone = 'Europe/Berlin';
 
 /**
  * Beschreibt die Altersgruppe eines Treffens.
- * Eingaben: gespeicherter Wert, auch unvollständig oder falsch typisiert.
- * Rückgabe: Empfehlung wie "Empfohlen: 20–25 Jahre"; leer heißt "Alter: offen für alle" (FB-45),
- * Unbekanntes "Alter: nicht angegeben". Fehlerfälle: keine, ungültige Werte ergeben den Text für Unbekanntes.
+ * Eingaben: gespeicherter Wert, auch unvollständig oder falsch typisiert; `form` wählt Langform (Standard,
+ * Detailansicht) oder Kurzform (Liste, F-58).
+ * Rückgabe: Empfehlung wie "Empfohlen: 20–25 Jahre" (lang) oder "Empfohlen: 20–25" (kurz); unabhängig von `form`
+ * heißt leer "Alter: offen für alle" (FB-45), Unbekanntes "Alter: nicht angegeben".
+ * Fehlerfälle: keine, ungültige Werte ergeben den Text für Unbekanntes.
  * Feature: F-00, F-12, F-58
  */
-export function describeAgeGroup(ageGroup: unknown): string {
+export function describeAgeGroup(ageGroup: unknown, form: 'short' | 'long' = 'long'): string {
   if (ageGroup === '') return 'Alter: offen für alle';
   if (typeof ageGroup !== 'string' || !ageGroups.some((value) => value === ageGroup)) return 'Alter: nicht angegeben';
-  return `Empfohlen: ${ageGroup} Jahre`;
+  return form === 'short' ? `Empfohlen: ${ageGroup}` : `Empfohlen: ${ageGroup} Jahre`;
 }
 
 function hasValidCapacity(capacity: unknown): capacity is number {

@@ -99,7 +99,7 @@ export function EventCard({ event, selected, onSelect, onJoin, pending = false, 
         </p>
         <p className={styles.facts} data-part="meta-row">
           <span>{event.level}</span>
-          <span>{describeAgeGroup(event.ageGroup)}</span>
+          <span>{describeAgeGroup(event.ageGroup, 'short')}</span>
           <span>{describeCost(event.costCents)}</span>
         </p>
         <div className={styles.footer}>
