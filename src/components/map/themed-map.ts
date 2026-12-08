@@ -21,9 +21,10 @@ function applyTheme(map: maplibregl.Map): void {
 
 /**
  * Zusätzliche Einstellungen für reine Ansichten (Startseite, F-31): `interactive: false` ohne Ziehen und Zoomen,
- * `labels: false` ohne Beschriftungen (Straßen- und Ortsnamen).
+ * `labels: false` ohne Beschriftungen (Straßen- und Ortsnamen), `attribution: false` ohne Quellen-Steuerelement
+ * (dann steht die Quelle als Text an anderer Stelle, F-39).
  */
-export type ThemedMapOptions = { interactive?: boolean; labels?: boolean };
+export type ThemedMapOptions = { interactive?: boolean; labels?: boolean; attribution?: boolean };
 
 function hideLabels(map: maplibregl.Map): void {
   map
@@ -51,7 +52,7 @@ export function createThemedMap(
     style: styleUrl,
     center: [center.longitude, center.latitude],
     zoom,
-    attributionControl: { compact: true },
+    attributionControl: options.attribution === false ? false : { compact: true },
     pitchWithRotate: false,
     dragRotate: false,
   });

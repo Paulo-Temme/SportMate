@@ -364,11 +364,12 @@
   }
 
   /* Die Karte steht im DOM zuerst (Handy: über dem Namen), am Rechner rechts und klebt beim Scrollen. */
-  .venueLayout > aside {
+  .sideColumn {
     grid-column: 2;
     grid-row: 1;
     align-self: start;
     position: sticky;
-    top: calc(var(--banner-height) + var(--space-6));
+    /* gleicher Abstand oben wie der Seitenrahmen (page-frame.module.css) */
+    top: calc(var(--banner-height) + 64px);
   }
 }

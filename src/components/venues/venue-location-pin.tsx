@@ -20,7 +20,7 @@ export function VenueLocationPin({ venue }: { venue: Venue }) {
       role="img"
       aria-label={`Halle ${venue.name}`}
     >
-      <MarkerPillFace sport={venue.sports[0] ?? 'Volleyball'} timeLabel={describeHourlyPriceShort(venue.pricePerHourCents)} venue />
+      <MarkerPillFace sport={venue.sports[0]} timeLabel={describeHourlyPriceShort(venue.pricePerHourCents)} venue />
     </div>
   );
 }

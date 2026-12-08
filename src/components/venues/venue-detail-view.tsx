@@ -51,7 +51,9 @@ function VenueFacts({ venue }: { venue: Venue }) {
   );
 }
 
-function OverviewList({ id, title, items, className }: { id: string; title: string; items: readonly string[]; className: string }) {
+type OverviewListProps = { id: string; title: string; items: readonly string[]; listClassName: string; itemClassName?: string };
+
+function OverviewList({ id, title, items, listClassName, itemClassName }: OverviewListProps) {
   return (
     <div className={styles.section}>
       <h3 id={id} className={styles.overviewTitle}>
@@ -60,9 +62,9 @@ function OverviewList({ id, title, items, className }: { id: string; title: stri
       {items.length === 0 ? (
         <p className={styles.meta}>Keine Angabe</p>
       ) : (
-        <ul aria-labelledby={id} className={className}>
-          {items.map((item) => (
-            <li key={item} className={className === styles.equipmentList ? styles.tag : undefined}>
+        <ul aria-labelledby={id} className={listClassName}>
+          {items.map((item, index) => (
+            <li key={`${index}-${item}`} className={itemClassName}>
               {item}
             </li>
           ))}
@@ -83,8 +85,8 @@ export function VenueOverview({ venue }: { venue: Venue }) {
         Auf einen Blick
       </h2>
       <div className={styles.overviewLists}>
-        <OverviewList id="ausstattung-titel" title="Ausstattung" items={venue.equipment} className={styles.equipmentList} />
-        <OverviewList id="hallenregeln-titel" title="Hallenregeln" items={listHouseRules(venue.houseRules)} className={styles.ruleList} />
+        <OverviewList id="ausstattung-titel" title="Ausstattung" items={venue.equipment} listClassName={styles.equipmentList} itemClassName={styles.tag} />
+        <OverviewList id="hallenregeln-titel" title="Hallenregeln" items={listHouseRules(venue.houseRules)} listClassName={styles.ruleList} />
       </div>
     </section>
   );
@@ -144,7 +146,7 @@ export function VenueDetailView({ venueId }: { venueId: string }) {
     <div className={styles.venueView}>
       {back}
       <div className={styles.venueLayout}>
-        <VenueLocationMap venue={state.value} />
+        <VenueLocationMap venue={state.value} className={styles.sideColumn} />
         <div className={styles.venueMain}>
           <VenueHeader venue={state.value} />
           <VenueOverview venue={state.value} />

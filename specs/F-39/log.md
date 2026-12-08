@@ -44,3 +44,9 @@ Freigaben: Fassung 2 freigegeben durch Orchestrator im Auftrag am 08.12.2026, me
 - Tests zu REV-01, REV-02, REV-07. Ausgeführte Befehle und Ergebnis: siehe Bericht (vitest, eslint).
 - Versuche: 1
 - Auffälligkeiten / Mensch muss selbst lesen: Die Kartenquelle ist als Text auch in der Ersatzfläche gefordert; „im Bereich“ der Spec deckt das.
+
+## 2026-12-08 · coder
+- Geänderte Dateien: `src/lib/venues/venue-presentation.ts` (REV-01: `houseRuleAbbreviations`, Satzende-Kandidaten mit Hilfsfunktion `isSentenceEnd`; Zahl, einzelner Buchstabe und Abkürzungen ohne Groß-/Kleinschreibung trennen nicht), `src/components/map/themed-map.ts` (Option `attribution: false`, Standard unverändert), `venue-location-canvas.tsx`, `venue-location-map.tsx` (+ `.module.css`: Kartenfläche `aria-hidden`, Quelle als Text „Karte: © OpenFreeMap, © OpenStreetMap“ im Rahmen, bei echter Karte visuell verborgener Text „Halle <Name>“ außerhalb der verborgenen Fläche; Prop `className`), `venues.module.css` (Klasse `sideColumn`, Sticky-`top` = `banner-height + 64px` wie der Seitenrahmen), `venue-detail-view.tsx` (REV-04: `itemClassName`, Schlüssel Index + Text), `venue-location-pin.tsx` (REV-09: Rückfall `?? 'Volleyball'` entfernt, der Typ `Sport[]` erlaubt es; für Hallen zeichnet `MarkerPillFace` ohnehin kein Sport-Icon).
+- Ausgeführte Befehle und Ergebnis: `make check` grün (Lint, Typprüfung, 60 Testdateien bestanden, 1 übersprungen; 603 Tests bestanden, 2 übersprungen).
+- Versuche: 1
+- Auffälligkeiten / Mensch muss selbst lesen: REV-05: die kopierten Attributions-Literale entfallen, weil es kein Attributions-Steuerelement mehr gibt; die Quelle nutzt nur Tokens. Die Quelle liegt im 160-px-Rahmen (kein Mehrhöhe am Handy, AK11). Echte Karte (Fokus, Nadelname als Text) nur manuell M1. REV-06 nicht umgesetzt (Tech-Debt).

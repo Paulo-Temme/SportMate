@@ -24,16 +24,22 @@
   height: 100%;
 }
 
-/* Nur die Pflicht-Attribution, klein oben rechts (die Nadel steht in der Mitte). */
-.canvas :global(.maplibregl-ctrl-bottom-right),
-.canvas :global(.maplibregl-ctrl-bottom-left) {
-  top: 0;
-  bottom: auto;
+/* Kartenfläche für Hilfstechnik verborgen (aria-hidden), füllt den Rahmen. */
+.canvasHost {
+  position: absolute;
+  inset: 0;
 }
 
-.canvas :global(.maplibregl-ctrl-attrib) {
-  margin: 6px 6px 0 0;
-  background: rgba(255, 255, 255, 0.8);
+/* Kartenquelle als Text (Pflichtangabe), unten rechts im Rahmen. */
+.source {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  padding: 0 var(--space-2);
+  border-top-left-radius: var(--radius-element);
+  background: var(--surface);
+  font-size: var(--text-label);
+  color: var(--ink-2);
 }
 
 .offlineLabel {

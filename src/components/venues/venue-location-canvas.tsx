@@ -24,7 +24,7 @@ function useVenueMap(container: React.RefObject<HTMLDivElement | null>, venue: V
     if (!container.current) return;
     let map: maplibregl.Map;
     try {
-      map = createThemedMap(container.current, { latitude, longitude }, 15, () => unavailableRef.current(), { interactive: false });
+      map = createThemedMap(container.current, { latitude, longitude }, 15, () => unavailableRef.current(), { interactive: false, attribution: false });
     } catch {
       unavailableRef.current();
       return;

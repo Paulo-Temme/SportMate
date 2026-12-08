@@ -49,22 +49,45 @@ export function describeOpeningHours(slots: readonly OpeningSlot[]): string[] {
     .filter(Boolean);
 }
 
-/**
- * Trennstellen der Hallenregeln: Zeilenumbruch oder Satzende mit Leerraum und folgendem Großbuchstaben oder folgender Ziffer.
- * Nach gängigen Abkürzungen ("ca. 10 min") endet kein Satz.
- */
-const houseRuleBreak = /\n+|(?<!\b(?:ca|max|min|bzw|ggf|evtl|etc|nr)\.)(?<=[.!?])\s+(?=[\p{Lu}\d])/u;
+/** Abkürzungen, nach deren Punkt kein Satz endet (ohne Groß-/Kleinschreibung verglichen). */
+const houseRuleAbbreviations = ['ca', 'max', 'min', 'bzw', 'ggf', 'evtl', 'etc', 'inkl', 'zzgl', 'usw', 'vgl', 'nr'];
+
+/** Satzende-Kandidat: ".", "!" oder "?", danach Leerraum und ein Großbuchstabe. */
+const sentenceEndCandidate = /[.!?](?=\s+\p{Lu})/gu;
+
+// Ein Punkt nach Zahl (Ordnungszahl), einzelnem Buchstaben ("z. B.") oder Abkürzung beendet keinen Satz.
+function isSentenceEnd(textUpToMark: string): boolean {
+  if (!textUpToMark.endsWith('.')) return true;
+  const word = /(\p{L}+|\d+)\.$/u.exec(textUpToMark)?.[1] ?? '';
+  if (/^\d+$/.test(word) || word.length === 1) return false;
+  return !houseRuleAbbreviations.includes(word.toLowerCase());
+}
+
+function splitLineIntoSentences(line: string): string[] {
+  const parts: string[] = [];
+  let start = 0;
+  for (const candidate of line.matchAll(sentenceEndCandidate)) {
+    const end = candidate.index + 1;
+    if (!isSentenceEnd(line.slice(start, end))) continue;
+    parts.push(line.slice(start, end));
+    start = end;
+  }
+  parts.push(line.slice(start));
+  return parts;
+}
 
 /**
  * Zerlegt den Text der Hallenregeln in Listenpunkte.
  * Eingaben: Regeltext. Getrennt wird an Zeilenumbrüchen und nach ".", "!" oder "?", wenn Leerraum und ein Großbuchstabe
- * oder eine Ziffer folgen (nach Abkürzungen wie "ca." nicht, so bleibt "ca. 10 min" ein Punkt). Rückgabe: getrimmte, nicht leere Punkte; bei leerem oder
- * nur aus Leerraum bestehendem Text eine leere Liste. Fehlerfälle: keine, jeder Text ist zulässig.
+ * folgen. Nach "." trennt nichts, wenn davor eine Zahl, ein einzelner Buchstabe ("z. B.") oder eine Abkürzung aus
+ * `houseRuleAbbreviations` steht ("Nr. 5", "Max. 20", "ca. 10 min"). Rückgabe: getrimmte, nicht leere Punkte; bei leerem
+ * oder nur aus Leerraum bestehendem Text eine leere Liste. Fehlerfälle: keine, jeder Text ist zulässig.
  * Feature: F-39
  */
 export function listHouseRules(text: string): string[] {
   return text
-    .split(houseRuleBreak)
+    .split(/\n+/)
+    .flatMap(splitLineIntoSentences)
     .map((rule) => rule.trim())
     .filter(Boolean);
 }
