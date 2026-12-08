@@ -194,12 +194,12 @@ Stand: 06.12.2026; Stand der Use Cases 7.1–8.2 am 07.12.2026 nach dem Abgleich
 
 - **Ziel:** Ein Treffen veröffentlichen, damit fehlende Mitspieler beitreten.
 - **Akteure:** Organisator
-- **Stories:** F-17, F-25, F-51, F-53 · **Stand:** teilweise (F-53: Supabase erst nach Migration 0006; F-51: Supabase erst nach Migration 0007)
+- **Stories:** F-17, F-25, F-51, F-52, F-53 · **Stand:** teilweise (F-53: Supabase erst nach Migration 0006; F-51: Supabase erst nach Migration 0007; F-52: Test gegen den echten Ortssuchdienst offen)
 - **Ablauf im Entwurf:** [design-05](../diagramme/design-05-treffen-erstellen.md)
 - **Vorbedingung:** Die Person ist angemeldet; sonst zuerst Use Case 1.2.
 - **Schritte:**
   1. Der Organisator wählt „Treffen erstellen“.
-  2. Er gibt Titel, Sportart (eine der festen oder „Andere Sportart“ mit eigenem Namen), Treffpunkt mit Kartenpunkt, Datum, Beginn und Ende, Kapazität, Mindestzahl, Niveau,
+  2. Er gibt Titel, Sportart (eine der festen oder „Andere Sportart“ mit eigenem Namen), Treffpunkt mit Kartenpunkt (auf Wunsch über PLZ, Ort und optional Straße mit „Suchen“, F-52), Datum, Beginn und Ende, Kapazität, Mindestzahl, Niveau,
      Altersgruppe, Kosten, Mitbringen und Beschreibung ein.
   3. Er wählt „Veröffentlichen“; das System prüft die Angaben.
      - a) Treffpunkt fehlt: Feld markiert mit „Bitte den Treffpunkt mit 5–200 Zeichen beschreiben.“, nichts wird gespeichert.
@@ -209,6 +209,7 @@ Stand: 06.12.2026; Stand der Use Cases 7.1–8.2 am 07.12.2026 nach dem Abgleich
      - e) Mindestzahl größer als Kapazität: „Mindestzahl darf die Plätze nicht übersteigen“.
      - f) Das neue Treffen überschneidet sich zeitlich mit einem eigenen, nicht abgesagten Treffen: Das Formular zeigt „Zur selben Zeit bist du schon bei „<Titel>“ dabei.“ als Fehler, nichts wird gespeichert; direkt anschließend ist erlaubt (F-53).
      - g) „Andere Sportart“ ist gewählt, der Name hat weniger als 2 oder mehr als 30 Zeichen: Feld markiert mit „Bitte eine Sportart mit 2–30 Zeichen angeben.“, Schritt 2 öffnet sich nicht. Leerzeichen am Rand werden entfernt; eine Schreibweise einer festen Sportart („volleyball“) wird zur festen Sportart (F-51).
+     - h) Ortssuche (F-52): Eingabe leer oder PLZ ohne 5 Ziffern: „Bitte PLZ (5 Ziffern) oder Ort angeben.“; Ort nicht gefunden: „Ort nicht gefunden – prüfe PLZ und Ort.“; Dienst nicht erreichbar: „Suche gerade nicht möglich – verschiebe die Karte selbst.“ In allen Fällen bleibt der Punkt unverändert und die Karte lässt sich von Hand verschieben.
   4. Das System speichert das Treffen; der Organisator zählt als erster Teilnehmender.
 - **Ergebnis:** Das Treffen erscheint in Liste und Karte und unter „Meine Treffen“ mit „Organisiert von dir“.
 
@@ -494,7 +495,7 @@ Im Pilot sind alle Hallen gekennzeichnete Testdaten („Testdaten – keine echt
 | 2.3 Treffen in der Nähe eines Ortes suchen | F-10, F-11 | geplant |
 | 3.1 Treffendetails ansehen und entscheiden | F-12, F-13, F-14, F-20, F-25 | teilweise |
 | 3.2 Treffen teilen und Route öffnen | F-15, F-16 | teilweise |
-| 4.1 Treffen erstellen | F-17, F-25, F-53 | teilweise |
+| 4.1 Treffen erstellen | F-17, F-25, F-51, F-52, F-53 | teilweise |
 | 4.2 Treffen bearbeiten | F-19, F-26 | geplant |
 | 4.3 Treffen absagen | F-18, F-26, F-29 | teilweise |
 | 4.4 Teilnehmende verwalten | F-20, F-21 | teilweise |

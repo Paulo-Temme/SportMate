@@ -249,7 +249,7 @@ Anwendungsfälle sind; außerdem „Meine Anfragen ansehen“ (F-40) und „Hall
 Vollständig übernommen aus `docs/backlog.md` (Gliederung vom 06.12.2026; Status nach dem Endlauf vom 23.11.2026, Commit
 `004a9fa`; Hallen-Stories in E-7 und E-8 nach dem Abgleich mit dem Hallenpilot vom 07.12.2026, ADR-0013). Jedes Epic nennt
 sein Ziel und seine Teilziele; darunter stehen die Stories je Teilziel. Specs mit zusätzlichem Szenario und Testzuordnung
-liegen für F-01, F-22, F-33, F-34, F-35, F-37, F-40, F-42, F-43, F-49, F-50, F-51 und F-53 vor (`specs/`). Status-Regel: „umgesetzt“
+liegen für F-01, F-22, F-33, F-34, F-35, F-37, F-40, F-42, F-43, F-49, F-50, F-51, F-52 und F-53 vor (`specs/`). Status-Regel: „umgesetzt“
 nur, wenn zu jedem AK ein Test existiert und im Endlauf grün war; „teilweise“, wenn einzelne AKs fehlen, abweichen oder
 ungetestet sind. Übersicht in Abschnitt 8.2, Abläufe in Kapitel 6.
 
@@ -467,7 +467,7 @@ Teilziele:
 Wer Mitspieler sucht, stellt selbst ein Treffen ein und behält es bis zum Termin im Griff. Ziel: Z2. Hypothese H-3a. Besondere Vorsicht: Rechte (RLS) – im Protokoll markieren.
 
 Teilziele:
-- 4.1 Erstellen: Treffen mit Sportart (auch eigener), Ort, Zeit, Plätzen und Niveau veröffentlichen. (F-17, F-51)
+- 4.1 Erstellen: Treffen mit Sportart (auch eigener), Ort, Zeit, Plätzen und Niveau veröffentlichen. (F-17, F-51, F-52)
 - 4.2 Bearbeiten und Absagen: Angaben ändern oder das Treffen absagen. (F-18, F-19)
 - 4.3 Teilnehmende verwalten: Sehen, wer kommt, und bei Bedarf Personen entfernen. (F-20, F-21)
 
@@ -492,6 +492,17 @@ Teilziele:
   - AK1–AK4: „Andere Sportart“ öffnet „Deine Sportart“; Rand-Leerzeichen entfernt; 2–30 Zeichen („Bitte eine Sportart mit 2–30 Zeichen angeben.“); „volleyball“ und „Fussball“ werden zur festen Sportart „Volleyball“ bzw. „Fußball“.
   - AK5/AK6: Liste, Karte und Detailseite zeigen die eigene Sportart mit neutralem Symbol; der Filterknopf „Weitere“ zeigt nur eigene Sportarten.
   - AK7: Migration 0007 erlaubt eigene Sportarten mit 2–30 Zeichen (manuell).
+
+##### F-52 Treffpunkt über PLZ und Ort suchen, Straße optional
+- **User Story:** Als Organisatorin möchte ich beim Erstellen PLZ und Ort (und auf Wunsch die Straße) eingeben, damit die Nadel sofort an die richtige Stelle springt und ich nur noch fein verschieben muss.
+- **Quelle:** Annahme des Teams (Renat Schentler, 07.12.2026), passt zu FB-14; freigegeben am 07.12.2026 (Sammelfreigabe `/aenderung`), Entscheidung ADR-0014.
+- **Priorität / Größe / Release 1:** Should / M / nein · **Status:** teilweise (Demo-Modus mit Beispielliste: AK1–AK9 grün, AK2 nur als Komponententest, AK6 nur Unit und Komponente; Test gegen den echten Nominatim-Dienst, manueller Testfall M1, offen; Datenschutzerklärung F-45 offen; `specs/F-52/spec.md`, Issue #4)
+- **Akzeptanzkriterien (Kurzfassung, vollständig in der Spec):**
+  - AK1/AK2: „24103“ + „Kiel“ + „Suchen“ → Karte und Nadel springen; danach gilt der Punkt unter der Nadel.
+  - AK3/AK4: Straße optional und nie gespeichert; leere Eingabe oder PLZ ohne 5 Ziffern → „Bitte PLZ (5 Ziffern) oder Ort angeben.“
+  - AK5/AK6: „Ort nicht gefunden – prüfe PLZ und Ort.“; Dienst nicht erreichbar (8 s) → „Suche gerade nicht möglich – verschiebe die Karte selbst.“
+  - AK7–AK9: höchstens 1 Anfrage pro Sekunde, nur auf Knopfdruck, Zwischenspeicher; Demo-Liste ohne Netz; Quellenangabe und Abschalten per Einstellung.
+  - Offen: M1 (Live-App mit Netz, „24103“ + „Kiel“ → Karte springt nach Kiel, auch „nur Ort“); Datenschutz: PLZ, Ort, Straße und IP-Adresse gehen an die OpenStreetMap Foundation, bis F-45 steht, ist das nicht erklärt (`docs/tech-debt.md`).
 
 #### Teilziel 4.2 Bearbeiten und Absagen
 
@@ -880,6 +891,7 @@ Teilziele:
 - **User Story:** Als Nutzer möchte ich nachlesen, welche Daten SportMate speichert und an wen sie gehen, damit ich entscheiden kann, ob ich ein Konto anlege.
 - **Quelle:** C-1 (DSGVO: Einwilligung und Löschmöglichkeit), Qualitätsziel „Sicherheit und Datenschutz“; SM-R22; FB-14, FB-38 (Standort und persönliche Daten bleiben privat).
 - **Priorität / Größe / Release 1:** Must / S / nein · **Status:** offen
+- **Offener Punkt aus F-52:** Die Ortssuche beim Erstellen eines Treffens sendet PLZ, Ort, optional Straße und die IP-Adresse an den Dienst Nominatim der OpenStreetMap Foundation (ADR-0014). Die Datenschutzerklärung muss diesen Dienst nennen (Zweck, Daten, Empfänger); bisher steht er weder in den AK noch im Text. Offen: AK2 nennt Nominatim noch nicht; ob und wie das ergänzt wird, entscheiden Planer und Mensch.
 - **Akzeptanzkriterien:**
   - AK1: Gegeben eine beliebige Seite. Wenn in der Fußzeile „Datenschutz“ gewählt wird, dann öffnet sich `/datenschutz`, auch ohne Anmeldung.
   - AK2: Gegeben `/datenschutz`. Wenn sie angezeigt wird, dann nennt sie die gespeicherten Daten (E-Mail, Anzeigename, Profilangaben, erstellte Treffen, Teilnahmen, Hallenanfragen), die Dienste Supabase (Konto und Datenbank), Vercel (Hosting) und OpenFreeMap (Kartenkacheln) sowie die Rechte auf Auskunft und Löschung mit Verweis auf „Konto löschen“ (F-04).
@@ -1294,12 +1306,12 @@ Halle (F-50) kamen mit dem Pilot dazu. Die Hallen sind gekennzeichnete Testdaten
 
 - **Ziel:** Ein Treffen veröffentlichen, damit fehlende Mitspieler beitreten.
 - **Akteure:** Organisator
-- **Stories:** F-17, F-25, F-51, F-53 · **Stand:** teilweise (F-53: Supabase erst nach Migration 0006; F-51: Supabase erst nach Migration 0007)
+- **Stories:** F-17, F-25, F-51, F-52, F-53 · **Stand:** teilweise (F-53: Supabase erst nach Migration 0006; F-51: Supabase erst nach Migration 0007; F-52: Test gegen den echten Ortssuchdienst offen)
 - **Ablauf im Entwurf:** design-05 (design, Kapitel 5)
 - **Vorbedingung:** Die Person ist angemeldet; sonst zuerst Use Case 1.2.
 - **Schritte:**
   1. Der Organisator wählt „Treffen erstellen“.
-  2. Er gibt Titel, Sportart (eine der festen oder „Andere Sportart“ mit eigenem Namen), Treffpunkt mit Kartenpunkt, Datum, Beginn und Ende, Kapazität, Mindestzahl, Niveau,
+  2. Er gibt Titel, Sportart (eine der festen oder „Andere Sportart“ mit eigenem Namen), Treffpunkt mit Kartenpunkt (auf Wunsch über PLZ, Ort und optional Straße mit „Suchen“, F-52), Datum, Beginn und Ende, Kapazität, Mindestzahl, Niveau,
      Altersgruppe, Kosten, Mitbringen und Beschreibung ein.
   3. Er wählt „Veröffentlichen“; das System prüft die Angaben.
      - a) Treffpunkt fehlt: Feld markiert mit „Bitte den Treffpunkt mit 5–200 Zeichen beschreiben.“, nichts wird gespeichert.
@@ -1309,6 +1321,7 @@ Halle (F-50) kamen mit dem Pilot dazu. Die Hallen sind gekennzeichnete Testdaten
      - e) Mindestzahl größer als Kapazität: „Mindestzahl darf die Plätze nicht übersteigen“.
      - f) Das neue Treffen überschneidet sich zeitlich mit einem eigenen, nicht abgesagten Treffen: Das Formular zeigt „Zur selben Zeit bist du schon bei „<Titel>“ dabei.“ als Fehler, nichts wird gespeichert; direkt anschließend ist erlaubt (F-53).
      - g) „Andere Sportart“ ist gewählt, der Name hat weniger als 2 oder mehr als 30 Zeichen: Feld markiert mit „Bitte eine Sportart mit 2–30 Zeichen angeben.“, Schritt 2 öffnet sich nicht. Leerzeichen am Rand werden entfernt; eine Schreibweise einer festen Sportart („volleyball“) wird zur festen Sportart (F-51).
+     - h) Ortssuche (F-52): Eingabe leer oder PLZ ohne 5 Ziffern: „Bitte PLZ (5 Ziffern) oder Ort angeben.“; Ort nicht gefunden: „Ort nicht gefunden – prüfe PLZ und Ort.“; Dienst nicht erreichbar: „Suche gerade nicht möglich – verschiebe die Karte selbst.“ In allen Fällen bleibt der Punkt unverändert und die Karte lässt sich von Hand verschieben.
   4. Das System speichert das Treffen; der Organisator zählt als erster Teilnehmender.
 - **Ergebnis:** Das Treffen erscheint in Liste und Karte und unter „Meine Treffen“ mit „Organisiert von dir“.
 
@@ -1593,7 +1606,7 @@ Tabelle: Zuordnung Use Case → Stories
 | 2.3 Treffen in der Nähe eines Ortes suchen | F-10, F-11 | geplant |
 | 3.1 Treffendetails ansehen und entscheiden | F-12, F-13, F-14, F-20, F-25 | teilweise |
 | 3.2 Treffen teilen und Route öffnen | F-15, F-16 | teilweise |
-| 4.1 Treffen erstellen | F-17, F-25, F-51, F-53 | teilweise |
+| 4.1 Treffen erstellen | F-17, F-25, F-51, F-52, F-53 | teilweise |
 | 4.2 Treffen bearbeiten | F-19, F-26 | geplant |
 | 4.3 Treffen absagen | F-18, F-26, F-29 | teilweise |
 | 4.4 Teilnehmende verwalten | F-20, F-21 | teilweise |
@@ -1697,6 +1710,7 @@ Tabelle: Stories mit Priorität und Umsetzungsstand
 | E-4 | F-20 Teilnehmerliste sehen | Should | nein | teilweise | AK1/AK2 Unit und Supabase-Integration grün; AK3 ohne eigenen Test |
 | E-4 | F-21 Teilnehmende aus eigenem Treffen entfernen | Could | nein | offen | – |
 | E-4 | F-51 Eigene Sportart beim Erstellen eines Treffens | Should | nein | teilweise | Demo-Modus: AK1–AK6 grün; Supabase erst nach Migration 0007, manueller Testfall M1 (AK7) offen |
+| E-4 | F-52 Treffpunkt über PLZ und Ort suchen, Straße optional | Should | nein | teilweise | Demo-Modus mit Beispielliste: AK1–AK9 grün; Test gegen den echten Nominatim-Dienst (M1) offen; Datenschutzerklärung F-45 offen |
 | E-5 Teilnahme | F-22 Einem Treffen beitreten („Jetzt teilnehmen“) | Must | ja | teilweise | AK1–AK3, AK5 grün; AK4 nur sequenziell (EVENT_FULL) geprüft, kein Paralleltest |
 | E-5 | F-23 Teilnahme zurückziehen | Must | ja | umgesetzt | AK1 E2E, AK2 Unit, AK3 Integration grün |
 | E-5 | F-24 Meine Treffen | Must | ja | umgesetzt | AK1–AK4 E2E grün |

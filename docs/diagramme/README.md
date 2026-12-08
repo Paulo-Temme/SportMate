@@ -27,10 +27,10 @@ geplante ein Systemsequenzdiagramm (SportMate als ein Kasten), das nach der Umse
 | ID | Diagramm | Art | Status | Stand | Verwendet in |
 | --- | --- | --- | --- | --- | --- |
 | design-01 | Schichten und Bausteine (High-Level-Struktur) | Komponenten | übernehmen (`docs/architecture.md` 4.1) | | design 4.1 |
-| design-02 | Komponenten mit Schnittstellen und Konnektoren (EventRepository, AuthGateway, Supabase, OpenFreeMap) | Komponenten | fehlt | | design 4.2 |
-| design-03 | Verteilung: Browser, Vercel, Supabase, OpenFreeMap | Verteilung | übernehmen (`docs/architecture.md` 8) | | design 8 |
+| design-02 | Komponenten mit Schnittstellen und Konnektoren (EventRepository, AuthGateway, PlaceSearch, Supabase, OpenFreeMap, Nominatim) | Komponenten | fehlt | | design 4.2 |
+| design-03 | Verteilung: Browser, Vercel, Supabase, OpenFreeMap, Nominatim | Verteilung | übernehmen (`docs/architecture.md` 8) | | design 8 |
 | design-04 | [Sequenz: Treffen in der Liste finden und filtern (UC 2.1)](design-04-treffen-suchen.md) | Sequenz | aktuell | 92d070d | design 5, requirements 6 |
-| design-05 | [Sequenz: Treffen erstellen inkl. Prüfung je Schritt und Datenbankfehler (UC 4.1)](design-05-treffen-erstellen.md) | Sequenz | aktuell | 92d070d | design 5, requirements 6 |
+| design-05 | [Sequenz: Treffen erstellen inkl. Prüfung je Schritt, Ortssuche und Datenbankfehler (UC 4.1)](design-05-treffen-erstellen.md) | Sequenz | aktuell | a0223a2 | design 5, requirements 6 |
 | design-06 | [Sequenz: Beitreten inkl. Konkurrenzfall letzter Platz (UC 5.1)](design-06-teilnehmen.md) | Sequenz | aktuell | 92d070d | design 5, requirements 6 |
 | design-07 | [Sequenz: Registrieren, Anmelden, Rücksprung zum Treffen (UC 1.1, 1.2)](design-07-anmelden.md) | Sequenz | aktuell | 92d070d | design 5, requirements 6 |
 | design-08 | [Sequenz: Teilnahme zurückziehen (UC 5.2)](design-08-zurueckziehen.md) | Sequenz | aktuell | 92d070d | design 5, requirements 6 |

@@ -53,7 +53,7 @@ Gemeinsame Begriffe für alle Akzeptanzkriterien:
 | E-4 | F-20 | Teilnehmerliste sehen | SM-R13, FB-18, FB-37, FB-56 | S | Should | nein | teilweise |  |  |
 | E-4 | F-21 | Teilnehmende aus eigenem Treffen entfernen | FB-55 | S | Could | nein | offen |  |  |
 | E-4 | F-51 | Eigene Sportart beim Erstellen eines Treffens | Annahme (Renat, 07.12.2026) | M | Should | nein | teilweise | Renat Schentler | #3 |
-| E-4 | F-52 | Treffpunkt über PLZ und Ort suchen, Straße optional | Annahme (Renat, 07.12.2026), FB-14 | M | Should | nein | in Arbeit | Renat Schentler | #4 |
+| E-4 | F-52 | Treffpunkt über PLZ und Ort suchen, Straße optional | Annahme (Renat, 07.12.2026), FB-14 | M | Should | nein | teilweise | Renat Schentler | #4 |
 | E-5 Teilnahme | F-22 | Einem Treffen beitreten („Jetzt teilnehmen“) | DR-4.1.1–4, SM-R10–11, NFR-5, FB-44, FB-34, FB-19 | M | Must | ja | teilweise |  |  |
 | E-5 | F-53 | Keine Teilnahme an zeitlich überschneidenden Treffen | Annahme (Renat, 07.12.2026) | M | Must | nein | teilweise | Renat Schentler | #17 |
 | E-5 | F-23 | Teilnahme zurückziehen | DR-4.2.1, SM-R12, FB-34, FB-16 | S | Must | ja | umgesetzt |  |  |
@@ -375,12 +375,13 @@ Teilziele:
 #### F-52 Treffpunkt über PLZ und Ort suchen, Straße optional
 - **User Story:** Als Organisatorin möchte ich beim Erstellen PLZ und Ort (und auf Wunsch die Straße) eingeben, damit die Nadel sofort an die richtige Stelle springt und ich nur noch fein verschieben muss.
 - **Quelle:** Annahme des Teams (Renat Schentler, 07.12.2026), passt zu FB-14; freigegeben am 07.12.2026 (Sammelfreigabe `/aenderung`), Entscheidung ADR-0014.
-- **Priorität / Größe / Release 1:** Should / M / nein · **Status:** in Arbeit (`specs/F-52/spec.md`, Issue #4)
+- **Priorität / Größe / Release 1:** Should / M / nein · **Status:** teilweise (Demo-Modus mit Beispielliste: AK1–AK9 grün, AK2 nur als Komponententest, AK6 nur Unit und Komponente; Test gegen den echten Nominatim-Dienst, manueller Testfall M1, offen; Datenschutzerklärung F-45 offen; `specs/F-52/spec.md`, Issue #4)
 - **Akzeptanzkriterien (Kurzfassung, vollständig in der Spec):**
   - AK1/AK2: „24103“ + „Kiel“ + „Suchen“ → Karte und Nadel springen; danach gilt der Punkt unter der Nadel.
   - AK3/AK4: Straße optional und nie gespeichert; leere Eingabe oder PLZ ohne 5 Ziffern → „Bitte PLZ (5 Ziffern) oder Ort angeben.“
   - AK5/AK6: „Ort nicht gefunden – prüfe PLZ und Ort.“; Dienst nicht erreichbar (8 s) → „Suche gerade nicht möglich – verschiebe die Karte selbst.“
   - AK7–AK9: höchstens 1 Anfrage pro Sekunde, nur auf Knopfdruck, Zwischenspeicher; Demo-Liste ohne Netz; Quellenangabe und Abschalten per Einstellung.
+  - Offen: M1 (Live-App mit Netz, „24103“ + „Kiel“ → Karte springt nach Kiel, auch „nur Ort“); Datenschutz: PLZ, Ort, Straße und IP-Adresse gehen an die OpenStreetMap Foundation, bis F-45 steht, ist das nicht erklärt (`docs/tech-debt.md`, Sicherheitsprüfung SEC-01).
 
 ## E-5 Teilnahme
 Mit einem Klick dabei sein, mit einem Klick wieder abmelden und jederzeit wissen, ob das Treffen stattfindet. Ziel: Z1, Z2. Hypothese H-2.
@@ -754,6 +755,7 @@ Teilziele:
 - **User Story:** Als Nutzer möchte ich nachlesen, welche Daten SportMate speichert und an wen sie gehen, damit ich entscheiden kann, ob ich ein Konto anlege.
 - **Quelle:** C-1 (DSGVO: Einwilligung und Löschmöglichkeit), Qualitätsziel „Sicherheit und Datenschutz“; SM-R22; FB-14, FB-38 (Standort und persönliche Daten bleiben privat).
 - **Priorität / Größe / Release 1:** Must / S / nein · **Status:** offen
+- **Offener Punkt aus F-52:** Die Ortssuche beim Erstellen eines Treffens sendet PLZ, Ort, optional Straße und die IP-Adresse an den Dienst Nominatim der OpenStreetMap Foundation (ADR-0014). Die Datenschutzerklärung muss diesen Dienst nennen (Zweck, Daten, Empfänger); bisher steht er weder in den AK noch im Text. Offen: AK2 nennt Nominatim noch nicht; ob und wie das ergänzt wird, entscheiden Planer und Mensch.
 - **Akzeptanzkriterien:**
   - AK1: Gegeben eine beliebige Seite. Wenn in der Fußzeile „Datenschutz“ gewählt wird, dann öffnet sich `/datenschutz`, auch ohne Anmeldung.
   - AK2: Gegeben `/datenschutz`. Wenn sie angezeigt wird, dann nennt sie die gespeicherten Daten (E-Mail, Anzeigename, Profilangaben, erstellte Treffen, Teilnahmen, Hallenanfragen), die Dienste Supabase (Konto und Datenbank), Vercel (Hosting) und OpenFreeMap (Kartenkacheln) sowie die Rechte auf Auskunft und Löschung mit Verweis auf „Konto löschen“ (F-04).

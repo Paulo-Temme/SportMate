@@ -126,6 +126,11 @@ sind offen (Abschnitt 3.1). Die Aufteilung nach Ebenen ist für diesen Stand nic
 `e2e/f-51-eigene-sportart.spec.ts` mit 5 Tests (Ende von Abschnitt 2.6). Der manuelle Fall F-51 M1 gegen Migration `0007`
 ist offen (Abschnitt 3.1). Die Aufteilung nach Ebenen ist für diesen Stand nicht neu gezählt.
 
+**Stand 08.12.2026 (Branch `feature/F-52-ortssuche`, nach der Ortssuche F-52):** Vitest 817 Fälle bestanden, 2 übersprungen
+(`make check`); Playwright 280 Läufe bestanden, 2 übersprungen (vollständiger Lauf). Neu ist
+`e2e/f-52-ortssuche.spec.ts` mit 8 Tests (Ende von Abschnitt 2.6). Der manuelle Fall F-52 M1 gegen den echten Nominatim-Dienst
+ist offen (Abschnitt 3.1). Die Aufteilung nach Ebenen ist für diesen Stand nicht neu gezählt.
+
 ### 2.1 Unit-Tests: Anzahl je Datei (Stand `004a9fa`)
 
 Neu seit `004a9fa` für E-8 (Stand `7685d8a`): `src/lib/venues/` – `booking-validation.test.ts` 25, `venue-validation.test.ts` 25,
@@ -369,6 +374,21 @@ Eigene Sportart F-51 (lokaler Demo-Modus, ebenfalls in „Mobile Chrome“ und �
 | `f-51-eigene-sportart.spec.ts` | F-51 AK5: „Padel“ erscheint auf der Detailseite mit neutralem Symbol |
 | `f-51-eigene-sportart.spec.ts` | F-51 AK5/AK6: „Weitere“ zeigt das Padel-Treffen (Liste mit neutralem Symbol, Karte), „Volleyball“ nicht |
 
+Ortssuche F-52 (lokaler Demo-Modus mit fester Beispielliste, ohne Netz; ebenfalls in „Mobile Chrome“ und „Desktop Chrome“):
+
+| Datei | Test (Titel = AK) |
+| --- | --- |
+| `f-52-ortssuche.spec.ts` | F-52 AK1: „24103“ und „Kiel“ lassen die Karte nach Kiel springen, der Punkt des Entwurfs ist dieser Punkt |
+| `f-52-ortssuche.spec.ts` | F-52 AK1: Enter im Feld „Ort“ startet die Suche |
+| `f-52-ortssuche.spec.ts` | F-52 AK1: der Suchtreffer bleibt beim Weitergehen und Zurückgehen erhalten |
+| `f-52-ortssuche.spec.ts` | F-52 AK1 (Q2): „Suchen“ ist mindestens 44 px hoch, die Quelle „Suche: © OpenStreetMap-Mitwirkende“ steht daneben (AK9) |
+| `f-52-ortssuche.spec.ts` | F-52 AK4: leere Felder zeigen die Meldung und der Punkt bleibt |
+| `f-52-ortssuche.spec.ts` | F-52 AK5: „99999“ und „Nirgendwo“ zeigen „Ort nicht gefunden – prüfe PLZ und Ort.“ und die Karte bleibt |
+| `f-52-ortssuche.spec.ts` | F-52 AK8: „24937“ und „Flensburg“ aus der Beispielliste finden den Punkt ohne Netz |
+| `f-52-ortssuche.spec.ts` | F-52 AK8: erst Kiel, dann Flensburg: der Punkt folgt der letzten Suche |
+
+AK2 und AK6 sind nur als Unit- bzw. Komponententest abgedeckt (Festlegung des testers in `specs/F-52/spec.md`).
+
 Die AK-Nummern in den Titeln folgen den Specs (`specs/F-XX/spec.md`), die bei F-49 und F-50 mehr Kriterien haben als das Backlog.
 
 ## 3. Manuelle Testfälle und Ergebnisse
@@ -409,6 +429,7 @@ ausgeführt, und die Datenbankseite des Hallenpilots (RLS, RPCs, Exclusion-Const
 | F-53 | M1 | AK7, Q2 | Migration 0001–0006 auf einer Test-Datenbank; zwei Treffen A 17–19 und B 18–20; in zwei SQL-Sitzungen als dieselbe Person gleichzeitig `join_event(A)` und `join_event(B)` | genau ein Beitritt, der andere `EVENT_OVERLAP` | offen |
 | F-53 | M2 | AK7 | wie M1, Person ist in A; `join_event(C)` mit C 19–21; `create_event` 18:30–19:30 | C angenommen; Erstellen `EVENT_OVERLAP` | offen |
 | F-51 | M1 | AK7 | Migration 0001–0007 auf einer Test-Datenbank; Treffen mit „Padel“ erstellen; danach leere und 31 Zeichen lange Sportart per `rpc('create_event', …)` | „Padel“ gespeichert und in Entdecken unter „Weitere“; die beiden anderen Aufrufe `INVALID_INPUT` (`events_sport_allowed`) | offen |
+| F-52 | M1 | AK1 | Live-App mit Netz (Supabase-Modus, Suche nicht abgeschaltet): im Assistenten Schritt 2 „24103“, „Kiel“, „Suchen“; danach nur „Kiel“ | Karte springt nach Kiel; beide Suchen liefern einen Treffer (zeigt auch, ob Nominatim leere strukturierte Felder ignoriert) | offen |
 
 Hinweis für die Durchführung: Testhallen im Seed haben kein Betreiberkonto; für F-35 M2 muss ein Mensch einer Testhalle ein
 Testkonto als Betreiber zuordnen (Anleitung im Kommentar von `supabase/seed.sql`) oder eine Halle mit einem Testkonto neu

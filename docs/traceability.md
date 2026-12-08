@@ -19,7 +19,7 @@ Erzeugt von `make trace`. Nicht von Hand ändern.
 | FB-11 | Niemand hat eine Kontaktmöglichkeit für einen 10-Minuten-Prototyptest hinterlassen (0 von 4). | keine Story; Nutzertest für H-2/NFR-1 muss anders rekrutiert werden (offen) | – | Vorschlag |
 | FB-12 | Ohne Niveauangabe geht sie nicht hin: „Ich muss vorher sehen, ob Anfänger willkommen sind.“ | Niveau Pflichtangabe und sichtbar; Hinweis „Anfänger willkommen“ | F-12, F-13, F-17 | Vorschlag |
 | FB-13 | Ein Kartenpunkt reicht nicht, sie braucht Eingang oder klaren Treffpunkt (z. B. „am nördlichen Tor“). | Treffpunkttext Pflichtfeld und in Details | F-12, F-17 | Vorschlag |
-| FB-14 | Will einen Stadtteil eingeben, ohne Standort freizugeben; nicht dauerhaft; andere sollen ihren Aufenthaltsort nicht sehen. | Ortssuche ohne Standort; Standort nur optional und nicht gespeichert (SM-R22) | F-10, F-11, F-45 | Vorschlag |
+| FB-14 | Will einen Stadtteil eingeben, ohne Standort freizugeben; nicht dauerhaft; andere sollen ihren Aufenthaltsort nicht sehen. | Ortssuche ohne Standort; Standort nur optional und nicht gespeichert (SM-R22) | F-10, F-11, F-52, F-45 | Vorschlag |
 | FB-15 | Vor Anmeldung braucht sie Sportart, Niveau, Dauer, freie Plätze, Kosten, Mitbringen und wer organisiert. | Detailansicht mit allen Angaben | F-13, F-14, F-12 | Vorschlag |
 | FB-16 | Will sich wieder abmelden können, damit der Platz frei wird; Änderungen/Absagen in der App sehen. | Zurückziehen Must; Hinweis bei Änderung | F-23, F-26 | Vorschlag |
 | FB-17 | Für den ersten Versuch reichen offene Treffen und einfache Anmeldung; Hallenbuchung später; Feed braucht sie nicht. | Social Feed verworfen (Nicht-Ziel); Buchung Could | F-33 | Vorschlag |
@@ -102,6 +102,15 @@ Erzeugt von `make trace`. Nicht von Hand ändern.
 | F-51 | Annahme (Renat, 07.12.2026) | nein | AK5 | E2E | src/components/event/sport-icon.test.tsx<br>e2e/f-51-eigene-sportart.spec.ts |
 | F-51 | Annahme (Renat, 07.12.2026) | nein | AK6 | Unit + E2E | src/lib/events/event-search.test.ts |
 | F-51 | Annahme (Renat, 07.12.2026) | nein | AK7 | manuell M1, Supabase | manueller Testfall in der Spec |
+| F-52 | Annahme (Renat, 07.12.2026), FB-14 | nein | AK1 | E2E, Dienst gestubbt | src/components/create-event/place-search-fields.test.tsx<br>src/components/map/location-picker-map.test.tsx<br>src/components/map/location-picker.test.tsx<br>src/lib/geocoding/nominatim-place-search.test.ts<br>e2e/f-52-ortssuche.spec.ts |
+| F-52 | Annahme (Renat, 07.12.2026), FB-14 | nein | AK2 | E2E | src/components/map/location-picker-map.test.tsx |
+| F-52 | Annahme (Renat, 07.12.2026), FB-14 | nein | AK3 | Unit | src/components/create-event/place-search-fields.test.tsx<br>src/lib/geocoding/nominatim-place-search.test.ts |
+| F-52 | Annahme (Renat, 07.12.2026), FB-14 | nein | AK4 | Unit, Fehlerfall | src/components/create-event/place-search-fields.test.tsx<br>src/lib/geocoding/place-search.test.ts<br>e2e/f-52-ortssuche.spec.ts |
+| F-52 | Annahme (Renat, 07.12.2026), FB-14 | nein | AK5 | Unit + E2E, Fehlerfall | src/components/create-event/place-search-fields.test.tsx<br>src/lib/geocoding/demo-place-search.test.ts<br>src/lib/geocoding/nominatim-place-search.test.ts<br>e2e/f-52-ortssuche.spec.ts |
+| F-52 | Annahme (Renat, 07.12.2026), FB-14 | nein | AK6 | Unit + E2E, Fehlerfall | src/components/create-event/place-search-fields.test.tsx<br>src/lib/geocoding/nominatim-place-search.test.ts |
+| F-52 | Annahme (Renat, 07.12.2026), FB-14 | nein | AK7 | Unit | src/components/create-event/place-search-fields.test.tsx<br>src/lib/geocoding/place-search.test.ts |
+| F-52 | Annahme (Renat, 07.12.2026), FB-14 | nein | AK8 | E2E, Demo-Modus | src/lib/data/data-services.test.ts<br>src/lib/geocoding/demo-place-search.test.ts<br>e2e/f-52-ortssuche.spec.ts |
+| F-52 | Annahme (Renat, 07.12.2026), FB-14 | nein | AK9 | Unit, Nachtrag 08.12.2026 | src/components/create-event/place-search-fields.test.tsx<br>src/lib/data/data-services.test.ts<br>src/lib/geocoding/unavailable-place-search.test.ts |
 | F-22 | DR-4.1.1–4, SM-R10–11, NFR-5, FB-44, FB-34, FB-19 | ja | AK1 | Unit + Integration | src/components/event/event-card.test.tsx<br>tests/integration/local-event-repository.int.test.ts<br>tests/integration/supabase-event-repository.int.test.ts<br>e2e/f-22-teilnahme.spec.ts |
 | F-22 | DR-4.1.1–4, SM-R10–11, NFR-5, FB-44, FB-34, FB-19 | ja | AK2 | Unit + Integration | src/components/event/event-card.test.tsx<br>src/lib/events/participation.test.ts<br>tests/integration/local-auth-flow.int.test.ts<br>tests/integration/supabase-event-repository.int.test.ts<br>e2e/f-22-teilnahme.spec.ts |
 | F-22 | DR-4.1.1–4, SM-R10–11, NFR-5, FB-44, FB-34, FB-19 | ja | AK3 | Unit + Integration | tests/integration/local-auth-flow.int.test.ts |

@@ -10,6 +10,7 @@ Status: Entwurf vom 23.11.2026 (architect), Erweiterung E-8 vom 07.12.2026 · Fr
 ## Änderungen
 | Datum | Epic | Was hat sich geändert |
 | --- | --- | --- |
+| 2026-12-08 | F-52 Ortssuche (Abgleich `sync`, ADR-0014) | Neuer Baustein `src/lib/geocoding` im Datenzugriff: Schnittstelle `PlaceSearch` mit Umsetzungen `NominatimPlaceSearch` (Betrieb), `DemoPlaceSearch` (Demo-Modus, Tests) und `PlaceSearchUnavailable`-Umsetzung (abgeschaltet); Drossel und Zwischenspeicher in `createThrottledPlaceSearch`. `DataServices` trägt `placeSearch`; neuer externer Dienst Nominatim (OpenStreetMap Foundation, Konnektor K5) in Bausteinsicht und Verteilungssicht. Kein Datenbankschema, keine Migration. Reine Nachdokumentation von bereits freigegebenem Code (ADR-0014 angenommen am 07.12.2026), Architekturstil unverändert. |
 | 2026-12-08 | F-51 Eigene Sportart (Abgleich `sync`) | Neuer Baustein `sport-name` in `src/lib/events` (`normalizeSport`, `isFixedSport`); Typ `EventSport`, Konstanten `customSportLimits` und Filterwert `otherSportsFilter` („Weitere“) im Modell; `events.sport` ist freier Text mit 2–30 Zeichen, Migration `0007` ersetzt den Check `events_sport_allowed` (nicht angewendet). Hallen und Hallenanfragen behalten die 6 festen Sportarten. Reine Nachdokumentation, Architekturstil unverändert. |
 | 2026-12-08 | F-53 Keine Teilnahme an überschneidenden Treffen (Abgleich `sync`) | Neuer Baustein `time-overlap` in `src/lib/events`; `checkJoinAvailability` mit `ownEvents` und Grund `overlap`; Fehlercode `EVENT_OVERLAP`; Migration `0006` ersetzt `join_event` und `create_event` (Profilsperre vor Eventsperre, nicht angewendet). Reine Nachdokumentation, Architekturstil unverändert. |
 | 2026-12-07 | E-8 Sportstätten-Buchungspilot (architect, Teamentscheidung 07.12.2026, ADR-0011/0012) | Neue Kernlogik `src/lib/venues`, Schnittstelle `VenueRepository` (lokal + Supabase), Betreiberrolle `profiles.is_operator`, Tabellen `venues`, `venue_opening_hours`, `booking_requests`, `events.booking_id`, Exclusion-Constraint gegen Doppelbestätigung, Migration `0003`. Abschnitt „Erweiterung E-8“ mit Sequenz-, Zustands-, Klassen- und ER-Diagramm. Architekturstil unverändert. |
@@ -91,30 +92,38 @@ flowchart TD
     Factory["data-services<br/>Wahl lokal/Supabase"]
     Local["LocalEventRepository + LocalAuthGateway<br/>Treffen im Arbeitsspeicher, Konten/Sitzung in localStorage (ADR-0010)"]
     Remote["SupabaseEventRepository + SupabaseAuthGateway<br/>supabase-js, Fehlerübersetzung"]
+    PlacePort["PlaceSearch<br/>(Schnittstelle, src/lib/geocoding)"]
+    PlaceImpl["NominatimPlaceSearch + DemoPlaceSearch + abgeschaltete Suche<br/>Drossel 1/s, Zwischenspeicher, Zeitgrenze 8 s (F-52, ADR-0014)"]
   end
   Supa[("Supabase<br/>Auth + Postgres/RLS + RPC")]
   Tiles["OpenFreeMap<br/>Vektorkacheln + Stil"]
+  Nominatim["Nominatim (OpenStreetMap Foundation)<br/>Ortssuche PLZ, Ort, Straße"]
 
   Pages --> Sheet & MapStage & Form & Nav & Hooks
   Hooks -->|K1 Methodenaufruf| Services
+  Form -->|K1 Methodenaufruf| Services
   Services --> Factory
   Sheet --> Presentation & UiLogic
   Form --> Validation
   MapStage --> MapLogic
-  Factory --> Local & Remote
+  Factory --> Local & Remote & PlaceImpl
   Local -.implementiert.-> Port & AuthPort
   Remote -.implementiert.-> Port & AuthPort
   Local --> Participation & Search & Validation
   Remote --> Search & Validation & AuthCore
   Remote -->|K2 HTTPS REST/RPC, JWT| Supa
   Remote -->|K3 HTTPS Auth| Supa
+  PlaceImpl -.implementiert.-> PlacePort
+  PlaceImpl -->|K5 HTTPS Ortssuche, nur auf Knopfdruck| Nominatim
   MapStage -->|K4 HTTPS Kacheln| Tiles
   Validation & Search & Participation & Presentation --> Model
 ```
 
 Konnektoren: **K1** TypeScript-Aufruf über die Schnittstelle (asynchron, Promise); **K2** HTTPS zur
 Supabase Data API (PostgREST: Tabellenlesen, `rpc()`), Nutzer-JWT im Header; **K3** HTTPS zu Supabase Auth
-(E-Mail/Passwort, Sitzung im Browser); **K4** HTTPS zu OpenFreeMap (Stil-JSON, Vektorkacheln, Schriften).
+(E-Mail/Passwort, Sitzung im Browser); **K4** HTTPS zu OpenFreeMap (Stil-JSON, Vektorkacheln, Schriften); **K5** HTTPS zum öffentlichen
+Nominatim-Dienst der OpenStreetMap Foundation (GET `/search`, JSON; nur PLZ, Ort, Straße; höchstens 1 Anfrage pro Sekunde je Browser,
+nur auf Knopfdruck, ADR-0014).
 
 | Baustein | Aufgabe | Darf abhängen von | Verbirgt (Information Hiding) |
 | --- | --- | --- | --- |
@@ -122,7 +131,7 @@ Supabase Data API (PostgREST: Tabellenlesen, `rpc()`), Nutzer-JWT im Header; **K
 | Hooks (`src/hooks`) | Laden der Treffer/Details, Teilnahme-Aktionen mit Rückmeldung, Dialog-Fokus, Medienabfrage | `DataServices` (über `app-services`), Kernlogik | Ladezustand, Fehlerbehandlung |
 | Kartenbühne (`components/map`) | MapLibre initialisieren, Tokens anwenden, Marker und Gruppen mit Anzahl, Auffächern, Flug zum Treffen, Offline-Karte | `src/lib/map`, Kernlogik-Typen | MapLibre-API, Stil-Layer-Namen |
 | Bottom Sheet / Liste / Detail | Rastpunkte, Gesten, Trefferliste, Detailansicht, Teilnehmen-Knopf, Bestätigungsdialog | Kernlogik (Presentation, Participation-Vorabprüfung, `src/lib/ui`) | Gestenberechnung, Animation (`motion`) |
-| Erstellen-Assistent | Drei Schritte, Feldvalidierung, Ortswahl per Karte | `event-validation`, `EventRepository` | Schrittzustand |
+| Erstellen-Assistent | Drei Schritte, Feldvalidierung, Ortswahl per Karte; in Schritt 2 Ortssuche über PLZ und Ort, Straße optional (`place-search-fields`, F-52) | `event-validation`, `EventRepository`, `PlaceSearch` (über `app-services`) | Schrittzustand |
 | `src/lib/events` | Fachregeln: Validierung, Suche/Filter, Teilnahmeregeln, abgeleitete Zustände, Anzeigetexte, Demodaten | nichts (nur Standard-JS, `Intl`) | Regeldetails hinter wenigen exportierten Funktionen |
 | `src/lib/auth` | Prüfung der Registrierungseingaben, `AuthError`, Typ `AuthUser` | nichts | Regeln für E-Mail/Passwort |
 | `src/lib/map` | reine Kartenlogik: Kartenfarben aus Tokens (`buildMapTheme`), Marker-Gruppen ohne Überlappung (`groupOverlappingMarkers`, `canSpreadGroup`, `findMarkerBounds`), Offline-Projektion (`placeOnOfflinePlane`) | Kernlogik-Typen | Gruppierungsverfahren |
@@ -130,8 +139,11 @@ Supabase Data API (PostgREST: Tabellenlesen, `rpc()`), Nutzer-JWT im Header; **K
 | `EventRepository` / `AuthGateway` | Verträge für Treffen bzw. Anmeldung | Kernlogik-Typen | Speicherort |
 | `LocalEventRepository`, `LocalAuthGateway`, `LocalSession` | Demo-Modus: Treffen nur im Arbeitsspeicher (Neuladen = Ausgangszustand, ADR-0010), Demo-Konten und Sitzung in `localStorage`, Demopersonen | Kernlogik | Speicherschlüssel, JSON-Format |
 | `SupabaseEventRepository`, `SupabaseAuthGateway` | Supabase-Modus: Abfragen, RPC-Aufrufe, Abbildung Zeile ↔ `SportEvent` (`event-row-mapping`), Fehlercode → deutsche Meldung (`supabase-error-translation`) | Kernlogik, `@supabase/supabase-js` | Tabellen-/Spaltennamen, SQL-Fehlercodes |
-| `data-services` | Wahl lokal/Supabase anhand der Umgebungsvariablen; eine Instanz je Browser | beide Umsetzungen | Konfiguration |
+| `PlaceSearch` (`src/lib/geocoding`) | Vertrag der Ortssuche: PLZ, Ort, Straße (optional) → Kartenpunkt oder „nicht gefunden“; Eingabeprüfung (`validatePlaceQuery`), Drossel mit Zwischenspeicher (`createThrottledPlaceSearch`), Meldungstexte, Quellenangabe (F-52) | Kernlogik-Typen (`GeoPoint`) | Dienst (Nominatim), URL-Bau, Antwortformat, Zeitgrenze |
+| `NominatimPlaceSearch`, `DemoPlaceSearch`, `PlaceSearchUnavailable` | Echter Betrieb: `fetch` an Nominatim (`countrycodes=de`, `limit=1`, `accept-language=de`, 8 s, `credentials: 'omit'`); Demo-Modus und Tests: feste Beispielliste ohne Netz; abgeschaltet: meldet immer „nicht erreichbar“ | `PlaceSearch` | Nominatim-Parameter, Antwortprüfung (`lat`/`lon` als Text, endlich, ±90/±180) |
+| `data-services` | Wahl lokal/Supabase anhand der Umgebungsvariablen; eine Instanz je Browser; wählt auch die Ortssuche (`NEXT_PUBLIC_PLACE_SEARCH=off` schaltet sie ab) | beide Umsetzungen, `PlaceSearch` | Konfiguration |
 | Supabase (extern) | Konten, Sitzungen, Daten, RLS, atomare Fachoperationen | – | Passwörter, Sperren, Rechte |
+| Nominatim (extern, OpenStreetMap Foundation) | Geocoding für die Ortssuche (F-52); öffentlicher Dienst ohne Verfügbarkeitszusage, Nutzungsregeln in ADR-0014 | – | Kartendatenbank |
 
 ## Schnittstellen
 Was ein Baustein anderen anbietet. Alles andere ist intern.
@@ -155,6 +167,19 @@ technische Fehler (Netz, unerwartet): `Error`.
 leere Liste (Supabase: RPC `list_event_participants`, `NOT_PARTICIPANT` → leere Liste). Die Wahl einer Demoperson liegt beim
 `AuthGateway` (`listDemoAccounts`, `signInAsDemo`; im Supabase-Modus ohne Demo-Konten). Die Meldung zu `EVENT_FULL` lautet
 „Leider gerade ausgebucht.“; `INVALID_INPUT` mit `events_max_duration` ergibt die Meldung zur Höchstdauer (BUG-04).
+
+### PlaceSearch (`src/lib/geocoding/place-search.ts`, F-52, ADR-0014)
+Asynchron. Eingabe `PlaceQuery` (`postalCode`, `city`, `street`; alle Textfelder, `street` optional und nie gespeichert).
+
+| Funktion (Signatur) | Vorbedingung | Nachbedingung | Fehlerfälle |
+| --- | --- | --- | --- |
+| `findPlace(query: PlaceQuery): Promise<GeoPoint \| null>` | Anfrage hat `validatePlaceQuery(query) === null` | Punkt des ersten Treffers (`GeoPoint`) oder `null`, wenn nichts gefunden wurde; gleiche Anfrage kommt aus dem Zwischenspeicher | `PlaceSearchUnavailable` bei Netzfehler, Zeitüberschreitung (8 s), ungültiger Antwort oder abgeschalteter Suche → „Suche gerade nicht möglich – verschiebe die Karte selbst.“ |
+| `validatePlaceQuery(query): PlaceQueryError \| null` | – | `null`, wenn PLZ (5 Ziffern) oder Ort angegeben ist; sonst „Bitte PLZ (5 Ziffern) oder Ort angeben.“ | wirft nicht |
+| `createThrottledPlaceSearch(inner, options?): PlaceSearch` | – | höchstens 1 Anfrage pro Sekunde an `inner`; Treffer und „nicht gefunden“ werden im Arbeitsspeicher zwischengespeichert, Fehler nicht | gibt Fehler von `inner` weiter |
+
+Umsetzungen: `createNominatimPlaceSearch` (Betrieb), `createDemoPlaceSearch` (feste Beispielliste, Demo-Modus und Tests),
+`createUnavailablePlaceSearch` (abgeschaltet). Die Meldung „Ort nicht gefunden – prüfe PLZ und Ort.“ und die Quellenangabe
+„Suche: © OpenStreetMap-Mitwirkende“ liegen als Konstanten im Modul. `data-services` bietet `placeSearch` an.
 
 ### Kernlogik (`src/lib/events`, Auswahl)
 | Modul | Funktion | Zweck | Fehlerfälle |
@@ -495,6 +520,11 @@ Weitere Regeln:
 - E-Mail-Bestätigung für die Demo aus (`supabase/README.md`), vor echtem Betrieb ein (offen).
 - Datenschutz: kein Gerätestandort gespeichert; Kartenkacheln von OpenFreeMap übertragen IP und Ausschnitt
   (Hinweis in der App, offen). Konto löschen kaskadiert auf Profil, eigene Treffen und Teilnahmen.
+- **Ortssuche (F-52):** PLZ, Ort und optional Straße gehen zusammen mit der IP-Adresse an die OpenStreetMap Foundation
+  (Nominatim); das Gerät sendet keine Konto- oder Treffendaten dorthin, die Straße wird nicht gespeichert. Eine
+  Datenschutzerklärung (F-45) gibt es noch nicht, die Nennung der OSMF ist offen (`docs/tech-debt.md`). Bis dahin lässt sich
+  die Suche mit `NEXT_PUBLIC_PLACE_SEARCH=off` abschalten. Anfragen laufen nur auf Knopfdruck, ohne Cookies
+  (`credentials: 'omit'`) und mit festem Referrer-Verhalten (`strict-origin-when-cross-origin`).
 - Eingaben werden als Text gerendert (React escaped); keine HTML-Einbettung von Nutzertexten.
 
 ## Verteilungssicht
@@ -512,16 +542,20 @@ flowchart LR
     PG[("PostgreSQL<br/>Tabellen, RLS, RPC, Trigger")]
   end
   OFM["OpenFreeMap<br/>Stil Positron, Vektorkacheln, Schriften"]
+  NOM["Nominatim (OpenStreetMap Foundation)<br/>Ortssuche, öffentlicher Dienst"]
   Browser -->|HTTPS: HTML, JS, CSS| Next
   Browser -->|HTTPS: Anmelden, Token| SAuth
   Browser -->|HTTPS: REST + rpc, JWT| API
   API --> PG
   SAuth --> PG
   Browser -->|HTTPS: Kacheln| OFM
+  Browser -->|HTTPS: Ortssuche auf Knopfdruck| NOM
 ```
 
-Im lokalen Demo-Modus entfallen die Verbindungen zu Supabase; ohne Netz zusätzlich OpenFreeMap
-(Fallback "Karte offline"). Vercel führt keine eigene Fachlogik aus.
+Im lokalen Demo-Modus entfallen die Verbindungen zu Supabase und zu Nominatim (feste Beispielliste, ADR-0014); ohne Netz
+zusätzlich OpenFreeMap (Fallback "Karte offline"). Vercel führt keine eigene Fachlogik aus. Die Ortssuche (F-52) geht
+direkt vom Browser an Nominatim, nicht über Vercel oder Supabase; Entscheidung und Nutzungsregeln: ADR-0014
+(`docs/decisions/0014-ortssuche-ueber-nominatim.md`).
 
 ## Ordnerstruktur
 ```
@@ -531,7 +565,7 @@ src/
   components/
     app/                    App-Rahmen, Seitenrahmen, Toasts, app-services (DataServices für die Oberfläche)
     auth/                   Anmelde-/Registrierformular, Rücksprungziel
-    create-event/           Erstellen-Assistent (3 Schritte; Schritt 1 mit „Andere Sportart“, F-51), Entwurf → EventInput
+    create-event/           Erstellen-Assistent (3 Schritte; Schritt 1 mit „Andere Sportart“, F-51; Schritt 2 mit Ortssuche `place-search-fields`, F-52), Entwurf → EventInput
     discover/               Entdecken: Suchleiste, Sportarten-Chips (mit „Weitere“), Filterdialog, Trefferliste, Erstbesuch-Hinweis
     event/                  Trefferkarte, Detailansicht, Teilnehmen-Knopf, Bestätigungsdialog, Belegungsbalken, Sport-Symbol (neutrales Symbol für eigene Sportarten, F-51)
     map/                    Kartenbühne (MapLibre, Offline-Karte, Marker- und Gruppen-Pillen, Ortswahl), nur Client
@@ -547,6 +581,8 @@ src/
     auth/                   credential-validation, auth-error, auth-user
     map/                    map-theme (Kartenfarben aus Tokens), marker-grouping (Gruppen, Auffächern, Offline-Projektion)
     ui/                     sheet-snap (Rastpunkte), focus-trap (Fokusfalle der Dialoge)
+    geocoding/              Ortssuche (F-52): place-search (Schnittstelle, Prüfung, Drossel), nominatim-place-search,
+                            demo-place-search, unavailable-place-search
     venues/                 Kernlogik Hallen und Anfragen (E-8, rein): venue-model, venue-error, venue-validation,
                             booking-validation, booking-price, booking-status, booking-conflict, occupancy-calendar, occupancy-grid (F-49 Raster),
                             berlin-clock, booking-link, operator-view, demo-venues, venue-list-expansion (F-37)
@@ -559,7 +595,7 @@ supabase/
   migrations/0001_initial_schema.sql, 0002_cost_limit.sql, 0003_venue_booking_pilot.sql (E-8), 0004_venue_equipment.sql (F-43 Ausstattung), 0005_booking_without_sport.sql (F-33 Fassung 2), 0006_no_overlapping_participation.sql (F-53 Überschneidungsregel; ersetzt join_event und create_event; nicht angewendet), 0007_custom_sport.sql (F-51 eigene Sportart; ersetzt den Check events_sport_allowed; nicht angewendet)
   seed.sql
   README.md
-docs/decisions/             ADRs 0001–0012
+docs/decisions/             ADRs 0001–0014
 ```
 Mutation Testing (SE-Eval/Stryker) zielt auf `src/lib/`. `demo-events.ts`/`demo-people.ts` sind Daten
 und können dort ausgenommen werden (Vorschlag).
@@ -588,6 +624,7 @@ Story-IDs aus `docs/backlog.md`, Status nach dem Endlauf vom 23.11.2026.
 | F-06/F-07/F-09 Filtern und Suche | Suchleiste, Chips, Filterdialog, event-search | `listEvents(filters)` | events |
 | F-12/F-13/F-14 Details | Detail, event-presentation | `getEvent`, `formatEventSchedule`, `describeCost` | events, profiles (Organisatorname) |
 | F-17 Treffen erstellen | Erstellen-Assistent, event-validation | `createEvent` → `create_event` | events, participations |
+| F-52 Ortssuche für den Treffpunkt | Erstellen-Assistent (`place-search-fields`), Kartenbühne (`location-picker-map`), `src/lib/geocoding`, data-services | `PlaceSearch.findPlace`, `validatePlaceQuery` | – (nur Kartenpunkt, Straße nicht gespeichert) |
 | F-22 Teilnehmen (inkl. letzter Platz) | Teilnehmen-Knopf, `use-participation`, participation | `joinEvent` → `join_event` | participations, events.participant_count |
 | F-23 Teilnahme zurückziehen | Detail, Bestätigungsdialog | `leaveEvent` → `leave_event` | participations |
 | F-18 Treffen absagen | Detail, Bestätigungsdialog | `cancelEvent` → `cancel_event` | events.status |
@@ -1003,6 +1040,9 @@ einer Testhalle ein Betreiberkonto zuordnet (Anleitung im Seed-Kommentar).
   `supabase/seed.sql` (vor jeder Präsentation erneut ausführen). Anleitung: `supabase/README.md`.
 - Auslieferung: Vercel baut bei Merge auf `main` (Einrichtung offen); Preview je Pull Request möglich.
 - Ohne `NEXT_PUBLIC_SUPABASE_URL`/`_ANON_KEY` läuft jede Bereitstellung im lokalen Demo-Modus.
+- Ortssuche (F-52): im Supabase-Modus an (Nominatim), im Demo-Modus feste Beispielliste. `NEXT_PUBLIC_PLACE_SEARCH=off` schaltet sie
+  in beiden Modi ab (Groß-/Kleinschreibung und Rand-Leerzeichen egal); die Einstellung wirkt erst nach neuem Build. Eintrag in `.env.example`
+  fehlt noch und ist Sache eines Menschen (Agenten schreiben keine `.env`-Dateien).
 
 ## Risiken und offene Punkte
 - **Freigaben des Menschen:** Abhängigkeitsrichtung (ADR-0003); Migration und Seed (Rechte/Schema) lesen.
@@ -1014,6 +1054,7 @@ einer Testhalle ein Betreiberkonto zuordnet (Anleitung im Seed-Kommentar).
 - **Doppelte Regeln TS/SQL:** Abweichungen möglich; Kostenobergrenze angeglichen (Migration `0002`, REV-08), Höchstdauer 12 h jetzt auch in der Kernlogik (BUG-04).
 - **Koordinaten der Demotreffen** nicht nachgemessen; vor Demo prüfen (lokal und Seed gleich halten).
 - **OpenFreeMap** ohne Verfügbarkeitszusage; Fallback ist Pflicht. Datenschutzhinweis zu Kacheln offen.
+- **Nominatim (F-52)** ohne Verfügbarkeitszusage, Zugang kann entzogen werden; die Grenze 1 Anfrage pro Sekunde gilt für die ganze App, die Drossel im Browser schützt nur je Person (SEC-08). Fällt der Dienst aus, bleibt Erstellen mit Karte von Hand möglich (AK6). Datenschutzerklärung (F-45) nennt den Dienst noch nicht (SEC-01).
 - **Supabase kostenloser Tarif:** Pausieren inaktiver Projekte möglich (Grenzen bei Einrichtung prüfen).
 - **Passwortlänge** (8 vs. 12) und E-Mail-Bestätigung für echten Betrieb offen.
 - **Vision und Qualitätsziele** noch Vorlage; Treiber oben sind Annahmen.
