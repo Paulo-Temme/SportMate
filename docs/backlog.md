@@ -53,6 +53,7 @@ Gemeinsame Begriffe für alle Akzeptanzkriterien:
 | E-4 | F-20 | Teilnehmerliste sehen | SM-R13, FB-18, FB-37, FB-56 | S | Should | nein | teilweise |  |  |
 | E-4 | F-21 | Teilnehmende aus eigenem Treffen entfernen | FB-55 | S | Could | nein | offen |  |  |
 | E-4 | F-51 | Eigene Sportart beim Erstellen eines Treffens | Annahme (Renat, 07.12.2026) | M | Should | nein | teilweise | Renat Schentler | #3 |
+| E-4 | F-52 | Treffpunkt über PLZ und Ort suchen, Straße optional | Annahme (Renat, 07.12.2026), FB-14 | M | Should | nein | in Arbeit | Renat Schentler | #4 |
 | E-5 Teilnahme | F-22 | Einem Treffen beitreten („Jetzt teilnehmen“) | DR-4.1.1–4, SM-R10–11, NFR-5, FB-44, FB-34, FB-19 | M | Must | ja | teilweise |  |  |
 | E-5 | F-53 | Keine Teilnahme an zeitlich überschneidenden Treffen | Annahme (Renat, 07.12.2026) | M | Must | nein | teilweise | Renat Schentler | #17 |
 | E-5 | F-23 | Teilnahme zurückziehen | DR-4.2.1, SM-R12, FB-34, FB-16 | S | Must | ja | umgesetzt |  |  |
@@ -305,7 +306,7 @@ Teilziele:
 Wer Mitspieler sucht, stellt selbst ein Treffen ein und behält es bis zum Termin im Griff. Ziel: Z2. Hypothese H-3a. Besondere Vorsicht: Rechte (RLS) – im Protokoll markieren.
 
 Teilziele:
-- 4.1 Erstellen: Treffen mit Sportart, Ort, Zeit, Plätzen und Niveau veröffentlichen. (F-17)
+- 4.1 Erstellen: Treffen mit Sportart, Ort, Zeit, Plätzen und Niveau veröffentlichen. (F-17, F-51, F-52)
 - 4.2 Bearbeiten und Absagen: Angaben ändern oder das Treffen absagen. (F-18, F-19)
 - 4.3 Teilnehmende verwalten: Sehen, wer kommt, und bei Bedarf Personen entfernen. (F-20, F-21)
 
@@ -370,6 +371,16 @@ Teilziele:
   - AK1–AK4: „Andere Sportart“ öffnet „Deine Sportart“; Rand-Leerzeichen entfernt; 2–30 Zeichen („Bitte eine Sportart mit 2–30 Zeichen angeben.“); „volleyball“ wird „Volleyball“.
   - AK5/AK6: Liste, Karte, Detailseite zeigen die eigene Sportart mit neutralem Symbol; Filterknopf „Weitere“.
   - AK7: Migration 0007 erlaubt eigene Sportarten mit 2–30 Zeichen (manuell).
+
+#### F-52 Treffpunkt über PLZ und Ort suchen, Straße optional
+- **User Story:** Als Organisatorin möchte ich beim Erstellen PLZ und Ort (und auf Wunsch die Straße) eingeben, damit die Nadel sofort an die richtige Stelle springt und ich nur noch fein verschieben muss.
+- **Quelle:** Annahme des Teams (Renat Schentler, 07.12.2026), passt zu FB-14; freigegeben am 07.12.2026 (Sammelfreigabe `/aenderung`), Entscheidung ADR-0014.
+- **Priorität / Größe / Release 1:** Should / M / nein · **Status:** in Arbeit (`specs/F-52/spec.md`, Issue #4)
+- **Akzeptanzkriterien (Kurzfassung, vollständig in der Spec):**
+  - AK1/AK2: „24103“ + „Kiel“ + „Suchen“ → Karte und Nadel springen; danach gilt der Punkt unter der Nadel.
+  - AK3/AK4: Straße optional und nie gespeichert; leere Eingabe oder PLZ ohne 5 Ziffern → „Bitte PLZ (5 Ziffern) oder Ort angeben.“
+  - AK5/AK6: „Ort nicht gefunden – prüfe PLZ und Ort.“; Dienst nicht erreichbar (8 s) → „Suche gerade nicht möglich – verschiebe die Karte selbst.“
+  - AK7–AK9: höchstens 1 Anfrage pro Sekunde, nur auf Knopfdruck, Zwischenspeicher; Demo-Liste ohne Netz; Quellenangabe und Abschalten per Einstellung.
 
 ## E-5 Teilnahme
 Mit einem Klick dabei sein, mit einem Klick wieder abmelden und jederzeit wissen, ob das Treffen stattfindet. Ziel: Z1, Z2. Hypothese H-2.
