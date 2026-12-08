@@ -76,6 +76,6 @@ geplante ein Systemsequenzdiagramm (SportMate als ein Kasten), das nach der Umse
 | mgmt-02 | Projektplan P1–P7 und Sprints | Gantt | fehlt | | management 4 |
 | mgmt-03 | Aufwand je Tätigkeit (aus `statistik.md`) | pie | fehlt, braucht Zeiterfassung | | management 8 |
 | mgmt-04 | Aufwand je Person (aus `statistik.md`) | pie | fehlt, braucht Zeiterfassung | | management 8 |
-| mgmt-05 | Commits je Woche (aus `statistik.md`) | xychart | fehlt | | management 8 |
-| mgmt-06 | Codezuwachs über die Zeit (aus `statistik.md`) | xychart | fehlt | | management 8 |
+| mgmt-05 | [Commits je Woche (aus `statistik.md`)](mgmt-05-commits-je-woche.md) | xychart | aktuell | a727900 | management 8 |
+| mgmt-06 | [Codezuwachs über die Zeit (aus `statistik.md`)](mgmt-06-codezuwachs.md) | xychart | aktuell | a727900 | management 8 |
 | mgmt-07 | Feedback → Story → Umsetzung (Traceability-Überblick) | flowchart | fehlt | | feedback 4, requirements 7 |
