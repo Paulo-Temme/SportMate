@@ -10,6 +10,7 @@ import wizardStyles from '@/components/create-event/create-wizard.module.css';
 import { FormField } from '@/components/create-event/form-field';
 import { describeActionFailure } from '@/lib/events/failure-message';
 import type { AuthUser } from '@/lib/auth/auth-user';
+import { toBerlinIso } from '@/lib/venues/berlin-clock';
 import { calculateGuidePriceCents, describeGuidePrice } from '@/lib/venues/booking-price';
 import { findBookingInputError } from '@/lib/venues/booking-validation';
 import { resolveResponsiblePerson } from '@/lib/venues/responsible-person';
@@ -60,10 +61,11 @@ function RulesCheckbox({ checked, error, onChange }: { checked: boolean; error?:
   );
 }
 
-function GuidePrice({ venue, draft, user }: { venue: Venue; draft: BookingDraft; user: AuthUser }) {
+function GuidePrice({ venue, draft }: { venue: Venue; draft: BookingDraft }) {
   const reduceMotion = useReducedMotion();
-  const input = buildBookingInput(draft, venue, user);
-  const text = describeGuidePrice(calculateGuidePriceCents(venue.pricePerHourCents, input.startsAt, input.endsAt));
+  const startsAt = toBerlinIso(draft.date, draft.startTime);
+  const endsAt = toBerlinIso(draft.date, draft.endTime);
+  const text = describeGuidePrice(calculateGuidePriceCents(venue.pricePerHourCents, startsAt, endsAt));
   return (
     <motion.p key={text} className={formStyles.price} initial={reduceMotion ? false : { opacity: 0.4 }} animate={{ opacity: 1 }} aria-live="polite">
       {text}
@@ -73,9 +75,9 @@ function GuidePrice({ venue, draft, user }: { venue: Venue; draft: BookingDraft;
 
 function AccountValue({ label, value }: { label: string; value: string }) {
   return (
-    <p className={styles.meta}>
-      <span>{label}</span> <strong>{value}</strong>
-    </p>
+    <div className={styles.accountValue}>
+      <dt>{label}</dt> <dd>{value}</dd>
+    </div>
   );
 }
 
@@ -94,9 +96,11 @@ function RequestFields({ user, errors, onChange, draft }: { user: AuthUser; draf
         {field('endTime', 'Ende', errors.endsAt, 'time')}
       </div>
       {field('groupSize', 'Personen', errors.groupSize)}
-      <AccountValue label="Verantwortliche Person" value={person.responsibleName} />
-      <AccountValue label="Kontakt" value={person.contact} />
-      <p className={styles.meta}>Kommt aus deinem Konto. Der Betreiber erhält nur Name und Kontakt der verantwortlichen Person, keine Daten weiterer Teilnehmender.</p>
+      <dl className={styles.accountValues}>
+        <AccountValue label="Verantwortliche Person" value={person.responsibleName} />
+        <AccountValue label="Kontakt" value={person.contact} />
+      </dl>
+      <p className={styles.meta}>Kommt aus deinem Konto. Der Betreiber dieser Halle sieht deinen Namen und deine E-Mail-Adresse.</p>
     </>
   );
 }
@@ -108,6 +112,7 @@ function SignedInForm({ venue, user }: { venue: Venue; user: AuthUser }) {
   const [draft, setDraft] = useState(() => createBookingDraft(new Date()));
   const [errors, setErrors] = useState<FieldErrors>({});
   const [busy, setBusy] = useState(false);
+  const accountError = errors.responsibleName ?? errors.contact;
   const update = (patch: Partial<BookingDraft>) => setDraft((current) => ({ ...current, ...patch }));
 
   const send = async () => {
@@ -141,7 +146,12 @@ function SignedInForm({ venue, user }: { venue: Venue; user: AuthUser }) {
       <RequestFields user={user} draft={draft} errors={errors} onChange={update} />
       <TermsBox venue={venue} />
       <RulesCheckbox checked={draft.rulesAccepted} error={errors.rulesAccepted} onChange={(rulesAccepted) => update({ rulesAccepted })} />
-      <GuidePrice venue={venue} draft={draft} user={user} />
+      {accountError && (
+        <p className={wizardStyles.error} role="alert">
+          {accountError}
+        </p>
+      )}
+      <GuidePrice venue={venue} draft={draft} />
       <button type="submit" className={wizardStyles.primary} disabled={busy}>
         Anfrage senden
       </button>

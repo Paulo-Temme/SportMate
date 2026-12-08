@@ -21,7 +21,6 @@ const eventMessages: Record<string, string> = {
   EVENT_FULL: fullEventMessage,
   AUTH_REQUIRED: 'Bitte zuerst anmelden.',
   PROFILE_MISSING: 'Profil fehlt. Bitte neu anmelden.',
-  CONTACT_MISSING: 'Zu deinem Konto fehlt eine E-Mail-Adresse. Bitte melde dich neu an oder ergänze sie im Profil.',
   EVENT_NOT_FOUND: 'Dieses Treffen gibt es nicht.',
   EVENT_CANCELLED: 'Das Treffen ist abgesagt.',
   EVENT_STARTED: 'Das Treffen hat bereits begonnen.',
@@ -115,6 +114,7 @@ export function translateAuthError(error: AuthApiError): AuthError {
 const venueMessages: Record<string, string> = {
   AUTH_REQUIRED: venueAccessMessages.authRequired,
   PROFILE_MISSING: 'Profil fehlt. Bitte neu anmelden.',
+  CONTACT_MISSING: 'Zu deinem Konto fehlt eine E-Mail-Adresse. Bitte melde dich mit E-Mail und Passwort an.',
   NOT_OPERATOR_ROLE: venueAccessMessages.operatorRoleRequired,
   VENUE_NOT_FOUND: venueAccessMessages.venueNotFound,
   NOT_VENUE_OPERATOR: venueAccessMessages.notVenueOperator,

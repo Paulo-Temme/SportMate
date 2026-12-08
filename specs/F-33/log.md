@@ -97,3 +97,9 @@ Freigaben in diesem Epic: Freigabe durch Orchestrator im Auftrag am 07.12.2026, 
 - Ausgeführte Befehle und Ergebnis: lint und typecheck ohne Meldungen; vitest der drei Dateien: 2 rot (CONTACT_MISSING liefert die allgemeine Meldung; kein Element mit `role="alert"` im Formular), REV-06 grün (Zweig war korrekt, Test schließt nur die Lücke); Playwright `F-33 AK7` im Scratch-Ordner (Port 3071): 2 rot (Mobile, Desktop), Hinweistext nicht gefunden.
 - Versuche: 1
 - Auffälligkeiten: Komponententest für „Meine Anfragen“ gibt es nicht, deshalb kein Test dazu.
+
+## 2026-12-08 · coder (Befunde aus Review und Sicherheitsprüfung, Fassung 2)
+- Geänderte Dateien: `src/lib/data/supabase-error-translation.ts` (`CONTACT_MISSING` von `eventMessages` nach `venueMessages`, Text „… Bitte melde dich mit E-Mail und Passwort an.“; REV-04, W1), `src/components/venues/booking-request-form.tsx` (Meldung mit `role="alert"` für Fehler zu Name/Kontakt über dem Preis und dem Knopf, REV-05; Hinweistext nach P1; Kontowerte als `<dl>` mit `<dt>`/`<dd>`, REV-08; `GuidePrice` ohne `user`, Zeiten über `toBerlinIso`, REV-11), `src/components/venues/venues.module.css` (Stil der Kontowerte). Keine Testdatei geändert.
+- Ausgeführte Befehle und Ergebnis: lint und typecheck ohne Meldungen; `npx vitest run`: 58 Dateien bestanden (1 übersprungen), 584 Tests bestanden (2 übersprungen); Playwright komplett im Scratch-Ordner, Port 3071: erster Lauf 227 bestanden, 1 Fehlschlag (`smoke F-05 AK5`, Zeitüberschreitung beim ersten Kompilieren der Route `/erstellen`, nicht betroffener Bereich), zweiter Lauf 228 bestanden, 2 übersprungen, 0 Fehlschläge.
+- Versuche: 1
+- Auffälligkeiten / Mensch muss selbst lesen: Fehlerübersetzung (`supabase-error-translation.ts`) und Personendaten im Formular. Nicht umgesetzt: REV-07 und die Schuld „Eingabe ohne Person“.
