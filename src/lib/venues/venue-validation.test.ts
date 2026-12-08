@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { validVenueInput } from '../../../tests/fixtures/sample-venues';
 import { describeVenueFieldRule, findVenueInputError, validateVenueInput } from './venue-validation';
 import { VenueError } from './venue-error';
-import type { VenueInput } from './venue-model';
+import { venueEquipmentOptions, type VenueInput } from './venue-model';
 
 describe('F-43 AK2, F-43 AK3, F-43 AK4, F-43 AK8: Prüfung der Hallenangaben', () => {
   it('F-43 AK7: nimmt eine vollständige Halle an', () => {
@@ -87,5 +87,42 @@ describe('F-43 AK2, F-43 AK3, F-43 AK4, F-43 AK8: Prüfung der Hallenangaben', (
   it('F-43 AK8: liefert die Feldregel für die Übersetzung von Datenbankfehlern', () => {
     expect(describeVenueFieldRule('capacity')).toBe('Bitte 2 bis 200 Personen angeben.');
     expect(describeVenueFieldRule('openingHours')).toBe('Bitte mindestens ein buchbares Zeitfenster angeben.');
+  });
+});
+
+describe('F-43 AK9: Prüfung der Ausstattung', () => {
+  const itemMessage = 'Bitte jeden Ausstattungspunkt mit 2–40 Zeichen angeben.';
+  const countMessage = 'Bitte höchstens 20 Ausstattungspunkte angeben.';
+  const duplicateMessage = 'Jeden Ausstattungspunkt nur einmal angeben.';
+  const twentyItems = Array.from({ length: 20 }, (_, index) => `Punkt ${String(index + 1).padStart(2, '0')}`);
+
+  it('F-43 AK9: die feste Auswahl hat sieben Punkte in dieser Reihenfolge', () => {
+    expect(venueEquipmentOptions).toEqual(['Fußballtore', 'Basketballkörbe', 'Volleyballnetz', 'Badmintonfelder', 'Tischtennisplatten', 'Umkleiden', 'Duschen']);
+  });
+
+  it.each([
+    ['Punkt mit 1 Zeichen', ['A'], itemMessage],
+    ['Punkt mit 41 Zeichen', ['A'.repeat(41)], itemMessage],
+    ['21 Punkte', [...twentyItems, 'Punkt 21'], countMessage],
+    ['doppelte Punkte ohne Rücksicht auf Groß- und Kleinschreibung', ['Umkleiden', 'umkleiden'], duplicateMessage],
+  ])('F-43 AK9: lehnt %s mit Meldung am Feld "equipment" ab', (_name, equipment, message) => {
+    const error = findVenueInputError({ ...validVenueInput, equipment });
+    expect(error).toBeInstanceOf(VenueError);
+    expect(error).toMatchObject({ message, field: 'equipment' });
+    expect(() => validateVenueInput({ ...validVenueInput, equipment })).toThrow(message);
+  });
+
+  it.each([
+    ['keine Ausstattung', []],
+    ['Punkt mit 2 Zeichen', ['AB']],
+    ['Punkt mit 40 Zeichen', ['A'.repeat(40)]],
+    ['20 Punkte', twentyItems],
+    ['die feste Auswahl und ein eigener Punkt', [...venueEquipmentOptions, 'Kletterwand']],
+  ])('F-43 AK9: nimmt %s an', (_name, equipment) => {
+    expect(findVenueInputError({ ...validVenueInput, equipment })).toBeNull();
+  });
+
+  it('F-43 AK9: die Feldregel für equipment nennt die Grenzen (für Datenbankfehler)', () => {
+    expect(describeVenueFieldRule('equipment')).toBe(itemMessage);
   });
 });

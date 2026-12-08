@@ -82,6 +82,7 @@ Neue Dateien: `src/lib/venues/venue-model.ts`, `venue-error.ts`, `venue-validati
 | --- | --- | --- | --- | --- | --- |
 | M1 | AK7 | Supabase-Modus, Migration 0003 angewendet, Testkonto mit `profiles.is_operator = true` (vom Team per SQL gesetzt) | Halle wie AK7 anlegen | Zeile in `venues` mit `operator_id` = Konto | offen |
 | M2 | AK6 | wie M1, zweites Testkonto mit Rolle | `rpc('save_venue', { p_venue_id: <Halle von Konto 1>, … })` mit Token von Konto 2 | Fehler `NOT_VENUE_OPERATOR`, Zeile unverändert | offen |
+| M3 | AK12 | Datenbank mit Migration 0003, Migration `0004_venue_equipment.sql` noch nicht angewendet, Testkonto mit Betreiberrolle (wie M1) | 1. Migration 0004 anwenden. 2. `select equipment from venues` prüfen. 3. `rpc('save_venue', …, p_equipment: ['Umkleiden','Kletterwand'])` mit Token des Betreibers. 4. Dasselbe mit `['A']`, mit 21 Punkten, mit `['Umkleiden','umkleiden']`. 5. Als anderes Konto dieselbe Halle ändern. 6. Als Gast `venues` lesen und direkt `update venues set equipment = …` versuchen | 1./2. Spalte `equipment text[] not null default '{}'`, bestehende Hallen haben `{}`. 3. Zeile enthält genau die zwei Punkte. 4. jeweils `INVALID_INPUT` mit dem Namen der Prüfung (Punktlänge, Höchstzahl, Doppelte), nichts gespeichert. 5. `NOT_VENUE_OPERATOR`. 6. Lesen öffentlich möglich, direktes Schreiben abgelehnt | offen |
 
 ## Zuordnung Kriterium → Ebene → Test → Datei
 | Kriterium | Ebene | Test | Datei |
@@ -94,8 +95,13 @@ Neue Dateien: `src/lib/venues/venue-model.ts`, `venue-error.ts`, `venue-validati
 | AK6 | Unit, manuell | `F-43 AK1 und F-43 AK6: …`, `F-43 AK6: übersetzt NOT_VENUE_OPERATOR …`; M2 | `local-venue-repository.test.ts`, `supabase-venue-repository.test.ts` |
 | AK7 | Unit, Integration, E2E | `F-43 AK7: …` (Anlegen, getrimmte Texte, unbekannte Halle, `save_venue`, Zeilenabbildung, Ablauf über die Dienste, E2E) | `local-venue-repository.test.ts`, `supabase-venue-repository.test.ts`, `venue-row-mapping.test.ts`, `tests/integration/local-venue-flow.int.test.ts`, `venue-validation.test.ts`, `e2e/f-43-halle-pflegen.spec.ts` |
 | AK8 | Unit | `F-43 AK2–AK4/AK8: lehnt %s ab`, `F-43 AK8: …` (Sportart, Wochentag, Feldregel, angrenzende Zeitfenster) | `venue-validation.test.ts` |
+| AK9 | Unit, Integration | `F-43 AK9: …` (feste Auswahl, lehnt Punkt mit 1/41 Zeichen, 21 Punkte, Doppelte ab, nimmt 0/2/40 Zeichen/20 Punkte an, Feldregel; getrimmt speichern lokal) | `venue-validation.test.ts`, `local-venue-repository.test.ts` |
+| AK10 | E2E | `F-43 AK10: Formular zeigt die Ausstattung, eigene Punkte lassen sich entfernen, die Hallenseite listet sie` (inkl. Hinweis unter „Hallenregeln“) | `e2e/f-43-halle-pflegen.spec.ts` |
+| AK11 | Unit, Integration, E2E | `F-43 AK11: …` (Demohalle Nora, lokal unverändert, `p_equipment`, Spalte `equipment`, fehlt sie → `[]`; Nora sieht fünf Punkte angehakt) | `local-venue-repository.test.ts`, `venue-row-mapping.test.ts`, `supabase-venue-repository.test.ts`, `e2e/f-43-halle-pflegen.spec.ts` |
+| AK12 | manuell | M3 (Migration 0004, `save_venue` mit `p_equipment`, Prüfungen, Rechte) | siehe „Manuelle Testfälle“ |
 
 ## Änderungen
 - 07.12.2026 (planner): Spec als F-36 „Betreiber bietet Halle an“ freigegeben (Rolle, Anlegen, Prüfung, Rechte, Entdecken).
 - 07.12.2026 (ID-Abgleich, ADR-0013): Rollenteil nach F-42, Hallen in Entdecken nach F-37; AKs der Gliederung vom 06.12.2026 übernommen, Umsetzungsstand je AK vermerkt; bisherige AKs → neue: AK1 → F-42 AK2/AK4, AK2 → AK7, AK3 → AK2/AK3/AK4/AK8, AK4 → AK1/AK6, AK5 → F-37 AK1/AK2.
+- 08.12.2026 (tester, Fassung 2): Test `F-43 AK7: bildet eine Zeile mit Zeitfenstern sortiert und Sicht der Betreiberin ab` angepasst: erwartetes Objekt um `equipment: []` ergänzt (nur Form, kein neues Verhalten), ebenso `p_equipment: []` im Test der `save_venue`-Parameter.
 - 08.12.2026, Fassung 2 (Wunsch des Teams, Renat; Sammelfreigabe `/aenderung`, Issue #7): Ausstattung als feste Auswahl plus eigene Punkte (AK9–AK12), Hinweis auf Bedingungen im Feld „Hallenregeln“, Migration 0004. Bestehende Tests bleiben unverändert.

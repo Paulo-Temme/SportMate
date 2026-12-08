@@ -61,3 +61,10 @@ Freigaben in diesem Epic: Freigabe durch Orchestrator im Auftrag am 07.12.2026, 
 - Ausgeführte Befehle und Ergebnis: ESLint und `tsc` ohne Befund; `npx vitest run`: 1 Test rot (`venue-row-mapping.test.ts` AK7 „bildet eine Zeile …“, `toEqual` ohne `equipment`; wird mit AK11 grün, Erwartung braucht dann `equipment: []`), 542 grün.
 - Versuche: 1
 - Auffälligkeiten / Mensch muss selbst lesen: keine Validierung, Oberfläche, Migration oder Abbildung umgesetzt (nur Schnittstelle).
+
+## 2026-12-08 · tester (Fassung 2, Ausstattung)
+- Geänderte Dateien: `src/lib/venues/venue-validation.test.ts` (AK9), `src/lib/data/local-venue-repository.test.ts` (AK9/AK11), `venue-row-mapping.test.ts`, `supabase-venue-repository.test.ts` (AK11), `e2e/f-43-halle-pflegen.spec.ts` (AK10, AK11), `specs/F-43/spec.md` (Zuordnung AK9–AK12, Testfall M3 für AK12, Vermerk „angepasst“).
+- Angepasst (nur Form): `F-43 AK7: bildet eine Zeile mit Zeitfenstern …` um `equipment: []` ergänzt, grün. Der Test `F-43 AK7: baut die Parameter für save_venue …` bekam `p_equipment: []` in die Erwartung und ist rot, bis die Abbildung `p_equipment` sendet (AK11).
+- Ausgeführte Befehle und Ergebnis: ESLint und `tsc` ohne Befund. `npx vitest run`: 12 rot, 548 grün, 2 übersprungen; alle 12 aus dem richtigen Grund (keine Prüfung der Ausstattung, kein Trimmen, Demohalle ohne Ausstattung, `p_equipment` und Spalte `equipment` fehlen). E2E im Scratch-Ordner (Port 3071): 12 bestanden, 4 rot (AK10 und AK11 je in beiden Projekten, Gruppe „Ausstattung“ fehlt im Formular).
+- Versuche: 1
+- Auffälligkeiten / Mensch muss selbst lesen: AK12 nur manuell (M3). Annahme zur Prüfung: Länge je Punkt nach dem Trimmen, Reihenfolge der Meldungen Punktlänge, Anzahl, Doppelte ist nicht festgelegt (Tests nutzen Fälle mit nur einem Fehler).

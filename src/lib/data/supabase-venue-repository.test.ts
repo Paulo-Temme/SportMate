@@ -111,6 +111,23 @@ describe('F-42/F-43: Hallen und Betreiberrolle über Supabase ohne Netz', () => 
     expect(saved).toMatchObject({ id: venueRow.id, name: 'Testhalle Sam (Testdaten)', isViewerOperator: true });
   });
 
+  it('F-43 AK11: sendet die Ausstattung als p_equipment', async () => {
+    const { client, rpc } = createFakeClient({
+      userId: 'konto-sam',
+      rpcResult: { data: { id: venueRow.id }, error: null },
+      tables: { venues: { data: venueRow, error: null } },
+    });
+    await new SupabaseVenueRepository(client).saveVenue({ ...validVenueInput, equipment: ['Umkleiden', 'Kletterwand'] });
+    expect(rpc).toHaveBeenCalledWith('save_venue', expect.objectContaining({ p_equipment: ['Umkleiden', 'Kletterwand'] }));
+  });
+
+  it('F-43 AK11: liest die Spalte equipment, fehlt sie, ist die Ausstattung leer', async () => {
+    const withEquipment = { ...venueRow, equipment: ['Umkleiden', 'Kletterwand'] };
+    const { client } = createFakeClient({ tables: { venues: { data: [withEquipment, venueRow], error: null } } });
+    const venues = await new SupabaseVenueRepository(client).listVenues();
+    expect(venues.map((venue) => venue.equipment)).toEqual([['Umkleiden', 'Kletterwand'], []]);
+  });
+
   it('F-37 AK1: listet alle Hallen nach Namen und meldet Ladefehler verständlich', async () => {
     const { client, queries } = createFakeClient({ tables: { venues: { data: [venueRow], error: null } } });
     const venues = await new SupabaseVenueRepository(client).listVenues();
