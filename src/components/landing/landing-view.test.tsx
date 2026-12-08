@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Komponententests der Startseite: Hero mit Sportzeile, drei Schritte, Sportarten, Abschluss, Vorschau echter Treffen, Zustände (F-31).
+// Komponententests der Startseite: Hero mit Sportzeile, Laufband, Kachelraster, Abschluss, Vorschau echter Treffen, Zustände (F-31).
 import { cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { buildViewerEvent, componentTestNow } from '@/components/test-support/sample-viewer-event';
@@ -53,32 +53,92 @@ describe('LandingView', () => {
     expect(within(hero()).getByRole('link', { name: 'Treffen erstellen' }).getAttribute('href')).toBe('/erstellen');
   });
 
-  it('F-31 AK1: "So funktioniert\'s" nennt Sportart wählen, Treffen finden, Bin dabei – je Titel und ein Satz', () => {
-    renderLanding();
-    const section = screen.getByRole('region', { name: "So funktioniert's" });
-    const steps = within(section).getAllByRole('listitem');
-    expect(steps.map((step) => within(step).getByRole('heading', { level: 3 }).textContent)).toEqual(['Sportart wählen', 'Treffen finden', 'Bin dabei']);
-    for (const step of steps) expect(step.querySelectorAll('p')).toHaveLength(1);
-  });
-
   it('F-31 AK1: kein "Flensburg" im Text der Startseite, auch nicht über die Treffen', () => {
     renderLanding({ preview: { status: 'ready', events: upcoming } });
     expect(document.body.textContent).not.toMatch(/Flensburg/);
   });
 
-  it('F-31 AK9: "Was bringt dich in Bewegung?" führt je Sportart nach /entdecken mit vorgewählter Sportart', () => {
+  it('F-31 AK1: Laufband zeigt die nächsten Treffen mit Emoji, Tag und Uhrzeit, Titel und freien Plätzen, je mit Link', () => {
     renderLanding({ preview: { status: 'ready', events: upcoming } });
-    const section = screen.getByRole('region', { name: 'Was bringt dich in Bewegung?' });
-    const links = within(section).getAllByRole('link');
-    expect(links).toHaveLength(sports.length);
-    expect(links.map((link) => link.getAttribute('href'))).toEqual(sports.map((sport) => `/entdecken?sport=${encodeURIComponent(sport)}`));
-    expect(within(section).getByRole('link', { name: /Volleyball/ }).textContent).toMatch(/1 Treffen/);
+    const ticker = screen.getByRole('region', { name: 'Nächste Treffen' });
+    const links = within(ticker).getAllByRole('link');
+    expect(links.map((link) => link.getAttribute('href'))).toEqual([
+      '/treffen/demo-volleyball-hafen',
+      '/treffen/demo-basketball-exe',
+      '/treffen/demo-lauf-solitude',
+    ]);
+    expect(links[0].textContent).toMatch(/🏐/);
+    expect(links[0].textContent).toMatch(/Morgen 18:00/);
+    expect(links[0].textContent).toMatch(/Volleyball an der Hafenspitze/);
+    expect(links[0].textContent).toMatch(/5 Plätze frei/);
+    expect(links[1].textContent).toMatch(/🏀/);
   });
 
-  it('F-31 AK8: Abschluss "Zusammen geht mehr" mit Einstieg nach /entdecken', () => {
+  it('F-31 AK1: Laufband enthält den Inhalt doppelt, die zweite Kopie ist für Screenreader und Tastatur verborgen', () => {
+    renderLanding({ preview: { status: 'ready', events: upcoming } });
+    const ticker = screen.getByRole('region', { name: 'Nächste Treffen' });
+    const hiddenCopy = ticker.querySelector('[aria-hidden="true"]');
+    expect(hiddenCopy).not.toBeNull();
+    const hiddenLinks = Array.from(hiddenCopy?.querySelectorAll('a') ?? []);
+    expect(hiddenLinks).toHaveLength(3);
+    for (const link of hiddenLinks) expect(link.getAttribute('tabindex')).toBe('-1');
+    expect(ticker.querySelectorAll('a')).toHaveLength(6);
+  });
+
+  it('F-31 AK1: ohne kommende Treffen, beim Laden und bei Fehlern gibt es kein Laufband', () => {
+    for (const preview of [
+      { status: 'ready' as const, events: [] },
+      { status: 'loading' as const, events: [] },
+      { status: 'error' as const, events: [] },
+    ]) {
+      renderLanding({ preview });
+      expect(screen.queryByRole('region', { name: 'Nächste Treffen' })).toBeNull();
+      cleanup();
+    }
+  });
+
+  it('F-31 AK2: Sportart-Kacheln nennen die echte Zahl kommender Treffen und führen nach Entdecken mit Sportart', () => {
+    renderLanding({ preview: { status: 'ready', events: [...upcoming, buildViewerEvent({ id: 'zweites-volleyball' })] } });
+    const grid = screen.getByRole('region', { name: 'Alles auf einen Blick.' });
+    for (const sport of sports) {
+      expect(within(grid).getByRole('link', { name: new RegExp(sport) }).getAttribute('href')).toBe(`/entdecken?sport=${encodeURIComponent(sport)}`);
+    }
+    expect(within(grid).getByRole('link', { name: /Volleyball/ }).textContent).toMatch(/2 Treffen/);
+    expect(within(grid).getByRole('link', { name: /Basketball/ }).textContent).toMatch(/1 Treffen/);
+    expect(within(grid).getByRole('link', { name: /Fußball/ }).textContent).toMatch(/Noch keine Treffen/);
+  });
+
+  it('F-31 AK2: beim Laden zeigen die Sportart-Kacheln noch keine Zahl', () => {
+    renderLanding({ preview: { status: 'loading', events: [] } });
+    const grid = screen.getByRole('region', { name: 'Alles auf einen Blick.' });
+    expect(grid.textContent).not.toMatch(/Noch keine Treffen|\d Treffen/);
+  });
+
+  it('F-31 AK2: Kacheln zu Nähe, drei Schritten, Mindestzahl, eigener Sportart und Hallenbetreibern, ohne Zitat', () => {
+    renderLanding({ preview: { status: 'ready', events: upcoming } });
+    const grid = screen.getByRole('region', { name: 'Alles auf einen Blick.' });
+    expect(within(grid).getByRole('heading', { name: 'Treffen in deiner Nähe' })).toBeTruthy();
+    expect(within(grid).getByRole('heading', { name: 'Wählen. Finden. Mitspielen.' })).toBeTruthy();
+    expect(grid.textContent).toMatch(/Findet statt, sobald genug dabei sind/);
+    expect(within(grid).getByRole('heading', { name: /Eigene Sportart/ })).toBeTruthy();
+    const operator = within(grid).getByRole('heading', { name: 'Für Hallenbetreiber' }).closest('li');
+    expect(operator).not.toBeNull();
+    expect(within(operator as HTMLElement).getByRole('link').getAttribute('href')).toBe('/betreiber');
+    expect(grid.querySelector('blockquote')).toBeNull();
+    expect(grid.textContent).not.toMatch(/Testperson|Nutzertest/);
+  });
+
+  it('F-31 AK4: ohne Beobachter (kein JS-Einblenden) sind alle Kacheln sofort sichtbar', () => {
+    renderLanding({ preview: { status: 'ready', events: upcoming } });
+    const grid = screen.getByRole('region', { name: 'Alles auf einen Blick.' });
+    expect(grid.querySelector('[data-reveal]')).toBeNull();
+    expect(grid.querySelectorAll('li').length).toBeGreaterThanOrEqual(11);
+  });
+
+  it('F-31 AK5: Abschluss "Jetzt Treffen entdecken" führt nach /entdecken', () => {
     renderLanding();
     const section = screen.getByRole('region', { name: 'Zusammen geht mehr' });
-    expect(within(section).getByRole('link', { name: /Treffen entdecken/ }).getAttribute('href')).toBe('/entdecken');
+    expect(within(section).getByRole('link', { name: 'Jetzt Treffen entdecken' }).getAttribute('href')).toBe('/entdecken');
   });
 
   it('F-31 AK8: Fußzeile nennt Hochschulprojekt, Kartendaten-Lizenz und fiktive Demo-Daten', () => {
