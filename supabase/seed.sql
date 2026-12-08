@@ -147,15 +147,17 @@ delete from public.venues where is_demo;
 
 with inserted as (
   insert into public.venues (
-    is_demo, operator_name, name, address, latitude, longitude, sports, capacity,
+    is_demo, operator_name, name, address, latitude, longitude, sports, equipment, capacity,
     price_per_hour_cents, cancellation_terms, house_rules
   ) values
     (true, 'Demo-Betreiber (Testdaten)', 'Halle Demo (Testdaten)', 'Teststraße 1, 24937 Flensburg (Testdaten)',
-     54.7881, 9.4283, array['Fußball', 'Volleyball', 'Badminton', 'Basketball'], 30, 2500,
+     54.7881, 9.4283, array['Fußball', 'Volleyball', 'Badminton', 'Basketball'],
+     array['Volleyballnetz', 'Badmintonfelder', 'Basketballkörbe', 'Umkleiden', 'Duschen'], 30, 2500,
      'Kostenlos stornierbar bis 48 Stunden vor Beginn, danach 50 % des Richtpreises. (Testdaten)',
      'Nur Hallenschuhe mit heller Sohle. Halle nach der Nutzung besenrein verlassen. (Testdaten)'),
     (true, 'Demo-Betreiber (Testdaten)', 'Sporthalle Nord (Testdaten)', 'Nordstraße 5, 24939 Flensburg (Testdaten)',
-     54.8052, 9.4231, array['Badminton', 'Tischtennis'], 16, 1800,
+     54.8052, 9.4231, array['Badminton', 'Tischtennis'],
+     array['Badmintonfelder', 'Tischtennisplatten', 'Umkleiden'], 16, 1800,
      'Kostenlos stornierbar bis 24 Stunden vor Beginn. (Testdaten)',
      'Schläger und Bälle bitte selbst mitbringen. (Testdaten)')
   returning id, name

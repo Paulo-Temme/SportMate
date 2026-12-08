@@ -119,4 +119,20 @@ describe('F-42/F-43: Hallen und Betreiberrolle im Demo-Modus', () => {
     const { repository } = setup();
     expect(await repository.getVenue('gibt-es-nicht')).toBeNull();
   });
+
+  it('F-43 AK9/AK11: speichert die Ausstattung getrimmt und gibt sie unverändert zurück', async () => {
+    const { session, repository } = setup();
+    session.setUser(sam);
+    await setDemoRole(repository, true);
+    const saved = await repository.saveVenue({ ...validVenueInput, equipment: ['  Fußballtore ', 'Umkleiden', ' Kletterwand'] });
+    expect(saved.equipment).toEqual(['Fußballtore', 'Umkleiden', 'Kletterwand']);
+    expect((await repository.getVenue(saved.id))?.equipment).toEqual(['Fußballtore', 'Umkleiden', 'Kletterwand']);
+    await expect(repository.saveVenue({ ...validVenueInput, equipment: ['Umkleiden', 'umkleiden'] })).rejects.toThrow('Jeden Ausstattungspunkt nur einmal angeben.');
+  });
+
+  it('F-43 AK11: Noras Demohalle hat die fünf Ausstattungspunkte in dieser Reihenfolge', async () => {
+    const { repository } = setup();
+    const demo = (await repository.listVenues()).find((venue) => venue.name === 'Halle Demo (Testdaten)');
+    expect(demo?.equipment).toEqual(['Volleyballnetz', 'Badmintonfelder', 'Basketballkörbe', 'Umkleiden', 'Duschen']);
+  });
 });

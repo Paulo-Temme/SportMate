@@ -144,6 +144,7 @@ const venueConstraintFields: Record<string, keyof VenueInput> = {
   venues_latitude_range: 'latitude',
   venues_longitude_range: 'latitude',
   venues_sports_allowed: 'sports',
+  venues_equipment_valid: 'equipment',
   venues_capacity_range: 'capacity',
   venues_price_range: 'pricePerHourCents',
   venues_cancellation_terms_length: 'cancellationTerms',

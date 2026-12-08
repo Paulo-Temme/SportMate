@@ -20,6 +20,8 @@ export type VenueInput = {
   latitude: number;
   longitude: number;
   sports: Sport[];
+  /** Ausstattung: Punkte aus `venueEquipmentOptions` plus eigene Punkte (F-43 AK9). */
+  equipment: string[];
   /** Höchstzahl Personen in der Halle. */
   capacity: number;
   /** Unverbindlicher Richtpreis je Stunde in Cent, 0 = kostenlos. */
@@ -96,7 +98,13 @@ export const venueLimits = {
   responsibleMax: 60,
   contactMin: 5,
   contactMax: 120,
+  equipmentItemMin: 2,
+  equipmentItemMax: 40,
+  equipmentMax: 20,
 } as const;
+
+/** Feste Auswahl der Ausstattung in Anzeigereihenfolge (F-43 AK9). */
+export const venueEquipmentOptions: readonly string[] = ['Fußballtore', 'Basketballkörbe', 'Volleyballnetz', 'Badmintonfelder', 'Tischtennisplatten', 'Umkleiden', 'Duschen'];
 
 /**
  * Liefert die bearbeitbaren Angaben einer Halle, z. B. zum Füllen des Formulars.
@@ -110,6 +118,7 @@ export function toVenueInput(venue: Venue): VenueInput {
     latitude: venue.latitude,
     longitude: venue.longitude,
     sports: [...venue.sports],
+    equipment: [...venue.equipment],
     capacity: venue.capacity,
     pricePerHourCents: venue.pricePerHourCents,
     cancellationTerms: venue.cancellationTerms,

@@ -36,6 +36,7 @@ describe('F-43 AK7: Abbildung zwischen Tabellenzeilen und Hallen', () => {
       latitude: 54.7801,
       longitude: 9.4402,
       sports: ['Volleyball', 'Badminton'],
+      equipment: [],
       capacity: 24,
       pricePerHourCents: 3000,
       cancellationTerms: 'Kostenlos stornierbar bis 48 Stunden vorher.',
@@ -60,6 +61,7 @@ describe('F-43 AK7: Abbildung zwischen Tabellenzeilen und Hallen', () => {
       p_latitude: 54.7801,
       p_longitude: 9.4402,
       p_sports: ['Volleyball', 'Badminton'],
+      p_equipment: [],
       p_capacity: 24,
       p_price_per_hour_cents: 3000,
       p_cancellation_terms: 'Kostenlos stornierbar bis 48 Stunden vorher.',
@@ -67,5 +69,20 @@ describe('F-43 AK7: Abbildung zwischen Tabellenzeilen und Hallen', () => {
       p_opening_hours: [{ weekday: 1, opens_at: '17:00', closes_at: '22:00' }],
     });
     expect(toSaveVenueParams(validVenueInput, 'halle-1').p_venue_id).toBe('halle-1');
+  });
+
+  it('F-43 AK11: liest die Spalte equipment, fehlt sie, gilt eine leere Liste', () => {
+    const withEquipment = { ...row, equipment: ['Umkleiden', 'Kletterwand'] } as VenueRow;
+    expect(mapVenueRow(withEquipment, null).equipment).toEqual(['Umkleiden', 'Kletterwand']);
+    expect(mapVenueRow(row, null).equipment).toEqual([]);
+  });
+
+  it('F-43 AK9: trimmt die Ausstattungspunkte vor dem Senden als p_equipment', () => {
+    const params = toSaveVenueParams({ ...validVenueInput, equipment: ['  Umkleiden  ', 'Kletterwand '] }, null);
+    expect(params.p_equipment).toEqual(['Umkleiden', 'Kletterwand']);
+  });
+
+  it('F-43 AK11: sendet die Ausstattung als p_equipment', () => {
+    expect(toSaveVenueParams({ ...validVenueInput, equipment: ['Fußballtore', 'Kletterwand'] }, null)).toMatchObject({ p_equipment: ['Fußballtore', 'Kletterwand'] });
   });
 });

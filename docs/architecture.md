@@ -4,7 +4,7 @@ Wird vom architect erstellt und bei jedem Epic geprüft. Vom Menschen freigegebe
 Status: Entwurf vom 23.11.2026 (architect), Erweiterung E-8 vom 07.12.2026 · Freigabe offen
 
 > **Besondere Vorsicht:** Abschnitte "Datenmodell", "Sicherheitskonzept" und die Dateien
-> `supabase/migrations/0001_initial_schema.sql`, `0003_venue_booking_pilot.sql` und `supabase/seed.sql` betreffen Rechte und Schema.
+> `supabase/migrations/0001_initial_schema.sql`, `0003_venue_booking_pilot.sql`, `0004_venue_equipment.sql` und `supabase/seed.sql` betreffen Rechte und Schema.
 > Ein Mensch liest sie vor der Freigabe selbst.
 
 ## Änderungen
@@ -552,7 +552,7 @@ src/
 e2e/                        Playwright-Akzeptanztests (lokaler Modus, Offline-Karte), 59 Tests × 2 Projekte
 tests/integration/          Vitest-Integrationstests (lokal; Supabase nur mit SUPABASE_INTEGRATION=1)
 supabase/
-  migrations/0001_initial_schema.sql, 0002_cost_limit.sql, 0003_venue_booking_pilot.sql (E-8)
+  migrations/0001_initial_schema.sql, 0002_cost_limit.sql, 0003_venue_booking_pilot.sql (E-8), 0004_venue_equipment.sql (F-43 Ausstattung)
   seed.sql
   README.md
 docs/decisions/             ADRs 0001–0012
@@ -669,13 +669,13 @@ Alle Methoden asynchron. Fachfehler: `VenueError` mit deutscher Meldung (optiona
 `EventRepository.createEvent` akzeptiert zusätzlich `EventInput.bookingId` (optional, F-50). Fehler: `BOOKING_NOT_FOUND`,
 `BOOKING_NOT_OWN`, `BOOKING_NOT_CONFIRMED`, `EVENT_OUTSIDE_BOOKING` → Meldungen aus `booking-link` (Feld `startsAt`).
 
-### Supabase-RPC (Migration `supabase/migrations/0003_venue_booking_pilot.sql`)
+### Supabase-RPC (Migration `supabase/migrations/0003_venue_booking_pilot.sql`, `save_venue` ersetzt durch `0004_venue_equipment.sql`)
 Wie bisher `security definer`, `set search_path = ''`, Identität nur aus `auth.uid()`, `EXECUTE` nur für `authenticated`
 (Ausnahme `list_venue_occupancy`: auch `anon`, liefert nur Zeitspannen).
 
 | Funktion | Rückgabe | Fehlercodes |
 | --- | --- | --- |
-| `save_venue(p_venue_id uuid, p_name, p_address, p_latitude, p_longitude, p_sports text[], p_capacity, p_price_per_hour_cents, p_cancellation_terms, p_house_rules, p_opening_hours jsonb)` | `venues`-Zeile | `NOT_OPERATOR_ROLE`, `VENUE_NOT_FOUND`, `NOT_VENUE_OPERATOR`, `INVALID_INPUT` |
+| `save_venue(p_venue_id uuid, p_name, p_address, p_latitude, p_longitude, p_sports text[], p_equipment text[], p_capacity, p_price_per_hour_cents, p_cancellation_terms, p_house_rules, p_opening_hours jsonb)` | `venues`-Zeile | `NOT_OPERATOR_ROLE`, `VENUE_NOT_FOUND`, `NOT_VENUE_OPERATOR`, `INVALID_INPUT` |
 | `request_booking(p_venue_id, p_sport, p_starts_at, p_ends_at, p_group_size, p_responsible_name, p_contact, p_rules_accepted boolean)` | `booking_requests`-Zeile | `VENUE_NOT_FOUND`, `RULES_NOT_ACCEPTED`, `SPORT_NOT_OFFERED`, `START_IN_PAST`, `OUTSIDE_OPENING_HOURS`, `INVALID_INPUT` |
 | `decide_booking_request(p_request_id uuid, p_decision text)` | `booking_requests`-Zeile | `REQUEST_NOT_FOUND`, `NOT_VENUE_OPERATOR`, `REQUEST_DECIDED`, `BOOKING_STARTED`, `BOOKING_CONFLICT`, `INVALID_INPUT` |
 | `cancel_booking_request(p_request_id uuid)` | `booking_requests`-Zeile | `REQUEST_NOT_FOUND`, `NOT_REQUESTER`, `REQUEST_CLOSED`, `BOOKING_STARTED` |
@@ -756,6 +756,7 @@ classDiagram
     +capacity: number
     +pricePerHourCents: number
     +cancellationTerms, houseRules
+    +equipment string[]
     +openingHours: OpeningSlot[]
   }
   class Venue {
@@ -909,6 +910,7 @@ erDiagram
     int price_per_hour_cents
     text cancellation_terms
     text house_rules
+    text_array equipment
   }
   VENUE_OPENING_HOURS {
     uuid venue_id PK "FK venues"
@@ -946,6 +948,7 @@ erDiagram
 | venues | capacity | smallint | 2–200 Personen |
 | venues | price_per_hour_cents | int | 0–50000 (Richtpreis je Stunde, 0 = kostenlos) |
 | venues | cancellation_terms / house_rules | text | 10–500 Zeichen / ≤ 500 Zeichen |
+| venues | equipment (Migration 0004) | text[] | höchstens 20 Punkte, je 2–40 Zeichen nach Trimmen, keine Doppelten ohne Rücksicht auf Groß-/Kleinschreibung (`venues_equipment_valid`, `private.is_valid_equipment`); Standard leer |
 | venue_opening_hours | weekday, opens_at, closes_at | smallint, time, time | 1–7 (ISO, Montag = 1); `closes_at > opens_at`; keine Überschneidung am selben Tag (geprüft in `save_venue`); mindestens ein Zeitfenster je Halle |
 | booking_requests | starts_at / ends_at | timestamptz | Ende nach Beginn; Beginn in der Zukunft und innerhalb eines Zeitfensters (Berliner Zeit, gleicher Tag; in `request_booking`) |
 | booking_requests | group_size | smallint | 1–200 und ≤ Kapazität der Halle (in `request_booking`) |
@@ -973,7 +976,7 @@ einer Testhalle ein Betreiberkonto zuordnet (Anleitung im Seed-Kommentar).
 | F-33 Hallenanfrage | Hallen-Seite, Meine Anfragen, `booking-validation`, `booking-status`, `operator-view` | `requestBooking` → `request_booking`, `listMyRequests` | booking_requests |
 | F-34 Preis und Storno vorab | Hallen-Seite (Anfrageformular), `booking-price` | `calculateGuidePriceCents`, `describeGuidePrice` | venues.price_per_hour_cents, booking_requests.guide_price_cents, rules_accepted_at |
 | F-35 Betreiberentscheidung | Betreiberbereich, `booking-status`, `booking-conflict` | `decideRequest` → `decide_booking_request`, `cancelRequest` → `cancel_booking_request` | booking_requests.status, Exclusion-Constraint |
-| F-42/F-43 Halle anbieten und pflegen | Profil (Rolle), Betreiberbereich, Hallenformular, Entdecken „Hallen“, `venue-validation` | `isOperator`, `saveVenue` → `save_venue`, `listVenues` | profiles.is_operator, venues, venue_opening_hours |
+| F-42/F-43 Halle anbieten und pflegen | Profil (Rolle), Betreiberbereich, Hallenformular mit Ausstattung (`equipment-choice`, Fassung 2 vom 08.12.2026), Hallenseite „Ausstattung“, Entdecken „Hallen“, `venue-validation` | `isOperator`, `saveVenue` → `save_venue(p_equipment)`, `listVenues` | profiles.is_operator, venues (equipment), venue_opening_hours |
 | F-37 Hallen aufklappen (07.12.2026) | Entdecken: `venue-result-list` (Zeilen mit `aria-expanded`), `venue-list-expansion` (`toggleVenueRow`), Kalender aus F-49 in der Zeile | `listVenues`, `listOccupancy` | venues, booking_requests |
 | F-49 Belegungskalender (Fassung 2: Raster Tage × Stunden, 07.12.2026) | Hallen-Seite und aufklappbare Zeile in Entdecken, `occupancy-calendar` (Tage und Abschnitte), `occupancy-grid` (Raster, Zellbeschriftung, Anfragenliste der Betreiberin), `berlin-clock` | `listOccupancy` → `list_venue_occupancy` / RLS | booking_requests |
 | F-50 Treffen mit Halle | Erstellen-Assistent, Detail („Halle gebucht“), `booking-link` | `createEvent({ bookingId })` → `create_event(p_booking_id)` | events.booking_id |

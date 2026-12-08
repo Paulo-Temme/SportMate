@@ -70,7 +70,7 @@ Gemeinsame Begriffe für alle Akzeptanzkriterien:
 | E-7 | F-41 | Hinweis, wenn der Betreiber entschieden hat | FB-24, FB-39 | S | Could | nein | offen |  |  |
 | E-7 | F-50 | Treffen an bestätigte Hallenbuchung koppeln | Teamentscheidung 07.12.2026 (ADR-0011) / Annahme (SIM-05 ist KI-Simulation, INT-03), SM-R20 | M | Could | nein | teilweise |  |  |
 | E-8 Bereich für Hallenbetreiber | F-42 | Betreiberzugang mit eigener Rolle | Z4, DR-5.2.2, NFR-7, FB-26 | M | Should | nein | teilweise |  |  |
-| E-8 | F-43 | Halle pflegen | FB-26, FB-27, FB-28, SM-R15 | M | Should | nein | teilweise |  |  |
+| E-8 | F-43 | Halle pflegen (Fassung 2: Ausstattung) | FB-26, FB-27, FB-28, SM-R15; Änderung 07.12.2026: Annahme (Renat) | M | Should | nein | in Arbeit | Renat Schentler | #7 |
 | E-8 | F-35 | Betreiber bestätigt oder lehnt ab, keine Doppelbestätigung | DR-5.2.2, SM-R17–18, NFR-6, FB-24, FB-28 | L | Should | nein | teilweise |  |  |
 | E-8 | F-49 | Belegungskalender je Halle (Fassung 2: Raster) | Teamentscheidung 07.12.2026 (ADR-0011) / Annahme (SIM-05 ist KI-Simulation, INT-03), FB-25, NFR-7; Änderung 07.12.2026: Annahme (Renat) | M | Could | nein | teilweise | Renat Schentler | #10 |
 | E-9 Vertrauen, Recht und Bedienbarkeit | F-31 | Startseite mit Erklärung und zwei Einstiegen | FB-58, H-2 | S | Should | nein | umgesetzt |  |  |
@@ -626,6 +626,11 @@ Teilziele:
   - AK6: Gegeben der Betreiber von „Halle Demo Süd“. Wenn er per Datenbankaufruf „Halle Demo Nord“ ändern will, dann lehnt die RLS-Regel ab (Integrationstest).
   - AK7 (Ergänzung aus der Umsetzung): Eine neu angelegte Halle mit Name, Adresse, Kartenpunkt, Sportarten, Kapazität, Richtpreis, Stornobedingungen, Hallenregeln und Zeitfenstern steht unter „Deine Hallen“ und für alle im Bereich „Hallen“.
   - AK8 (Ergänzung aus der Umsetzung): Weitere Feldregeln werden am Feld gemeldet: Länge von Name und Adresse, mindestens eine Sportart, Kapazität 2–200, Stornobedingungen 10–500 Zeichen, Hallenregeln höchstens 500 Zeichen, mindestens ein Zeitfenster, keine Überschneidung am selben Tag.
+  - AK9 (Fassung 2): Ausstattung aus fester Auswahl (Fußballtore, Basketballkörbe, Volleyballnetz, Badmintonfelder, Tischtennisplatten, Umkleiden, Duschen) plus eigene Punkte; je 2–40 Zeichen, höchstens 20, keine Doppelten.
+  - AK10: Das Formular zeigt die Auswahl als Kontrollkästchen und „Eigene Ausstattung“; Bedingungen stehen in „Hallenregeln“ (Hinweis am Feld); die Hallenseite zeigt den Abschnitt „Ausstattung“.
+  - AK11: Beim Bearbeiten ist die gespeicherte Ausstattung angehakt; lokal und in Supabase wird sie gespeichert und gelesen.
+  - AK12: Migration `0004` ergänzt die Spalte `equipment` mit Prüfung und den Parameter `p_equipment` von `save_venue`.
+  - Änderung 07.12.2026 (Renat, Sammelfreigabe `/aenderung`, Issue #7): Ausstattung (AK9–AK12).
 
 ### Teilziel 8.3 Anfragen entscheiden
 

@@ -16,6 +16,8 @@ export type VenueRow = {
   latitude: number;
   longitude: number;
   sports: Sport[];
+  /** Rückfall `[]`, falls die Spalte in der Antwort fehlt. Migration 0004 muss vor dem Code laufen: ohne die Spalte schlägt die Abfrage fehl. */
+  equipment?: string[];
   capacity: number;
   price_per_hour_cents: number;
   cancellation_terms: string;
@@ -26,7 +28,7 @@ export type VenueRow = {
 
 /** Spaltenauswahl für `VenueRow`. */
 export const venueRowColumns =
-  'id, operator_id, operator_name, is_demo, name, address, latitude, longitude, sports, capacity, price_per_hour_cents, ' +
+  'id, operator_id, operator_name, is_demo, name, address, latitude, longitude, sports, equipment, capacity, price_per_hour_cents, ' +
   'cancellation_terms, house_rules, operator:profiles!venues_operator_id_fkey(display_name), venue_opening_hours(weekday, opens_at, closes_at)';
 
 function toClock(time: string): string {
@@ -53,6 +55,7 @@ export function mapVenueRow(row: VenueRow, viewerId: string | null): Venue {
     latitude: row.latitude,
     longitude: row.longitude,
     sports: row.sports,
+    equipment: row.equipment ?? [],
     capacity: row.capacity,
     pricePerHourCents: row.price_per_hour_cents,
     cancellationTerms: row.cancellation_terms,
@@ -69,6 +72,7 @@ export type SaveVenueParams = {
   p_latitude: number;
   p_longitude: number;
   p_sports: Sport[];
+  p_equipment: string[];
   p_capacity: number;
   p_price_per_hour_cents: number;
   p_cancellation_terms: string;
@@ -89,6 +93,7 @@ export function toSaveVenueParams(input: VenueInput, venueId: string | null): Sa
     p_latitude: input.latitude,
     p_longitude: input.longitude,
     p_sports: input.sports,
+    p_equipment: input.equipment.map((item) => item.trim()),
     p_capacity: input.capacity,
     p_price_per_hour_cents: input.pricePerHourCents,
     p_cancellation_terms: input.cancellationTerms,

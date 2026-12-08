@@ -42,8 +42,8 @@ test.describe('F-42/F-43 Betreiberzugang und Halle pflegen', () => {
     await openNewVenueForm(page);
     await page.getByLabel('Name der Halle').fill('Testhalle Sam (Testdaten)');
     await page.getByLabel('Adresse').fill('Gutenbergstraße 1, 24941 Flensburg');
-    await page.getByRole('checkbox', { name: 'Volleyball' }).check();
-    await page.getByRole('checkbox', { name: 'Badminton' }).check();
+    await page.getByRole('checkbox', { name: 'Volleyball', exact: true }).check();
+    await page.getByRole('checkbox', { name: 'Badminton', exact: true }).check();
     await page.getByLabel('Kapazität (Personen)').fill('24');
     await page.getByLabel('Richtpreis pro Stunde (€)').fill('30');
     await page.getByLabel('Stornobedingungen').fill('Kostenlos stornierbar bis 48 Stunden vorher.');
@@ -61,6 +61,76 @@ test.describe('F-42/F-43 Betreiberzugang und Halle pflegen', () => {
     await page.getByRole('navigation', { name: 'Hauptnavigation' }).getByRole('link', { name: 'Entdecken' }).click();
     await page.getByRole('tab', { name: 'Hallen' }).click();
     await expect(page.getByRole('button', { name: /^Testhalle Sam \(Testdaten\)/ })).toBeVisible();
+  });
+
+  test('F-43 AK10: Formular zeigt die Ausstattung, eigene Punkte lassen sich entfernen, die Hallenseite listet sie', async ({ page }) => {
+    await openNewVenueForm(page);
+    const group = page.getByRole('group', { name: 'Ausstattung' });
+    for (const option of ['Fußballtore', 'Basketballkörbe', 'Volleyballnetz', 'Badmintonfelder', 'Tischtennisplatten', 'Umkleiden', 'Duschen']) {
+      await expect(group.getByRole('checkbox', { name: option })).not.toBeChecked();
+    }
+    await expect(group.getByRole('checkbox')).toHaveCount(7);
+    await expect(page.getByText('Bedingungen gehören hierher, z. B. „Nur Hallenschuhe mit heller Sohle, keine Straßenschuhe.“')).toBeVisible();
+
+    await group.getByLabel('Eigene Ausstattung').fill('Kletterwand');
+    await group.getByRole('button', { name: 'Hinzufügen' }).click();
+    await expect(group.getByRole('button', { name: 'Kletterwand entfernen' })).toBeVisible();
+    await group.getByRole('button', { name: 'Kletterwand entfernen' }).click();
+    await expect(group.getByRole('button', { name: 'Kletterwand entfernen' })).toHaveCount(0);
+    await group.getByLabel('Eigene Ausstattung').fill('Kletterwand');
+    await group.getByRole('button', { name: 'Hinzufügen' }).click();
+    await expect(group.getByRole('button', { name: 'Kletterwand entfernen' })).toBeVisible();
+    await group.getByRole('checkbox', { name: 'Fußballtore' }).check();
+    await group.getByRole('checkbox', { name: 'Umkleiden' }).check();
+
+    await page.getByLabel('Name der Halle').fill('Testhalle Sam (Testdaten)');
+    await page.getByLabel('Adresse').fill('Gutenbergstraße 1, 24941 Flensburg');
+    await page.getByRole('checkbox', { name: 'Volleyball', exact: true }).check();
+    await page.getByRole('checkbox', { name: 'Badminton', exact: true }).check();
+    await page.getByLabel('Kapazität (Personen)').fill('24');
+    await page.getByLabel('Richtpreis pro Stunde (€)').fill('30');
+    await page.getByLabel('Stornobedingungen').fill('Kostenlos stornierbar bis 48 Stunden vorher.');
+    await page.getByLabel('Hallenregeln').fill('Hallenschuhe mit heller Sohle.');
+    await page.getByLabel('Wochentag 1').selectOption('1');
+    await page.getByLabel('Von 1').fill('17:00');
+    await page.getByLabel('Bis 1').fill('22:00');
+    await page.getByRole('button', { name: 'Halle speichern' }).click();
+
+    await expect(page).toHaveURL(/\/betreiber$/);
+    await page.getByRole('region', { name: 'Deine Hallen' }).getByRole('link', { name: 'Testhalle Sam (Testdaten)', exact: true }).click();
+    await expect(page).toHaveURL(/\/hallen\//);
+    const equipment = page.getByRole('region', { name: 'Ausstattung' });
+    await expect(equipment).toBeVisible();
+    await expect(equipment.getByRole('listitem')).toHaveText(['Fußballtore', 'Umkleiden', 'Kletterwand']);
+  });
+
+  test('F-43 AK10: gleiche eigene Ausstattung entsteht nur einmal, nach dem Entfernen steht der Fokus im Feld', async ({ page }) => {
+    await openNewVenueForm(page);
+    const group = page.getByRole('group', { name: 'Ausstattung' });
+    const input = group.getByLabel('Eigene Ausstattung');
+    await input.fill('Kletterwand');
+    await group.getByRole('button', { name: 'Hinzufügen' }).click();
+    await input.fill('Kletterwand');
+    await group.getByRole('button', { name: 'Hinzufügen' }).click();
+    await expect(group.getByRole('button', { name: 'Kletterwand entfernen' })).toHaveCount(1);
+
+    await group.getByRole('button', { name: 'Kletterwand entfernen' }).click();
+    await expect(group.getByRole('button', { name: 'Kletterwand entfernen' })).toHaveCount(0);
+    await expect(input).toBeFocused();
+  });
+
+  test('F-43 AK11: Nora sieht beim Bearbeiten ihrer Demohalle die fünf Ausstattungspunkte angehakt', async ({ page }) => {
+    await signInAsDemo(page, 'Nora');
+    await page.getByRole('link', { name: 'Betreiberbereich' }).click();
+    await page.getByRole('link', { name: 'Halle Demo (Testdaten) bearbeiten' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Halle bearbeiten' })).toBeVisible();
+    const group = page.getByRole('group', { name: 'Ausstattung' });
+    for (const option of ['Volleyballnetz', 'Badmintonfelder', 'Basketballkörbe', 'Umkleiden', 'Duschen']) {
+      await expect(group.getByRole('checkbox', { name: option })).toBeChecked();
+    }
+    for (const option of ['Fußballtore', 'Tischtennisplatten']) {
+      await expect(group.getByRole('checkbox', { name: option })).not.toBeChecked();
+    }
   });
 
   test('F-43 AK2: zu kurzer Name wird am Feld gemeldet und nichts gespeichert', async ({ page }) => {

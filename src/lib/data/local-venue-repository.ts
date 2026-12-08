@@ -53,6 +53,7 @@ function trimVenueInput(input: VenueInput): VenueInput {
     cancellationTerms: input.cancellationTerms.trim(),
     houseRules: input.houseRules.trim(),
     sports: [...input.sports],
+    equipment: input.equipment.map((item) => item.trim()),
     openingHours: input.openingHours.map((slot) => ({ ...slot })),
   };
 }
