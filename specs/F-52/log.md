@@ -39,3 +39,9 @@ Freigabe: Sammelfreigabe `/aenderung` am 07.12.2026 von Renat Schentler (gilt au
 - Bestehende Tests angepasst: keine nötig. Kein bestehender Test erwartete `disabled === true` während der Suche (nur `disabled === false` nach Fehler, bleibt gültig); die Festlegung „Knopf während der Suche gesperrt“ gilt nun als `aria-disabled`, geprüft im neuen Test REV-04.
 - Ergebnis: eslint 0 Fehler, tsc grün; `npx vitest run`: 20 rot (alle neu), 797 grün, 2 übersprungen. Einige neue Fälle sind schon grün, weil die Umsetzung sie zufällig erfüllt (Grenzwerte, `lat` leer/fehlt/Infinity, Fokus in jsdom, REV-01 mit `null`); sie sichern die Festlegung ab.
 - Versuche: 1
+
+## 2026-12-08 · coder (Review- und Sicherheitsbefunde)
+- Geänderte Dateien: `src/lib/geocoding/nominatim-place-search.ts`, `src/lib/data/data-services.ts`, `src/components/create-event/place-search-fields.tsx` (+ `.module.css`), `create-wizard.tsx`, `specs/F-52/log.md`.
+- Umgesetzt: REV-01 (Ergebnis nach Aushängen verworfen, kein Aufruf, keine Meldung, kein State-Update), SEC-02/REV-05 (`lat`/`lon` nur als Text, endlich, ±90/±180), SEC-03 (`credentials: 'omit'`, `referrerPolicy: 'strict-origin-when-cross-origin'`), SEC-06/REV-07 (leere PLZ/Ort entfallen wie die Straße), SEC-04 (`maxLength` 5/100/100), SEC-05 (`off` ohne Beachtung von Groß-/Kleinschreibung und Rand-Leerzeichen, eine Hilfsfunktion für beide Stellen), REV-04 (`role="search"`, Name „Ort suchen“, `aria-disabled` statt `disabled`, zweite Anfrage weiter durch Sperre verhindert), REV-09 (JSDoc-Leerzeile).
+- Ergebnis: `make check` grün (Lint ohne Meldungen, Typprüfung, 817 Tests bestanden, 2 übersprungen); E2E `f-52-ortssuche.spec.ts` 16 von 16 grün (Port 3072, Kopie gelöscht).
+- Versuche: 1. Auffälligkeiten: keine.

@@ -27,7 +27,7 @@
   font-weight: 600;
 }
 
-.button:disabled {
+.button[aria-disabled='true'] {
   opacity: 0.6;
 }
 

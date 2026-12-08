@@ -63,8 +63,13 @@ export function buildLocalServices(storages: LocalStorages): DataServices {
  * Feature: F-52 AK9
  */
 export function selectPlaceSearch(setting: string | undefined): PlaceSearch {
-  if (setting === 'off') return createUnavailablePlaceSearch();
+  if (isPlaceSearchOff(setting)) return createUnavailablePlaceSearch();
   return createThrottledPlaceSearch(createNominatimPlaceSearch());
+}
+
+/** `off` schaltet die Ortssuche ab, egal ob groß oder klein geschrieben und mit Rand-Leerzeichen (F-52 AK9). */
+function isPlaceSearchOff(setting: string | undefined): boolean {
+  return setting?.trim().toLowerCase() === 'off';
 }
 
 /**
@@ -82,7 +87,7 @@ export function buildDataServices(
   const config = toSupabaseConfig(environment);
   if (!config) {
     const local = buildLocalServices({ events: createMemoryStorage(), persistent });
-    return placeSearchSetting === 'off' ? { ...local, placeSearch: createUnavailablePlaceSearch() } : local;
+    return isPlaceSearchOff(placeSearchSetting) ? { ...local, placeSearch: createUnavailablePlaceSearch() } : local;
   }
   const client = getSupabaseBrowserClient(config);
   return {

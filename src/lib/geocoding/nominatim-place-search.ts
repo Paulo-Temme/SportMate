@@ -8,7 +8,7 @@ export type NominatimOptions = { fetchImpl?: typeof fetch; timeoutMs?: number; b
 const defaultBaseUrl = 'https://nominatim.openstreetmap.org/search';
 
 /**
- * Baut die Anfrage-URL: format=json, limit=1, countrycodes=de, accept-language=de, postalcode, city, street nur wenn angegeben.
+ * Baut die Anfrage-URL: format=json, limit=1, countrycodes=de, accept-language=de, postalcode, city, street nur wenn nicht leer.
  * Eingaben: Anfrage, optional Basis-URL (Standard `https://nominatim.openstreetmap.org/search`). Rückgabe: URL-Text.
  * Fehler: keine.
  * Feature: F-52 AK3
@@ -19,10 +19,23 @@ export function buildNominatimUrl(query: PlaceQuery, baseUrl: string = defaultBa
   url.searchParams.set('limit', '1');
   url.searchParams.set('countrycodes', 'de');
   url.searchParams.set('accept-language', 'de');
-  url.searchParams.set('postalcode', query.postalCode);
-  url.searchParams.set('city', query.city);
-  if (query.street.trim() !== '') url.searchParams.set('street', query.street);
+  const optional: Array<[string, string]> = [
+    ['postalcode', query.postalCode],
+    ['city', query.city],
+    ['street', query.street],
+  ];
+  optional.forEach(([name, value]) => {
+    if (value.trim() !== '') url.searchParams.set(name, value);
+  });
   return url.toString();
+}
+
+/** Wandelt einen Koordinatentext in eine Zahl im erlaubten Bereich; alles andere ist ein Dienstfehler. */
+function parseCoordinate(value: unknown, limit: number): number {
+  if (typeof value !== 'string' || value.trim() === '') throw new PlaceSearchUnavailable();
+  const number = Number(value);
+  if (!Number.isFinite(number) || Math.abs(number) > limit) throw new PlaceSearchUnavailable();
+  return number;
 }
 
 /** Liest den ersten Treffer; leere Liste ergibt `null`, jede andere Form ist ein Dienstfehler. */
@@ -31,14 +44,11 @@ function readFirstPoint(body: unknown): GeoPoint | null {
   if (body.length === 0) return null;
   const first: unknown = body[0];
   const record = typeof first === 'object' && first !== null ? (first as Record<string, unknown>) : {};
-  const latitude = Number(record.lat);
-  const longitude = Number(record.lon);
-  if (!Number.isFinite(latitude) || !Number.isFinite(longitude) || record.lat === '' || record.lon === '') throw new PlaceSearchUnavailable();
-  return { latitude, longitude };
+  return { latitude: parseCoordinate(record.lat, 90), longitude: parseCoordinate(record.lon, 180) };
 }
 
 async function requestPoint(fetchImpl: typeof fetch, url: string, signal: AbortSignal): Promise<GeoPoint | null> {
-  const response = await fetchImpl(url, { signal });
+  const response = await fetchImpl(url, { signal, credentials: 'omit', referrerPolicy: 'strict-origin-when-cross-origin' });
   if (!response.ok) throw new PlaceSearchUnavailable();
   return readFirstPoint(await response.json());
 }

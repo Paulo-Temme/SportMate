@@ -60,7 +60,6 @@ function useGuestRedirect() {
 /**
  * Assistent zum Erstellen eines Treffens. Nach Erfolg kurze Bestätigung, dann Weiterleitung zum Treffen.
  * Rückgabe: Assistent; für Gäste nichts (Weiterleitung zur Anmeldung).
-
  * Die Ortssuche in Schritt 2 ist ein eigenes Formular und liegt deshalb in einem Platz neben dem Assistenten-Formular.
  * Feature: F-17, F-53, F-52
  */
