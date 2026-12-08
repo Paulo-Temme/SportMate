@@ -13,3 +13,9 @@ Freigabe: Sammelfreigabe `/aenderung` am 07.12.2026 von Renat Schentler (gilt au
 - Ausgeführte Befehle und Ergebnis: `make check` grün (Lint, Typprüfung, 713 Tests bestanden).
 - Versuche: 1
 - Auffälligkeiten: Kein Verhalten umgesetzt. Die Fabriken liefern Objekte, deren `findPlace` (bzw. `validatePlaceQuery`) `Error('noch nicht umgesetzt')` wirft; so bleibt die Servicefabrik aufrufbar. `PlaceSearchUnavailable` ist schon echt. `location-picker` unverändert.
+
+## 2026-12-08 · tester (fehlschlagende Tests zu AK1–AK9)
+- Geänderte Dateien: neu `src/lib/geocoding/place-search.test.ts`, `nominatim-place-search.test.ts`, `demo-place-search.test.ts`, `unavailable-place-search.test.ts`, `src/components/create-event/place-search-fields.test.tsx`, `src/components/map/location-picker.test.tsx`, `src/components/map/location-picker-map.test.tsx`, `e2e/f-52-ortssuche.spec.ts`; erweitert `src/lib/data/data-services.test.ts`; `specs/F-52/spec.md` (Zuordnungstabelle, „Festlegungen tester (08.12.2026)“), `specs/F-52/log.md`. Kein Anwendungscode geändert.
+- Ausgeführte Befehle und Ergebnis: `npx eslint .` 0 Fehler (7 Warnungen `no-unused-vars` in den coder-Stubs, verschwinden mit der Umsetzung); `npx tsc --noEmit` grün; `npx vitest run`: 74 rot (alle F-52), 713 grün, 2 übersprungen; `npx playwright test e2e/f-52-ortssuche.spec.ts --list`: 16 Tests (8 je Projekt), E2E nicht ausgeführt.
+- Versuche: 1
+- Auffälligkeiten: Neue Festlegungen (Prüfung in der Oberfläche, `data-latitude`/`data-longitude` am Picker, AK2 nur Komponente, AK6 nur Unit + Komponente) stehen in der Spec; der Mensch sollte AK6/AK2 als Abweichung von der Freigabe gegenlesen. Rote Tests schlagen am fehlenden Verhalten fehl (Stubs werfen „noch nicht umgesetzt“), nicht an Testfehlern.

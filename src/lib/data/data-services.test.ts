@@ -1,6 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { validInput } from '../../../tests/fixtures/sample-events';
-import { buildDataServices, buildLocalServices, createDataServices } from './data-services';
+import { PlaceSearchUnavailable } from '@/lib/geocoding/place-search';
+import { buildDataServices, buildLocalServices, createDataServices, selectPlaceSearch } from './data-services';
 import { createMemoryStorage } from './key-value-storage';
 import { LocalAuthGateway } from './local-auth-gateway';
 import { LocalEventRepository } from './local-event-repository';
@@ -56,5 +57,48 @@ describe('F-32: Auswahl von Datenzugriff und Anmeldung', () => {
     const reloaded = buildDataServices({}, persistent);
     expect(await reloaded.events.getCurrentUserId()).toBe('lea');
     expect((await reloaded.events.getEvent('demo-badminton-halle'))?.participantCount).toBe(1);
+  });
+});
+
+describe('F-52: Auswahl der Ortssuche', () => {
+  const kiel = { postalCode: '24103', city: 'Kiel', street: '' };
+
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('F-52 AK9: selectPlaceSearch("off") wirft PlaceSearchUnavailable und sendet nie eine Anfrage', async () => {
+    const fetchSpy = vi.fn();
+    vi.stubGlobal('fetch', fetchSpy);
+    await expect(selectPlaceSearch('off').findPlace(kiel)).rejects.toBeInstanceOf(PlaceSearchUnavailable);
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
+  it('F-52 AK9: Supabase-Modus mit Einstellung "off" nutzt die abgeschaltete Suche ohne Anfrage', async () => {
+    const fetchSpy = vi.fn();
+    vi.stubGlobal('fetch', fetchSpy);
+    const services = buildDataServices({ url: 'https://beispiel.supabase.co', anonKey: 'oeffentlicher-schluessel' }, undefined, 'off');
+    await expect(services.placeSearch.findPlace(kiel)).rejects.toBeInstanceOf(PlaceSearchUnavailable);
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
+  it('F-52 AK9: lokaler Modus mit Einstellung "off" nutzt die abgeschaltete Suche ohne Anfrage', async () => {
+    const fetchSpy = vi.fn();
+    vi.stubGlobal('fetch', fetchSpy);
+    const services = buildDataServices({}, undefined, 'off');
+    await expect(services.placeSearch.findPlace(kiel)).rejects.toBeInstanceOf(PlaceSearchUnavailable);
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
+  it('F-52 AK8: lokaler Modus nutzt die Demo-Suche und findet "24103 Kiel" ohne Anfrage', async () => {
+    const fetchSpy = vi.fn();
+    vi.stubGlobal('fetch', fetchSpy);
+    const point = await buildDataServices({}).placeSearch.findPlace(kiel);
+    expect(point?.latitude).toBeCloseTo(54.32, 1);
+    expect(point?.longitude).toBeCloseTo(10.13, 1);
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
+  it('F-52 AK8: buildLocalServices liefert die Demo-Suche, "99999 Nirgendwo" ergibt null', async () => {
+    const { placeSearch } = buildLocalServices({ events: createMemoryStorage(), persistent: createMemoryStorage() });
+    expect(await placeSearch.findPlace({ postalCode: '99999', city: 'Nirgendwo', street: '' })).toBeNull();
   });
 });

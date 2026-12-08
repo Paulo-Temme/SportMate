@@ -72,7 +72,37 @@ gefunden (Karte springt, Nadel hüpft), nicht gefunden, Dienst nicht erreichbar.
 ## Zuordnung Kriterium → Ebene → Test → Datei
 | Kriterium | Ebene | Test | Datei |
 | --- | --- | --- | --- |
-| AK1–AK9 | | vom tester eintragen | |
+| AK1 | E2E | `F-52 AK1: "24103" und "Kiel" lassen die Karte nach Kiel springen …`, `… Enter im Feld "Ort" …`, `… Treffer bleibt beim Weitergehen …`, `F-52 AK1 (Q2): "Suchen" ist mindestens 44 px hoch …` | `e2e/f-52-ortssuche.spec.ts` |
+| AK1 | Komponente | `F-52 AK1`: Felder und Labels, Klick meldet Punkt, Zustand „Sucht …“; `data-latitude`/`data-longitude`; Kartenmittelpunkt springt zum neuen Startpunkt | `src/components/create-event/place-search-fields.test.tsx`, `src/components/map/location-picker.test.tsx`, `src/components/map/location-picker-map.test.tsx` |
+| AK2 | Komponente (E2E nicht möglich, siehe Festlegungen) | `F-52 AK2: nach dem Sprung meldet Verschieben der Karte den neuen Mittelpunkt (F-17 bleibt)` | `src/components/map/location-picker-map.test.tsx` |
+| AK3 | Unit | `F-52 AK3: …` (genaue Parameter, `street` nur wenn nicht leer, Kodierung, Basis-URL, URL an fetch) | `src/lib/geocoding/nominatim-place-search.test.ts` |
+| AK3 | Komponente | `F-52 AK3: die eingegebene Straße geht in die Anfrage` | `src/components/create-event/place-search-fields.test.tsx` |
+| AK4 | Unit | `F-52 AK4: …` (beide leer, PLZ „2410“, „24a03“, „241033“, nur Ort, nur PLZ, Rand-Leerzeichen) | `src/lib/geocoding/place-search.test.ts` |
+| AK4 | Komponente, E2E | `F-52 AK4: sind PLZ und Ort leer …` (keine Anfrage, `role="alert"`); E2E `F-52 AK4: leere Felder …` | `src/components/create-event/place-search-fields.test.tsx`, `e2e/f-52-ortssuche.spec.ts` |
+| AK5 | Unit | `F-52 AK5: ein leeres Ergebnis ergibt null`; Demo `F-52 AK5/AK8: …` | `src/lib/geocoding/nominatim-place-search.test.ts`, `src/lib/geocoding/demo-place-search.test.ts` |
+| AK5 | Komponente, E2E | `F-52 AK5: findet der Dienst nichts …`; E2E `F-52 AK5: "99999" und "Nirgendwo" …` | `src/components/create-event/place-search-fields.test.tsx`, `e2e/f-52-ortssuche.spec.ts` |
+| AK6 | Unit | `F-52 AK6: …` (Netzwerkfehler, Status 429/500/503, kein JSON, Meldungstext, Zeitüberschreitung 50 ms mit und ohne Abbruchsignal, Standard 8000 ms, rechtzeitige Antwort bleibt) | `src/lib/geocoding/nominatim-place-search.test.ts` |
+| AK6 | Komponente | `F-52 AK6: ist der Dienst nicht erreichbar …` (Meldung, Felder bleiben bedienbar) | `src/components/create-event/place-search-fields.test.tsx` |
+| AK7 | Unit | `F-52 AK7: …` (erste Anfrage ohne Warten, Abstand ≥ 1000 ms, Restwartezeit 600 ms, einstellbar, gleichzeitige Anfragen, Zwischenspeicher inkl. Trim, andere Straße, Fehler nicht gespeichert) | `src/lib/geocoding/place-search.test.ts` |
+| AK7 | Komponente | `F-52 AK7: beim Tippen geht keine Anfrage hinaus`; Formular/Enter; kein zweiter Klick während der Suche | `src/components/create-event/place-search-fields.test.tsx` |
+| AK8 | Unit, Integration der Dienste | `F-52 AK8: …` (Flensburg, Kiel, nur Ort, nur PLZ, Straße egal, unbekannt → null); Auswahl im lokalen Modus | `src/lib/geocoding/demo-place-search.test.ts`, `src/lib/data/data-services.test.ts` |
+| AK8 | E2E | `F-52 AK8: "24937" und "Flensburg" …`, `… erst Kiel, dann Flensburg …`; jede Anfrage an Nominatim wird abgefangen und gezählt (muss 0 sein) | `e2e/f-52-ortssuche.spec.ts` |
+| AK9 | Unit | `F-52 AK9: wirft immer PlaceSearchUnavailable …`; `selectPlaceSearch("off")` und `buildDataServices(..., 'off')` senden nie eine Anfrage (`fetch` gestubbt) | `src/lib/geocoding/unavailable-place-search.test.ts`, `src/lib/data/data-services.test.ts` |
+| AK9 | Komponente, E2E | `F-52 AK9: neben "Suchen" steht die Quellenangabe …`; E2E `F-52 AK1 (Q2) … Quelle …` | `src/components/create-event/place-search-fields.test.tsx`, `e2e/f-52-ortssuche.spec.ts` |
+| Q2 | E2E, Komponente | Höhe von „Suchen“ ≥ 44 px (E2E, `boundingBox`), Labels, `role="alert"` | `e2e/f-52-ortssuche.spec.ts`, `src/components/create-event/place-search-fields.test.tsx` |
+
+**Festlegungen tester (08.12.2026)**
+
+- Prüfung ungültiger Anfragen (AK4) liegt in der Oberfläche (`PlaceSearchFields` ruft `validatePlaceQuery` vor `findPlace` auf), nicht in der Drossel. Die Drossel leitet jede Anfrage unverändert (außer getrimmt) an `inner` weiter und prüft nicht.
+- Drossel: Die erste Anfrage wartet nicht; jede weitere beginnt frühestens `minIntervalMs` (Standard 1000) nach dem Beginn der vorigen Anfrage an `inner`, auch bei gleichzeitigem Start; `wait` bekommt die Restzeit. Zwischenspeicher gilt für gleiche, getrimmte Anfragen; Zwischenspeicher-Treffer warten nicht; Fehler (`PlaceSearchUnavailable`) werden nicht zwischengespeichert. An `inner` gehen die Felder ohne Rand-Leerzeichen. Ob `null` zwischengespeichert wird, bleibt dem coder überlassen (nicht getestet).
+- `buildNominatimUrl`: `street` entfällt auch bei Straße aus Leerzeichen; Werte werden als Query-Parameter kodiert. `findPlace` verwirft nach `timeoutMs` auch dann, wenn `fetch` das Abbruchsignal ignoriert (Wettlauf mit Zeitgeber, Standard 8000 ms); ungültiges JSON und Nicht-2xx-Status ergeben `PlaceSearchUnavailable`.
+- Oberfläche: Die Felder liegen in einem `<form>`, „Suchen“ ist `type="submit"` (Enter löst die Suche aus); während der Suche heißt der Knopf „Sucht …“ und löst keine zweite Anfrage aus; eine neue Suche entfernt die alte Meldung; Meldungen stehen als `role="alert"`.
+- Kennzeichnung des Punkts: `LocationPicker` setzt am Element `role="group"` (Name „Treffpunkt auf der Karte“) die Attribute `data-latitude` und `data-longitude` mit dem aktuellen `value` (Zahl als Text, ohne Rundung durch die Oberfläche). Da `value` der Punkt des Entwurfs ist, weist das den gespeicherten Punkt nach (AK1), auch mit der Offline-Karte der E2E-Läufe.
+- Kartensprung: `LocationPickerMap` bringt den Kartenmittelpunkt zum neuen `initial`, wenn sich dieses ändert (ohne neue Karte zu erzeugen); die Art (`jumpTo`, `setCenter`, `flyTo`, `easeTo`) ist frei. Verschieben danach meldet wie in F-17 über `onChange` den auf 6 Stellen gerundeten Mittelpunkt.
+- AK2 nur Komponente: Die Offline-Karte der E2E-Läufe ist nicht verschiebbar (WebGL und Netz fehlen), deshalb prüft `location-picker-map.test.tsx` mit Ersatzkarte Sprung und Verschieben.
+- AK6 nur Unit + Komponente: Im Demo-Modus ohne Netz gibt es keinen Weg, „Dienst nicht erreichbar“ auszulösen (die Demo-Suche wirft nie). Die Spezifikation „Unit + E2E“ wird dadurch auf Unit + Komponente verengt.
+- E2E sichert ab, dass im Demo-Modus nie eine Anfrage an `nominatim.openstreetmap.org` geht (`page.route` fängt ab und zählt, erwartet 0).
+- Q2 „Suchen“ ≥ 44 px wird im E2E über `boundingBox` geprüft; CSS-Module sind in jsdom nicht ausgewertet.
 
 ## Änderungen
 -
