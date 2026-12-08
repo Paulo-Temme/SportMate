@@ -51,7 +51,7 @@ const fieldRules: VenueRule[] = [
   {
     field: 'equipment',
     message: equipmentItemMessage,
-    isValid: (input) => findEquipmentMessage(input.equipment) === null,
+    isValid: (input) => isEquipmentValid(input.equipment),
   },
   {
     field: 'capacity',
@@ -80,10 +80,15 @@ const fieldRules: VenueRule[] = [
   },
 ];
 
-function findEquipmentMessage(items: readonly string[]): string | null {
+function isEquipmentValid(items: readonly string[]): boolean {
+  const itemsFit = items.every((item) => hasTrimmedLength(item, venueLimits.equipmentItemMin, venueLimits.equipmentItemMax));
+  return itemsFit && items.length <= venueLimits.equipmentMax && hasUniqueItems(items);
+}
+
+// Nur für ungültige Ausstattung aufrufen: nennt den ersten Grund; ohne die beiden anderen bleibt nur ein Doppelter.
+function describeEquipmentProblem(items: readonly string[]): string {
   if (!items.every((item) => hasTrimmedLength(item, venueLimits.equipmentItemMin, venueLimits.equipmentItemMax))) return equipmentItemMessage;
-  if (items.length > venueLimits.equipmentMax) return equipmentCountMessage;
-  return hasUniqueItems(items) ? null : equipmentDuplicateMessage;
+  return items.length > venueLimits.equipmentMax ? equipmentCountMessage : equipmentDuplicateMessage;
 }
 
 function isReadableSlot(slot: OpeningSlot): boolean {
@@ -111,7 +116,7 @@ function findSlotMessage(slots: readonly OpeningSlot[]): string | null {
  */
 export function findVenueInputError(input: VenueInput): VenueError | null {
   const broken = fieldRules.find((rule) => !rule.isValid(input));
-  if (broken) return new VenueError(broken.field === 'equipment' ? (findEquipmentMessage(input.equipment) ?? broken.message) : broken.message, broken.field);
+  if (broken) return new VenueError(broken.field === 'equipment' ? describeEquipmentProblem(input.equipment) : broken.message, broken.field);
   const slotMessage = findSlotMessage(input.openingHours);
   return slotMessage ? new VenueError(slotMessage, 'openingHours') : null;
 }

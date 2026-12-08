@@ -101,3 +101,11 @@ Freigaben in diesem Epic: Freigabe durch Orchestrator im Auftrag am 07.12.2026, 
 - Ausgeführte Befehle und Ergebnis: ESLint und `tsc` ohne Befund. Vitest: 3 rot aus dem richtigen Grund (Doppelte werden angehängt; Constraint ohne Feld), REV-08-Test schon grün (Code trimmt bereits, Test schließt die Lücke gegen Mutanten). E2E im Scratch-Ordner (Port 3071): neuer Test in beiden Projekten rot (2 statt 1 Entfernen-Knopf; die Fokus-Prüfung wird erst nach der Korrektur erreicht), 16 alte grün.
 - Versuche: 1
 - Auffälligkeiten / Mensch muss selbst lesen: keine.
+
+## 2026-12-08 · coder (Befunde aus Review und Sicherheitsprüfung: REV-05 bis REV-11, H1, H5)
+- Geänderte Dateien: `src/components/venues/venue-draft.ts` (`addCustomEquipment` ignoriert Doppelte ohne Rücksicht auf Groß-/Kleinschreibung, auch gegen angehakte feste Punkte; neu `removeCustomEquipment`), `equipment-choice.tsx` (nutzt den Helfer, Fokus nach Entfernen ins Feld „Eigene Ausstattung“, `aria-invalid`/`aria-describedby` am Feld, `aria-describedby` am Fieldset, `data-invalid` entfernt), `venue-form.module.css` (Klasse `fieldsetInvalid` mit Tokens), `src/lib/data/supabase-error-translation.ts` (`venues_equipment_valid` → `equipment`), `src/lib/venues/venue-validation.ts` (unerreichbaren Rückfallzweig entfernt, Verhalten gleich), `src/lib/data/venue-row-mapping.ts` (Kommentar korrigiert), `supabase/migrations/0004_venue_equipment.sql` (`revoke all on function private.is_valid_equipment(text[]) from public, anon, authenticated;`).
+- Migration 0004 geändert (nur das `revoke`, Muster wie 0001/0003). **Besondere Vorsicht: Datenbankschema – menschliches Review nötig.** Weiterhin nicht gegen eine Datenbank ausgeführt.
+- Tests: keine Testdatei geändert (`git diff a747585 HEAD -- e2e tests '*.test.ts' '*.test.tsx'` leer).
+- Ausgeführte Befehle und Ergebnis: `npm run lint` 0 Befunde; `npm run typecheck` 0 Fehler; `npx vitest run` 566 bestanden, 2 übersprungen (56 Dateien, 1 übersprungen); Playwright komplett in der Scratch-Kopie (Port 3071) 226 bestanden, 2 übersprungen.
+- Versuche: 1
+- Auffälligkeiten / Mensch muss selbst lesen: Migration 0004 (`revoke`) und Seed; AK12 weiter nur manuell (M3).

@@ -148,3 +148,9 @@
   flex: none;
   width: 44px;
 }
+
+/* Gruppe „Ausstattung“ mit Fehler: roter Rand links, wie die Fehlerfarbe der Meldung. */
+.fieldsetInvalid {
+  padding-left: var(--space-3);
+  border-left: 3px solid var(--danger);
+}

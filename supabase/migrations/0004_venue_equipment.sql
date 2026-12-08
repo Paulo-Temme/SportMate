@@ -26,6 +26,8 @@ as $$
      and (select count(distinct lower(btrim(item))) = count(*) from unnest(p_equipment) as item);
 $$;
 
+revoke all on function private.is_valid_equipment(text[]) from public, anon, authenticated;
+
 alter table public.venues
   add column equipment text[] not null default '{}'
   constraint venues_equipment_valid check (private.is_valid_equipment(equipment));

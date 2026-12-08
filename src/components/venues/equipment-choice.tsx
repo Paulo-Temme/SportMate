@@ -1,15 +1,17 @@
 'use client';
 // Auswahl der Ausstattung im Hallenformular: feste Auswahl als Kontrollkästchen plus eigene Punkte als Chips (F-43 AK9, AK10).
 import { X } from 'lucide-react';
-import { useState } from 'react';
+import { useId, useRef, useState, type RefObject } from 'react';
 import wizardStyles from '@/components/create-event/create-wizard.module.css';
 import { venueEquipmentOptions } from '@/lib/venues/venue-model';
-import { addCustomEquipment, listCustomEquipment, toggleEquipmentOption } from './venue-draft';
+import { addCustomEquipment, listCustomEquipment, removeCustomEquipment, toggleEquipmentOption } from './venue-draft';
 import formStyles from './venue-form.module.css';
 
 type EquipmentChoiceProps = { value: string[]; error?: string; onChange: (equipment: string[]) => void };
 
-function CustomEquipmentInput({ onAdd }: { onAdd: (text: string) => void }) {
+type CustomEquipmentInputProps = { onAdd: (text: string) => void; inputRef: RefObject<HTMLInputElement | null>; errorId?: string };
+
+function CustomEquipmentInput({ onAdd, inputRef, errorId }: CustomEquipmentInputProps) {
   const [text, setText] = useState('');
   const add = () => {
     onAdd(text);
@@ -23,6 +25,9 @@ function CustomEquipmentInput({ onAdd }: { onAdd: (text: string) => void }) {
       <div className={formStyles.customInput}>
         <input
           id="eigene-ausstattung"
+          ref={inputRef}
+          aria-invalid={Boolean(errorId)}
+          aria-describedby={errorId}
           className={wizardStyles.input}
           value={text}
           onChange={(event) => setText(event.target.value)}
@@ -46,8 +51,14 @@ function CustomEquipmentInput({ onAdd }: { onAdd: (text: string) => void }) {
  */
 export function EquipmentChoice({ value, error, onChange }: EquipmentChoiceProps) {
   const custom = listCustomEquipment(value);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const errorId = useId();
+  const remove = (index: number) => {
+    onChange(removeCustomEquipment(value, index));
+    inputRef.current?.focus();
+  };
   return (
-    <fieldset className={wizardStyles.fieldset} data-invalid={Boolean(error)}>
+    <fieldset className={`${wizardStyles.fieldset} ${error ? formStyles.fieldsetInvalid : ''}`} aria-describedby={error ? errorId : undefined}>
       <legend className={wizardStyles.label}>Ausstattung</legend>
       <div className={wizardStyles.chips}>
         {venueEquipmentOptions.map((option) => (
@@ -57,13 +68,13 @@ export function EquipmentChoice({ value, error, onChange }: EquipmentChoiceProps
           </label>
         ))}
       </div>
-      <CustomEquipmentInput onAdd={(text) => onChange(addCustomEquipment(value, text))} />
+      <CustomEquipmentInput onAdd={(text) => onChange(addCustomEquipment(value, text))} inputRef={inputRef} errorId={error ? errorId : undefined} />
       {custom.length > 0 && (
         <ul className={formStyles.customItems}>
           {custom.map((item, index) => (
             <li key={`${item}-${index}`} className={formStyles.customItem}>
               <span>{item}</span>
-              <button type="button" className={formStyles.removeSlot} aria-label={`${item} entfernen`} onClick={() => onChange(value.filter((entry) => entry !== item))}>
+              <button type="button" className={formStyles.removeSlot} aria-label={`${item} entfernen`} onClick={() => remove(index)}>
                 <X size={16} aria-hidden="true" />
               </button>
             </li>
@@ -71,7 +82,7 @@ export function EquipmentChoice({ value, error, onChange }: EquipmentChoiceProps
         </ul>
       )}
       {error && (
-        <p className={wizardStyles.error} role="alert">
+        <p id={errorId} className={wizardStyles.error} role="alert">
           {error}
         </p>
       )}

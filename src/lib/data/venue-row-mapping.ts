@@ -16,7 +16,7 @@ export type VenueRow = {
   latitude: number;
   longitude: number;
   sports: Sport[];
-  /** Fehlt bei Zeilen aus Datenbanken vor Migration 0004. */
+  /** Rückfall `[]`, falls die Spalte in der Antwort fehlt. Migration 0004 muss vor dem Code laufen: ohne die Spalte schlägt die Abfrage fehl. */
   equipment?: string[];
   capacity: number;
   price_per_hour_cents: number;

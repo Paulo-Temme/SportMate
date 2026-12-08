@@ -102,10 +102,23 @@ export function toggleEquipmentOption(equipment: readonly string[], option: stri
 }
 
 /**
- * Hängt einen eigenen Punkt an. Leere Eingaben (nach dem Trimmen) werden ignoriert.
+ * Hängt einen eigenen Punkt an. Leere Eingaben (nach dem Trimmen) und Punkte, die ohne Rücksicht auf Groß- und
+ * Kleinschreibung schon vorhanden sind (auch angehakte Punkte der festen Auswahl), werden ignoriert.
  * Eingaben: Ausstattung, Text. Rückgabe: neue Liste. Feature: F-43
  */
 export function addCustomEquipment(equipment: readonly string[], text: string): string[] {
   const item = text.trim();
-  return item === '' ? [...equipment] : [...equipment, item];
+  const known = equipment.some((entry) => entry.trim().toLowerCase() === item.toLowerCase());
+  return item === '' || known ? [...equipment] : [...equipment, item];
+}
+
+/**
+ * Entfernt genau einen eigenen Punkt; die Punkte der festen Auswahl bleiben unberührt.
+ * Eingaben: Ausstattung, Position in der Liste der eigenen Punkte (siehe `listCustomEquipment`).
+ * Rückgabe: neue Liste. Eine Position außerhalb der eigenen Punkte ändert nichts. Feature: F-43
+ */
+export function removeCustomEquipment(equipment: readonly string[], index: number): string[] {
+  const fixed = equipment.filter((item) => venueEquipmentOptions.includes(item));
+  const custom = listCustomEquipment(equipment).filter((_, position) => position !== index);
+  return [...fixed, ...custom];
 }
