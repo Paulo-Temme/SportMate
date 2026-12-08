@@ -12,8 +12,8 @@ Als Teilnehmerin möchte ich nicht an zwei Treffen teilnehmen können, die sich 
 Zusage gebe, die ich nicht halten kann, und Treffen nicht durch Doppelzusagen leerer werden als geplant.
 
 ## Herkunft
-Quelle: Annahme des Teams (Renat Schentler, 07.12.2026), nicht durch Feedback belegt; Bezug zu Ziel „verlässliche
-Treffen“ (No-Shows) in `docs/vision.md`. Prüfung im Nutzertest P7.
+Quelle: Annahme des Teams (Renat Schentler, 07.12.2026), nicht durch Feedback belegt; Bezug zur Qualitätsprio
+„Zuverlässigkeit: verlässliche Teilnehmerzahl“ in `docs/vision.md` (FB-18, FB-19). Prüfung im Nutzertest P7.
 Stakeholder: Teilnehmende, Organisierende.
 Begründung: Wer zur selben Zeit zwei Treffen zusagt, fehlt bei einem davon; die Plätze sind dann für andere verloren.
 
