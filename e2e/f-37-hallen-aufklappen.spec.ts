@@ -168,4 +168,20 @@ test.describe('F-37 Hallen aufklappen', () => {
     await page.keyboard.press('Escape');
     await expect(row).toHaveAttribute('aria-expanded', 'false');
   });
+
+  test('F-37 AK2h (BUG-05): Escape aus der aufgeklappten Zeile setzt den Fokus auf die Zeilen-Schaltfläche', async ({ page }) => {
+    await openVenues(page);
+    const row = venueRow(page, demoName);
+    await row.click();
+    await expect(row).toHaveAttribute('aria-expanded', 'true');
+    const link = (await detailsOf(row, page)).getByRole('link', { name: 'Halle anfragen' });
+    for (let presses = 0; presses < 60; presses += 1) {
+      if (await link.evaluate((node) => node === document.activeElement)) break;
+      await page.keyboard.press('Tab');
+    }
+    await expect(link).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(row).toHaveAttribute('aria-expanded', 'false');
+    await expect(row).toBeFocused();
+  });
 });
