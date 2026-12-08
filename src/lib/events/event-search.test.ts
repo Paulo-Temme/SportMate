@@ -80,3 +80,30 @@ describe('F-00 AK3: Treffen suchen und filtern', () => {
     expect(toBerlinDay('2026-07-01T21:59:00Z')).toBe('2026-07-01');
   });
 });
+
+describe('F-51 AK6: Filter „Weitere“ für eigene Sportarten', () => {
+  const [football, volleyball] = createSampleEvents();
+  const padel = { ...football, id: 'padel', sport: 'Padel', title: 'Padel am Hafen' };
+  const events = [padel, { ...volleyball, id: 'volleyball-fest', isViewerParticipant: false }, football];
+
+  it('F-51 AK6: „Weitere“ liefert nur Treffen mit nicht fester Sportart', () => {
+    expect(ids(searchEvents(events, { ...emptyFilters, sports: ['Weitere'] }, fixedNow))).toEqual(['padel']);
+  });
+
+  it('F-51 AK6: „Volleyball“ liefert nur Volleyball, nicht das Padel-Treffen', () => {
+    expect(ids(searchEvents(events, { ...emptyFilters, sports: ['Volleyball'] }, fixedNow))).toEqual(['volleyball-fest']);
+  });
+
+  it('F-51 AK6: „Volleyball“ und „Weitere“ zusammen liefern beide (ODER)', () => {
+    expect(ids(searchEvents(events, { ...emptyFilters, sports: ['Volleyball', 'Weitere'] }, fixedNow)).sort()).toEqual(['padel', 'volleyball-fest']);
+  });
+
+  it('F-51 AK6: „Weitere“ verknüpft sich wie andere Filter per UND mit dem Suchtext', () => {
+    const second = { ...padel, id: 'yoga', sport: 'Yoga', title: 'Yoga am Strand' };
+    expect(ids(searchEvents([padel, second], { ...emptyFilters, sports: ['Weitere'], query: 'yoga' }, fixedNow))).toEqual(['yoga']);
+  });
+
+  it('F-51 AK6: ohne Sportfilter erscheint das Padel-Treffen weiterhin', () => {
+    expect(ids(searchEvents(events, emptyFilters, fixedNow))).toContain('padel');
+  });
+});

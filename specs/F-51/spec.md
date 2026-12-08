@@ -66,7 +66,22 @@ Schritt 1: Kachel „Andere Sportart“ nach den 6 Sportarten; bei Wahl Feld „
 ## Zuordnung Kriterium → Ebene → Test → Datei
 | Kriterium | Ebene | Test | Datei |
 | --- | --- | --- | --- |
-| AK1–AK7 | | vom tester eintragen | |
+| AK1 | E2E | F-51 AK1: „Andere Sportart“ zeigt das Feld „Deine Sportart“ mit Fokus und wählt keine feste Sportart | `e2e/f-51-eigene-sportart.spec.ts` |
+| AK2 | Unit | F-51 AK2: entfernt Leerzeichen am Rand; akzeptiert „ Padel “; speichert „Padel“ | `src/lib/events/sport-name.test.ts`, `src/lib/events/event-creation.test.ts` |
+| AK3 | Unit | F-51 AK3: „P“, ` P `, 31 Zeichen, leer, nur Leerzeichen → „Bitte eine Sportart mit 2–30 Zeichen angeben.“ am Feld `sport`; 2 und 30 Zeichen gültig | `src/lib/events/event-creation.test.ts` |
+| AK3 | E2E | F-51 AK3: „P“ wird am Feld gemeldet, Schritt 2 öffnet sich nicht | `e2e/f-51-eigene-sportart.spec.ts` |
+| AK4 | Unit | F-51 AK4: „volleyball“, „fußball“ usw. → feste Schreibweise, auch beim Speichern | `src/lib/events/sport-name.test.ts`, `src/lib/events/event-creation.test.ts` |
+| AK5 | Komponente | F-51 AK5: eigene Sportart → `data-sport-icon="neutral"`, feste → `data-sport-icon="<Sportart>"` | `src/components/event/sport-icon.test.tsx` |
+| AK5 | E2E | F-51 AK5: „Padel“ in Detailseite, Liste und Karte mit neutralem Symbol | `e2e/f-51-eigene-sportart.spec.ts` |
+| AK6 | Unit | F-51 AK6: „Weitere“ nur eigene; „Volleyball“ nur Volleyball; beide zusammen ODER | `src/lib/events/event-search.test.ts` |
+| AK6 | E2E | F-51 AK5/AK6: Chip „Weitere“ zeigt Padel, „Volleyball“ nicht | `e2e/f-51-eigene-sportart.spec.ts` |
+| AK7 | manuell | M1 (siehe oben) | – |
+
+Festlegungen des testers (Spec lässt sie offen):
+- Symbol-Kennzeichnung: das SVG von `SportIcon` trägt `data-sport-icon="neutral"` (eigene Sportart) bzw. `data-sport-icon="<Sportart>"` (feste).
+- Schritt 1 nutzt Radio-Chips (`ChoiceChips`, F-17). „Andere Sportart“ ist daher ein Radio-Button im selben Muster; die Tests suchen `getByRole('radio', { name: 'Andere Sportart' })`, nicht eine Schaltfläche mit `aria-pressed` (Q1 sinngemäß: ≥ 44 px, sichtbares Label). Das Eingabefeld hat das Label „Deine Sportart“, Fehlerzustand `aria-invalid="true"`.
+- Fehlermeldung für `sport` ersetzt „Bitte eine gültige Sportart wählen.“ (auch `describeFieldRule('sport')`).
+- Der alte Testfall `{ sport: 'Hockey' }` ist ungültig in `event-creation.test.ts` widerspricht der Story (jede Sportart mit 2–30 Zeichen ist gültig) und wurde auf `{ sport: '' }` umgestellt.
 
 ## Änderungen
 -

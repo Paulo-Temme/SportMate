@@ -33,7 +33,8 @@ describe('F-00 AK1: Treffen erstellen und Eingaben prüfen', () => {
     [{ title: ' ' }, 'title'],
     [{ title: 'ab' }, 'title'],
     [{ title: 'x'.repeat(81) }, 'title'],
-    [{ sport: 'Hockey' }, 'sport'],
+    // F-51: „Hockey“ ist seit der eigenen Sportart gültig; ungültig bleibt nur ein leerer Name (Längenprüfung 2–30, siehe unten).
+    [{ sport: '' }, 'sport'],
     [{ meetingPoint: 'Ort' }, 'meetingPoint'],
     [{ meetingPoint: 'x'.repeat(201) }, 'meetingPoint'],
     [{ latitude: NaN }, 'latitude'],
@@ -109,5 +110,42 @@ describe('F-25 AK3: Mindestzahl gegen Plätze prüfen', () => {
   it('F-17 AK4: liefert die Feldmeldung für Serverfehler', () => {
     expect(describeFieldRule('capacity')).toContain('zwischen 2 und 50');
     expect(describeFieldRule('id' as keyof EventInput)).toBeNull();
+  });
+});
+
+describe('F-51 AK2/AK3/AK4: eigene Sportart prüfen und normalisiert speichern', () => {
+  const sportMessage = 'Bitte eine Sportart mit 2–30 Zeichen angeben.';
+
+  it('F-51 AK2: akzeptiert „ Padel “ als gültige eigene Sportart', () => {
+    expect(findEventInputError({ ...validInput, sport: ' Padel ' }, fixedNow)).toBeNull();
+  });
+
+  it.each([
+    ['P', 'ein Zeichen'],
+    [' P ', 'ein Zeichen nach Entfernen der Randleerzeichen'],
+    ['x'.repeat(31), '31 Zeichen'],
+    ['', 'leer'],
+    ['   ', 'nur Leerzeichen'],
+  ])('F-51 AK3: meldet am Feld sport die Längenmeldung bei %j (%s)', (sport) => {
+    const error = findEventInputError({ ...validInput, sport }, fixedNow);
+    expect(error?.field).toBe('sport');
+    expect(error?.message).toBe(sportMessage);
+    expect(() => createEvent({ ...validInput, sport }, member('lea'), 'neu-1', fixedNow)).toThrow(sportMessage);
+  });
+
+  it.each(['Pa', 'x'.repeat(30), `  ${'x'.repeat(30)}  `])('F-51 AK3: akzeptiert die Randlänge von %j', (sport) => {
+    expect(findEventInputError({ ...validInput, sport }, fixedNow)).toBeNull();
+  });
+
+  it('F-51 AK3: liefert die Längenmeldung auch als Feldmeldung für Serverfehler', () => {
+    expect(describeFieldRule('sport')).toBe(sportMessage);
+  });
+
+  it('F-51 AK2: speichert eine eigene Sportart ohne Randleerzeichen', () => {
+    expect(createEvent({ ...validInput, sport: ' Padel ' }, member('lea'), 'neu-1', fixedNow).sport).toBe('Padel');
+  });
+
+  it('F-51 AK4: speichert „volleyball“ als feste Sportart „Volleyball“', () => {
+    expect(createEvent({ ...validInput, sport: 'volleyball' }, member('lea'), 'neu-1', fixedNow).sport).toBe('Volleyball');
   });
 });
