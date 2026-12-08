@@ -1,0 +1,72 @@
+# F-51: Eigene Sportart beim Erstellen eines Treffens
+
+Epic: E-4 Treffen organisieren · Priorität: mittel (Should) · Größe: M
+Art: neu · Issue: #3
+Status: freigegeben am 07.12.2026 von Renat Schentler (Sammelfreigabe `/aenderung`)
+Nachtrag 08.12.2026 (Orchestrator): Migrationsnummer `0004` → `0007` (0004–0006 sind inzwischen durch F-43, F-33 und F-53 belegt);
+AK7 wird manuell geprüft (M1), weil keine Test-Datenbank angebunden ist. Inhalt sonst unverändert.
+**Besondere Vorsicht: Datenbankschema (Migration 0007) – menschliches Review nötig.**
+
+## Story
+Als Organisatorin möchte ich beim Erstellen eines Treffens eine eigene Sportart eingeben können, wenn meine Sportart nicht in der
+Auswahl steht, damit ich auch dafür Mitspielende finde.
+
+## Herkunft
+Quelle: Annahme des Teams (Renat, 07.12.2026), nicht validiert; im Nutzertest P6/P7 prüfen.
+Stakeholder: Organisatorinnen und Organisatoren seltener Sportarten.
+Begründung: Die feste Liste mit 6 Sportarten schließt jede andere Sportart aus.
+
+## Szenario
+Tom will Padel spielen. Im Assistenten wählt er „Andere Sportart“, tippt „Padel“ und erstellt das Treffen. In Entdecken findet Lea es
+über den Filterknopf „Weitere“; Liste, Karte und Detailseite zeigen „Padel“ mit einem neutralen Symbol.
+
+## Akzeptanzkriterien (funktional)
+- AK1 (E2E): Gegeben Schritt 1 des Assistenten. Wenn „Andere Sportart“ gewählt wird, dann erscheint das Feld „Deine Sportart“ mit Fokus, und keine der 6 festen Sportarten ist mehr ausgewählt.
+- AK2 (Unit): Gegeben die Eingabe „ Padel “. Wenn das Treffen geprüft wird, dann ist die Sportart „Padel“ (Leerzeichen am Rand entfernt) und gültig.
+- AK3 (Unit, Fehlerfall): Gegeben die Eingabe „P“ oder ein Text mit 31 Zeichen oder ein leeres Feld. Wenn „Weiter“ gewählt wird, dann erscheint am Feld „Bitte eine Sportart mit 2–30 Zeichen angeben.“ und Schritt 2 öffnet sich nicht.
+- AK4 (Unit): Gegeben die Eingabe „volleyball“. Wenn das Treffen geprüft wird, dann wird daraus die feste Sportart „Volleyball“ (Groß- und Kleinschreibung egal), damit Filter und Symbol stimmen.
+- AK5 (E2E): Gegeben ein Treffen mit der Sportart „Padel“. Wenn es in Liste, Karte und Detailseite erscheint, dann steht dort „Padel“ mit einem neutralen Sport-Symbol.
+- AK6 (Unit + E2E): Gegeben Treffen mit „Padel“ und „Volleyball“. Wenn in Entdecken der Filterknopf „Weitere“ gewählt ist, dann erscheint nur „Padel“; ist „Volleyball“ gewählt, erscheint nur „Volleyball“.
+- AK7 (manuell M1, Supabase): Gegeben Migration `0007`. Wenn ein Treffen mit „Padel“ gespeichert wird, dann nimmt die Datenbank es an; ein leerer Text oder mehr als 30 Zeichen werden abgelehnt.
+
+## Qualitätsanforderungen
+- Q1 Bedienbarkeit: „Andere Sportart“ ist eine Schaltfläche wie die übrigen Sportarten (≥ 44 px, `aria-pressed`), das Feld hat ein sichtbares Label.
+
+## Randbedingungen
+- Hallen (`venues.sports`) und Hallenanfragen (`booking_requests.sport`) behalten die 6 festen Sportarten.
+- Filterlink `/entdecken?sport=…` (F-31) bleibt für die 6 festen Sportarten.
+
+## Nicht enthalten
+- Eigene Sportart für Hallen oder Hallenanfragen. Vorschläge aus bereits verwendeten eigenen Sportarten.
+
+## Entwurf
+Betroffene Bausteine: Kernlogik `lib/events` (Modell, Prüfung, Suche), Datenzugriff (Supabase-Zeilen), Oberfläche (Assistent Schritt 1,
+Sport-Chips in Entdecken, Sport-Symbol).
+Neue oder geänderte Dateien: `src/lib/events/event-model.ts` (Typ `EventSport = Sport | string`, Konstanten `customSportLimits`),
+`src/lib/events/event-validation.ts`, `src/lib/events/event-search.ts` (Filter „Weitere“), `src/components/create-event/step-basics.tsx`,
+`src/components/discover/sport-chips.tsx`, Sport-Symbol mit neutralem Ersatz, `supabase/migrations/0007_custom_sport.sql`.
+Öffentliche Funktionen: `normalizeSport(value: string): string` – entfernt Leerzeichen, ordnet Schreibweisen der festen Sportarten zu;
+`isFixedSport(value: string): value is Sport`.
+Änderungen am Datenmodell: **Besondere Vorsicht (Datenbankschema).** Migration `0007`: Constraint `events_sport_allowed` wird ersetzt durch
+`char_length(btrim(sport)) between 2 and 30`. `create_event` prüft die Sportart nicht zusätzlich (prüfen). Mensch liest die Migration.
+Architektur (architect, lesend): keine neue Abhängigkeit; Datenmodell ändert sich (Abschnitt Datenmodell in `docs/architecture.md`
+und ER-Diagramm nachziehen), keine ADR nötig.
+
+## Oberfläche
+Schritt 1: Kachel „Andere Sportart“ nach den 6 Sportarten; bei Wahl Feld „Deine Sportart“ mit Fehlerzustand. Entdecken: Chip „Weitere“.
+
+## Offene Fragen
+- keine
+
+## Manuelle Testfälle
+| Nr. | Kriterium | Vorbedingung | Schritte und Eingaben | Erwartetes Ergebnis | Ergebnis (Datum, wer, bestanden?) |
+| --- | --- | --- | --- | --- | --- |
+| M1 | AK7 | Supabase-Modus, Migration 0007 angewendet | Treffen mit „Padel“ erstellen | gespeichert, in Entdecken unter „Weitere“ | offen |
+
+## Zuordnung Kriterium → Ebene → Test → Datei
+| Kriterium | Ebene | Test | Datei |
+| --- | --- | --- | --- |
+| AK1–AK7 | | vom tester eintragen | |
+
+## Änderungen
+-
