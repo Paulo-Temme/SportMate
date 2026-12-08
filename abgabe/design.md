@@ -224,7 +224,7 @@ Umsetzungen: `createNominatimPlaceSearch` (Betrieb), `createDemoPlaceSearch` (fe
 | event-creation | `createEvent(input, organizer, eventId, now): StoredEvent` | neues Treffen, Organisator nimmt teil | `EventError` |
 | event-presentation | `summarizePlaces`, `describeAgeGroup`, `describeEventStatus`, `describeCost`, `describeBringAlong`, `formatEventSchedule`, `describeDayLabel`, `countMissingParticipants` | Anzeigetexte („5 von 10 Plätzen frei“, „Alter: offen für alle“, „… 17:00–19:00 Uhr · 2 Std.“, „Heute“) | `RangeError` bei ungültigem Datum (Termin, Tagesangabe) |
 | viewer-events, list-order, failure-message | `splitViewerEvents`, `orderEventCards`, `describeActionFailure` | Meine Treffen/Profilzähler, „Ausgebuchte zuletzt“, Fehlertexte nie roh | wirft nicht |
-| event-card-details, my-events-overview | `formatCardSchedule`, `describeLevelAndDuration`, `buildPlaceDots`, `describeCardPrice`, `describeMyEventBadges`, `findNextEvent`, `describeCountdown`, `pickSuggestedEvents`; `formatTimeRange` (event-presentation, F-55) | Karten unter „Meine Treffen“: „Do, 10.12. \| 18:00 Uhr“, „Anfänger · 90 min“, Platzkreise „3/8“, „Kostenlos“/„5 €“, Schilder, nächstes Treffen mit Countdown, Vorschläge im Leerzustand (F-54) | `RangeError` bei ungültigem Datum (`formatCardSchedule`) |
+| event-card-details, my-events-overview | `formatCardSchedule`, `describeLevelAndDuration`, `buildPlaceDots`, `describeCardPrice`, `describeMyEventBadges`, `findNextEvent`, `describeCountdown`, `pickSuggestedEvents`, `isPastEvent`, `selectTabEvents` (Reiter „Vergangen“, F-56); `formatTimeRange` (event-presentation, F-55) | Karten unter „Meine Treffen“: „Do, 10.12. \| 18:00 Uhr“, „Anfänger · 90 min“, Platzkreise „3/8“, „Kostenlos“/„5 €“, Schilder, nächstes Treffen mit Countdown, Vorschläge im Leerzustand (F-54) | `RangeError` bei ungültigem Datum (`formatCardSchedule`) |
 
 #### Supabase-RPC (Postgres-Funktionen, `supabase/migrations/0001_initial_schema.sql`; `join_event` und `create_event` ersetzt durch `0006_no_overlapping_participation.sql`)
 Alle `security definer`, `set search_path = ''`, nur `authenticated` darf ausführen, Identität aus `auth.uid()`.
@@ -272,12 +272,12 @@ src/
   components/
     app/                    App-Rahmen, Seitenrahmen, Toasts, app-services (DataServices für die Oberfläche)
     auth/                   Anmelde-/Registrierformular, Rücksprungziel
-    create-event/           Erstellen-Assistent (3 Schritte; Schritt 1 mit „Andere Sportart“, F-51; Schritt 2 mit Ortssuche `place-search-fields`, F-52), Entwurf → EventInput
+    create-event/           Erstellen-Assistent (3 Schritte; Schritt 1 mit „Andere Sportart“, F-51; Schritt 2 mit Ortssuche `place-search-fields`, F-52), Entwurf → EventInput, Vorlage aus früherem Treffen `?vorlage=` (F-56)
     discover/               Entdecken: Suchleiste, Sportarten-Chips (mit „Weitere“), Filterdialog, Trefferliste, Erstbesuch-Hinweis
     event/                  Trefferkarte, Detailansicht, Teilnehmen-Knopf, Bestätigungsdialog, Belegungsbalken, Sport-Symbol (neutrales Symbol für eigene Sportarten, F-51)
     map/                    Kartenbühne (MapLibre, Offline-Karte, Marker- und Gruppen-Pillen, Ortswahl), nur Client
     card/                   Kartenrahmen, Schilder, Platzkreise (F-54, auch Betreiberbereich F-55)
-    my-events/              Meine Treffen: Karten, Kachel „Nächstes Treffen“, Vorschläge im Leerzustand (F-54)
+    my-events/              Meine Treffen: Karten, Kachel „Nächstes Treffen“, Vorschläge im Leerzustand (F-54), Reiter „Vergangen“ mit „Nochmal organisieren“ (F-56)
     navigation/             Tab-Leiste (mobil), Seitenleiste (Desktop)
     profile/                Profil mit Zählern „dabei“ / „organisiert“
     sheet/                  Bottom Sheet mit Rastpunkten
