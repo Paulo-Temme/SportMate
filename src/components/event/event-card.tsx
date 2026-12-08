@@ -1,7 +1,8 @@
 'use client';
-// Treffen als Zeile der Trefferliste: Zeit, Titel, Ort, Niveau, Kosten, Alter, freie Plätze und Teilnahme-Button (F-05, F-12, F-13, F-22).
+// Treffen als Zeile der Trefferliste: Zeit, Titel, Ort und Stadt, Niveau, Kosten, Alter, freie Plätze und Teilnahme-Button (F-05, F-12, F-13, F-22, F-60).
 import { Check } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
+import { findCity } from '@/lib/events/event-city';
 import type { SportEvent } from '@/lib/events/event-model';
 import { describeAgeGroup, describeCost, describeDayLabel, formatEventTime, summarizePlaces } from '@/lib/events/event-presentation';
 import { resolveJoinAction } from './join-action';
@@ -60,6 +61,7 @@ function JoinControl({ event, now, pending, onJoin }: Pick<EventCardProps, 'even
 export function EventCard({ event, selected, onSelect, onJoin, pending = false, now = new Date() }: EventCardProps) {
   const places = summarizePlaces(event);
   const placeLabel = places.full ? 'Ausgebucht' : places.label;
+  const city = findCity(event.meetingPoint);
   return (
     <article className={styles.card} data-selected={selected} data-full={places.full} data-testid="event-card" data-event-id={event.id}>
       <div className={styles.when}>
@@ -96,6 +98,7 @@ export function EventCard({ event, selected, onSelect, onJoin, pending = false, 
             {event.sport}
           </span>
           {event.locationName && <span>{event.locationName}</span>}
+          {city && <span>{city}</span>}
         </p>
         <p className={styles.facts} data-part="meta-row">
           <span>{event.level}</span>
