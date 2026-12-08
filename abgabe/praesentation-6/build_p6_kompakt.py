@@ -37,6 +37,7 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parent.parent
 SHOTS = REPO / "docs" / "testing" / "screenshots"
 SHOTS_E8 = REPO / "specs" / "F-43" / "screenshots"
+SHOTS_F39 = REPO / "specs" / "F-39" / "screenshots"
 OUT = HERE / "SportMate_P6_kompakt.pptx"
 
 # ---------------------------------------------------------------- ZAHLEN
@@ -429,7 +430,7 @@ Bis dahin bleibt die Hypothese H-3b offen.
 s = base(6, "Live-Demo: SportMate läuft online")
 demo = [(SHOTS / "entdecken-mobil.png", None, "Treffen finden", "Karte, Liste, Filter"),
         (SHOTS / "detail-mobil.png", None, "Prüfen & beitreten", "Plätze, Niveau, Kosten"),
-        (SHOTS_E8 / "desktop-halle-anfrage.png", (0.29, 0.0, 0.24, 0.0), "Halle anfragen", "Belegung, Zeit, Preis"),
+        (SHOTS_F39 / "mobil-390-halle-anfrage.png", None, "Halle anfragen", "Karte, Ausstattung, Preis"),
         (SHOTS_E8 / "mobil-390-betreiberbereich.png", None, "Betreiber bestätigt", "oder lehnt ab")]
 colw = (W - 2 * M) / 4
 ph = 3.45
@@ -449,7 +450,7 @@ Kriterium 3: Eine lauffähige Software (online) wird gezeigt – https://{LIVE_U
 Demo-Ablauf (ca. 2 Minuten), live im Browser, Handy-Ansicht:
 1. Treffen finden: Startseite öffnen, „Entdecken“, Sportart-Filter Volleyball, Treffen auf der Karte und in der Liste.
 2. Prüfen und beitreten: Treffen öffnen, Plätze, Niveau, Kosten, Mitbringen zeigen; mit Testkonto anmelden, „Jetzt teilnehmen“ → „Du bist dabei“, dann wieder absagen.
-3. Halle anfragen: Bereich „Hallen“, Halle öffnen, Belegungskalender, Zeit anfragen; Preis und Storno stehen vor dem Absenden da; Status „Angefragt – noch keine verbindliche Buchung“.
+3. Halle anfragen: Bereich „Hallen“, Halle öffnen, Karte, Ausstattung und Belegungskalender ansehen, Zeit anfragen; Preis und Storno stehen vor dem Absenden da; Status „Angefragt – noch keine verbindliche Buchung“.
 4. Betreiber entscheidet: als Betreiber-Testkonto in den Betreiberbereich, Anfrage bestätigen; im Kalender ist die Zeit danach belegt.
 
 VOR DER DEMO PRÜFEN:
