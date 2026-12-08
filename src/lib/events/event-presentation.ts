@@ -1,4 +1,4 @@
-// Leitet aus vorhandenen Treffendaten Anzeigetexte ab (Plätze, Altersgruppe, Status, Kosten, Datum). Repariert keine Daten (F-00).
+// Leitet aus vorhandenen Treffendaten Anzeigetexte ab (Plätze, Altersgruppe, Status, Datum). Repariert keine Daten (F-00).
 import { ageGroups, type SportEvent } from './event-model';
 import { buildCalendarWindow, toBerlinDay } from './event-search';
 
@@ -74,18 +74,6 @@ export function describeEventStatus(event: SportEvent, now = new Date()): EventS
   if (new Date(event.startsAt) <= now) return 'Läuft bereits';
   if (event.participantCount >= event.capacity) return 'Ausgebucht';
   return countMissingParticipants(event) === 0 ? 'Findet statt' : 'Sucht noch Mitspielende';
-}
-
-/**
- * Beschreibt die Kosten pro Person, zum Beispiel "Kostenlos" oder "3,50 € pro Person".
- * Eingaben: Kosten in Cent. Rückgabe: Text; ungültige Werte ergeben "Kosten nicht angegeben".
- * Feature: F-13
- */
-export function describeCost(costCents: unknown): string {
-  if (typeof costCents !== 'number' || !Number.isInteger(costCents) || costCents < 0) return 'Kosten nicht angegeben';
-  if (costCents === 0) return 'Kostenlos';
-  const euros = (costCents / 100).toFixed(2).replace('.', ',');
-  return `${euros} € pro Person`;
 }
 
 /**

@@ -1,10 +1,10 @@
 'use client';
-// Treffen als Zeile der Trefferliste: Zeit, Titel, Ort und Stadt, Niveau, Kosten, Alter, freie Plätze und Teilnahme-Button (F-05, F-12, F-13, F-22, F-60).
+// Treffen als Zeile der Trefferliste: Zeit, Titel, Ort und Stadt, Niveau, Alter, freie Plätze und Teilnahme-Button (F-05, F-12, F-13, F-22, F-60).
 import { Check } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
 import { findCity } from '@/lib/events/event-city';
 import type { SportEvent } from '@/lib/events/event-model';
-import { describeAgeGroup, describeCost, describeDayLabel, formatEventTime, summarizePlaces } from '@/lib/events/event-presentation';
+import { describeAgeGroup, describeDayLabel, formatEventTime, summarizePlaces } from '@/lib/events/event-presentation';
 import { resolveJoinAction } from './join-action';
 import { OccupancyBar } from './occupancy-bar';
 import { SportIcon } from './sport-icon';
@@ -103,7 +103,6 @@ export function EventCard({ event, selected, onSelect, onJoin, pending = false, 
         <p className={styles.facts} data-part="meta-row">
           <span>{event.level}</span>
           <span>{describeAgeGroup(event.ageGroup, 'short')}</span>
-          <span>{describeCost(event.costCents)}</span>
         </p>
         <div className={styles.footer}>
           <div className={styles.places}>

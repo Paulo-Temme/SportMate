@@ -1,6 +1,6 @@
 'use client';
-// Detailansicht eines Treffens: Zeit, Plätze, Status, Treffpunkt, Niveau, Alter, Kosten, Mitbringen, Organisator, Teilnehmende, „Halle gebucht“ (F-12, F-13, F-14, F-20, F-25, F-50).
-import { Backpack, CalendarDays, Euro, Gauge, MapPin, UserRound, Users } from 'lucide-react';
+// Detailansicht eines Treffens: Zeit, Plätze, Status, Treffpunkt, Niveau, Alter, Mitbringen, Organisator, Teilnehmende, „Halle gebucht“ (F-12, F-13, F-14, F-20, F-25, F-50).
+import { Backpack, CalendarDays, Gauge, MapPin, UserRound, Users } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import Link from 'next/link';
 import { useState, type ReactNode } from 'react';
@@ -12,7 +12,6 @@ import {
   countMissingParticipants,
   describeAgeGroup,
   describeBringAlong,
-  describeCost,
   describeEventStatus,
   formatEventSchedule,
   summarizePlaces,
@@ -141,9 +140,6 @@ function DetailFacts({ event }: { event: SportEvent }) {
       </Fact>
       <Fact icon={<Users size={18} aria-hidden="true" />} label="Alter">
         <span>{describeAgeGroup(event.ageGroup)}</span>
-      </Fact>
-      <Fact icon={<Euro size={18} aria-hidden="true" />} label="Kosten">
-        <span>{describeCost(event.costCents)}</span>
       </Fact>
       <Fact icon={<Backpack size={18} aria-hidden="true" />} label="Mitbringen">
         <span>{describeBringAlong(event.bringAlong)}</span>

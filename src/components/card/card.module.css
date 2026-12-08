@@ -250,8 +250,6 @@
 }
 
 .footer {
-  display: grid;
-  grid-template-columns: 1fr auto;
   border-top: 1px solid var(--line);
 }
 
@@ -284,20 +282,4 @@
   white-space: nowrap;
 }
 
-.price {
-  display: grid;
-  place-items: center;
-  min-width: 112px;
-  padding: var(--space-3) var(--space-4);
-  background: var(--bg);
-  font-weight: 700;
-  font-size: var(--text-s);
-}
 
-.priceLabel {
-  display: block;
-  font-size: var(--text-label);
-  font-weight: 500;
-  color: var(--ink-2);
-  text-align: center;
-}

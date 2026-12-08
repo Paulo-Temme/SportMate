@@ -22,7 +22,6 @@ export type EventDraft = {
   minParticipants: string;
   level: Level;
   ageGroup: AgeGroup;
-  cost: string;
   bringAlong: string;
   meetingPoint: string;
   description: string;
@@ -36,7 +35,7 @@ export type DraftErrors = Partial<Record<keyof EventInput, string>>;
 const stepFields: Record<WizardStep, Array<keyof EventInput>> = {
   1: ['title', 'sport'],
   2: ['locationName', 'latitude', 'longitude', 'startsAt', 'endsAt'],
-  3: ['meetingPoint', 'capacity', 'minParticipants', 'level', 'ageGroup', 'costCents', 'bringAlong', 'description'],
+  3: ['meetingPoint', 'capacity', 'minParticipants', 'level', 'ageGroup', 'bringAlong', 'description'],
 };
 
 function toLocalDay(moment: Date): string {
@@ -46,7 +45,7 @@ function toLocalDay(moment: Date): string {
 }
 
 /**
- * Leerer Entwurf: morgen 18–20 Uhr, Treffpunkt in Flensburg, 8 Plätze, mindestens 2, alle Niveaus, kostenlos.
+ * Leerer Entwurf: morgen 18–20 Uhr, Treffpunkt in Flensburg, 8 Plätze, mindestens 2, alle Niveaus.
  * Eingaben: aktueller Zeitpunkt. Rückgabe: Entwurf.
  * Feature: F-17
  */
@@ -66,7 +65,6 @@ export function createEmptyDraft(now: Date): EventDraft {
     minParticipants: '2',
     level: 'Alle Niveaus',
     ageGroup: '',
-    cost: '',
     bringAlong: '',
     meetingPoint: '',
     description: '',
@@ -101,14 +99,9 @@ function toIso(date: string, time: string): string {
   return Number.isFinite(moment.getTime()) ? moment.toISOString() : '';
 }
 
-function toCents(cost: string): number {
-  const normalized = cost.trim().replace(/\s|€/g, '').replace(',', '.');
-  if (normalized === '') return 0;
-  return /^\d+(\.\d{1,2})?$/.test(normalized) ? Math.round(Number(normalized) * 100) : Number.NaN;
-}
-
 /**
  * Wandelt die Formularwerte in die Eingabe der Kernlogik um. Datum und Uhrzeit gelten in der Zeitzone des Geräts.
+ * Jedes Treffen ist kostenlos: Kosten immer 0 (F-13, Issue #41).
  * Eingaben: Entwurf. Rückgabe: `EventInput`; Unlesbares wird zu leerem Text bzw. `NaN`, damit die Prüfung es meldet.
  * Feature: F-17
  */
@@ -126,7 +119,7 @@ export function buildEventInput(draft: EventDraft): EventInput {
     minParticipants: Number.parseInt(draft.minParticipants, 10),
     level: draft.level,
     ageGroup: draft.ageGroup,
-    costCents: toCents(draft.cost),
+    costCents: 0,
     bringAlong: draft.bringAlong,
     description: draft.description,
     ...(draft.bookingId ? { bookingId: draft.bookingId } : {}),
@@ -187,11 +180,6 @@ export function stepOfField(field: keyof EventInput): WizardStep {
   return ([1, 2, 3] as const).find((step) => stepFields[step].includes(field)) ?? 1;
 }
 
-function formatCostField(costCents: number): string {
-  if (!Number.isInteger(costCents) || costCents <= 0) return '';
-  return costCents % 100 === 0 ? String(costCents / 100) : (costCents / 100).toFixed(2).replace('.', ',');
-}
-
 function findNextSameWeekday(weekday: number, now: Date): Date {
   const next = new Date(now);
   next.setDate(now.getDate() + 1);
@@ -200,7 +188,7 @@ function findNextSameWeekday(weekday: number, now: Date): Date {
 }
 
 /**
- * Füllt den Entwurf aus einem früheren Treffen („Nochmal organisieren“): alle Angaben bis auf das Datum, keine Hallenbuchung.
+ * Füllt den Entwurf aus einem früheren Treffen („Nochmal organisieren“): alle Angaben bis auf Datum und Kosten, keine Hallenbuchung.
  * Datum ist der nächste gleiche Wochentag nach heute; Uhrzeiten und Datum in der Zeitzone des Geräts wie `buildEventInput`.
  * Eingaben: früheres Treffen, aktueller Zeitpunkt. Rückgabe: Entwurf.
  * Feature: F-56
@@ -220,7 +208,6 @@ export function createDraftFromEvent(event: EventInput, now: Date): EventDraft {
     minParticipants: String(event.minParticipants),
     level: event.level,
     ageGroup: event.ageGroup,
-    cost: formatCostField(event.costCents),
     bringAlong: event.bringAlong,
     meetingPoint: event.meetingPoint,
     description: event.description,
