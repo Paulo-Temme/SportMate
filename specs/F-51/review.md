@@ -96,3 +96,12 @@ Mensch muss diesen Code selbst lesen: `supabase/migrations/0007_custom_sport.sql
 `public.events`); Prüfung im Detail in `specs/F-51/sicherheit.md`.
 
 Freigabe mit Auflagen
+
+## Nachtrag (Orchestrator, 08.12.2026)
+- REV-01: Schutztests für `p_sport` („ Padel “, „ volleyball “) ergänzt (6a0aec5), Verhalten war richtig.
+- REV-02 bis REV-05, REV-07 behoben (3e5a5c8), je mit Test (6a0aec5) außer REV-07 (Kommentare). Spec-Nachtrag 2be7b7e.
+  Hinweis zu REV-03: `hasLengthBetween` zählt jetzt für alle Textfelder Codepoints – gleiche Zählweise wie `char_length` in der Datenbank.
+- REV-06: E2E „zurück zu Schritt 1“ ergänzt, grün; schwache Assertion im Symboltest ersetzt.
+- REV-08 im Doku-Abgleich (`docs/design.md`).
+- Prüfläufe nach den Korrekturen: `make check` grün (Vitest 713 bestanden, 2 übersprungen); Playwright komplett 264 bestanden, 2 übersprungen.
+- Kein erneutes Review: ein „wichtig“-Befund, mit Test belegt.

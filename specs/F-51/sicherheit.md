@@ -110,3 +110,8 @@ dazu `src/lib/events/sport-name.ts`, `src/lib/events/event-validation.ts` (Regel
 (`toCreateEventParams`).
 
 Freigabe
+
+## Nachtrag (Orchestrator, 08.12.2026)
+- SEC-01, SEC-04, SEC-05 in Migration 0007 umgesetzt (3e5a5c8): Check `sport = btrim(sport) and char_length(sport) between 2 and 30`, `lock_timeout` 5 s, Kommentar und Rollback-Hinweis korrigiert. SEC-06: Übersetzungstest ergänzt (6a0aec5).
+- SEC-02, SEC-03, SEC-07 als technische Schuld (Doku-Abgleich).
+- Migration nicht gegen eine Datenbank ausgeführt; M1 und N1–N8 offen. **Ein Mensch muss 0007 selbst lesen.**
