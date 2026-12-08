@@ -98,21 +98,9 @@ describe('F-53: Demotreffen ohne Überschneidung', () => {
     expect(volleyball.endsAt).toBe('2026-10-27T20:00:00.000Z');
   });
 
-  it('F-53 AK5: Badminton zu zweit liegt übermorgen 17:00–18:00 und Tischtennis in der Duburg übermorgen 19:00–21:00', () => {
-    const events = createDemoEvents(moments[0]);
-    const badminton = find(events, 'demo-badminton-halle');
-    const tableTennis = find(events, 'demo-tischtennis-duburg');
-    expect([badminton.startsAt, badminton.endsAt]).toEqual(['2026-10-28T16:00:00.000Z', '2026-10-28T17:00:00.000Z']);
-    expect([tableTennis.startsAt, tableTennis.endsAt]).toEqual(['2026-10-28T18:00:00.000Z', '2026-10-28T20:00:00.000Z']);
-  });
-
   it.each(moments)('F-53 AK5: die Berliner Uhrzeiten und Tage stimmen auch an der Zeitumstellung (jetzt = %s)', (now) => {
     const events = createDemoEvents(now);
-    const expected: Array<[string, number, string, string]> = [
-      ['demo-volleyball-hafen', 1, '19:00', '21:00'],
-      ['demo-badminton-halle', 2, '17:00', '18:00'],
-      ['demo-tischtennis-duburg', 2, '19:00', '21:00'],
-    ];
+    const expected: Array<[string, number, string, string]> = [['demo-volleyball-hafen', 1, '19:00', '21:00']];
     for (const [id, days, from, to] of expected) {
       const event = find(events, id);
       expect([dayOffset(event.startsAt, now), berlinClock(event.startsAt), berlinClock(event.endsAt)]).toEqual([days, from, to]);

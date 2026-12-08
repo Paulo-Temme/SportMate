@@ -4,37 +4,30 @@ import { openEventFromList, signInAsDemo } from './support';
 
 const footballTitle = 'Fußball am Campus – Anfänger willkommen';
 
-/** Erstellt als angemeldete Person ein Treffen mit den vorbelegten Zeiten (morgen 18:00–20:00) und wartet auf die Detailseite. */
-async function createEveningMeeting(page: Page, title: string) {
+/** Erstellt als angemeldete Person ein Treffen morgen von `from` bis `to` (Standard 18:00–20:00) über den Assistenten. */
+async function createEveningMeeting(page: Page, title: string, from = '18:00', to = '20:00') {
   await page.getByRole('link', { name: 'Treffen erstellen' }).first().click();
   await expect(page.getByRole('heading', { level: 1, name: 'Was wird gespielt?' })).toBeVisible();
   await page.getByRole('radio', { name: 'Volleyball' }).check();
   await page.getByLabel('Titel').fill(title);
   await page.getByRole('button', { name: 'Weiter' }).click();
-  await expect(page.getByLabel('Beginn')).toHaveValue('18:00');
-  await expect(page.getByLabel('Ende')).toHaveValue('20:00');
+  await page.getByLabel('Beginn').fill(from);
+  await page.getByLabel('Ende').fill(to);
   await page.getByRole('button', { name: 'Weiter' }).click();
   await page.getByLabel('Treffpunkt').fill('Halle Sandberg, Eingang Nord');
   await page.getByRole('button', { name: 'Veröffentlichen' }).click();
 }
 
 test.describe('F-53 Keine Teilnahme an überschneidenden Treffen', () => {
-  test('F-53 AK5: Tischtennis in der Duburg (übermorgen 19:00–21:00) bleibt trotz abgesagtem Beachvolleyball 18:00–20:00 beitrittsfähig', async ({ page }) => {
-    // Abweichung von der Spec: Leas einziges Treffen zu dieser Zeit ist abgesagt und zählt nach AK1 nicht.
+  test('F-53 AK5: nach eigenem Treffen morgen 15:00–17:00 kann Lea dem Fußball 17:00–19:00 beitreten und sieht "Du bist dabei"', async ({ page }) => {
     await signInAsDemo(page, 'Lea');
     await page.goto('/entdecken');
-    await openEventFromList(page, 'Tischtennis in der Duburg');
+    await createEveningMeeting(page, 'Nachmittagsrunde', '15:00', '17:00');
+    await expect(page).toHaveURL(/\/treffen\/[^/]+$/);
+    await page.getByRole('button', { name: 'Alle Treffen' }).click();
+    await openEventFromList(page, footballTitle);
     const detail = page.getByTestId('event-detail');
     await expect(detail.getByText(/Zur selben Zeit bist du schon bei/)).toHaveCount(0);
-    await detail.getByRole('button', { name: 'Jetzt teilnehmen' }).click();
-    await expect(page.getByRole('status').getByText('Du bist dabei', { exact: true })).toBeVisible();
-  });
-
-  test('F-53 AK5: Badminton zu zweit (übermorgen 17:00–18:00) kann Lea beitreten und sieht "Du bist dabei"', async ({ page }) => {
-    await signInAsDemo(page, 'Lea');
-    await page.goto('/entdecken');
-    await openEventFromList(page, 'Badminton zu zweit');
-    const detail = page.getByTestId('event-detail');
     await detail.getByRole('button', { name: 'Jetzt teilnehmen' }).click();
     await expect(page.getByRole('status').getByText('Du bist dabei', { exact: true })).toBeVisible();
     await expect(detail.getByText('Du bist dabei')).toBeVisible();

@@ -39,10 +39,12 @@ Treffen von 19:00 bis 21:00 kann sie dagegen annehmen, weil es direkt anschließ
   18:00–20:00 erstellt, dann wirft `createEvent` einen `EventError` mit der Meldung „Zur selben Zeit bist du schon bei
   „<Titel>“ dabei.“ und es wird nichts gespeichert; 19:00–21:00 wird gespeichert. Im Formular erscheint die Meldung
   als Fehler beim Absenden (`role="alert"`).
-- AK5 (E2E): Gegeben die Demo-Daten (siehe Randbedingungen) und Lea angemeldet. Wenn sie „Tischtennis in der Duburg“
-  (übermorgen 19:00–21:00) öffnet, dann steht statt „Jetzt teilnehmen“ die Meldung mit „Beachvolleyball am Ostseebad“
-  (ihr eigenes Treffen übermorgen 18:00–20:00). Wenn sie „Badminton zu zweit“ (übermorgen 17:00–18:00) öffnet, dann
-  kann sie mit „Jetzt teilnehmen“ beitreten und sieht „Du bist dabei“.
+- AK5 (E2E, Nachtrag 08.12.2026 nach Hinweis des testers: „Beachvolleyball am Ostseebad“ ist in den Demo-Daten
+  abgesagt und taugt nicht als Beispiel): Gegeben Lea angemeldet. Wenn sie ein Treffen morgen 18:00–20:00 erstellt und
+  danach „Fußball am Campus – Anfänger willkommen“ (morgen 17:00–19:00) öffnet, dann steht statt „Jetzt teilnehmen“ die
+  Meldung mit dem Titel ihres Treffens; ein Klick auf „Jetzt teilnehmen“ in der Liste zeigt dieselbe Meldung als Fehler.
+  Wenn sie stattdessen ein Treffen morgen 15:00–17:00 erstellt, dann kann sie dem Fußball beitreten und sieht
+  „Du bist dabei“ (direkt anschließend).
 - AK6 (Unit, Supabase-Ersatz): Der Fehlercode `EVENT_OVERLAP` aus `join_event` bzw. `create_event` wird übersetzt in
   „Zur selben Zeit bist du schon bei einem anderen Treffen dabei.“ (ohne Titel, weil die Datenbank ihn nicht mitsendet).
 - AK7 (manuell, Migration): Migration `0006_no_overlapping_participation.sql` ersetzt `join_event` und `create_event`:
@@ -61,12 +63,11 @@ Treffen von 19:00 bis 21:00 kann sie dagegen annehmen, weil es direkt anschließ
 ## Randbedingungen
 - Eine Regel, einmal geschrieben: `findOverlappingEvent` in `src/lib/events/time-overlap.ts`, genutzt von
   `checkJoinAvailability`, `addParticipant`-Aufrufer im lokalen Repository und der Erstellung.
-- Demo-Daten werden an die Regel angepasst (sonst widersprächen sie ihr):
-  „Volleyball an der Hafenspitze“ morgen 19:00–21:00 statt 18:00–20:00 (Alex, Kim, Sam und Nora waren sonst in zwei
-  überschneidenden Treffen; jetzt schließt es direkt an „Fußball am Campus“ 17:00–19:00 an);
-  „Badminton zu zweit“ übermorgen 17:00–18:00 statt 16:00–17:00; „Tischtennis in der Duburg“ übermorgen 19:00–21:00
-  statt in drei Tagen 15:00–17:00. Bestehende Tests, die nur wegen dieser Zeiten anders ausfallen, dürfen angepasst
-  werden (in der Zuordnung nennen); keiner wird gelöscht.
+- Demo-Daten werden an die Regel angepasst (sonst widersprächen sie ihr): „Volleyball an der Hafenspitze“ morgen
+  19:00–21:00 statt 18:00–20:00 (Alex, Kim, Sam und Nora waren sonst in zwei überschneidenden Treffen; jetzt schließt es
+  direkt an „Fußball am Campus“ 17:00–19:00 an). Die übrigen Demo-Zeiten bleiben (Nachtrag 08.12.2026: die zuerst
+  geplanten Änderungen an „Badminton zu zweit“ und „Tischtennis in der Duburg“ entfallen, siehe AK5). Bestehende Tests,
+  die nur wegen dieser Zeit anders ausfallen, dürfen angepasst werden (in der Zuordnung nennen); keiner wird gelöscht.
 
 ## Nicht enthalten
 - Puffer oder Wegezeit zwischen zwei Treffen (direkt anschließend ist erlaubt).
@@ -113,24 +114,15 @@ Neue oder geänderte Dateien:
 | AK4 | Unit + Integration lokal | `F-53 AK4: createEvent …` (18–20 abgelehnt und nichts gespeichert, gegen beigetretenes Treffen, 19–21 gespeichert) | `src/lib/data/local-event-repository.test.ts` |
 | AK4 (Oberfläche) | Komponente | `F-53 AK4: die Meldung zur Überschneidung steht beim Absenden als role="alert" …` | `src/components/create-event/create-wizard.test.tsx` |
 | AK4 (Oberfläche) | E2E | `F-53 AK4: ein zweites Treffen zur selben Zeit wird beim Absenden mit role="alert" abgelehnt` | `e2e/f-53-ueberschneidung.spec.ts` |
-| AK5 (Demo-Daten) | Unit | `F-53 AK5:` Zeiten der drei Demotreffen (fest und zu 6 Zeitpunkten inkl. Zeitumstellung), keine Demo-Person in zwei überschneidenden, nicht abgesagten Treffen | `src/lib/events/demo-events.test.ts` |
-| AK5 | E2E | `F-53 AK5:` Badminton beitreten; Tischtennis beitrittsfähig; Meldung beim Fußball nach eigenem Treffen 18–20; Klick in der Liste zeigt Fehler | `e2e/f-53-ueberschneidung.spec.ts` |
+| AK5 (Demo-Daten) | Unit | `F-53 AK5:` Zeit von „Volleyball an der Hafenspitze“ (fest und zu 6 Zeitpunkten inkl. Zeitumstellung), keine Demo-Person in zwei überschneidenden, nicht abgesagten Treffen | `src/lib/events/demo-events.test.ts` |
+| AK5 | E2E | `F-53 AK5:` Meldung beim Fußball nach eigenem Treffen 18–20; Klick in der Liste zeigt Fehler; eigenes Treffen 15–17 → Fußball beitreten, „Du bist dabei“ | `e2e/f-53-ueberschneidung.spec.ts` |
 | AK6 | Unit | `F-53 AK6: EVENT_OVERLAP ergibt die Meldung ohne Titel und ohne Feld` | `src/lib/data/supabase-error-translation.test.ts` |
 | AK7, Q2 | manuell | M1, M2 oben | – |
 | Q1 | E2E | Meldung als Text an der Stelle des Knopfs (`getByText` im Detail, Knopf fehlt) | `e2e/f-53-ueberschneidung.spec.ts` |
 
-**Abweichung zur Spec in AK5 (Entscheidung nötig, Orchestrator/Mensch):** Die Spec verlangt, dass Lea bei „Tischtennis in der Duburg“
-(übermorgen 19:00–21:00) die Meldung mit „Beachvolleyball am Ostseebad“ sieht. Dieses Treffen ist aber abgesagt
-(`status: cancelled`) und zählt nach AK1 nicht; ändern lässt es sich nicht, weil F-05 AK1 und F-12 AK5 die Absage verlangen.
-Mit den Demo-Zeiten aus den Randbedingungen gibt es daher kein überschneidendes Demo-Paar für eine Person. Der E2E-Test prüft
-deshalb (a) Tischtennis bleibt für Lea beitrittsfähig (abgesagt blockiert nicht) und (b) die Meldung über ein von Lea
-erstelltes Treffen morgen 18:00–20:00 beim Demo-Treffen „Fußball am Campus“ 17:00–19:00. AK5 der Spec sollte entsprechend
-umformuliert werden.
-
-**Anpassungen bestehender Tests wegen der neuen Demo-Zeiten:** keine nötig. Geprüft wurden `e2e/f-06-filter.spec.ts`
-(Tischtennis nur mit „Heute“ leer, „20–25“ schließt es aus, „duburg“-Suche: unabhängig vom Tag), `e2e/f-08-karte.spec.ts`
-(Marker per Kennung), `e2e/f-05-liste.spec.ts` (ausgebucht zuletzt), `e2e/f-12-details.spec.ts` (Fußball 17–19 unverändert),
-`e2e/f-02-gast.spec.ts`, `e2e/f-22-teilnahme.spec.ts` (Lea hat zu den Beitrittszeiten keine Überschneidung; ihr
-Beachvolleyball ist abgesagt), `src/components/landing/landing-view.test.tsx` (eigene Testdaten „Morgen 18:00“, nicht die
-Demo-Daten), `tests/integration/*` und `src/lib/data/data-services.test.ts` (Beitritte zu Badminton und Volkspark ohne
-Überschneidung). E2E-Läufe stehen bis zur Umsetzung aus (nur `--list`).
+**Anpassungen bestehender Tests wegen der neuen Volleyball-Zeit (morgen 19:00–21:00):** keine nötig. Geprüft wurden
+`src/components/landing/landing-view.test.tsx` (Zeile 98 „Morgen 18:00 Uhr“ nutzt eigene Testdaten aus
+`buildViewerEvent`, nicht die Demo-Daten), `e2e/f-05-liste.spec.ts` (Volleyball ist ausgebucht und steht deshalb weiter als
+letztes), `e2e/f-12-details.spec.ts` (nennt nur „Ausgebucht“ und Fußball 17–19, keine Volleyball-Uhrzeit),
+`e2e/f-06-filter.spec.ts`, `e2e/f-08-karte.spec.ts`, `e2e/f-02-gast.spec.ts`, `e2e/f-22-teilnahme.spec.ts`,
+`tests/integration/*` und `src/lib/data/data-services.test.ts`. E2E-Läufe stehen bis zur Umsetzung aus (nur `--list`).
