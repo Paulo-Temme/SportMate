@@ -55,6 +55,7 @@ Fassung 2 (Ausstattung, 08.12.2026):
 
 ## Entwurf
 Betroffene Bausteine: `src/lib/venues` (neu), `VenueRepository` (neu), Profil, Entdecken, neue Seiten `/betreiber`, `/betreiber/halle`, `/hallen/[id]`.
+Fassung 2: `supabase/migrations/0004_venue_equipment.sql` (Spalte `equipment`, Prüfung `venues_equipment_valid` über `private.is_valid_equipment`, `save_venue` mit `p_equipment`), `src/components/venues/equipment-choice.tsx`; AK11 „Integration“ = Repository-Tests mit lokalem Speicher und Supabase-Ersatz, kein `*.int.test.ts`.
 Neue Dateien: `src/lib/venues/venue-model.ts`, `venue-error.ts`, `venue-validation.ts`, `berlin-clock.ts`, `demo-venues.ts`;
 `src/lib/data/venue-repository.ts`, `local-venue-repository.ts`, `supabase-venue-repository.ts`, `venue-row-mapping.ts`;
 `supabase/migrations/0003_venue_booking_pilot.sql` (Teil Rolle, Hallen, Zeitfenster); UI unter `src/components/venues/`.
@@ -75,14 +76,14 @@ Neue Dateien: `src/lib/venues/venue-model.ts`, `venue-error.ts`, `venue-validati
 
 ## Offene Fragen
 - Soll eine Halle gelöscht oder pausiert werden können? (nicht enthalten, nach P6 klären)
-- Sollen Ausstattung und Mindestdauer nachgezogen und die Meldungen an den Wortlaut der AKs angepasst werden? (Team)
+- Soll die Mindestdauer nachgezogen und sollen die Meldungen an den Wortlaut der AKs angepasst werden? (Team; Ausstattung erledigt mit Fassung 2)
 
 ## Manuelle Testfälle
 | Nr. | Kriterium | Vorbedingung | Schritte und Eingaben | Erwartetes Ergebnis | Ergebnis (Datum, wer, bestanden?) |
 | --- | --- | --- | --- | --- | --- |
 | M1 | AK7 | Supabase-Modus, Migration 0003 angewendet, Testkonto mit `profiles.is_operator = true` (vom Team per SQL gesetzt) | Halle wie AK7 anlegen | Zeile in `venues` mit `operator_id` = Konto | offen |
 | M2 | AK6 | wie M1, zweites Testkonto mit Rolle | `rpc('save_venue', { p_venue_id: <Halle von Konto 1>, … })` mit Token von Konto 2 | Fehler `NOT_VENUE_OPERATOR`, Zeile unverändert | offen |
-| M3 | AK12 | Datenbank mit Migration 0003, Migration `0004_venue_equipment.sql` noch nicht angewendet, Testkonto mit Betreiberrolle (wie M1) | 1. Migration 0004 anwenden. 2. `select equipment from venues` prüfen. 3. `rpc('save_venue', …, p_equipment: ['Umkleiden','Kletterwand'])` mit Token des Betreibers. 4. Dasselbe mit `['A']`, mit 21 Punkten, mit `['Umkleiden','umkleiden']`. 5. Als anderes Konto dieselbe Halle ändern. 6. Als Gast `venues` lesen und direkt `update venues set equipment = …` versuchen | 1./2. Spalte `equipment text[] not null default '{}'`, bestehende Hallen haben `{}`. 3. Zeile enthält genau die zwei Punkte. 4. jeweils `INVALID_INPUT` mit dem Namen der Prüfung (Punktlänge, Höchstzahl, Doppelte), nichts gespeichert. 5. `NOT_VENUE_OPERATOR`. 6. Lesen öffentlich möglich, direktes Schreiben abgelehnt | offen |
+| M3 | AK12 | Datenbank mit Migration 0003, Migration `0004_venue_equipment.sql` noch nicht angewendet, Testkonto mit Betreiberrolle (wie M1) | 1. Migration 0004 anwenden. 2. `select equipment from venues` prüfen. 3. `rpc('save_venue', …, p_equipment: ['Umkleiden','Kletterwand'])` mit Token des Betreibers. 4. Dasselbe mit `['A']`, mit 21 Punkten, mit `['Umkleiden','umkleiden']`. 5. Als anderes Konto dieselbe Halle ändern. 6. Als Gast `venues` lesen und direkt `update venues set equipment = …` versuchen | 1./2. Spalte `equipment text[] not null default '{}'`, bestehende Hallen haben `{}`. 3. Zeile enthält genau die zwei Punkte. 4. jeweils `INVALID_INPUT` mit dem Detail `venues_equipment_valid` (eine gemeinsame Prüfung für Punktlänge, Höchstzahl und Doppelte), nichts gespeichert. 5. `NOT_VENUE_OPERATOR`. 6. Lesen öffentlich möglich, direktes Schreiben abgelehnt | offen |
 
 ## Zuordnung Kriterium → Ebene → Test → Datei
 | Kriterium | Ebene | Test | Datei |
@@ -104,5 +105,5 @@ Neue Dateien: `src/lib/venues/venue-model.ts`, `venue-error.ts`, `venue-validati
 - 07.12.2026 (planner): Spec als F-36 „Betreiber bietet Halle an“ freigegeben (Rolle, Anlegen, Prüfung, Rechte, Entdecken).
 - 07.12.2026 (ID-Abgleich, ADR-0013): Rollenteil nach F-42, Hallen in Entdecken nach F-37; AKs der Gliederung vom 06.12.2026 übernommen, Umsetzungsstand je AK vermerkt; bisherige AKs → neue: AK1 → F-42 AK2/AK4, AK2 → AK7, AK3 → AK2/AK3/AK4/AK8, AK4 → AK1/AK6, AK5 → F-37 AK1/AK2.
 - 08.12.2026 (tester, Fassung 2): Test `F-43 AK7: bildet eine Zeile mit Zeitfenstern sortiert und Sicht der Betreiberin ab` angepasst: erwartetes Objekt um `equipment: []` ergänzt (nur Form, kein neues Verhalten), ebenso `p_equipment: []` im Test der `save_venue`-Parameter.
-- 08.12.2026, Fassung 2 (Wunsch des Teams, Renat; Sammelfreigabe `/aenderung`, Issue #7): Ausstattung als feste Auswahl plus eigene Punkte (AK9–AK12), Hinweis auf Bedingungen im Feld „Hallenregeln“, Migration 0004. Bestehende Tests bleiben unverändert.
+- 08.12.2026, Fassung 2 (Wunsch des Teams, Renat; Sammelfreigabe `/aenderung`, Issue #7): Ausstattung als feste Auswahl plus eigene Punkte (AK9–AK12), Hinweis auf Bedingungen im Feld „Hallenregeln“, Migration 0004. Angepasst (nur Form, Absicht gleich): Erwartungen im Mapping-Test um `equipment: []`/`p_equipment: []` ergänzt, Locators der Sportarten eindeutig.
 - 08.12.2026 (tester, Fassung 2): Locators der Sportart-Checkboxen in `F-43 AK7` und `F-43 AK10` mit `exact: true` eindeutig gemacht (Kollision mit „Volleyballnetz“/„Badmintonfelder“), Absicht der Tests unverändert.

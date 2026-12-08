@@ -82,3 +82,15 @@ Freigaben in diesem Epic: Freigabe durch Orchestrator im Auftrag am 07.12.2026, 
 - Ausgeführte Befehle und Ergebnis: ESLint und `tsc` ohne Befund; `npx vitest run` 560 bestanden, 2 übersprungen; Playwright komplett (Scratch-Kopie, Port 3071) 224 bestanden, 2 übersprungen.
 - Versuche: 2 (erster E2E-Lauf rot: Locator-Kollision „Volleyball“/„Volleyballnetz“ im Test, vom Tester in cc7360a behoben).
 - Auffälligkeiten / Mensch muss selbst lesen: Migration 0004 und Seed; AK12 nur manuell (M3).
+
+## 2026-12-08 · reviewer (Fassung 2, Ausstattung)
+- Geänderte Dateien: `specs/F-43/review.md` (Abschnitt „Fassung 2“, REV-05 bis REV-13), `specs/F-43/log.md`.
+- Ausgeführte Befehle und Ergebnis: `npm run lint` 0 Befunde; `npm run typecheck` 0 Fehler; `npm run test` 560 bestanden, 2 übersprungen; Coverage `src/lib/venues` 100 % Zeilen / 93,3 % Zweige, `src/lib/data` 89,6 % Zeilen (geänderte Dateien je 100 % Zeilen); E2E `f-43-halle-pflegen.spec.ts --repeat-each 2` in der Scratch-Kopie (Port 3071) 32 bestanden. Sonde (390 px, Tastatur, Entfernen, Fehler am Feld) in der Scratch-Kopie, danach gelöscht. Testdateien seit cc7360a unverändert. Ein Probelauf von `npm run trace` hatte `docs/traceability.md` neu geschrieben; sofort mit `git checkout` zurückgesetzt.
+- Versuche: 1
+- Auffälligkeiten / Mensch muss selbst lesen: **Besondere Vorsicht: Datenbankschema – menschliches Review nötig** (Migration 0004, Seed). Ergebnis: Freigabe durch Agent; 1 × wichtig (REV-05: Entfernen löscht alle gleichnamigen eigenen Punkte, Bug-Entwurf im Review), 8 × Hinweis. Doku zum Nachziehen im Review gelistet.
+
+## 2026-12-08 · security-reviewer (Fassung 2)
+- Geänderte Dateien: `specs/F-43/sicherheit.md` (Diff cc7360a..ad3f4c0: Migration 0004, seed, venue-row-mapping, local-venue-repository, UI Ausstattung).
+- Ausgeführte Befehle und Ergebnis: Prüfung aus dem Code; Migration nicht gegen eine Datenbank ausgeführt (kein CLI/Postgres vorhanden). S1–S7 ok bzw. nicht betroffen; 0 blockierend, 0 wichtig, 5 Hinweise (H1 fehlendes revoke auf `private.is_valid_equipment`, H2 btrim nur Leerzeichen, H3 Zählung/Kleinschreibung TS gegen PG, H4 Aufbereitung vor der Rollenprüfung, H5 Constraint ohne Feldzuordnung). Ergebnis: Freigabe.
+- Versuche: 1
+- Auffälligkeiten / Mensch muss selbst lesen: **Besondere Vorsicht: Datenbankschema – Mensch liest `0004_venue_equipment.sql` und `seed.sql` selbst.**
