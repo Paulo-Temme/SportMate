@@ -30,7 +30,8 @@ Tom will Padel spielen. Im Assistenten wählt er „Andere Sportart“, tippt �
 - AK7 (manuell M1, Supabase): Gegeben Migration `0007`. Wenn ein Treffen mit „Padel“ gespeichert wird, dann nimmt die Datenbank es an; ein leerer Text oder mehr als 30 Zeichen werden abgelehnt.
 
 ## Qualitätsanforderungen
-- Q1 Bedienbarkeit: „Andere Sportart“ ist eine Schaltfläche wie die übrigen Sportarten (≥ 44 px, `aria-pressed`), das Feld hat ein sichtbares Label.
+- Q1 Bedienbarkeit: „Andere Sportart“ ist eine Auswahl wie die übrigen Sportarten (≥ 44 px; Schritt 1 nutzt eine Radiogruppe, darum
+  `role="radio"` statt `aria-pressed` – Nachtrag 08.12.2026 nach Hinweis des testers), das Feld hat ein sichtbares Label.
 
 ## Randbedingungen
 - Hallen (`venues.sports`) und Hallenanfragen (`booking_requests.sport`) behalten die 6 festen Sportarten.
@@ -84,4 +85,5 @@ Festlegungen des testers (Spec lässt sie offen):
 - Der alte Testfall `{ sport: 'Hockey' }` ist ungültig in `event-creation.test.ts` widerspricht der Story (jede Sportart mit 2–30 Zeichen ist gültig) und wurde auf `{ sport: '' }` umgestellt.
 
 ## Änderungen
--
+- 08.12.2026 (Orchestrator): Der bestehende Test in `event-creation.test.ts`, der „Hockey“ als ungültige Sportart erwartete, widerspricht
+  dieser Story; er prüft jetzt eine leere Sportart (Absicht „ungültige Sportart wird abgelehnt“ bleibt). Bestätigt vom Orchestrator.
