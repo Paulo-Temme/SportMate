@@ -89,11 +89,12 @@ Neue oder geänderte Dateien:
 Änderungen am Datenmodell: keine neuen Spalten; zwei RPCs neu definiert. **Menschliches Review nötig.**
 
 ## Oberfläche
-- Detailseite: statt „Jetzt teilnehmen“ ein Hinweis (gleicher Platz und Stil wie „Ausgebucht“) mit der Meldung; Link
-  zum anderen Treffen ist nicht nötig.
+- Detailseite: statt „Jetzt teilnehmen“ ein Hinweis als Text an der Stelle des Knopfs (Stil wie „hat bereits
+  begonnen“, Nachtrag nach REV-07) mit der Meldung; solange die eigenen Treffen laden, ist „Jetzt teilnehmen“
+  deaktiviert (REV-02). Link zum anderen Treffen ist nicht nötig.
 - Liste: Der Knopf „Jetzt teilnehmen“ auf den Karten (F-22 AK5) bleibt; ein Klick führt bei Überschneidung zur
   Meldung als Fehler (Toast wie bei „Leider gerade ausgebucht.“).
-- Erstellen: Meldung beim Absenden.
+- Erstellen: Meldung beim Absenden als `role="alert"` im Formular, ohne zusätzlichen Toast (REV-06).
 
 ## Offene Fragen
 - Soll ein Puffer (z. B. 15 Minuten) zwischen Treffen gelten? (nach P7 klären)
