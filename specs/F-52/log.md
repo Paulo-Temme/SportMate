@@ -7,3 +7,9 @@ Freigabe: Sammelfreigabe `/aenderung` am 07.12.2026 von Renat Schentler (gilt au
 - Ausgeführte Befehle und Ergebnis: keine (nur Doku).
 - Versuche: 1
 - Auffälligkeiten / Mensch muss selbst lesen: **Besondere Vorsicht: neue externe Datenweitergabe (PLZ, Ort, Straße und IP-Adresse an die OSMF) – menschliches Review nötig; Datenschutzerklärung (F-45) offen.** Quelle ist Annahme.
+
+## 2026-12-08 · coder (Schnittstellen-Stubs für den tester)
+- Geänderte Dateien: `src/lib/geocoding/place-search.ts`, `nominatim-place-search.ts`, `demo-place-search.ts`, `unavailable-place-search.ts` (alle neu, Stubs), `src/components/create-event/place-search-fields.tsx` (neu, leeres Gerüst), `src/lib/data/data-services.ts` (`placeSearch` in `DataServices`, `selectPlaceSearch`), `src/components/app/app-services.tsx` (Typ `placeSearch`), `specs/F-52/log.md`.
+- Ausgeführte Befehle und Ergebnis: `make check` grün (Lint, Typprüfung, 713 Tests bestanden).
+- Versuche: 1
+- Auffälligkeiten: Kein Verhalten umgesetzt. Die Fabriken liefern Objekte, deren `findPlace` (bzw. `validatePlaceQuery`) `Error('noch nicht umgesetzt')` wirft; so bleibt die Servicefabrik aufrufbar. `PlaceSearchUnavailable` ist schon echt. `location-picker` unverändert.
