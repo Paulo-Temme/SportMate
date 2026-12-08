@@ -13,6 +13,19 @@ describe('F-33: Prüfung einer Hallenanfrage', () => {
     expect(() => validateBookingInput(validBookingInput, testVenue, now)).not.toThrow();
   });
 
+  // Hinweis: nach dem Rumpf (f04b6ea) bereits grün, weil `findDetailError` `null` schon annimmt; sichert AK8 gegen Rückfall ab.
+  it('F-33 AK8: nimmt eine Anfrage ohne Sportart (sport: null) an', () => {
+    const input = { ...validBookingInput, sport: null };
+    expect(findBookingInputError(input, testVenue, now)).toBeNull();
+    expect(() => validateBookingInput(input, testVenue, now)).not.toThrow();
+  });
+
+  it('F-33 AK8: eine angegebene Sportart, die die Halle nicht anbietet (Tischtennis), wird weiter mit der bisherigen Meldung abgelehnt', () => {
+    const error = findBookingInputError({ ...validBookingInput, sport: 'Tischtennis' }, testVenue, now);
+    expect(error?.message).toBe('Diese Sportart bietet die Halle nicht an.');
+    expect(error?.field).toBe('sport');
+  });
+
   it('F-33 AK2: Ende 17:00 vor Beginn 18:00 ergibt die Meldung am Feld Ende', () => {
     const input = { ...validBookingInput, startsAt: '2026-12-10T17:00:00.000Z', endsAt: '2026-12-10T16:00:00.000Z' };
     const error = findBookingInputError(input, testVenue, now);

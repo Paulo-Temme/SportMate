@@ -28,10 +28,36 @@ describe('F-33: Hallenanfrage im Demo-Modus', () => {
       sport: 'Volleyball',
       groupSize: 10,
       responsibleName: 'Lea',
-      contact: 'lea@example.org',
+      contact: 'Demo-Konto ohne E-Mail',
       startsAt: '2026-12-10T17:00:00.000Z',
       endsAt: '2026-12-10T19:00:00.000Z',
     });
+  });
+
+  it('F-33 AK9: Name und Kontakt kommen aus dem Konto, auch wenn andere Werte übergeben werden', async () => {
+    const { session, repository } = setup();
+    session.setUser({ id: 'sam', displayName: 'Sam', email: 'sam@example.org' });
+    const created = await repository.requestBooking({ ...input, responsibleName: 'Mallory', contact: 'mallory@example.org' });
+    expect(created).toMatchObject({ responsibleName: 'Sam', contact: 'sam@example.org' });
+    const stored = (await repository.listMyRequests()).find((request) => request.id === 'anfrage-neu');
+    expect(stored).toMatchObject({ responsibleName: 'Sam', contact: 'sam@example.org' });
+  });
+
+  it('F-33 AK9: Demo-Konto Lea ohne E-Mail ergibt den Kontakt "Demo-Konto ohne E-Mail", die Betreiberin sieht Name und Kontakt', async () => {
+    const { session, repository } = setup();
+    session.setUser(lea);
+    await repository.requestBooking({ ...input, responsibleName: 'Mallory', contact: 'mallory@example.org' });
+    session.setUser({ id: 'nora', displayName: 'Nora', email: null });
+    const seen = (await repository.listOperatorRequests()).find((request) => request.id === 'anfrage-neu');
+    expect(seen).toMatchObject({ responsibleName: 'Lea', contact: 'Demo-Konto ohne E-Mail' });
+  });
+
+  it('F-33 AK9: eine Anfrage ohne Sportart wird mit sport: null gespeichert und gelesen', async () => {
+    const { session, repository } = setup();
+    session.setUser(lea);
+    await repository.requestBooking({ ...input, sport: null });
+    const stored = (await repository.listMyRequests()).find((request) => request.id === 'anfrage-neu');
+    expect(stored?.sport).toBeNull();
   });
 
   it('F-33 AK2: Ende vor Beginn speichert nichts', async () => {

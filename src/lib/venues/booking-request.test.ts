@@ -58,3 +58,15 @@ describe('F-33: neue Anfrage, Status und Sicht der Betreiberin', () => {
     expect(JSON.stringify(view)).not.toContain('konto-lea-123');
   });
 });
+
+describe('F-33 Fassung 2: Betreibersicht ohne Sportart', () => {
+  // Hinweis: nach dem Rumpf bereits grün (`toOperatorRequestView` reicht `sport` unverändert durch); sichert AK9 ab.
+  it('F-33 AK9: die Sicht der Betreiberin hat dieselben Schlüssel, sport darf null sein', () => {
+    const view = toOperatorRequestView(buildBooking({ requesterId: 'konto-lea-123', sport: null }));
+    expect(Object.keys(view).sort()).toEqual(
+      ['contact', 'decidedAt', 'endsAt', 'groupSize', 'guidePriceCents', 'id', 'responsibleName', 'sport', 'startsAt', 'status', 'venueId', 'venueName'].sort(),
+    );
+    expect(view.sport).toBeNull();
+    expect(JSON.stringify(view)).not.toContain('konto-lea-123');
+  });
+});
