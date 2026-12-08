@@ -1,14 +1,14 @@
 'use client';
-// Startseite: Hero mit Sportzeile und Kartenvorschau echter Treffen, drei Schritte, Sportarten, Abschluss, Fußzeile (F-31).
+// Startseite: Hero mit Sportzeile und Kartenvorschau echter Treffen, Laufband, Kachelraster, Abschluss, Fußzeile (F-31).
 import { motion } from 'motion/react';
 import { Suspense, type CSSProperties } from 'react';
 import Link from 'next/link';
 import type { EventListState } from '@/hooks/use-event-list';
 import { HeroSportLine } from './hero-sport-line';
+import { LandingBento } from './landing-bento';
 import { LandingFooter } from './landing-footer';
 import { LandingHeader, type LandingViewer } from './landing-header';
-import { LandingSports } from './landing-sports';
-import { LandingSteps } from './landing-steps';
+import { LandingTicker } from './landing-ticker';
 import { PreviewMap } from './preview-map';
 import styles from './landing.module.css';
 
@@ -92,11 +92,20 @@ export function LandingView({ preview, viewer, now }: LandingViewProps) {
   return (
     <div className={styles.page} data-page="startseite">
       <LandingHeader viewer={viewer} />
-      <main className={styles.main}>
-        <Hero preview={preview} now={now} />
-        <LandingSteps />
-        <LandingSports upcoming={preview} />
-        <Closing />
+      <main className={styles.content}>
+        <div className={styles.main}>
+          <Hero preview={preview} now={now} />
+        </div>
+        {/* Laufband und Kacheln hängen wie die Vorschau von der Uhrzeit ab und werden darum erst beim Aufruf gerendert. */}
+        <Suspense fallback={null}>
+          <LandingTicker upcoming={preview} now={now} />
+        </Suspense>
+        <div className={styles.main}>
+          <Suspense fallback={<LandingBento upcoming={loadingPreview} now={new Date(0)} />}>
+            <LandingBento upcoming={preview} now={now} />
+          </Suspense>
+          <Closing />
+        </div>
       </main>
       <LandingFooter />
     </div>

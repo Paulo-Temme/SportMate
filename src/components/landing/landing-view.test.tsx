@@ -77,7 +77,7 @@ describe('LandingView', () => {
   it('F-31 AK1: Laufband enthält den Inhalt doppelt, die zweite Kopie ist für Screenreader und Tastatur verborgen', () => {
     renderLanding({ preview: { status: 'ready', events: upcoming } });
     const ticker = screen.getByRole('region', { name: 'Nächste Treffen' });
-    const hiddenCopy = ticker.querySelector('[aria-hidden="true"]');
+    const hiddenCopy = ticker.querySelector('ul[aria-hidden="true"]');
     expect(hiddenCopy).not.toBeNull();
     const hiddenLinks = Array.from(hiddenCopy?.querySelectorAll('a') ?? []);
     expect(hiddenLinks).toHaveLength(3);

@@ -1,22 +1,55 @@
 // Auswahl und Zählung kommender Treffen für Laufband und Kacheln der Startseite (F-31).
-import type { Sport, SportEvent } from './event-model';
+import { sports, type Sport, type SportEvent } from './event-model';
+import { summarizePlaces } from './event-presentation';
 
-/** Stub: Umsetzung folgt. Feature: F-31 */
-export function selectNextEvents(_events: readonly SportEvent[], _now: Date, _limit: number): SportEvent[] {
-  return [];
+function isUpcoming(event: SportEvent, now: Date): boolean {
+  return event.status === 'published' && Date.parse(event.startsAt) > now.getTime();
 }
 
-/** Stub: Umsetzung folgt. Feature: F-31 */
-export function countUpcomingBySport(_events: readonly SportEvent[], _now: Date): Record<Sport, number> {
-  return { Fußball: 0, Volleyball: 0, Badminton: 0, Basketball: 0, Laufen: 0, Tischtennis: 0 };
+/**
+ * Wählt die nächsten kommenden Treffen für das Laufband.
+ * Eingaben: Treffen in beliebiger Reihenfolge, Bezugszeitpunkt, Höchstzahl.
+ * Rückgabe: neue Liste veröffentlichter Treffen, die nach `now` beginnen, nach Beginn sortiert, höchstens `limit` lang.
+ * Fehlerfälle: keine; die Eingabe bleibt unverändert.
+ * Feature: F-31 (AK1)
+ */
+export function selectNextEvents(events: readonly SportEvent[], now: Date, limit: number): SportEvent[] {
+  return events
+    .filter((event) => isUpcoming(event, now))
+    .sort((first, second) => Date.parse(first.startsAt) - Date.parse(second.startsAt))
+    .slice(0, Math.max(0, limit));
 }
 
-/** Stub: Umsetzung folgt. Feature: F-31 */
-export function describeMeetupCount(_count: number): string {
-  return '';
+/**
+ * Zählt kommende, veröffentlichte Treffen je fester Sportart; eigene Sportarten zählen nicht mit.
+ * Eingaben: Treffen, Bezugszeitpunkt. Rückgabe: Anzahl je Sportart, 0 für Sportarten ohne Treffen.
+ * Feature: F-31 (AK2)
+ */
+export function countUpcomingBySport(events: readonly SportEvent[], now: Date): Record<Sport, number> {
+  const counts = Object.fromEntries(sports.map((sport) => [sport, 0])) as Record<Sport, number>;
+  for (const event of events) {
+    if (isUpcoming(event, now) && event.sport in counts) counts[event.sport as Sport] += 1;
+  }
+  return counts;
 }
 
-/** Stub: Umsetzung folgt. Feature: F-31 */
-export function describeFreeSpots(_event: SportEvent): string {
-  return '';
+/**
+ * Beschreibt die Zahl kommender Treffen einer Sportart.
+ * Eingaben: Anzahl ab 0. Rückgabe: "Noch keine Treffen" bei 0, sonst "<n> Treffen".
+ * Feature: F-31 (AK2)
+ */
+export function describeMeetupCount(count: number): string {
+  return count === 0 ? 'Noch keine Treffen' : `${count} Treffen`;
+}
+
+/**
+ * Kurzer Text zu den freien Plätzen für das Laufband.
+ * Eingaben: Treffen. Rückgabe: "<n> Plätze frei", "1 Platz frei", "Ausgebucht" oder leer, wenn die Angabe fehlt.
+ * Feature: F-31 (AK1)
+ */
+export function describeFreeSpots(event: SportEvent): string {
+  const { free } = summarizePlaces(event);
+  if (free === null) return '';
+  if (free === 0) return 'Ausgebucht';
+  return free === 1 ? '1 Platz frei' : `${free} Plätze frei`;
 }
