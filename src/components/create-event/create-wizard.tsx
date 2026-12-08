@@ -60,7 +60,7 @@ function useGuestRedirect() {
 /**
  * Assistent zum Erstellen eines Treffens. Nach Erfolg kurze Bestätigung, dann Weiterleitung zum Treffen.
  * Rückgabe: Assistent; für Gäste nichts (Weiterleitung zur Anmeldung).
- * Feature: F-17
+ * Feature: F-17, F-53
  */
 export function CreateWizard() {
   const { events, notifyDataChanged } = useAppServices();
@@ -71,11 +71,13 @@ export function CreateWizard() {
   const [step, setStep] = useState<WizardStep>(1);
   const [draft, setDraft] = useState<EventDraft>(() => createEmptyDraft(new Date()));
   const [errors, setErrors] = useState<DraftErrors>({});
+  const [formError, setFormError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [published, setPublished] = useState(false);
 
   const update = useCallback((patch: Partial<EventDraft>) => {
     setDraft((current) => ({ ...current, ...patch }));
+    setFormError(null);
     setErrors((current) => {
       const next = { ...current };
       Object.keys(patch).forEach((key) => delete next[key as keyof DraftErrors]);
@@ -90,6 +92,7 @@ export function CreateWizard() {
       setStep(1);
       setDraft(createEmptyDraft(new Date()));
       setErrors({});
+      setFormError(null);
       setPublished(false);
     },
     [published],
@@ -99,6 +102,7 @@ export function CreateWizard() {
 
   const publish = async () => {
     setBusy(true);
+    setFormError(null);
     try {
       const created = await events.createEvent(buildEventInput(draft));
       setPublished(true);
@@ -109,7 +113,9 @@ export function CreateWizard() {
         setStep(stepOfField(error.field));
         setErrors(toDraftErrors(error));
       } else {
-        showToast(describeActionFailure(error), 'error');
+        const message = describeActionFailure(error);
+        if (error instanceof EventError) setFormError(message);
+        showToast(message, 'error');
       }
     } finally {
       setBusy(false);
@@ -160,6 +166,11 @@ export function CreateWizard() {
             {step === 3 && <StepDetails {...stepProps} />}
           </motion.div>
         </AnimatePresence>
+        {formError && (
+          <p className={styles.formError} role="alert">
+            {formError}
+          </p>
+        )}
         <div className={styles.actions}>
           <button type="submit" className={styles.primary} disabled={busy || published}>
             {step < 3 ? 'Weiter' : 'Veröffentlichen'}

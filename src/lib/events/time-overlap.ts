@@ -7,6 +7,17 @@ export type OverlapTarget = { id?: string; startsAt: string; endsAt: string };
 /** Mindestangaben eines eigenen Treffens für die Überschneidungsprüfung. */
 export type OverlapCandidate = { id: string; status: EventStatus; startsAt: string; endsAt: string };
 
+function isOtherActiveEvent(event: OverlapCandidate, target: OverlapTarget): boolean {
+  return event.status !== 'cancelled' && event.id !== target.id;
+}
+
+/** Halb offene Zeiträume [Beginn, Ende): Treffen ohne gültigen Beginn oder Ende überschneiden nichts. */
+function overlaps(event: Pick<OverlapCandidate, 'startsAt' | 'endsAt'>, start: number, end: number): boolean {
+  const eventStart = Date.parse(event.startsAt);
+  const eventEnd = Date.parse(event.endsAt);
+  return Number.isFinite(eventStart) && Number.isFinite(eventEnd) && eventStart < end && start < eventEnd;
+}
+
 /**
  * Sucht unter den eigenen Treffen das erste, dessen Zeitraum den Zielzeitraum überschneidet.
  * Eingaben: Zielzeitraum (mit `id`, falls das Treffen schon existiert; dieses Treffen zählt nicht als Überschneidung),
@@ -16,7 +27,10 @@ export type OverlapCandidate = { id: string; status: EventStatus; startsAt: stri
  * Feature: F-53
  */
 export function findOverlappingEvent<T extends OverlapCandidate>(target: OverlapTarget, ownEvents: readonly T[]): T | null {
-  throw new Error(`noch nicht umgesetzt: findOverlappingEvent(${target.startsAt}, ${ownEvents.length})`);
+  const start = Date.parse(target.startsAt);
+  const end = Date.parse(target.endsAt);
+  if (!Number.isFinite(start) || !Number.isFinite(end)) return null;
+  return ownEvents.find((event) => isOtherActiveEvent(event, target) && overlaps(event, start, end)) ?? null;
 }
 
 /**
@@ -27,5 +41,5 @@ export function findOverlappingEvent<T extends OverlapCandidate>(target: Overlap
  * Feature: F-53
  */
 export function describeOverlap(event: Pick<OverlapCandidate, 'startsAt' | 'endsAt'> & { title?: string }): string {
-  throw new Error(`noch nicht umgesetzt: describeOverlap(${event.startsAt})`);
+  return `Zur selben Zeit bist du schon bei „${event.title ?? 'einem anderen Treffen'}“ dabei.`;
 }

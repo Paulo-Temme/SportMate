@@ -32,3 +32,9 @@ Detailentscheidungen übertragen; Wunsch „muss unbedingt“ vom 07.12.2026).
 - Ausgeführte Befehle und Ergebnis: `npx vitest run src/lib/data/local-event-repository.test.ts` (siehe Bericht).
 - Versuche: 1
 - Auffälligkeiten / Mensch muss selbst lesen: Absicht und Erwartung unverändert.
+
+## 2026-12-08 · coder
+- Geänderte Dateien: neu `supabase/migrations/0006_no_overlapping_participation.sql`; `src/lib/events/time-overlap.ts`, `participation.ts`, `demo-events.ts`; `src/lib/data/local-event-repository.ts`, `supabase-error-translation.ts`; `src/components/event/join-action.ts`, `detail-action.tsx`, `event-detail.tsx`; `src/components/create-event/create-wizard.tsx`, `create-wizard.module.css`; `specs/F-53/log.md`.
+- Ausgeführte Befehle und Ergebnis: `make check` grün (62 Testdateien bestanden, 1 übersprungen; 654 Tests bestanden, 2 übersprungen; ESLint und Typprüfung ohne Befund). E2E nicht ausgeführt (macht der Orchestrator). Migration nicht ausgeführt (keine Datenbank).
+- Versuche: 2 (erster Lauf stoppte an einem fehlerhaften Test)
+- Auffälligkeiten / Mensch muss selbst lesen: **Besondere Vorsicht: Migration 0006 – menschliches Review nötig** (Profilsperre, `EVENT_OVERLAP`, Basis `create_event` aus 0003, Prüfung in `join_event` nach EVENT_FULL; manuelle Fälle M1, M2). STOPP im ersten Lauf: Der AK3-Test „auch wer einem Treffen 17–19 beigetreten ist…“ ließ Tom zwei überschneidende Treffen erstellen und widersprach damit AK4; nicht geändert, gemeldet, vom Orchestrator korrigiert (6b1adc8, dritte Person). Die Meldung im Erstell-Assistenten steht zusätzlich zum Toast als `role="alert"`.

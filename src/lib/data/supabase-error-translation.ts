@@ -26,6 +26,7 @@ const eventMessages: Record<string, string> = {
   EVENT_STARTED: 'Das Treffen hat bereits begonnen.',
   ORGANIZER_CANNOT_LEAVE: 'Als organisierende Person kannst du das gesamte Treffen absagen.',
   NOT_ORGANIZER: 'Nur die organisierende Person darf das Treffen absagen.',
+  EVENT_OVERLAP: 'Zur selben Zeit bist du schon bei einem anderen Treffen dabei.',
   NOT_PARTICIPANT: 'Nur Teilnehmende sehen die Liste.',
 };
 
@@ -83,7 +84,7 @@ function translateInvalidInput(details: string | null | undefined): EventError {
  * Übersetzt einen Fehler der Datenbankfunktionen in einen `EventError`.
  * Eingaben: Fehler mit Code in `message`. Rückgabe: `EventError` mit deutscher Meldung, bei Eingabefehlern mit Feld;
  * unbekannte Codes ergeben eine allgemeine Meldung.
- * Feature: F-17, F-18, F-22, F-23, F-50
+ * Feature: F-17, F-18, F-22, F-23, F-50, F-53
  */
 export function translateEventError(error: DatabaseError): EventError {
   if (error.message === 'START_IN_PAST') return new EventError('Der Termin muss in der Zukunft liegen.', 'startsAt');

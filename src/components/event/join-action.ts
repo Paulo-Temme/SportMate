@@ -13,13 +13,13 @@ export type JoinAction =
 
 /**
  * Bestimmt den Zustand des Teilnahme-Buttons. Gäste sehen "Jetzt teilnehmen" und werden beim Klick zur Anmeldung geführt.
- * Eingaben: Treffen aus Sicht der betrachtenden Person, aktueller Zeitpunkt.
+ * Eingaben: Treffen aus Sicht der betrachtenden Person, aktueller Zeitpunkt, optional die eigenen Treffen (Überschneidung, F-53).
  * Rückgabe: Art und Beschriftung.
- * Feature: F-22
+ * Feature: F-22, F-53
  */
-export function resolveJoinAction(event: SportEvent, now = new Date()): JoinAction {
+export function resolveJoinAction(event: SportEvent, now = new Date(), ownEvents?: readonly SportEvent[]): JoinAction {
   if (event.isViewerOrganizer && event.status !== 'cancelled') return { kind: 'organizer', label: 'Organisiert von dir' };
-  const availability = checkJoinAvailability(event, now);
+  const availability = checkJoinAvailability(event, now, ownEvents);
   if (availability.canJoin) return { kind: 'join', label: 'Jetzt teilnehmen' };
   switch (availability.reason) {
     case 'already-joined':
