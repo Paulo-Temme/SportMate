@@ -1,5 +1,5 @@
 'use client';
-// Horizontal scrollbare Sportarten-Chips mit Mehrfachauswahl (ODER-Verknüpfung) (F-06).
+// Horizontal scrollbare Sportarten-Chips mit Mehrfachauswahl (ODER-Verknüpfung) und Chip „Weitere“ für eigene Sportarten (F-06, F-51).
 import { motion, useReducedMotion } from 'motion/react';
 import { SportIcon } from '@/components/event/sport-icon';
 import { otherSportsFilter, sports, type EventFilters, type SportFilterValue } from '@/lib/events/event-model';

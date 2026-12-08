@@ -2,18 +2,23 @@
 
 import { sports, type Sport } from './event-model';
 
+// Nur für den Abgleich mit den festen Sportarten: Kleinschreibung, „ß“ gleich „ss“ (F-51, REV-02). Der Name selbst bleibt unverändert.
+function foldForMatching(name: string): string {
+  return name.toLocaleLowerCase('de').replaceAll('ß', 'ss');
+}
+
 /**
  * Bereinigt den Namen einer Sportart eines Treffens.
  * Zweck: Leerzeichen am Rand entfernen und Schreibweisen der festen Sportarten (ohne Beachtung der Groß- und
- * Kleinschreibung) auf die feste Schreibweise abbilden, damit Filter und Symbol stimmen.
+ * Kleinschreibung, „ss“ gilt wie „ß“) auf die feste Schreibweise abbilden, damit Filter und Symbol stimmen.
  * Eingabe: `value`, die Eingabe aus dem Formular. Rückgabe: bereinigter Name, z. B. "Volleyball" für " volleyball ".
  * Fehlerfälle: keine, auch ein leerer Text wird zurückgegeben (die Längenprüfung gehört zur Validierung).
  * Feature: F-51 (AK2, AK4).
  */
 export function normalizeSport(value: string): string {
   const trimmed = value.trim();
-  const lowered = trimmed.toLocaleLowerCase('de');
-  return sports.find((sport) => sport.toLocaleLowerCase('de') === lowered) ?? trimmed;
+  const folded = foldForMatching(trimmed);
+  return sports.find((sport) => foldForMatching(sport) === folded) ?? trimmed;
 }
 
 /**

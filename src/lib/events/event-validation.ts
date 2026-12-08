@@ -29,7 +29,7 @@ type FieldRule = {
 };
 
 function hasLengthBetween(text: string, min: number, max: number): boolean {
-  const length = text.trim().length;
+  const length = [...text.trim()].length; // Zeichen (Codepoints), wie char_length in der Datenbank (F-51)
   return length >= min && length <= max;
 }
 

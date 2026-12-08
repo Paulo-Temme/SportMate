@@ -1,4 +1,4 @@
-// Filtert und sortiert Treffen nach Suchtext, Sportart, Niveau, Alter, Zeitraum und "Meine Treffen" (F-00).
+// Filtert und sortiert Treffen nach Suchtext, Sportart (feste und „Weitere“), Niveau, Alter, Zeitraum und "Meine Treffen" (F-00, F-51).
 import { otherSportsFilter, type EventFilters, type SportEvent } from './event-model';
 import { isFixedSport } from './sport-name';
 

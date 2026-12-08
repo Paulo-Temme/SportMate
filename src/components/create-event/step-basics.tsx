@@ -1,5 +1,5 @@
 'use client';
-// Schritt 1 des Assistenten: Sportart und Titel (F-17).
+// Schritt 1 des Assistenten: Sportart (feste Auswahl oder eigene Sportart, F-51) und Titel (F-17).
 import { useEffect, useRef, useState } from 'react';
 import { SportIcon } from '@/components/event/sport-icon';
 import { customSportLimits, sports } from '@/lib/events/event-model';
@@ -28,6 +28,8 @@ const sportOptions = [
  */
 export function StepBasics({ draft, errors, onChange }: StepProps) {
   const [customChosen, setCustomChosen] = useState(() => !isFixedSport(draft.sport));
+  // Merkt den getippten eigenen Namen beim Wechsel zu einer festen Sportart und zurück (F-51, REV-04).
+  const [customName, setCustomName] = useState(() => (isFixedSport(draft.sport) ? '' : draft.sport));
   const customField = useRef<HTMLInputElement>(null);
   useEffect(() => {
     if (customChosen) customField.current?.focus();
@@ -41,12 +43,12 @@ export function StepBasics({ draft, errors, onChange }: StepProps) {
         value={customChosen ? otherSportLabel : draft.sport}
         onChange={(value) => {
           setCustomChosen(value === otherSportLabel);
-          onChange({ sport: value === otherSportLabel ? '' : value });
+          onChange({ sport: value === otherSportLabel ? customName : value });
         }}
         error={customChosen ? undefined : errors.sport}
       />
       {customChosen && (
-        <FormField label="Deine Sportart" error={errors.sport}>
+        <FormField label="Deine Sportart" error={errors.sport} hint={`${customSportLimits.min}–${customSportLimits.max} Zeichen, z. B. „Padel“`}>
           {(field) => (
             <input
               {...field}
@@ -54,7 +56,10 @@ export function StepBasics({ draft, errors, onChange }: StepProps) {
               className={styles.input}
               value={draft.sport}
               maxLength={customSportLimits.max + 10}
-              onChange={(event) => onChange({ sport: event.target.value })}
+              onChange={(event) => {
+                setCustomName(event.target.value);
+                onChange({ sport: event.target.value });
+              }}
             />
           )}
         </FormField>
