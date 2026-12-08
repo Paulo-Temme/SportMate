@@ -24,12 +24,12 @@ Stakeholder: Sportinteressierte, Organisatorinnen und Organisatoren.
 Begründung: Das Team hat nach NT1 entschieden, die Altersgruppe als Empfehlung zu kennzeichnen; die Teilnahme ist schon heute nicht nach Alter beschränkt.
 
 ## Szenario
-Max ist 28 und sieht in der Liste „Volleyball am Abend“ mit „Empfohlen: 20–25 Jahre“. Er öffnet die Details, liest dort denselben Text und tritt bei. Lea wählt beim Erstellen unter „Altersgruppe (Empfehlung)“ die Gruppe „20–25“ und liest darunter, dass alle teilnehmen können.
+Max ist 28 und sieht in der Liste „Volleyball am Abend“ mit „Empfohlen: 20–25“. Er öffnet die Details, liest dort „Empfohlen: 20–25 Jahre“ und tritt bei. Lea wählt beim Erstellen unter „Altersgruppe (Empfehlung)“ die Gruppe „20–25“ und liest darunter, dass alle teilnehmen können.
 
 ## Akzeptanzkriterien (funktional)
-- AK1 (Unit): Gegeben Altersgruppe „20–25“, „unter 20“ oder „über 40“. Wenn `describeAgeGroup` aufgerufen wird, dann ergibt sie „Empfohlen: 20–25 Jahre“, „Empfohlen: unter 20 Jahre“, „Empfohlen: über 40 Jahre“.
-- AK2 (Unit, Randwerte): Gegeben leere Altersgruppe. Dann bleibt „Alter: offen für alle“. Gegeben `undefined`, `null`, „unbekannt“ oder 22. Dann bleibt „Alter: nicht angegeben“.
-- AK3 (Integration + E2E): Gegeben das Demo-Treffen mit Altersgruppe „20–25“. Wenn die Liste in Entdecken und die Detailansicht angezeigt werden, dann steht dort „Empfohlen: 20–25 Jahre“ und nirgends „Alter: 20–25 Jahre“. Auf Mobilgeräten stehen Niveau, Altersangabe und Kosten der Karte weiter in einer Zeile (F-05 AK2).
+- AK1 (Unit): Gegeben Altersgruppe „20–25“, „unter 20“ oder „über 40“. Wenn `describeAgeGroup` ohne zweiten Wert oder mit `'long'` aufgerufen wird (Detailansicht), dann ergibt sie „Empfohlen: 20–25 Jahre“, „Empfohlen: unter 20 Jahre“, „Empfohlen: über 40 Jahre“. Wenn sie mit `'short'` aufgerufen wird (Liste), dann ergibt sie „Empfohlen: 20–25“, „Empfohlen: unter 20“, „Empfohlen: über 40“ (ohne „Jahre“). Geändert am 08.12.2026, siehe „Änderungen“.
+- AK2 (Unit, Randwerte): Gegeben leere Altersgruppe. Dann bleibt „Alter: offen für alle“. Gegeben `undefined`, `null`, „unbekannt“ oder 22. Dann bleibt „Alter: nicht angegeben“. Beide Texte gelten für Kurz- und Langform gleich.
+- AK3 (Integration + E2E): Gegeben das Demo-Treffen mit Altersgruppe „20–25“. Wenn die Liste in Entdecken angezeigt wird, dann steht auf der Karte „Empfohlen: 20–25“ (Kurzform, ohne „Jahre“) und weder „Empfohlen: 20–25 Jahre“ noch „Alter: 20–25 Jahre“. Wenn die Detailansicht angezeigt wird, dann steht dort „Empfohlen: 20–25 Jahre“ (Langform) und nirgends „Alter: 20–25 Jahre“. Auf Mobilgeräten stehen Niveau, Altersangabe und Kosten der Karte weiter in einer Zeile (F-05 AK2). Geändert am 08.12.2026, siehe „Änderungen“.
 - AK4 (Integration): Gegeben Schritt 3 des Erstellen-Assistenten. Dann heißt die Auswahl „Altersgruppe (Empfehlung)“ (Legende der Radiogruppe), die Optionen bleiben „Offen für alle“, „unter 20“, „20–25“, „26–30“, „31–40“, „über 40“, und der Hinweis „Nur eine Empfehlung – teilnehmen können alle.“ ist über `aria-describedby` mit der Gruppe verknüpft.
 - AK5 (Integration): Gegeben der Filter in Entdecken. Dann heißen Gruppe und Optionen weiter „Altersgruppe“ und „Beliebig“, „unter 20“ … „über 40“; das Filterergebnis bleibt wie F-07 AK2.
 
@@ -47,7 +47,7 @@ Max ist 28 und sieht in der Liste „Volleyball am Abend“ mit „Empfohlen: 20
 ## Entwurf
 Betroffene Bausteine: Kernlogik „Treffen“ (Anzeigetexte), Oberfläche „Erstellen-Assistent“.
 Geänderte Dateien: `src/lib/events/event-presentation.ts`, `src/components/create-event/step-details.tsx`, `src/components/create-event/choice-chips.tsx`.
-Öffentliche Funktionen: `describeAgeGroup(ageGroup: unknown): string` – Signatur gleich, Text neu (AK1, AK2); `ChoiceChips` bekommt optional `hint?: string`.
+Öffentliche Funktionen: `describeAgeGroup(ageGroup: unknown, form: 'short' | 'long' = 'long'): string` – Text neu (AK1, AK2), seit dem Nachtrag vom 08.12.2026 mit optionalem zweitem Wert für die Kurzform; `ChoiceChips` bekommt optional `hint?: string`.
 Änderungen am Datenmodell: keine.
 
 ## Oberfläche
@@ -62,7 +62,7 @@ Keine; alle Kriterien automatisiert.
 ## Zuordnung Kriterium → Ebene → Test → Datei
 | Kriterium | Ebene | Test | Datei |
 | --- | --- | --- | --- |
-| AK1, AK2 | Unit | `F-58 AK1/AK2: …` | `src/lib/events/event-presentation.test.ts` |
+| AK1, AK2 | Unit | `F-58 AK1/AK2: …` (seit 08.12.2026 auch Kurz- und Langform) | `src/lib/events/event-presentation.test.ts` |
 | AK3 | Integration, E2E | `F-58 AK3: …` | `src/components/event/event-card.test.tsx`, `e2e/f-12-details.spec.ts`, `e2e/f-05-liste.spec.ts` |
 | AK4 | Integration | `F-58 AK4: …` | `src/components/create-event/step-fields.test.tsx` |
 | AK5 | Integration | `F-58 AK5: …` | `src/components/discover/filter-controls.test.tsx` |
@@ -75,3 +75,11 @@ Keine; alle Kriterien automatisiert.
 Unverändert gültig: Tests mit „Alter: offen für alle“ und „Alter: nicht angegeben“, `e2e/f-06-filter.spec.ts` (F-07), `filter-controls.test.tsx`.
 
 ## Änderungen
+- 08.12.2026 · Nachtrag Kurzform in der Liste (Entscheidung des Orchestrators im Rahmen der Freigabe vom 08.12.2026). Anlass: Der E2E-Test `e2e/f-05-liste.spec.ts` („F-05 AK2 / F-58 AK3 … in eine Zeile“) schlägt auf Mobile Chrome fehl; „Fortgeschritten · Empfohlen: 20–25 Jahre · Kostenlos“ bricht in der Treffen-Karte in zwei Zeilen um.
+  - AK1 alt: `describeAgeGroup` ergibt „Empfohlen: 20–25 Jahre“ (eine Form für alle Stellen). → neu: Langform „Empfohlen: 20–25 Jahre“ (Standard, Detailansicht) und Kurzform „Empfohlen: 20–25“ (mit `'short'`, Liste).
+  - AK3 alt: Liste und Detailansicht zeigen „Empfohlen: 20–25 Jahre“. → neu: Liste (Treffen-Karte) „Empfohlen: 20–25“, Detailansicht „Empfohlen: 20–25 Jahre“; die Ein-Zeilen-Prüfung (F-05 AK2) bleibt.
+  - AK2 unverändert: „Alter: offen für alle“ und „Alter: nicht angegeben“ gelten in Kurz- und Langform gleich.
+  - Code geprüft (nur lesend): Liste (`src/components/event/event-card.tsx`, Zeile 102) und Detailansicht (`src/components/event/event-detail.tsx`, Zeile 143) rufen dieselbe Funktion `describeAgeGroup(event.ageGroup)` auf.
+  - Festgelegte Lösung: keine zweite Funktion, sondern ein optionaler zweiter Parameter `form: 'short' | 'long' = 'long'` an `describeAgeGroup`. `'long'` liefert wie bisher „Empfohlen: <Gruppe> Jahre“, `'short'` liefert „Empfohlen: <Gruppe>“. Die Texte für leer und unbekannt hängen nicht von `form` ab. `event-card.tsx` ruft `describeAgeGroup(event.ageGroup, 'short')` auf; `event-detail.tsx` und alle übrigen Aufrufer bleiben unverändert (Standard `'long'`). Begründung: eine Stelle für die Prüfung der Altersgruppe, nichts doppelt, keine Änderung an anderen Aufrufern.
+  - Geänderter Code (für den coder): `src/lib/events/event-presentation.ts`, `src/components/event/event-card.tsx`. Kein Datenmodell, keine Datenbank, kein Filter.
+  - Angepasste Tests: `src/lib/events/event-presentation.test.ts` (F-58 AK1 Kurzform), `src/components/event/event-card.test.tsx` (F-12 AK2, F-58 AK3), `e2e/f-05-liste.spec.ts` (F-05 AK2 / F-58 AK3), `e2e/f-12-details.spec.ts` (F-12 AK2 / F-58 AK3, Langform).
