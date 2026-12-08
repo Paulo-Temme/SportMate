@@ -9,6 +9,7 @@ import { LocalSession } from './local-session';
 const storageKey = 'sportmate.events.v2';
 const lea = { id: 'lea', displayName: 'Lea', email: null };
 const tom = { id: 'tom', displayName: 'Tom', email: null };
+const mia = { id: 'mia', displayName: 'Mia', email: null };
 
 function createRepository(now: Date, storage: KeyValueStorage = createMemoryStorage(), session = new LocalSession()) {
   let counter = 0;
@@ -142,13 +143,12 @@ describe('F-53: keine Teilnahme an zeitlich überschneidenden Treffen (lokaler M
 
   it('F-53 AK3: auch wer einem Treffen 17–19 beigetreten ist, kann keinem Treffen 18–20 beitreten', async () => {
     const { forUser } = setup();
-    const tomRepository = forUser(tom, 'tom-17-19', 'tom-18-20');
-    await tomRepository.createEvent(meeting('Tom Nachmittag', 17, 19));
-    await tomRepository.createEvent(meeting('Tom Abendrunde', 18, 20));
+    await forUser(tom, 'tom-17-19').createEvent(meeting('Tom Nachmittag', 17, 19));
+    await forUser(mia, 'mia-18-20').createEvent(meeting('Mia Abendrunde', 18, 20));
     const leaRepository = forUser(lea);
     await leaRepository.joinEvent('tom-17-19');
-    await expect(leaRepository.joinEvent('tom-18-20')).rejects.toThrow(overlapMessage('Tom Nachmittag'));
-    expect((await leaRepository.getEvent('tom-18-20'))?.participantCount).toBe(1);
+    await expect(leaRepository.joinEvent('mia-18-20')).rejects.toThrow(overlapMessage('Tom Nachmittag'));
+    expect((await leaRepository.getEvent('mia-18-20'))?.participantCount).toBe(1);
   });
 
   it('F-53 AK3: einem direkt anschließenden Treffen 19–21 kann sie beitreten', async () => {

@@ -26,3 +26,9 @@ Detailentscheidungen übertragen; Wunsch „muss unbedingt“ vom 07.12.2026).
 - Ausgeführte Befehle und Ergebnis: siehe Bericht (eslint, vitest, `playwright --list`).
 - Versuche: 1
 - Auffälligkeiten / Mensch muss selbst lesen: Keine bestehenden Tests wegen der Volleyball-Zeit angepasst (Begründung in der Zuordnung).
+
+## 2026-12-08 · tester (Korrektur AK3-Test)
+- Geänderte Dateien: `src/lib/data/local-event-repository.test.ts` (Arrange im Test „auch wer einem Treffen 17–19 beigetreten ist …“: das Treffen 18–20 erstellt jetzt Mia (nicht in den Demodaten; Kim ist im Demo-Fußball 17–19) statt Tom, weil Tom nach AK4 keine zwei überschneidenden Treffen erstellen darf), `specs/F-53/log.md`.
+- Ausgeführte Befehle und Ergebnis: `npx vitest run src/lib/data/local-event-repository.test.ts` (siehe Bericht).
+- Versuche: 1
+- Auffälligkeiten / Mensch muss selbst lesen: Absicht und Erwartung unverändert.
