@@ -37,3 +37,12 @@ Freigabe: Sammelfreigabe `/aenderung` am 07.12.2026 von Renat Schentler; Nachtra
 - **Besondere Vorsicht: Datenbankschema – Migration 0007 (Constraint `events_sport_allowed` → `char_length(btrim(sport)) between 2 and 30`) – Mensch muss sie selbst lesen. Nicht gegen eine Datenbank ausgeführt.** `create_event` (0006) prüft die Sportart nicht zusätzlich; unverändert. AK7 bleibt manuell (M1).
 - Ausgeführte Befehle und Ergebnis: `make check` grün (65 Dateien bestanden, 1 übersprungen; 701 Tests bestanden, 2 übersprungen); E2E `f-51`, `f-17`, `f-06` auf Port 3071: 38 bestanden.
 - Versuche: 1
+
+## 2026-12-08 · security-reviewer
+- Schritt: Sicherheitsprüfung von Migration 0007 (Constraint `events_sport_allowed`) gegen 0001, `create_event` (0006), Hallen/Anfragen (0003, 0005), F-50 und alle Ausgabestellen der Sportart.
+- Geänderte Dateien: `specs/F-51/sicherheit.md` (neu), `specs/F-51/log.md`.
+- Ergebnis: keine blockierenden Befunde. Empfohlen vor dem Anwenden: SEC-01 (mittel, Check auf gespeicherten Wert `sport = btrim(sport)`, sonst über die API ungetrimmte und unbegrenzt lange Werte), SEC-02 (niedrig, Steuer-/Zero-Width-/Bidi-Zeichen in DB und Client ablehnen, Ausgabe isolieren). SEC-03 bis SEC-07 Hinweise (Groß-/Kleinschreibung nur im Client normalisiert, `lock_timeout`, Kommentar/Rollback-Text, Übersetzungstest, Moderation).
+- Kein XSS-Weg (nur React-Text, keine HTML-Senken, statische Metadaten, Marker per `createPortal`); Rechte unverändert; Hallen, Anfragen und F-50-Kopplung nicht umgehbar; lokaler Modus keine Sicherheitsgrenze (ADR-0003).
+- **Besondere Vorsicht: Datenbankschema – Mensch muss `supabase/migrations/0007_custom_sport.sql` selbst lesen.** Migration nicht ausgeführt; M1 und N1–N8 offen.
+- Ausgeführte Befehle und Ergebnis: nur lesend (`git diff 87133f5..HEAD`, `grep`); kein Code geändert, `make check` nicht nötig (nur Doku).
+- Versuche: 1
