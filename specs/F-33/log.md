@@ -74,3 +74,20 @@ Freigaben in diesem Epic: Freigabe durch Orchestrator im Auftrag am 07.12.2026, 
 - Ausgeführte Befehle und Ergebnis: `tsc --noEmit` und `eslint .` ohne Meldungen; `npx vitest run` 581 bestanden/2 übersprungen; vollständige Playwright-Suite im Scratch-Ordner (Port 3071): 228 bestanden, 2 übersprungen.
 - Versuche: 2 (erster Lauf: Kontaktprüfung des Demo-Platzhalters; E2E-Locator-Mehrdeutigkeit vom Tester in 711470c behoben)
 - Auffälligkeiten / Mensch muss selbst lesen: **Besondere Vorsicht: Datenbankschema und Personendaten – menschliches Review nötig** (Migration 0005, RPC `request_booking`).
+
+## 2026-12-08 · reviewer (Fassung 2)
+- Geänderte Dateien: `specs/F-33/review.md` (Abschnitt „Fassung 2“, REV-04 bis REV-12), `specs/F-33/log.md`.
+- Ausgeführte Befehle und Ergebnis: `npm run lint` 0 Befunde, `npm run typecheck` 0 Fehler, `npm run test` 581 bestanden/2 übersprungen; Coverage `src/lib/venues` 100 % Zeilen/93,85 % Zweige, `src/lib/data` 89,63 %/78,33 %; Playwright im Scratch-Ordner (Port 3071) f-33, f-35 (mit F-40), f-50 mit `--repeat-each 2`: 56 bestanden. `git diff 711470c 71532b2` über Testdateien leer. Proben (390/360 px, Anzeigen ohne Sportart, Fehlerübersetzung) gelöscht.
+- Versuche: 1
+- Auffälligkeiten / Mensch muss selbst lesen: **Besondere Vorsicht: Datenbankschema und Personendaten – menschliches Review nötig** (Migration 0005). Ergebnis: Freigabe durch Agent mit 2 wichtigen Befunden (REV-04 `CONTACT_MISSING` wird nicht übersetzt; REV-05 Fehler zu Name/Kontakt im Formular unsichtbar) und 7 Hinweisen.
+
+## 2026-12-08 · security-reviewer (Fassung 2)
+- Geprüft: `git diff 711470c..71532b2`; Migrationen 0001, 0003, 0005; Sicherheitskonzept E-8; Spec AK3, AK7–AK10, NFR-7. Geschrieben: `specs/F-33/sicherheit.md` (Abschnitt „Fassung 2“).
+- Ergebnis: Freigabe, nichts blockierend. `request_booking` (0005) entspricht dem Sicherheitskonzept; `auth.users.email` nur für die eigene Zeile; Name und Kontakt serverseitig fest. Befunde: W1 (sollte) `CONTACT_MISSING` ohne Übersetzung im Hallenpfad; P1 Konto-E-Mail geht zwingend an die Betreiberin, Text schärfen; H1 `requester_id` per API für die Betreiberin lesbar (aus 0003); H2 Feldfehler ohne sichtbares Feld; H3 Demo-Platzhalter in `isValidContact`; H4 Architektur nennt alte Signatur.
+- Ausgeführte Befehle: `git diff`, `grep` (nur lesend). Keine Datenbank verfügbar, Migration nicht ausgeführt. M3 und N1–N13 offen.
+- Versuche: 1
+- Auffälligkeiten / Mensch muss selbst lesen: **Besondere Vorsicht: Datenbankschema und Personendaten.** `supabase/migrations/0005_booking_without_sport.sql`, `supabase-error-translation.ts`, `local-venue-repository.ts`, `booking-row-mapping.ts`, `booking-validation.ts`, `booking-request-form.tsx`.
+
+## 2026-12-08 · planner (nach Review Fassung 2)
+- Geänderte Dateien: `specs/F-33/spec.md` (AK10 ergänzt, Oberfläche Fassung 2, Abwägung FB-26).
+- Versuche: 1
