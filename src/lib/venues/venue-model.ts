@@ -57,6 +57,10 @@ export type BookingRequestInput = {
   startsAt: string;
   endsAt: string;
   groupSize: number;
+  /**
+   * Name der verantwortlichen Person. Seit F-33 Fassung 2 füllt ihn `resolveResponsiblePerson` aus dem Konto;
+   * die Repositories übernehmen übergebene Werte nicht (lokal ersetzt, Supabase sendet sie nicht).
+   */
   responsibleName: string;
   /** E-Mail-Adresse oder Telefonnummer der verantwortlichen Person. */
   contact: string;

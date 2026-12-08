@@ -11,6 +11,5 @@ export const demoContactText = 'Demo-Konto ohne E-Mail';
  * Feature: F-33 (AK8)
  */
 export function resolveResponsiblePerson(user: AuthUser): { responsibleName: string; contact: string } {
-  void user;
-  throw new Error('noch nicht umgesetzt');
+  return { responsibleName: user.displayName, contact: user.email ?? demoContactText };
 }

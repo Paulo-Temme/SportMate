@@ -1,7 +1,9 @@
 // Hallen, Betreiberrolle und Anfragen im Demo-Modus: Hallen und Anfragen im Arbeitsspeicher, Rollen im dauerhaften Speicher (F-42, F-43, F-33, F-35, F-40, F-32).
+import type { AuthUser } from '../auth/auth-user';
 import { createBookingRequest } from '../venues/booking-creation';
 import { bookingMessages, cancelBooking, confirmBooking, declineBooking } from '../venues/booking-status';
 import { createDemoBookings } from '../venues/demo-bookings';
+import { resolveResponsiblePerson } from '../venues/responsible-person';
 import { createDemoVenues, demoOperatorIds, toViewerVenue, type StoredVenue } from '../venues/demo-venues';
 import { VenueError, venueAccessMessages } from '../venues/venue-error';
 import type { BookingDecision, BookingRequest, BookingRequestInput, OccupancyBlock, OperatorRequestView, Venue, VenueInput } from '../venues/venue-model';
@@ -122,7 +124,8 @@ export class LocalVenueRepository implements VenueRepository {
     const state = this.readState();
     const venue = state.venues.find((candidate) => candidate.id === input.venueId);
     if (!venue) throw new VenueError(venueAccessMessages.venueNotFound);
-    const created = createBookingRequest(input, toViewerVenue(venue, viewer.id), viewer.id, this.createId(), this.now());
+    const withPerson = { ...input, ...resolveResponsiblePerson(viewer) };
+    const created = createBookingRequest(withPerson, toViewerVenue(venue, viewer.id), viewer.id, this.createId(), this.now());
     this.writeState({ ...state, requests: [...state.requests, created] });
     return created;
   }
@@ -197,7 +200,7 @@ export class LocalVenueRepository implements VenueRepository {
   }
 
   /** Angemeldete Person oder `VenueError` „Bitte zuerst anmelden.“ */
-  private requireViewer(): { id: string; displayName: string } {
+  private requireViewer(): AuthUser {
     const user = this.session.getUser();
     if (!user) throw new VenueError(venueAccessMessages.authRequired);
     return user;
