@@ -71,3 +71,16 @@ export function pickSuggestedEvents(events: readonly SportEvent[], now: Date, li
     .sort(byStart)
     .slice(0, limit);
 }
+
+/** Reiter unter „Meine Treffen“. */
+export type MyEventsTab = 'participating' | 'organizing' | 'past';
+
+/** Stub (F-56). */
+export function isPastEvent(event: SportEvent, now: Date): boolean {
+  throw new Error(`noch nicht umgesetzt: ${event.id} ${now.toISOString()}`);
+}
+
+/** Stub (F-56). */
+export function selectTabEvents(events: readonly SportEvent[], tab: MyEventsTab, now: Date): SportEvent[] {
+  throw new Error(`noch nicht umgesetzt: ${events.length} ${tab} ${now.toISOString()}`);
+}

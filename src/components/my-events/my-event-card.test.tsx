@@ -85,3 +85,26 @@ describe('MyEventCard', () => {
     expect(card.getAttribute('data-muted')).toBe('false');
   });
 });
+
+describe('MyEventCard, vergangene Treffen', () => {
+  const afterEnd = new Date('2026-11-27T10:00:00.000Z');
+
+  it('F-56 AK5: vergangene Treffen tragen den Link "Nochmal organisieren" zum vorausgefüllten Formular', () => {
+    const { card } = renderCard({ isViewerOrganizer: true }, afterEnd);
+    const again = within(card).getByRole('link', { name: /Nochmal organisieren/ });
+    expect(again.getAttribute('href')).toBe('/erstellen?vorlage=t-volleyball-1');
+  });
+
+  it('F-56 AK5: auch bei Teilnahme an einem vergangenen Treffen gibt es "Nochmal organisieren"', () => {
+    const { card } = renderCard({}, afterEnd);
+    expect(within(card).getByRole('link', { name: /Nochmal organisieren/ })).toBeTruthy();
+  });
+
+  it('F-56 AK5: kommende und laufende Treffen haben keinen Link "Nochmal organisieren"', () => {
+    const { card } = renderCard();
+    expect(within(card).queryByRole('link', { name: /Nochmal organisieren/ })).toBeNull();
+    cleanup();
+    const running = renderCard({}, new Date('2026-11-26T17:30:00.000Z'));
+    expect(within(running.card).queryByRole('link', { name: /Nochmal organisieren/ })).toBeNull();
+  });
+});

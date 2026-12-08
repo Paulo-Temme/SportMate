@@ -1,6 +1,6 @@
 // Tests des Erstellen-Entwurfs: Umwandlung der Formularwerte und Prüfung je Schritt über validateEventInput (F-17, F-25).
 import { describe, expect, it } from 'vitest';
-import { buildEventInput, createEmptyDraft, findStepErrors, stepOfField, type EventDraft } from './event-draft';
+import { buildEventInput, createDraftFromEvent, createEmptyDraft, findStepErrors, stepOfField, type EventDraft } from './event-draft';
 
 const now = new Date('2026-11-25T10:00:00');
 
@@ -79,5 +79,64 @@ describe('stepOfField', () => {
     expect(stepOfField('title')).toBe(1);
     expect(stepOfField('startsAt')).toBe(2);
     expect(stepOfField('meetingPoint')).toBe(3);
+  });
+});
+
+describe('createDraftFromEvent', () => {
+  // Vorlage: Donnerstag, 19.11.2026, 18:00–19:30 Uhr (Gerätezeit); heute ist Mittwoch, 25.11.2026.
+  const template = {
+    title: 'Feierabendkick',
+    sport: 'Fußball',
+    locationName: 'Campus',
+    meetingPoint: 'Sportplatz Campus, Eingang Süd',
+    latitude: 54.77,
+    longitude: 9.45,
+    startsAt: new Date('2026-11-19T18:00:00').toISOString(),
+    endsAt: new Date('2026-11-19T19:30:00').toISOString(),
+    capacity: 12,
+    minParticipants: 4,
+    level: 'Anfänger',
+    ageGroup: '20–25',
+    costCents: 350,
+    bringAlong: 'Hallenschuhe',
+    description: 'Lockeres Spiel',
+    bookingId: 'b-alt',
+  } as const;
+
+  it('F-56 AK3: übernimmt alle Angaben des alten Treffens, Uhrzeiten in Gerätezeit', () => {
+    const draft = createDraftFromEvent({ ...template }, now);
+    expect(draft).toMatchObject({
+      title: 'Feierabendkick',
+      sport: 'Fußball',
+      locationName: 'Campus',
+      meetingPoint: 'Sportplatz Campus, Eingang Süd',
+      latitude: 54.77,
+      longitude: 9.45,
+      startTime: '18:00',
+      endTime: '19:30',
+      capacity: '12',
+      minParticipants: '4',
+      level: 'Anfänger',
+      ageGroup: '20–25',
+      cost: '3,50',
+      bringAlong: 'Hallenschuhe',
+      description: 'Lockeres Spiel',
+    });
+  });
+
+  it('F-56 AK3: schlägt als Datum den nächsten gleichen Wochentag nach heute vor', () => {
+    expect(createDraftFromEvent({ ...template }, now).date).toBe('2026-11-26');
+    expect(createDraftFromEvent({ ...template }, new Date('2026-11-26T08:00:00')).date).toBe('2026-12-03');
+  });
+
+  it('F-56 AK3: übernimmt keine Hallenbuchung, kostenlose Treffen haben leeres Kostenfeld', () => {
+    const draft = createDraftFromEvent({ ...template, costCents: 0 }, now);
+    expect(draft.bookingId).toBeUndefined();
+    expect(draft.cost).toBe('');
+    expect(createDraftFromEvent({ ...template, costCents: 500 }, now).cost).toBe('5');
+  });
+
+  it('F-56 AK3: der vorausgefüllte Entwurf ist ohne Änderung gültig', () => {
+    expect(findStepErrors(createDraftFromEvent({ ...template }, now), 3, now)).toEqual({});
   });
 });

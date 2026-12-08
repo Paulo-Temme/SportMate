@@ -231,3 +231,8 @@ export function createDemoEvents(now = new Date()): StoredEvent[] {
     isDemo: true,
   }));
 }
+
+/** Stub (F-56). */
+export function createDemoPastEvents(now = new Date()): StoredEvent[] {
+  throw new Error(`noch nicht umgesetzt: ${now.toISOString()}`);
+}

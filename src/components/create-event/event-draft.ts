@@ -186,3 +186,8 @@ export function toDraftErrors(error: EventError | null): DraftErrors {
 export function stepOfField(field: keyof EventInput): WizardStep {
   return ([1, 2, 3] as const).find((step) => stepFields[step].includes(field)) ?? 1;
 }
+
+/** Stub (F-56). */
+export function createDraftFromEvent(event: EventInput, now: Date): EventDraft {
+  throw new Error(`noch nicht umgesetzt: ${event.title} ${now.toISOString()}`);
+}

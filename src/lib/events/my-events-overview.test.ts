@@ -1,7 +1,7 @@
 // Tests für "Meine Treffen": Schilder der Karte, nächstes Treffen, Countdown und Vorschläge im Leerzustand (F-54).
 import { describe, expect, it } from 'vitest';
 import { buildViewerEvent } from '@/components/test-support/sample-viewer-event';
-import { describeCountdown, describeMyEventBadges, findNextEvent, pickSuggestedEvents } from './my-events-overview';
+import { describeCountdown, describeMyEventBadges, findNextEvent, isPastEvent, pickSuggestedEvents, selectTabEvents } from './my-events-overview';
 
 const now = new Date('2026-12-08T10:00:00.000Z'); // Di, 08.12.2026, 11:00 Uhr Berliner Zeit
 
@@ -90,5 +90,37 @@ describe('pickSuggestedEvents', () => {
       at('passt', '10'),
     ];
     expect(pickSuggestedEvents(events, now).map((event) => event.id)).toEqual(['passt']);
+  });
+});
+
+describe('isPastEvent', () => {
+  it('F-56 AK1: ein Treffen ist vergangen, sobald sein Ende erreicht ist', () => {
+    const ended = buildViewerEvent({ startsAt: '2026-12-08T07:00:00.000Z', endsAt: '2026-12-08T09:00:00.000Z' });
+    const running = buildViewerEvent({ startsAt: '2026-12-08T09:00:00.000Z', endsAt: '2026-12-08T11:00:00.000Z' });
+    const endsNow = buildViewerEvent({ startsAt: '2026-12-08T08:00:00.000Z', endsAt: '2026-12-08T10:00:00.000Z' });
+    expect(isPastEvent(ended, now)).toBe(true);
+    expect(isPastEvent(endsNow, now)).toBe(true);
+    expect(isPastEvent(running, now)).toBe(false);
+  });
+});
+
+describe('selectTabEvents', () => {
+  const past = (id: string, day: string, extra = {}) =>
+    buildViewerEvent({ id, startsAt: `2026-12-${day}T17:00:00.000Z`, endsAt: `2026-12-${day}T18:00:00.000Z`, ...extra });
+  const events = [
+    past('kommend-teil', '10', { isViewerParticipant: true }),
+    past('kommend-orga', '11', { isViewerOrganizer: true, isViewerParticipant: true }),
+    past('vorbei-teil', '01', { isViewerParticipant: true }),
+    past('vorbei-orga', '05', { isViewerOrganizer: true, isViewerParticipant: true }),
+    past('vorbei-abgesagt', '03', { isViewerOrganizer: true, status: 'cancelled' }),
+  ];
+
+  it('F-56 AK2: "Ich nehme teil" und "Ich organisiere" zeigen nur nicht vergangene Treffen', () => {
+    expect(selectTabEvents(events, 'participating', now).map((event) => event.id)).toEqual(['kommend-teil']);
+    expect(selectTabEvents(events, 'organizing', now).map((event) => event.id)).toEqual(['kommend-orga']);
+  });
+
+  it('F-56 AK2: "Vergangen" zeigt vergangene Treffen beider Rollen, neueste zuerst', () => {
+    expect(selectTabEvents(events, 'past', now).map((event) => event.id)).toEqual(['vorbei-orga', 'vorbei-abgesagt', 'vorbei-teil']);
   });
 });
