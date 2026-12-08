@@ -53,8 +53,19 @@ describe('F-39 AK6: Hallenregeln als Listenpunkte', () => {
     expect(listHouseRules('Keine Straßenschuhe\nGetränke nur in Flaschen')).toEqual(['Keine Straßenschuhe', 'Getränke nur in Flaschen']);
   });
 
-  it('F-39 AK6: trennt nicht nach Punkt vor Kleinbuchstaben („ca. 10 min“)', () => {
+  it('F-39 AK6: trennt nicht nach der Abkürzung „ca.“ („Bitte ca. 10 min vorher da sein.“)', () => {
     expect(listHouseRules('Bitte ca. 10 min vorher da sein.')).toEqual(['Bitte ca. 10 min vorher da sein.']);
+  });
+
+  it.each([
+    ['Ca. 10 min vorher da sein.'],
+    ['Max. 20 Personen.'],
+    ['Schlüssel bei Nr. 5 abholen.'],
+    ['Bitte z. B. Hallenschuhe tragen.'],
+    ['Umkleiden im 1. Obergeschoss.'],
+    ['Bälle inkl. Pumpe mitbringen.'],
+  ])('F-39 AK6 (REV-01): „%s“ bleibt ein einziger Punkt', (text) => {
+    expect(listHouseRules(text)).toEqual([text]);
   });
 
   it.each([[''], ['   ']])('F-39 AK6: liefert für %j eine leere Liste', (text) => {

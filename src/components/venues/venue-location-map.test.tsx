@@ -37,4 +37,10 @@ describe('VenueLocationMap', () => {
     expect(within(area).getByText('Teststraße 1, 24937 Flensburg (Testdaten)')).toBeTruthy();
     expect(within(area).getByText('Karte offline')).toBeTruthy();
   });
+
+  it('F-39 AK9 (REV-02, Q1): die Kartenquelle steht als Text „Karte: © OpenFreeMap, © OpenStreetMap“ im Bereich, auch in der Ersatzfläche', () => {
+    render(<VenueLocationMap venue={venue} />);
+    const area = screen.getByRole('complementary', { name: 'Lage der Halle' });
+    expect(within(area).getByText('Karte: © OpenFreeMap, © OpenStreetMap')).toBeTruthy();
+  });
 });

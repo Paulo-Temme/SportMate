@@ -30,13 +30,16 @@ AK1–AK5 aus `docs/backlog.md` bleiben unverändert (AK1 und AK4 offen, siehe �
 
 Fassung 2 (08.12.2026):
 - AK6 (Unit): `listHouseRules(text)` zerlegt die Hallenregeln in Listenpunkte: an Zeilenumbrüchen und nach „.“, „!“ oder
-  „?“, wenn danach Leerraum und ein Großbuchstabe oder eine Ziffer folgt, außer nach den Abkürzungen „ca.“, „max.“,
-  „min.“, „bzw.“, „ggf.“, „evtl.“, „etc.“, „Nr.“ (Nachtrag 08.12.2026 aus der Umsetzung: sonst widersprach der Testwert
-  „ca. 10 min“ der Regel); Punkte werden getrimmt, leere entfallen.
+  „?“, wenn danach Leerraum und ein Großbuchstabe folgt. Nach „.“ wird nicht getrennt, wenn davor eine Zahl („1.“), ein
+  einzelner Buchstabe („z. B.“, „u. a.“) oder eine Abkürzung aus der festen Liste steht: ca, max, min, bzw, ggf, evtl,
+  etc, inkl, zzgl, usw, vgl, nr – ohne Rücksicht auf Groß- und Kleinschreibung. Punkte werden getrimmt, leere entfallen.
+  (Nachtrag 08.12.2026 nach Review REV-01: vorher trennte auch eine folgende Ziffer, und die Abkürzungen galten nur klein.)
   Testwerte: „Nur Hallenschuhe mit heller Sohle. Halle nach der Nutzung besenrein verlassen. (Testdaten)“ →
   [„Nur Hallenschuhe mit heller Sohle.“, „Halle nach der Nutzung besenrein verlassen. (Testdaten)“];
-  „Keine Straßenschuhe\nGetränke nur in Flaschen“ → zwei Punkte; „Bitte ca. 10 min vorher da sein.“ → ein Punkt;
-  „“ und „   “ → leere Liste; „Erst umziehen!  Dann rein?“ → [„Erst umziehen!“, „Dann rein?“].
+  „Keine Straßenschuhe\nGetränke nur in Flaschen“ → zwei Punkte; „“ und „   “ → leere Liste;
+  „Erst umziehen!  Dann rein?“ → [„Erst umziehen!“, „Dann rein?“]; je ein Punkt: „Bitte ca. 10 min vorher da sein.“,
+  „Ca. 10 min vorher da sein.“, „Max. 20 Personen.“, „Schlüssel bei Nr. 5 abholen.“, „Bitte z. B. Hallenschuhe tragen.“,
+  „Umkleiden im 1. Obergeschoss.“, „Bälle inkl. Pumpe mitbringen.“
 - AK7 (Komponente + E2E): Gegeben Noras Demohalle. Wenn die Hallenseite geöffnet wird, dann folgt direkt auf den Kopf
   (Sportarten, Name, Fakten) der Abschnitt „Auf einen Blick“ (Überschrift h2) mit den Listen „Ausstattung“ (h3, die fünf
   Punkte) und „Hallenregeln“ (h3, die zwei Punkte aus AK6). Reihenfolge der Abschnitte: Kopf, „Auf einen Blick“,
@@ -52,6 +55,7 @@ Fassung 2 (08.12.2026):
   Adresse als Text (auf dem Handy steht sie nur in den Fakten, siehe „Oberfläche“; Nachtrag 08.12.2026). Ohne Karte
   (Testmodus, kein WebGL, kein Netz) zeigt der Bereich eine Ersatzfläche „Karte offline“ mit derselben Nadel in der Mitte.
   Der Ausschnitt ist nicht bedienbar (kein Verschieben, kein Zoomen, Mausrad scrollt die Seite).
+  Am Rechner hält der Ausschnitt beim Scrollen denselben Abstand nach oben wie der Seiteninhalt (Nachtrag nach REV-03).
 - AK10 (E2E, Rechner): Gegeben ein Fenster von 1280 × 800 px. Dann steht „Lage der Halle“ rechts neben der Inhaltsspalte
   (linke Kante rechts von der rechten Kante der Überschrift h1). Wenn bis zur Überschrift „Halle anfragen“ gescrollt
   wird, dann liegt „Lage der Halle“ weiter vollständig im sichtbaren Bereich.
@@ -60,7 +64,10 @@ Fassung 2 (08.12.2026):
 
 ## Qualitätsanforderungen
 - Q1 (Barrierefreiheit): Überschriften in richtiger Reihenfolge (h1 → h2 → h3); die Nadel trägt „Halle <Name>“ als
-  zugänglichen Namen; der Kartenausschnitt nimmt keinen Tastaturfokus.
+  zugänglichen Namen; der Kartenausschnitt nimmt keinen Tastaturfokus – auch mit echter Karte: die Kartenfläche ist
+  `aria-hidden`, und statt des aufklappbaren Quellen-Knopfs steht die Kartenquelle als Text „Karte: © OpenFreeMap,
+  © OpenStreetMap“ im Bereich (Nachtrag 08.12.2026 nach Review REV-02; Komponententest mit echter Kartenfläche nicht
+  möglich, Prüfung manuell M1).
 - Q2 (Darstellung): kompakter als vorher: Abstände zwischen Abschnitten `--space-5` statt `--space-6`, Fakten ab 600 px in
   zwei Spalten. Farben nur über Tokens (`docs/design.md`).
 - Q3 (Leistung): Der Kartencode wird erst im Browser geladen (wie F-08); die Seite bleibt ohne Karte vollständig nutzbar.
@@ -105,9 +112,17 @@ Betroffene Bausteine: Hallenseite `/hallen/[id]`, `PageFrame`, Kartenbausteine (
 | AK9 | E2E | `F-39 AK9: …` (Nadel, Adresse, „Karte offline“, kein Tastaturfokus) | `e2e/f-39-anfrageseite.spec.ts` |
 | AK10 | E2E | `F-39 AK10: …` (1280 × 800, rechts, bleibt beim Scrollen sichtbar) | `e2e/f-39-anfrageseite.spec.ts` |
 | AK11 | E2E | `F-39 AK11: … (360 px)` und `(390 px)` | `e2e/f-39-anfrageseite.spec.ts` |
+| AK6 (REV-01, REV-07) | Unit | `F-39 AK6 (REV-01): „…“ bleibt ein einziger Punkt` (6 Werte); Name zu „ca.“ korrigiert | `src/lib/venues/venue-presentation.test.ts` |
+| Q1/AK9 (REV-02) | Komponente | `F-39 AK9 (REV-02, Q1): die Kartenquelle steht als Text …` | `src/components/venues/venue-location-map.test.tsx` |
 
 Hinweis für den coder: Die Listen „Ausstattung“ und „Hallenregeln“ brauchen einen zugänglichen Namen (`aria-labelledby` auf die h3),
 die Nadel `aria-label="Halle <Name>"`. Nicht bedienbar (AK9, Mausrad) ist nur im Browser prüfbar und steht als Fokus-Test im E2E; Mausrad manuell.
+
+## Manuelle Tests
+- M1 (Q1, AK9, echte Karte, Rechner 1280 × 800 und Handy 390 × 844): `/hallen/demo-halle` öffnen. Mit Tab durch die Seite
+  gehen: kein Fokus im Bereich „Lage der Halle“; Mausrad über dem Ausschnitt scrollt die Seite; die Kartenquelle steht als
+  Text; beim Scrollen bis „Halle anfragen“ bleibt der Ausschnitt rechts sichtbar mit gleichem Abstand nach oben.
+  Ergebnis: offen.
 
 ## Offene Fragen
 - Soll der Ausschnitt per Klick zur großen Karte in Entdecken führen? (nach P6 klären)
