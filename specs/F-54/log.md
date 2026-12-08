@@ -17,3 +17,8 @@ Freigabe: Issue #25 von Julien am 08.12.2026 angelegt; Umsetzung durch Claude (P
 - Ausgeführte Befehle und Ergebnis: `npm run lint` und `npm run typecheck` ohne Befund; `npx vitest run` 76 Dateien bestanden, 1 übersprungen, 855 Tests bestanden, 2 übersprungen; `npx playwright test e2e/f-54-meine-treffen-karten.spec.ts e2e/f-22-teilnahme.spec.ts e2e/smoke.spec.ts` 28 bestanden (Mobile und Desktop; ein erster Lauf hatte einen Zeitüberschreitungsfehler im Smoke-Test beim Kaltstart des Dev-Servers).
 - Versuche: 1
 - Auffälligkeiten / Mensch muss selbst lesen: keine Datenbank, kein Login, keine Rechte. Screenshots an Julien zur Abnahme vor dem Push.
+
+## 2026-12-08 · tester/coder (Nachtrag Julien)
+- Geänderte Dateien: `src/components/my-events/my-event-card.test.tsx` (AK9: keine Angabe „Organisiert von“ bei eigenen Treffen), `src/components/my-events/my-event-card.tsx`, `specs/F-54/spec.md` (Abschnitt Änderungen).
+- Ausgeführte Befehle und Ergebnis: Test zuerst rot (1 von 10), nach Umsetzung `npx vitest run src/components/my-events` 12 bestanden.
+- Versuche: 1

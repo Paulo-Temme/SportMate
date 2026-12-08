@@ -66,10 +66,12 @@ export function MyEventCard({ event, now, busy, onLeave, onCancel }: MyEventCard
         </p>
         <div className={styles.row}>
           {dots && <PlaceDotsView dots={dots} taken={event.participantCount} capacity={event.capacity} />}
-          <p className={styles.person}>
-            <span className={styles.personLabel}>Organisiert von</span>
-            <span className={styles.personName}>{organizing ? 'Du' : event.organizerName}</span>
-          </p>
+          {!organizing && (
+            <p className={styles.person}>
+              <span className={styles.personLabel}>Organisiert von</span>
+              <span className={styles.personName}>{event.organizerName}</span>
+            </p>
+          )}
         </div>
         {open && (
           <div className={styles.actions}>
