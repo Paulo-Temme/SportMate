@@ -1,5 +1,5 @@
 'use client';
-// Schritt 3 des Assistenten: Plätze, Mindestzahl, Niveau, Alter, Kosten, Mitbringen, Treffpunkt, Beschreibung (F-17, F-13, F-25).
+// Schritt 3 des Assistenten: Plätze, Mindestzahl, Niveau, Altersgruppe (Empfehlung), Kosten, Mitbringen, Treffpunkt, Beschreibung (F-17, F-13, F-25, F-58).
 import { ageGroups, levels, type AgeGroup, type Level } from '@/lib/events/event-model';
 import { eventLimits } from '@/lib/events/event-validation';
 import { ChoiceChips } from './choice-chips';
@@ -34,7 +34,7 @@ export function StepDetails({ draft, errors, onChange }: StepProps) {
         </FormField>
       </div>
       <ChoiceChips<Level> legend="Niveau" name="niveau" options={levels.map((level) => ({ value: level, label: level }))} value={draft.level} onChange={(level) => onChange({ level })} error={errors.level} />
-      <ChoiceChips<AgeGroup> legend="Alter" name="alter" options={ageOptions} value={draft.ageGroup} onChange={(ageGroup) => onChange({ ageGroup })} error={errors.ageGroup} />
+      <ChoiceChips<AgeGroup> legend="Altersgruppe (Empfehlung)" name="alter" options={ageOptions} value={draft.ageGroup} onChange={(ageGroup) => onChange({ ageGroup })} error={errors.ageGroup} hint="Nur eine Empfehlung – teilnehmen können alle." />
       <FormField label="Kosten pro Person in €" error={errors.costCents} hint="Leer oder 0 heißt kostenlos, z. B. 3,50">
         {(field) => <input {...field} inputMode="decimal" className={styles.input} value={draft.cost} placeholder="0" onChange={(event) => onChange({ cost: event.target.value })} />}
       </FormField>
