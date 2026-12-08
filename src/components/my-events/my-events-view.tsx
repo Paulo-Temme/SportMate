@@ -10,14 +10,12 @@ import cardStyles from '@/components/card/card.module.css';
 import { type EventListState, useEventList } from '@/hooks/use-event-list';
 import { useParticipation } from '@/hooks/use-participation';
 import { emptyFilters, type SportEvent } from '@/lib/events/event-model';
-import { findNextEvent } from '@/lib/events/my-events-overview';
-import { splitViewerEvents } from '@/lib/events/viewer-events';
+import { findNextEvent, selectTabEvents, type MyEventsTab as Tab } from '@/lib/events/my-events-overview';
 import { MyEventCard } from './my-event-card';
 import styles from './my-events-view.module.css';
 import { NextEventTile } from './next-event-tile';
 import { SuggestedEvents } from './suggested-events';
 
-type Tab = 'participating' | 'organizing';
 type Pending = { action: 'leave' | 'cancel'; event: SportEvent } | null;
 
 const mineFilters = { ...emptyFilters, mine: true };
@@ -33,15 +31,20 @@ function GuestPrompt() {
   );
 }
 
+const emptyTexts: Record<Tab, { text: string; href: string; action: string }> = {
+  participating: { text: 'Wenn du bei einem Treffen mitmachst, steht es hier.', href: '/entdecken', action: 'Zur Übersicht' },
+  organizing: { text: 'Treffen, die du erstellst, stehen hier.', href: '/erstellen', action: 'Treffen erstellen' },
+  past: { text: 'Vorbei ist noch nichts. Hier kannst du später ein Treffen nochmal organisieren.', href: '/entdecken', action: 'Zur Übersicht' },
+};
+
 function EmptyTab({ tab }: { tab: Tab }) {
+  const empty = emptyTexts[tab];
   return (
     <div className={styles.empty}>
       <p className={styles.emptyTitle}>Noch keine Treffen</p>
-      <p className={styles.emptyText}>
-        {tab === 'participating' ? 'Wenn du bei einem Treffen mitmachst, steht es hier.' : 'Treffen, die du erstellst, stehen hier.'}
-      </p>
-      <Link href={tab === 'participating' ? '/entdecken' : '/erstellen'} className={styles.primary}>
-        {tab === 'participating' ? 'Zur Übersicht' : 'Treffen erstellen'}
+      <p className={styles.emptyText}>{empty.text}</p>
+      <Link href={empty.href} className={styles.primary}>
+        {empty.action}
       </Link>
       {tab === 'participating' && <SuggestedEvents />}
     </div>
@@ -51,10 +54,7 @@ function EmptyTab({ tab }: { tab: Tab }) {
 function MyEventList({ tab, list, now }: { tab: Tab; list: EventListState; now: Date }) {
   const participation = useParticipation();
   const [pending, setPending] = useState<Pending>(null);
-  const items = useMemo(() => {
-    const split = splitViewerEvents(list.events);
-    return tab === 'organizing' ? split.organizing : split.participating;
-  }, [list.events, tab]);
+  const items = useMemo(() => selectTabEvents(list.events, tab, now), [list.events, tab, now]);
 
   const confirm = async () => {
     if (!pending) return;
@@ -106,6 +106,7 @@ function MyEventList({ tab, list, now }: { tab: Tab; list: EventListState; now: 
 const tabs: Array<{ id: Tab; label: string }> = [
   { id: 'participating', label: 'Ich nehme teil' },
   { id: 'organizing', label: 'Ich organisiere' },
+  { id: 'past', label: 'Vergangen' },
 ];
 
 function SignedInView() {

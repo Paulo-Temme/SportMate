@@ -1,5 +1,5 @@
 // Treffen im Browser speichern, mit Demodaten befüllt, optional an Hallenbuchungen gekoppelt. Voll nutzbar ohne Server (F-00, F-32, F-50).
-import { createDemoEvents } from '../events/demo-events';
+import { createDemoEvents, createDemoPastEvents } from '../events/demo-events';
 import { createEvent as buildEvent } from '../events/event-creation';
 import { EventError } from '../events/event-error';
 import { emptyFilters, type EventFilters, type EventInput, type ParticipantEntry, type SportEvent } from '../events/event-model';
@@ -150,7 +150,7 @@ export class LocalEventRepository implements EventRepository {
     const stored = readJson(this.storage, storageKey, isStoredState);
     if (stored && stored.seededOn === today) return stored;
     const ownEvents = stored ? stored.events.filter((event) => !event.id.startsWith(demoIdPrefix)) : [];
-    const fresh: StoredState = { version: 2, seededOn: today, events: [...createDemoEvents(this.now()), ...ownEvents] };
+    const fresh: StoredState = { version: 2, seededOn: today, events: [...createDemoEvents(this.now()), ...createDemoPastEvents(this.now()), ...ownEvents] };
     this.writeState(fresh);
     return fresh;
   }

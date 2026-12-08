@@ -187,7 +187,42 @@ export function stepOfField(field: keyof EventInput): WizardStep {
   return ([1, 2, 3] as const).find((step) => stepFields[step].includes(field)) ?? 1;
 }
 
-/** Stub (F-56). */
+function formatCostField(costCents: number): string {
+  if (!Number.isInteger(costCents) || costCents <= 0) return '';
+  return costCents % 100 === 0 ? String(costCents / 100) : (costCents / 100).toFixed(2).replace('.', ',');
+}
+
+function findNextSameWeekday(weekday: number, now: Date): Date {
+  const next = new Date(now);
+  next.setDate(now.getDate() + 1);
+  while (next.getDay() !== weekday) next.setDate(next.getDate() + 1);
+  return next;
+}
+
+/**
+ * Füllt den Entwurf aus einem früheren Treffen („Nochmal organisieren“): alle Angaben bis auf das Datum, keine Hallenbuchung.
+ * Datum ist der nächste gleiche Wochentag nach heute; Uhrzeiten und Datum in der Zeitzone des Geräts wie `buildEventInput`.
+ * Eingaben: früheres Treffen, aktueller Zeitpunkt. Rückgabe: Entwurf.
+ * Feature: F-56
+ */
 export function createDraftFromEvent(event: EventInput, now: Date): EventDraft {
-  throw new Error(`noch nicht umgesetzt: ${event.title} ${now.toISOString()}`);
+  const start = new Date(event.startsAt);
+  return {
+    title: event.title,
+    sport: event.sport,
+    locationName: event.locationName,
+    latitude: event.latitude,
+    longitude: event.longitude,
+    date: toLocalDay(findNextSameWeekday(start.getDay(), now)),
+    startTime: toLocalTime(start),
+    endTime: toLocalTime(new Date(event.endsAt)),
+    capacity: String(event.capacity),
+    minParticipants: String(event.minParticipants),
+    level: event.level,
+    ageGroup: event.ageGroup,
+    cost: formatCostField(event.costCents),
+    bringAlong: event.bringAlong,
+    meetingPoint: event.meetingPoint,
+    description: event.description,
+  };
 }

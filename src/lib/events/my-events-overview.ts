@@ -1,6 +1,7 @@
 // "Meine Treffen": Schilder der Karte, nächstes Treffen, Countdown und Vorschläge im Leerzustand (F-54).
 import type { SportEvent } from './event-model';
 import { toBerlinDay } from './event-search';
+import { splitViewerEvents } from './viewer-events';
 
 /** Schild oben auf einer Karte. */
 export type CardBadge = { label: string; tone: 'ok' | 'neutral' | 'danger' | 'info' };
@@ -75,12 +76,23 @@ export function pickSuggestedEvents(events: readonly SportEvent[], now: Date, li
 /** Reiter unter „Meine Treffen“. */
 export type MyEventsTab = 'participating' | 'organizing' | 'past';
 
-/** Stub (F-56). */
+/**
+ * Prüft, ob ein Treffen vergangen ist: sein Ende ist erreicht.
+ * Eingaben: Treffen, aktueller Zeitpunkt. Rückgabe: wahr ab dem Ende; laufende Treffen sind nicht vergangen.
+ * Feature: F-56
+ */
 export function isPastEvent(event: SportEvent, now: Date): boolean {
-  throw new Error(`noch nicht umgesetzt: ${event.id} ${now.toISOString()}`);
+  return Date.parse(event.endsAt) <= now.getTime();
 }
 
-/** Stub (F-56). */
+/**
+ * Wählt die Treffen eines Reiters: „Ich nehme teil“ und „Ich organisiere“ nach Rolle ohne vergangene Treffen,
+ * „Vergangen“ alle vergangenen Treffen beider Rollen, neueste zuerst.
+ * Eingaben: eigene Treffen, Reiter, aktueller Zeitpunkt. Rückgabe: neue Liste.
+ * Feature: F-56, F-24
+ */
 export function selectTabEvents(events: readonly SportEvent[], tab: MyEventsTab, now: Date): SportEvent[] {
-  throw new Error(`noch nicht umgesetzt: ${events.length} ${tab} ${now.toISOString()}`);
+  if (tab === 'past') return events.filter((event) => isPastEvent(event, now)).sort((first, second) => byStart(second, first));
+  const split = splitViewerEvents(events.filter((event) => !isPastEvent(event, now)));
+  return tab === 'organizing' ? split.organizing : split.participating;
 }

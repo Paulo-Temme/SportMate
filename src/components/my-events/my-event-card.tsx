@@ -1,6 +1,6 @@
 'use client';
 // Karte unter "Meine Treffen": Schilder, Termin, Titel, Niveau und Dauer, Plätze, Organisator, Ort, Preis und Aktion (F-54, F-18, F-23).
-import { MapPin, Signal } from 'lucide-react';
+import { MapPin, RotateCcw, Signal } from 'lucide-react';
 import Link from 'next/link';
 import { CardBadges } from '@/components/card/card-badges';
 import styles from '@/components/card/card.module.css';
@@ -8,7 +8,7 @@ import { PlaceDotsView } from '@/components/card/place-dots';
 import { SportIcon } from '@/components/event/sport-icon';
 import { buildPlaceDots, describeCardPrice, describeLevelAndDuration, formatCardSchedule } from '@/lib/events/event-card-details';
 import type { SportEvent } from '@/lib/events/event-model';
-import { describeMyEventBadges } from '@/lib/events/my-events-overview';
+import { describeMyEventBadges, isPastEvent } from '@/lib/events/my-events-overview';
 
 type MyEventCardProps = {
   event: SportEvent;
@@ -32,15 +32,17 @@ function EventPlace({ event }: { event: SportEvent }) {
 }
 
 /**
- * Zeigt ein eigenes Treffen als Karte. Begonnene oder abgesagte Treffen sind blasser und haben keine Aktion.
+ * Zeigt ein eigenes Treffen als Karte. Begonnene oder abgesagte Treffen sind blasser und haben keine Absage-Aktion;
+ * vergangene Treffen tragen „Nochmal organisieren“ (F-56).
  * Eingaben: Treffen, Zeitpunkt, ob eine Aktion läuft, Callbacks für Rückzug und Absage (öffnen den Bestätigungsdialog).
  * Rückgabe: `<article>` mit `data-testid="my-event"`.
- * Feature: F-54, F-24
+ * Feature: F-54, F-24, F-56
  */
 export function MyEventCard({ event, now, busy, onLeave, onCancel }: MyEventCardProps) {
   const open = event.status !== 'cancelled' && new Date(event.startsAt) > now;
   const dots = buildPlaceDots(event);
   const organizing = event.isViewerOrganizer;
+  const past = isPastEvent(event, now);
   return (
     <article className={styles.card} data-testid="my-event" data-event-id={event.id} data-muted={!open}>
       <div className={styles.main}>
@@ -85,6 +87,14 @@ export function MyEventCard({ event, now, busy, onLeave, onCancel }: MyEventCard
               {organizing ? 'Absagen' : 'Zurückziehen'}
               <span className="visually-hidden">: {event.title}</span>
             </button>
+          </div>
+        )}
+        {past && (
+          <div className={styles.actions}>
+            <Link href={`/erstellen?vorlage=${encodeURIComponent(event.id)}`} className={styles.action} data-tone="primary">
+              <RotateCcw size={15} aria-hidden="true" />
+              Nochmal organisieren<span className="visually-hidden">: {event.title}</span>
+            </Link>
           </div>
         )}
       </div>
