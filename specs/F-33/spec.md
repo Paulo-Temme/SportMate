@@ -94,3 +94,4 @@ Hinweis tester: AK4 nur per E2E (Text an der Belegungsansicht), kein eigener Kom
 ## Änderungen
 - 07.12.2026 (planner): Datum in AK1 von 2026-12-05 auf 2026-12-10 verschoben, weil der 05.12. vor dem Umsetzungstag liegt; AK5 und AK6 ergänzt (Randwerte, Gast).
 - 08.12.2026, Fassung 2 (Wunsch des Teams, Renat; Sammelfreigabe `/aenderung`, Issue #8): Sportart freiwillig und nicht mehr im Formular, verantwortliche Person fest aus dem Konto (AK7–AK10), Migration 0005.
+- 08.12.2026, Fassung 2 (tester): Locator der neuen Anfrage in den E2E-Tests AK1 und AK7 eindeutig gemacht (zusätzlich Filter auf den angezeigten Tag), weil Leas Demo-Buchung morgen 18:00–20:00 sonst ebenfalls passt. Nur Testanpassung, Erwartung unverändert.

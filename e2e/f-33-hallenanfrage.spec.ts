@@ -8,6 +8,17 @@ function berlinDayInDays(days: number): string {
   return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Berlin' }).format(new Date(Date.now() + days * 86_400_000));
 }
 
+/** Tag und Monat wie in „Meine Anfragen“ gezeigt, z. B. "10.12." aus "2026-12-10". */
+function dayAndMonthAsShown(isoDay: string): string {
+  const [, month, day] = isoDay.split('-');
+  return `${day}.${month}.`;
+}
+
+/** Die neue Anfrage (in 3 Tagen, 18:00–20:00); Leas Demo-Buchung morgen zur gleichen Uhrzeit zählt nicht. */
+function newRequestIn(page: Page) {
+  return page.getByTestId('booking-request').filter({ hasText: `${dayAndMonthAsShown(berlinDayInDays(3))}, 18:00–20:00` });
+}
+
 async function openDemoVenueAs(page: Page, name: string) {
   await signInAsDemo(page, name);
   await page.goto('/hallen/demo-halle');
@@ -30,7 +41,8 @@ test.describe('F-33/F-34 Hallenanfrage', () => {
 
     await expect(page).toHaveURL(/\/meine-anfragen$/);
     await expect(page.getByRole('heading', { level: 1, name: 'Meine Anfragen' })).toBeVisible();
-    const request = page.getByTestId('booking-request').filter({ hasText: '18:00–20:00' });
+    const request = newRequestIn(page);
+    await expect(request).toHaveCount(1);
     await expect(request).toContainText('Halle Demo (Testdaten)');
     await expect(request).toContainText('Angefragt – noch keine verbindliche Buchung');
   });
@@ -54,7 +66,8 @@ test.describe('F-33/F-34 Hallenanfrage', () => {
     await page.getByRole('checkbox', { name: 'Hallenregeln und Stornobedingungen gelesen' }).check();
     await page.getByRole('button', { name: 'Anfrage senden' }).click();
     await expect(page).toHaveURL(/\/meine-anfragen$/);
-    await expect(page.getByTestId('booking-request').filter({ hasText: '18:00–20:00' })).toContainText('Halle Demo (Testdaten)');
+    await expect(newRequestIn(page)).toHaveCount(1);
+    await expect(newRequestIn(page)).toContainText('Halle Demo (Testdaten)');
 
     // Wechsel zu Nora nur innerhalb der App, damit die Anfrage im Arbeitsspeicher bleibt.
     await page.getByRole('navigation', { name: 'Hauptnavigation' }).getByRole('link', { name: 'Profil' }).click();
