@@ -13,3 +13,8 @@ Freigabe: Renat Schentler am 08.12.2026 im Chat (Inhalte); Wortlaut der AKs von 
 - Ausgeführte Befehle und Ergebnis: `make test` – 13 neue F-57-Tests rot aus dem richtigen Grund (Ende nicht verschoben, kein Fokus/Scrollen, Hinweis alt, Gruppenfehler nicht verknüpft), alle alten grün; `make lint` grün; `make typecheck` grün. E2E nicht ausgeführt.
 - Versuche: 2 (erst fehlten Wartezeiten auf den Schrittwechsel der Animation).
 - Auffälligkeiten: Unit-Test für AK1/AK3/AK4 (`src/lib/events/end-time.test.ts`) ist entworfen, aber nicht committet: `src/lib/events/end-time.ts` fehlt, ein Import ließe `make typecheck` scheitern. Der coder legt zuerst den Stub `shiftEndTime` an (wie F-52 „Schnittstellen-Stubs“), danach folgt der Test. Der Fachfehler mit Feld (AK7) nutzt `startsAt`; dessen Meldung steht bisher am Feld „Datum“, darum erwartet der Test den Fokus dort.
+
+## 2026-12-08 · tester (Nachtrag)
+- Geänderte Dateien: `src/lib/events/end-time.test.ts` (AK1, AK3, AK4), `specs/F-57/log.md`.
+- Ausgeführte Befehle und Ergebnis: `make test`: 6 neue Unit-Tests rot gegen den Stub (068602f). Die 7 AK4-Fälle „Ende bleibt unverändert“ sind schon gegen den Stub grün, weil er `previousEnd` zurückgibt; sie sichern das Verhalten der späteren Umsetzung ab. Insgesamt 19 F-57-Tests rot, alle alten grün; `make lint` und `make typecheck` grün.
+- Versuche: 1
