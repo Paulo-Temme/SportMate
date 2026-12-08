@@ -1,5 +1,5 @@
 // Ortssuche für abgeschaltete Einstellung `NEXT_PUBLIC_PLACE_SEARCH=off`: sendet nie eine Anfrage (F-52 AK9).
-import type { PlaceSearch } from './place-search';
+import { PlaceSearchUnavailable, type PlaceSearch } from './place-search';
 
 /**
  * Erzeugt die abgeschaltete Suche.
@@ -8,8 +8,8 @@ import type { PlaceSearch } from './place-search';
  */
 export function createUnavailablePlaceSearch(): PlaceSearch {
   return {
-    findPlace: () => {
-      throw new Error('noch nicht umgesetzt');
+    findPlace: async () => {
+      throw new PlaceSearchUnavailable();
     },
   };
 }

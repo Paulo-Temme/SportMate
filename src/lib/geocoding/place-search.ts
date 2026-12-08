@@ -43,8 +43,12 @@ export class PlaceSearchUnavailable extends Error {
  * Fehler: keine.
  * Feature: F-52 AK4
  */
-export function validatePlaceQuery(_query: PlaceQuery): PlaceQueryError | null {
-  return notImplemented();
+export function validatePlaceQuery(query: PlaceQuery): PlaceQueryError | null {
+  const postalCode = query.postalCode.trim();
+  const city = query.city.trim();
+  if (postalCode === '' && city === '') return placeQueryErrorMessage;
+  if (postalCode !== '' && !/^\d{5}$/.test(postalCode)) return placeQueryErrorMessage;
+  return null;
 }
 
 /** Einstellungen der Drossel; Zeit und Warten sind austauschbar, damit Tests ohne echte Wartezeit laufen. Feature: F-52 */
@@ -57,17 +61,47 @@ export type ThrottleOptions = {
   wait?: (ms: number) => Promise<void>;
 };
 
+/** Entfernt Rand-Leerzeichen aus allen Feldern; gleiche Anfragen sehen danach gleich aus. */
+function trimQuery(query: PlaceQuery): PlaceQuery {
+  return { postalCode: query.postalCode.trim(), city: query.city.trim(), street: query.street.trim() };
+}
+
 /**
  * Umhüllt eine Suche mit Drossel (höchstens 1 Anfrage pro Sekunde) und Zwischenspeicher für gleiche Anfragen
- * (gleiche PLZ, Ort, Straße nach Entfernen der Rand-Leerzeichen).
+ * (gleiche PLZ, Ort, Straße nach Entfernen der Rand-Leerzeichen). Auch „nicht gefunden“ (`null`) wird gespeichert,
+ * Fehler nicht. Anfragen laufen nacheinander, jede beginnt frühestens `minIntervalMs` nach dem Beginn der vorigen.
  * Eingaben: innere Suche, Optionen. Rückgabe: gedrosselte Suche.
  * Fehler: gibt Fehler der inneren Suche weiter.
  * Feature: F-52 AK7
  */
-export function createThrottledPlaceSearch(_inner: PlaceSearch, _options?: ThrottleOptions): PlaceSearch {
-  return { findPlace: () => notImplemented() };
-}
+export function createThrottledPlaceSearch(inner: PlaceSearch, options: ThrottleOptions = {}): PlaceSearch {
+  const minIntervalMs = options.minIntervalMs ?? 1000;
+  const now = options.now ?? Date.now;
+  const wait = options.wait ?? ((ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms)));
+  const cache = new Map<string, Promise<GeoPoint | null>>();
+  let lastStart: number | null = null;
+  let queue: Promise<unknown> = Promise.resolve();
 
-function notImplemented(): never {
-  throw new Error('noch nicht umgesetzt');
+  const run = async (query: PlaceQuery): Promise<GeoPoint | null> => {
+    if (lastStart !== null) {
+      const remaining = minIntervalMs - (now() - lastStart);
+      if (remaining > 0) await wait(remaining);
+    }
+    lastStart = now();
+    return inner.findPlace(query);
+  };
+
+  return {
+    findPlace(query) {
+      const trimmed = trimQuery(query);
+      const key = JSON.stringify(trimmed);
+      const cached = cache.get(key);
+      if (cached) return cached;
+      const result = queue.then(() => run(trimmed));
+      queue = result.catch(() => undefined);
+      cache.set(key, result);
+      result.catch(() => cache.delete(key));
+      return result;
+    },
+  };
 }

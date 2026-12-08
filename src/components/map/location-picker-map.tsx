@@ -11,12 +11,14 @@ type LocationPickerMapProps = { initial: GeoPoint; onChange: (point: GeoPoint) =
 /**
  * Karte, deren Mittelpunkt nach jeder Bewegung gemeldet wird.
  * Eingaben: Startpunkt, Callback mit neuem Mittelpunkt, Callback bei Ausfall. Rückgabe: Kartenfläche.
- * Feature: F-17
+ * Ändert sich der Startpunkt, springt die Karte dorthin (F-52).
+ * Feature: F-17, F-52
  */
 export default function LocationPickerMap({ initial, onChange, onUnavailable }: LocationPickerMapProps) {
   const container = useRef<HTMLDivElement>(null);
   const callbacks = useRef({ onChange, onUnavailable });
   const start = useRef(initial);
+  const mapRef = useRef<ReturnType<typeof createThemedMap> | null>(null);
   useEffect(() => {
     callbacks.current = { onChange, onUnavailable };
   }, [onChange, onUnavailable]);
@@ -30,12 +32,25 @@ export default function LocationPickerMap({ initial, onChange, onUnavailable }: 
       callbacks.current.onUnavailable();
       return;
     }
+    mapRef.current = map;
     map.on('moveend', () => {
       const center = map.getCenter();
       callbacks.current.onChange({ latitude: Number(center.lat.toFixed(6)), longitude: Number(center.lng.toFixed(6)) });
     });
-    return () => map.remove();
+    return () => {
+      mapRef.current = null;
+      map.remove();
+    };
   }, []);
+
+  // Neuer Startpunkt (z. B. Suchtreffer): Karte springt dorthin, ohne neue Karte; liegt sie schon dort, passiert nichts.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    const center = map.getCenter();
+    if (Math.abs(center.lat - initial.latitude) < 1e-6 && Math.abs(center.lng - initial.longitude) < 1e-6) return;
+    map.jumpTo({ center: [initial.longitude, initial.latitude] });
+  }, [initial.latitude, initial.longitude]);
 
   return <div ref={container} className={styles.canvas} />;
 }

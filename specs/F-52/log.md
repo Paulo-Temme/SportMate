@@ -24,3 +24,11 @@ Freigabe: Sammelfreigabe `/aenderung` am 07.12.2026 von Renat Schentler (gilt au
 - Geänderte Dateien: `src/lib/geocoding/place-search.test.ts` (ein Test), `specs/F-52/spec.md` (Festlegung), `specs/F-52/log.md`.
 - Ergebnis: eslint 0 Fehler, tsc grün; neuer Test rot (Stub), sonst unverändert.
 - Versuche: 1
+
+## 2026-12-08 · coder (Umsetzung)
+- Geänderte Dateien: `src/lib/geocoding/place-search.ts`, `nominatim-place-search.ts`, `demo-place-search.ts`, `unavailable-place-search.ts`, `src/components/create-event/place-search-fields.tsx` (+ `.module.css`), `step-place-time.tsx`, `create-wizard.tsx`, `src/components/map/location-picker.tsx`, `location-picker-map.tsx`, `specs/F-52/log.md`.
+- Ausgeführte Befehle und Ergebnis: `make check` grün (Lint ohne Meldungen, Typprüfung, 788 Tests bestanden, 2 übersprungen). E2E `f-52-ortssuche.spec.ts` 16 von 16 grün (temporäre Konfigurationskopie auf Port 3072); zuvor F-17/F-51/F-53 zusammen mit F-52: 42 grün.
+- Versuche: 2 (erster E2E-Lauf: 4 Fehlschläge durch Testfehler, siehe unten).
+- Formular-Lösung: Schritt 2 liegt im `<form>` des Assistenten, die Suche ist ein eigenes `<form>`. Der Assistent rendert in Schritt 2 einen leeren Platz neben (vor) seinem Formular; `StepPlaceTime` zeigt `PlaceSearchFields` per Portal dorthin, im DOM also nicht verschachtelt. Da React Ereignisse durch Portale weiterreicht, ruft das Suchformular `stopPropagation()` auf, sonst würde Enter den Assistenten absenden. Folge: Die Suche steht über der Hallenauswahl und der Karte, nicht direkt über der Karte.
+- Kartensprung: `LocationPickerMap` ruft `jumpTo` bei neuem `initial` auf, außer die Karte steht schon dort (verhindert Schleife über `moveend`). Kein eigenes Nadel-Hüpfen; das bestehende Hüpfen aus F-17 greift nach dem Sprung.
+- Auffälligkeiten: Testfehler gemeldet: `getByRole('alert')` zählte den Next.js-Routenansager mit (`toHaveCount(0)`); der tester hat ihn behoben (Commit 5da9a28). Datenweitergabe an OSMF weiter Mensch-Review (siehe erster Eintrag).

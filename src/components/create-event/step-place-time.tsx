@@ -1,24 +1,36 @@
 'use client';
 // Schritt 2 des Assistenten: gebuchte Halle oder Ort per Karte mit fester Nadel, kurzer Ortsname, Datum, Beginn und Ende (F-17, F-50).
 import { useCallback } from 'react';
+import { createPortal } from 'react-dom';
+import { useAppServices } from '@/components/app/app-services';
 import { LocationPicker } from '@/components/map/location-picker';
 import type { GeoPoint } from '@/lib/events/event-model';
 import { BookingChoice } from './booking-choice';
 import type { DraftErrors, EventDraft } from './event-draft';
 import { FormField } from './form-field';
+import { PlaceSearchFields } from './place-search-fields';
 import styles from './create-wizard.module.css';
 
-type StepProps = { draft: EventDraft; errors: DraftErrors; onChange: (patch: Partial<EventDraft>) => void };
+type StepProps = {
+  draft: EventDraft;
+  errors: DraftErrors;
+  onChange: (patch: Partial<EventDraft>) => void;
+  /** Platz außerhalb des Assistenten-Formulars für die Ortssuche (ein Formular darf in keinem anderen stehen). */
+  searchSlot: HTMLElement | null;
+};
 
 /**
- * Ortswahl und Termin.
- * Eingaben: Entwurf, Fehler, Änderungs-Callback. Rückgabe: Formularabschnitt mit großer Karte.
- * Feature: F-17
+ * Ortswahl und Termin. Die Ortssuche (eigenes Formular) wird per Portal in `searchSlot` über dem Assistenten-Formular
+ * gezeigt; der gefundene Punkt wird zum Entwurfspunkt, die Karte springt dorthin.
+ * Eingaben: Entwurf, Fehler, Änderungs-Callback, Platz für die Ortssuche. Rückgabe: Formularabschnitt mit großer Karte.
+ * Feature: F-17, F-52
  */
-export function StepPlaceTime({ draft, errors, onChange }: StepProps) {
+export function StepPlaceTime({ draft, errors, onChange, searchSlot }: StepProps) {
+  const { placeSearch } = useAppServices();
   const moveTo = useCallback((point: GeoPoint) => onChange(point), [onChange]);
   return (
     <div className={styles.placeStep}>
+      {searchSlot && createPortal(<PlaceSearchFields placeSearch={placeSearch} onPlaceFound={moveTo} />, searchSlot)}
       <BookingChoice bookingId={draft.bookingId} onChange={onChange} />
       <LocationPicker key={draft.bookingId ?? 'ohne-halle'} value={{ latitude: draft.latitude, longitude: draft.longitude }} onChange={moveTo} error={errors.latitude ?? errors.longitude} />
       <div className={styles.stepBody}>

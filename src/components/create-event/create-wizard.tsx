@@ -60,7 +60,9 @@ function useGuestRedirect() {
 /**
  * Assistent zum Erstellen eines Treffens. Nach Erfolg kurze Bestätigung, dann Weiterleitung zum Treffen.
  * Rückgabe: Assistent; für Gäste nichts (Weiterleitung zur Anmeldung).
- * Feature: F-17, F-53
+
+ * Die Ortssuche in Schritt 2 ist ein eigenes Formular und liegt deshalb in einem Platz neben dem Assistenten-Formular.
+ * Feature: F-17, F-53, F-52
  */
 export function CreateWizard() {
   const { events, notifyDataChanged } = useAppServices();
@@ -74,6 +76,7 @@ export function CreateWizard() {
   const [formError, setFormError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [published, setPublished] = useState(false);
+  const [searchSlot, setSearchSlot] = useState<HTMLElement | null>(null);
 
   const update = useCallback((patch: Partial<EventDraft>) => {
     setDraft((current) => ({ ...current, ...patch }));
@@ -144,6 +147,7 @@ export function CreateWizard() {
         <Progress step={step} />
       </header>
       <h1 className={styles.title}>{stepTitles[step]}</h1>
+      {step === 2 && <div ref={setSearchSlot} />}
       <form
         className={styles.form}
         noValidate
@@ -162,7 +166,7 @@ export function CreateWizard() {
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
           >
             {step === 1 && <StepBasics {...stepProps} />}
-            {step === 2 && <StepPlaceTime {...stepProps} />}
+            {step === 2 && <StepPlaceTime {...stepProps} searchSlot={searchSlot} />}
             {step === 3 && <StepDetails {...stepProps} />}
           </motion.div>
         </AnimatePresence>
