@@ -285,3 +285,24 @@
   gap: var(--space-2);
   list-style: none;
 }
+
+.accountValues {
+  display: grid;
+  gap: var(--space-1, 4px);
+  margin: 0;
+}
+
+.accountValue {
+  font-size: var(--text-xs);
+  color: var(--ink-2);
+}
+
+.accountValue dt,
+.accountValue dd {
+  display: inline;
+  margin: 0;
+}
+
+.accountValue dd {
+  font-weight: 700;
+}

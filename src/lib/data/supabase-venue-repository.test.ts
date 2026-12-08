@@ -178,6 +178,37 @@ describe('F-33: Hallenanfrage über Supabase ohne Netz', () => {
     expect(created).toMatchObject({ id: 'b1', venueName: 'Testhalle Sam (Testdaten)', status: 'requested' });
   });
 
+  it('F-33 AK9: sendet weder Name noch Kontakt, p_sport mit gewählter Sportart', async () => {
+    const { client, rpc } = createFakeClient({
+      userId: 'konto-lea',
+      rpcResult: { data: insertedBooking, error: null },
+      tables: { venues: { data: venueRow, error: null } },
+    });
+    await new SupabaseVenueRepository(client).requestBooking({ ...mondayRequest, responsibleName: 'Mallory', contact: 'mallory@example.org' });
+    const params = (rpc.mock.calls as unknown as unknown[][])[0]?.[1] as Record<string, unknown>;
+    expect(Object.keys(params)).not.toContain('p_responsible_name');
+    expect(Object.keys(params)).not.toContain('p_contact');
+    expect(params.p_sport).toBe('Volleyball');
+  });
+
+  it('F-33 AK9: ohne Sportart fehlt p_sport im Aufruf, die gespeicherte Anfrage wird mit sport: null gelesen', async () => {
+    const { client, rpc } = createFakeClient({
+      userId: 'konto-lea',
+      rpcResult: { data: { ...insertedBooking, sport: null }, error: null },
+      tables: { venues: { data: venueRow, error: null } },
+    });
+    const created = await new SupabaseVenueRepository(client).requestBooking({ ...mondayRequest, sport: null });
+    const params = (rpc.mock.calls as unknown as unknown[][])[0]?.[1] as Record<string, unknown>;
+    expect(Object.keys(params)).not.toContain('p_sport');
+    expect(created.sport).toBeNull();
+  });
+
+  it('F-33 AK9: listet eine Anfrage ohne Sportart mit sport: null (eigene und Betreibersicht)', async () => {
+    const row = { ...insertedBooking, sport: null, venue: { name: 'Testhalle Sam (Testdaten)' } };
+    const mine = createFakeClient({ userId: 'konto-lea', tables: { booking_requests: { data: [row], error: null } } });
+    expect((await new SupabaseVenueRepository(mine.client).listMyRequests())[0]?.sport).toBeNull();
+  });
+
   it('F-33 AK6: Gäste werden vor dem Senden abgelehnt', async () => {
     const { client, rpc } = createFakeClient({ tables: { venues: { data: venueRow, error: null } } });
     await expect(new SupabaseVenueRepository(client).requestBooking(mondayRequest)).rejects.toThrow('Bitte zuerst anmelden.');

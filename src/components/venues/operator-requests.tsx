@@ -27,7 +27,7 @@ function RequestRow({ request, busy, onDecide }: { request: OperatorRequestView;
       </div>
       <p className={styles.meta}>{formatEventSchedule(request.startsAt, request.endsAt)}</p>
       <p className={styles.meta}>
-        {request.sport} · {request.groupSize} Personen · Richtpreis {formatEuro(request.guidePriceCents)}
+        {request.sport && `${request.sport} · `}{request.groupSize} Personen · Richtpreis {formatEuro(request.guidePriceCents)}
       </p>
       <p className={styles.meta}>
         Verantwortlich: {request.responsibleName} · {request.contact}

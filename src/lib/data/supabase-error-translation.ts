@@ -114,6 +114,7 @@ export function translateAuthError(error: AuthApiError): AuthError {
 const venueMessages: Record<string, string> = {
   AUTH_REQUIRED: venueAccessMessages.authRequired,
   PROFILE_MISSING: 'Profil fehlt. Bitte neu anmelden.',
+  CONTACT_MISSING: 'Zu deinem Konto fehlt eine E-Mail-Adresse. Bitte melde dich mit E-Mail und Passwort an.',
   NOT_OPERATOR_ROLE: venueAccessMessages.operatorRoleRequired,
   VENUE_NOT_FOUND: venueAccessMessages.venueNotFound,
   NOT_VENUE_OPERATOR: venueAccessMessages.notVenueOperator,

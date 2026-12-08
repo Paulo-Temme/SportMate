@@ -1,5 +1,6 @@
 // Prüft eine Hallenanfrage: Zeit, Öffnungszeiten, Sportart, Gruppengröße, verantwortliche Person, Kontakt, Häkchen (F-33, F-34).
 import { parseClock, readBerlinClock } from './berlin-clock';
+import { demoContactText } from './responsible-person';
 import { VenueError } from './venue-error';
 import { venueLimits, type BookingRequestInput, type Venue } from './venue-model';
 
@@ -27,8 +28,10 @@ export function describeGroupSizeRule(capacity: number): string {
   return `Bitte ${venueLimits.groupSizeMin} bis ${capacity} Personen angeben.`;
 }
 
+// Der Platzhalter für Demo-Konten ohne E-Mail (F-33 AK8) ist als einziger Text ohne Adresse oder Nummer gültig.
 function isValidContact(contact: string): boolean {
   const text = contact.trim();
+  if (text === demoContactText) return true;
   if (text.length < venueLimits.contactMin || text.length > venueLimits.contactMax) return false;
   return emailPattern.test(text) || (phonePattern.test(text) && text.replace(/\D/g, '').length >= 6);
 }
@@ -59,7 +62,7 @@ function findTimeError(input: BookingRequestInput, venue: Venue, now: Date): Ven
 }
 
 function findDetailError(input: BookingRequestInput, venue: Venue): VenueError | null {
-  if (!venue.sports.includes(input.sport)) return new VenueError(bookingInputMessages.sportNotOffered, 'sport');
+  if (input.sport !== null && !venue.sports.includes(input.sport)) return new VenueError(bookingInputMessages.sportNotOffered, 'sport');
   const sizeOk = Number.isInteger(input.groupSize) && input.groupSize >= venueLimits.groupSizeMin && input.groupSize <= venue.capacity;
   if (!sizeOk) return new VenueError(describeGroupSizeRule(venue.capacity), 'groupSize');
   const nameLength = input.responsibleName.trim().length;

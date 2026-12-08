@@ -39,7 +39,7 @@ export function BookingRequestRow({ request, index, children }: { request: Booki
       </div>
       <p className={styles.meta}>{formatEventSchedule(request.startsAt, request.endsAt)}</p>
       <p className={styles.meta}>
-        {request.sport} · {request.groupSize} Personen · Richtpreis {formatEuro(request.guidePriceCents)}
+        {request.sport && `${request.sport} · `}{request.groupSize} Personen · Richtpreis {formatEuro(request.guidePriceCents)}
       </p>
       {children}
     </motion.li>

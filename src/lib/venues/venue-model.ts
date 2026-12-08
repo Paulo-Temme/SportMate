@@ -52,10 +52,15 @@ export type BookingDecision = 'confirm' | 'decline';
 /** Eingaben einer Hallenanfrage (F-33, F-34). Personendaten nur der verantwortlichen Person (NFR-7). */
 export type BookingRequestInput = {
   venueId: string;
-  sport: Sport;
+  /** Freiwillig seit F-33 Fassung 2: `null` = Anfrage ohne Sportart. */
+  sport: Sport | null;
   startsAt: string;
   endsAt: string;
   groupSize: number;
+  /**
+   * Name der verantwortlichen Person. Seit F-33 Fassung 2 füllt ihn `resolveResponsiblePerson` aus dem Konto;
+   * die Repositories übernehmen übergebene Werte nicht (lokal ersetzt, Supabase sendet sie nicht).
+   */
   responsibleName: string;
   /** E-Mail-Adresse oder Telefonnummer der verantwortlichen Person. */
   contact: string;

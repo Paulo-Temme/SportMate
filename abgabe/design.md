@@ -276,7 +276,7 @@ src/
 e2e/                        Playwright-Akzeptanztests (lokaler Modus, Offline-Karte), 94 Tests × 2 Projekte (Stand 7685d8a)
 tests/integration/          Vitest-Integrationstests (lokal; Supabase nur mit SUPABASE_INTEGRATION=1)
 supabase/
-  migrations/0001_initial_schema.sql, 0002_cost_limit.sql, 0003_venue_booking_pilot.sql (E-8), 0004_venue_equipment.sql (F-43 Ausstattung; beide nicht live angewendet)
+  migrations/0001_initial_schema.sql, 0002_cost_limit.sql, 0003_venue_booking_pilot.sql (E-8), 0004_venue_equipment.sql (F-43 Ausstattung), 0005_booking_without_sport.sql (F-33 Fassung 2; alle drei nicht live angewendet)
   seed.sql                  (Testhallen setzen 0003 voraus)
   README.md
 docs/decisions/             ADRs 0001–0012
@@ -1219,7 +1219,7 @@ sequenceDiagram
   opt nicht angemeldet
     S-->>P: Anmeldung, danach zurück zum Formular (design-07)
   end
-  P->>S: Datum, Beginn, Ende, Sportart, Gruppengröße, Name und Kontakt
+  P->>S: Datum, Beginn, Ende, Gruppengröße (Name und Kontakt aus dem Konto)
   alt Ende vor Beginn
     S-->>P: „Das Ende muss nach dem Beginn liegen“
   else
@@ -1231,7 +1231,7 @@ sequenceDiagram
       S->>S: Anfrage speichern mit Preis zum Zeitpunkt des Absendens
       S-->>P: „Angefragt – noch keine verbindliche Buchung“
       S-->>B: offene Anfrage in „Mein Betrieb“ (design-33)
-      Note over S,B: nur Name und Kontakt der verantwortlichen Person, Sportart, Gruppengröße, Zeit (NFR-7)
+      Note over S,B: nur Name und Kontakt der verantwortlichen Person, Gruppengröße, Zeit (NFR-7)
     end
   end
 ```
@@ -1314,7 +1314,7 @@ sequenceDiagram
   participant S as SportMate (geplant)
   actor P as Gruppenverantwortliche
   B->>S: „Mein Betrieb“
-  S-->>B: offene Anfragen mit Zeit, Sportart, Gruppengröße, Name und Kontakt
+  S-->>B: offene Anfragen mit Zeit, Gruppengröße, Name und Kontakt (Sportart nur, falls angegeben)
   B->>S: Anfrage öffnen
   alt inzwischen zurückgezogen
     S-->>B: „Anfrage wurde zurückgezogen“, keine Schaltflächen
@@ -2200,7 +2200,7 @@ Story-IDs aus `docs/backlog.md`, Status nach dem Endlauf vom 23.11.2026.
 | F-24 Meine Treffen, Profilzähler | Meine Treffen, Profil, viewer-events | `listEvents({ mine: true })`, `splitViewerEvents` | participations (eigene) |
 | F-32 Demo-Modus ohne Server | data-services, LocalEventRepository, LocalAuthGateway | `createDataServices`, `signInAsDemo` | Arbeitsspeicher (Treffen), localStorage (Konten, Sitzung) |
 | F-20 Teilnehmerliste | Detail | `listParticipants` → `list_event_participants` | participations, profiles |
-| F-33 Hallenanfrage (E-8) | Hallen-Seite, Meine Anfragen, `booking-validation`, `booking-status`, `operator-view` | `requestBooking` → `request_booking`, `listMyRequests` | booking_requests |
+| F-33 Hallenanfrage (E-8; Fassung 2: ohne Sportart, Person aus dem Konto) | Hallen-Seite, Meine Anfragen, `booking-validation`, `booking-status`, `operator-view`, `responsible-person` | `requestBooking` → `request_booking`, `listMyRequests` | booking_requests |
 | F-34 Preis und Storno vorab (E-8) | Hallen-Seite (Anfrageformular), `booking-price` | `calculateGuidePriceCents`, `describeGuidePrice` | venues.price_per_hour_cents, booking_requests.guide_price_cents, rules_accepted_at |
 | F-35 Betreiberentscheidung (E-8) | Betreiberbereich, `booking-status`, `booking-conflict` | `decideRequest` → `decide_booking_request`, `cancelRequest` → `cancel_booking_request` | booking_requests.status, Exclusion-Constraint |
 | F-42/F-43 Halle anbieten und pflegen (E-8) | Profil (Rolle), Betreiberbereich, Hallenformular, Entdecken „Hallen“, `venue-validation` | `isOperator`, `saveVenue` → `save_venue`, `listVenues` | profiles.is_operator, venues, venue_opening_hours |

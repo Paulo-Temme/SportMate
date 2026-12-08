@@ -25,11 +25,12 @@ export function toOperatorRequestView(request: BookingRequest): OperatorRequestV
 }
 
 /**
- * Kurzangabe einer Anfrage für den Kalender der Betreiberin, z. B. „Lea · 10 Personen · Volleyball“.
+ * Kurzangabe einer Anfrage für den Kalender der Betreiberin, z. B. „Lea · 10 Personen · Volleyball“ (ohne Sportart: „Lea · 10 Personen“).
  * Eingaben: Anfrage. Rückgabe: Text. Feature: F-49
  */
 export function describeBlockDetail(request: Pick<BookingRequest, 'responsibleName' | 'groupSize' | 'sport'>): string {
-  return `${request.responsibleName} · ${request.groupSize} ${request.groupSize === 1 ? 'Person' : 'Personen'} · ${request.sport}`;
+  const people = `${request.groupSize} ${request.groupSize === 1 ? 'Person' : 'Personen'}`;
+  return [request.responsibleName, people, request.sport].filter(Boolean).join(' · ');
 }
 
 /**

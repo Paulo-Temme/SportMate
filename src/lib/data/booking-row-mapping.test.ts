@@ -18,6 +18,41 @@ const row: BookingRow = {
   venue: { name: 'Halle Demo (Testdaten)' },
 };
 
+describe('F-33 Fassung 2: Abbildung ohne Sportart und ohne Personendaten im Aufruf', () => {
+  // Hinweis: der Test zur Zeile ohne Sportart ist nach dem Rumpf schon grün (die Abbildung reicht `null` durch); er sichert AK9 ab.
+  // Der Typ `BookingRow.sport` ist noch `Sport`; die Umsetzung weitet ihn auf `Sport | null`, dann entfällt der Umweg über `unknown`.
+  it('F-33 AK9: liest eine Zeile ohne Sportart als sport: null', () => {
+    const withoutSport = { ...row, sport: null } as unknown as BookingRow;
+    expect(mapBookingRow(withoutSport).sport).toBeNull();
+  });
+
+  it('F-33 AK9: request_booking bekommt weder p_responsible_name noch p_contact', () => {
+    const params = toRequestBookingParams(validBookingInput);
+    expect(Object.keys(params)).not.toContain('p_responsible_name');
+    expect(Object.keys(params)).not.toContain('p_contact');
+  });
+
+  it('F-33 AK9: p_sport steht nur im Aufruf, wenn eine Sportart gewählt ist', () => {
+    expect(toRequestBookingParams(validBookingInput)).toEqual({
+      p_venue_id: 'halle-test',
+      p_sport: 'Volleyball',
+      p_starts_at: '2026-12-10T17:00:00.000Z',
+      p_ends_at: '2026-12-10T19:00:00.000Z',
+      p_group_size: 10,
+      p_rules_accepted: true,
+    });
+    const withoutSport = toRequestBookingParams({ ...validBookingInput, sport: null });
+    expect(Object.keys(withoutSport)).not.toContain('p_sport');
+    expect(withoutSport).toEqual({
+      p_venue_id: 'halle-test',
+      p_starts_at: '2026-12-10T17:00:00.000Z',
+      p_ends_at: '2026-12-10T19:00:00.000Z',
+      p_group_size: 10,
+      p_rules_accepted: true,
+    });
+  });
+});
+
 describe('F-33: Abbildung zwischen Tabellenzeilen und Anfragen', () => {
   it('F-33 AK1: bildet eine Zeile auf eine Anfrage mit Zeiten in UTC ab', () => {
     expect(mapBookingRow(row)).toEqual({
@@ -44,8 +79,6 @@ describe('F-33: Abbildung zwischen Tabellenzeilen und Anfragen', () => {
       p_starts_at: '2026-12-10T17:00:00.000Z',
       p_ends_at: '2026-12-10T19:00:00.000Z',
       p_group_size: 10,
-      p_responsible_name: 'Lea',
-      p_contact: 'lea@example.org',
       p_rules_accepted: true,
     });
   });

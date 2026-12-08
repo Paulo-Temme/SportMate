@@ -92,3 +92,11 @@ describe('F-43 AK9: Datenbankfehler der Ausstattung am Feld anzeigen', () => {
     expect(translateVenueError({ message: 'INVALID_INPUT', details: 'venues_name_length' }).field).toBe('name');
   });
 });
+
+describe('F-33 AK10: Fehlercode CONTACT_MISSING der Hallenanfrage', () => {
+  it('F-33 AK10: translateVenueError (request_booking) übersetzt CONTACT_MISSING in die Meldung zur fehlenden E-Mail-Adresse', () => {
+    const error = translateVenueError({ message: 'CONTACT_MISSING' });
+    expect(error).toBeInstanceOf(VenueError);
+    expect(error.message).toBe('Zu deinem Konto fehlt eine E-Mail-Adresse. Bitte melde dich mit E-Mail und Passwort an.');
+  });
+});

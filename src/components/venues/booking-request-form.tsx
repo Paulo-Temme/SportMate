@@ -1,5 +1,5 @@
 'use client';
-// Formular „Halle anfragen“: Termin, Sportart, Personen, verantwortliche Person, Kontakt, Regeln mit Häkchen, Richtpreis (F-33, F-34).
+// Formular „Halle anfragen“: Termin, Personen, verantwortliche Person und Kontakt (aus dem Konto, nur Anzeige), Regeln mit Häkchen, Richtpreis (F-33, F-34).
 import { motion, useReducedMotion } from 'motion/react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -9,9 +9,11 @@ import { useToast } from '@/components/app/toast-provider';
 import wizardStyles from '@/components/create-event/create-wizard.module.css';
 import { FormField } from '@/components/create-event/form-field';
 import { describeActionFailure } from '@/lib/events/failure-message';
-import type { Sport } from '@/lib/events/event-model';
+import type { AuthUser } from '@/lib/auth/auth-user';
+import { toBerlinIso } from '@/lib/venues/berlin-clock';
 import { calculateGuidePriceCents, describeGuidePrice } from '@/lib/venues/booking-price';
 import { findBookingInputError } from '@/lib/venues/booking-validation';
+import { resolveResponsiblePerson } from '@/lib/venues/responsible-person';
 import { VenueError, type VenueField } from '@/lib/venues/venue-error';
 import type { Venue } from '@/lib/venues/venue-model';
 import { buildBookingInput, createBookingDraft, type BookingDraft } from './booking-draft';
@@ -61,8 +63,9 @@ function RulesCheckbox({ checked, error, onChange }: { checked: boolean; error?:
 
 function GuidePrice({ venue, draft }: { venue: Venue; draft: BookingDraft }) {
   const reduceMotion = useReducedMotion();
-  const input = buildBookingInput(draft, venue);
-  const text = describeGuidePrice(calculateGuidePriceCents(venue.pricePerHourCents, input.startsAt, input.endsAt));
+  const startsAt = toBerlinIso(draft.date, draft.startTime);
+  const endsAt = toBerlinIso(draft.date, draft.endTime);
+  const text = describeGuidePrice(calculateGuidePriceCents(venue.pricePerHourCents, startsAt, endsAt));
   return (
     <motion.p key={text} className={formStyles.price} initial={reduceMotion ? false : { opacity: 0.4 }} animate={{ opacity: 1 }} aria-live="polite">
       {text}
@@ -70,12 +73,21 @@ function GuidePrice({ venue, draft }: { venue: Venue; draft: BookingDraft }) {
   );
 }
 
-function RequestFields({ venue, draft, errors, onChange }: { venue: Venue; draft: BookingDraft; errors: FieldErrors; onChange: (patch: Partial<BookingDraft>) => void }) {
-  const field = (key: 'date' | 'startTime' | 'endTime' | 'groupSize' | 'responsibleName' | 'contact', label: string, error?: string, type = 'text'): ReactNode => (
+function AccountValue({ label, value }: { label: string; value: string }) {
+  return (
+    <div className={styles.accountValue}>
+      <dt>{label}</dt> <dd>{value}</dd>
+    </div>
+  );
+}
+
+function RequestFields({ user, errors, onChange, draft }: { user: AuthUser; draft: BookingDraft; errors: FieldErrors; onChange: (patch: Partial<BookingDraft>) => void }) {
+  const field = (key: 'date' | 'startTime' | 'endTime' | 'groupSize', label: string, error?: string, type = 'text'): ReactNode => (
     <FormField label={label} error={error}>
       {(props) => <input {...props} type={type} className={wizardStyles.input} value={draft[key]} onChange={(event) => onChange({ [key]: event.target.value })} />}
     </FormField>
   );
+  const person = resolveResponsiblePerson(user);
   return (
     <>
       {field('date', 'Datum', errors.startsAt, 'date')}
@@ -83,38 +95,28 @@ function RequestFields({ venue, draft, errors, onChange }: { venue: Venue; draft
         {field('startTime', 'Beginn', undefined, 'time')}
         {field('endTime', 'Ende', errors.endsAt, 'time')}
       </div>
-      <div className={wizardStyles.row}>
-        <FormField label="Sportart" error={errors.sport}>
-          {(props) => (
-            <select {...props} className={wizardStyles.input} value={draft.sport} onChange={(event) => onChange({ sport: event.target.value as Sport })}>
-              {venue.sports.map((sport) => (
-                <option key={sport} value={sport}>
-                  {sport}
-                </option>
-              ))}
-            </select>
-          )}
-        </FormField>
-        {field('groupSize', 'Personen', errors.groupSize)}
-      </div>
-      {field('responsibleName', 'Verantwortliche Person', errors.responsibleName)}
-      {field('contact', 'Kontakt (E-Mail oder Telefon)', errors.contact)}
-      <p className={styles.meta}>Der Betreiber erhält nur Name und Kontakt der verantwortlichen Person, keine Daten weiterer Teilnehmender.</p>
+      {field('groupSize', 'Personen', errors.groupSize)}
+      <dl className={styles.accountValues}>
+        <AccountValue label="Verantwortliche Person" value={person.responsibleName} />
+        <AccountValue label="Kontakt" value={person.contact} />
+      </dl>
+      <p className={styles.meta}>Kommt aus deinem Konto. Der Betreiber dieser Halle sieht deinen Namen und deine E-Mail-Adresse.</p>
     </>
   );
 }
 
-function SignedInForm({ venue }: { venue: Venue }) {
-  const { venues, user, notifyDataChanged } = useAppServices();
+function SignedInForm({ venue, user }: { venue: Venue; user: AuthUser }) {
+  const { venues, notifyDataChanged } = useAppServices();
   const router = useRouter();
   const showToast = useToast();
-  const [draft, setDraft] = useState(() => createBookingDraft(venue, user, new Date()));
+  const [draft, setDraft] = useState(() => createBookingDraft(new Date()));
   const [errors, setErrors] = useState<FieldErrors>({});
   const [busy, setBusy] = useState(false);
+  const accountError = errors.responsibleName ?? errors.contact;
   const update = (patch: Partial<BookingDraft>) => setDraft((current) => ({ ...current, ...patch }));
 
   const send = async () => {
-    const input = buildBookingInput(draft, venue);
+    const input = buildBookingInput(draft, venue, user);
     const invalid = findBookingInputError(input, venue, new Date());
     setErrors(invalid?.field ? { [invalid.field]: invalid.message } : {});
     if (invalid) return;
@@ -141,9 +143,14 @@ function SignedInForm({ venue }: { venue: Venue }) {
         void send();
       }}
     >
-      <RequestFields venue={venue} draft={draft} errors={errors} onChange={update} />
+      <RequestFields user={user} draft={draft} errors={errors} onChange={update} />
       <TermsBox venue={venue} />
       <RulesCheckbox checked={draft.rulesAccepted} error={errors.rulesAccepted} onChange={(rulesAccepted) => update({ rulesAccepted })} />
+      {accountError && (
+        <p className={wizardStyles.error} role="alert">
+          {accountError}
+        </p>
+      )}
       <GuidePrice venue={venue} draft={draft} />
       <button type="submit" className={wizardStyles.primary} disabled={busy}>
         Anfrage senden
@@ -169,7 +176,7 @@ export function BookingRequestSection({ venue }: { venue: Venue }) {
       {!authReady ? (
         <div className={styles.skeleton} aria-busy="true" />
       ) : user ? (
-        <SignedInForm venue={venue} />
+        <SignedInForm venue={venue} user={user} />
       ) : (
         <>
           <TermsBox venue={venue} />

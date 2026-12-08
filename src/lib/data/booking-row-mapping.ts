@@ -7,7 +7,7 @@ export type BookingRow = {
   id: string;
   venue_id: string;
   requester_id: string;
-  sport: Sport;
+  sport: Sport | null;
   starts_at: string;
   ends_at: string;
   group_size: number;
@@ -48,19 +48,18 @@ export function mapBookingRow(row: BookingRow, venueName = ''): BookingRequest {
 }
 
 /**
- * Baut die Parameter für `request_booking`.
+ * Baut die Parameter für `request_booking`. Name und Kontakt fehlen bewusst: die Datenbank nimmt sie aus dem Konto;
+ * `p_sport` steht nur im Aufruf, wenn eine Sportart gewählt ist.
  * Eingaben: Anfrage. Rückgabe: Objekt mit `p_`-Schlüsseln, Zeiten als ISO-Text in UTC.
  * Feature: F-33, F-34
  */
 export function toRequestBookingParams(input: BookingRequestInput) {
   return {
     p_venue_id: input.venueId,
-    p_sport: input.sport,
     p_starts_at: new Date(input.startsAt).toISOString(),
     p_ends_at: new Date(input.endsAt).toISOString(),
     p_group_size: input.groupSize,
-    p_responsible_name: input.responsibleName,
-    p_contact: input.contact,
     p_rules_accepted: input.rulesAccepted,
+    ...(input.sport === null ? {} : { p_sport: input.sport }),
   };
 }

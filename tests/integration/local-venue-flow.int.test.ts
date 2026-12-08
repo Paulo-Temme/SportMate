@@ -58,3 +58,28 @@ describe('F-35: Anfrage → Bestätigung → Stornierung über die Dienste des D
     expect((await services.venues.cancelRequest(created.id)).status).toBe('cancelled');
   });
 });
+
+describe('F-33 Fassung 2: Anfrage ohne Sportart, Person aus dem Konto, über die Dienste des Demo-Modus', () => {
+  it('F-33 AK9: Lea fragt ohne Sportart an, Name und Kontakt kommen aus dem Konto, Nora sieht sie ohne Sportart', async () => {
+    const services = createServices();
+    await services.auth.signInAsDemo('lea');
+    const venue = (await services.venues.listVenues()).find((candidate) => candidate.name === 'Halle Demo (Testdaten)');
+    const day = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Berlin' }).format(new Date(Date.now() + 3 * 86_400_000));
+    const created = await services.venues.requestBooking({
+      venueId: venue!.id,
+      sport: null,
+      startsAt: new Date(`${day}T10:00:00+01:00`).toISOString(),
+      endsAt: new Date(`${day}T11:00:00+01:00`).toISOString(),
+      groupSize: 4,
+      responsibleName: 'ignoriert',
+      contact: 'ignoriert@example.org',
+      rulesAccepted: true,
+    });
+    expect(created).toMatchObject({ sport: null, responsibleName: 'Lea', contact: 'Demo-Konto ohne E-Mail', status: 'requested' });
+
+    await services.auth.signInAsDemo('nora');
+    const seen = (await services.venues.listOperatorRequests()).find((request) => request.id === created.id);
+    expect(seen).toMatchObject({ sport: null, responsibleName: 'Lea', contact: 'Demo-Konto ohne E-Mail' });
+    expect(seen).not.toHaveProperty('requesterId');
+  });
+});
