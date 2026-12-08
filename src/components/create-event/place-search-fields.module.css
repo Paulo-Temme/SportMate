@@ -1,0 +1,43 @@
+/* Ortssuche über der Karte in Schritt 2 (F-52). */
+.search {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.cityRow {
+  display: grid;
+  grid-template-columns: 7rem 1fr;
+  gap: var(--space-3);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+}
+
+.button {
+  min-height: 48px;
+  padding: 0 var(--space-6);
+  border-radius: var(--radius-pill);
+  background: var(--ink);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+
+.button[aria-disabled='true'] {
+  opacity: 0.6;
+}
+
+.source {
+  font-size: var(--text-xs);
+  color: var(--ink-2);
+}
+
+.message {
+  font-size: var(--text-xs);
+  color: var(--danger);
+  font-weight: 500;
+}

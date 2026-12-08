@@ -38,13 +38,14 @@ Die Ordner folgen den Bausteinen der Architektur (`docs/architecture.md`, Ordner
 | `src/components/sheet/` | Bottom Sheet | Rastpunkte, Gesten, Tastatur |
 | `src/components/discover/` | Entdecken | Suchleiste, Sportarten-Chips, Filterdialog, Trefferliste, Erstbesuch-Hinweis |
 | `src/components/event/` | Treffen | Trefferkarte, Detailansicht, Teilnehmen-Knopf, Bestätigungsdialog, Belegungsbalken |
-| `src/components/create-event/` | Erstellen-Assistent | drei Schritte, Feldfehler; E-8: Auswahl „Gebuchte Halle verwenden“ (`booking-choice.tsx`) |
+| `src/components/create-event/` | Erstellen-Assistent | drei Schritte, Feldfehler; E-8: Auswahl „Gebuchte Halle verwenden“ (`booking-choice.tsx`); F-52: Ortssuche in Schritt 2 (`place-search-fields.tsx`) |
 | `src/components/venues/` (E-8) | Hallen-Bereich | Hallenseite mit „Auf einen Blick“ und Kartenausschnitt (`venue-detail-view`, `venue-location-map`, `venue-location-canvas`, `venue-location-pin`; F-39), Anfrageformular mit Richtpreis und Häkchen (`booking-request-form`), Belegungskalender, Meine Anfragen, Betreiberbereich mit Anfragen (`operator-dashboard`, `operator-requests`), Hallenformular mit Zeitfenster-Editor, Hallenliste in Entdecken, Rolle im Profil (`operator-role-section`) |
 | `src/components/auth/`, `profile/`, `my-events/`, `navigation/`, `app/` | weitere Oberfläche | Anmelden/Registrieren, Profil, Meine Treffen, Tab-Leiste, App-Rahmen, Toasts, Verdrahtung der Dienste |
 | `src/lib/events/` | Kernlogik (rein, ohne I/O) | Modell, Validierung, Erstellen, Suche/Filter, Teilnahmeregeln, Überschneidungsprüfung (`time-overlap`, F-53), Sportartnamen (`sport-name`, F-51), Anzeige, Listenreihenfolge, Demodaten |
 | `src/lib/auth/` | Kernlogik Anmeldung | Prüfung der Anmeldedaten, Fehler- und Nutzertypen |
 | `src/lib/venues/` (E-8) | Kernlogik Hallenpilot (rein, ohne I/O) | Modell und Fehlertyp, Prüfung von Halle und Anfrage, Richtpreis, Zustandsübergänge, Konfliktprüfung `[Beginn, Ende)`, 7-Tage-Belegung, Berliner Uhrzeit, Kopplung Treffen ↔ Buchung, Betreibersicht ohne Konto-Kennung, Demohallen und -buchungen (15 Module) |
 | `src/lib/data/` | Datenzugriff | `EventRepository`, `AuthGateway`, seit E-8 `VenueRepository` (Schnittstellen), lokale und Supabase-Umsetzungen (`local-venue-repository`, `supabase-venue-repository`), Fehlerübersetzung, Zeilenabbildung (`venue-row-mapping`, `booking-row-mapping`), `data-services` (Wahl lokal/Supabase) |
+| `src/lib/geocoding/` (F-52) | Ortssuche hinter `PlaceSearch` | Schnittstelle mit Eingabeprüfung, Drossel (1 Anfrage pro Sekunde) und Zwischenspeicher (`place-search`), Umsetzungen für Nominatim, Demo-Modus (feste Beispielliste) und „abgeschaltet“ (ADR-0014) |
 | `src/lib/map/`, `src/lib/ui/` | reine Hilfslogik | Kartenfarben, Rastpunkte des Sheets (testbar ohne DOM) |
 | `e2e/` | Akzeptanztests | Playwright, eine Datei je Story |
 | `tests/integration/`, `tests/fixtures/` | Integrationstests | lokal und gegen echte Supabase-DB |
@@ -308,6 +309,17 @@ laut Review vor dem Nutzertest mit echten Personen entschieden werden.
 | F-51 | Nur der Client bildet Schreibweisen fester Sportarten auf die feste Form ab (SEC-03) | Werteliste sonst an drei Stellen | am Client vorbei gespeicherte Schreibweisen erscheinen unter „Weitere“ |
 | F-51 | Freitext ohne Moderation oder Meldefunktion (SEC-07) | nicht im Umfang | beleidigende Texte möglich |
 | F-51 | Migration `0007` nicht angewendet; M1 und N1–N8 offen | Handprüfung nur durch einen Menschen möglich | Check in der echten Datenbank ungeprüft |
+
+**Ortssuche F-52** – Einträge in `docs/tech-debt.md` (alle „offen“, Datum 08.12.2026):
+
+| Story | Was | Warum aufgeschoben | Folge, wenn es bleibt |
+| --- | --- | --- | --- |
+| F-52 | PLZ, Ort, Straße und IP-Adresse gehen an die OpenStreetMap Foundation; Datenschutzerklärung (F-45) nennt den Dienst nicht (SEC-01); bis dahin Abschalten mit `NEXT_PUBLIC_PLACE_SEARCH=off` möglich | F-45 ist eine eigene, offene Story | Datenweitergabe an Dritte ohne Hinweis |
+| F-52 | Grenze 1 Anfrage pro Sekunde gilt für die ganze App, die Drossel nur je Browser (SEC-08) | im Browser nicht durchsetzbar (ADR-0014) | Sperrung durch die OSMF bei mehr als Pilotnutzung möglich |
+| F-52 | `NEXT_PUBLIC_PLACE_SEARCH` fehlt in `.env.example` (Eintrag durch einen Menschen) | `.env`-Dateien sind für Agenten gesperrt | Abschalten im Ernstfall schwer auffindbar |
+| F-52 | Manueller Fall M1 gegen den echten Dienst offen | Handprüfung nur durch einen Menschen möglich | echtes Verhalten des Dienstes ungeprüft |
+| F-52 | Keine Content-Security-Policy; bei Einführung muss `connect-src` Nominatim enthalten (SEC-07) | nicht im Umfang | spätere CSP legt die Ortssuche lahm |
+| F-52 | Suchtreffer verschiebt den Punkt auch bei gewählter Halle (REV-03); Zwischenspeicher ohne Obergrenze, `place-search.ts` mit vier Aufgaben (REV-06, REV-08) | Hinweise des Reviews | Treffen mit Halle am anderen Punkt; Datei schwerer lesbar |
 
 Weitere Hinweise aus den Story-Reviews (Schweregrad „Hinweis“, nicht in `docs/tech-debt.md`):
 

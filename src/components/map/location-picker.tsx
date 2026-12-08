@@ -18,7 +18,8 @@ type LocationPickerProps = { value: GeoPoint; onChange: (point: GeoPoint) => voi
 /**
  * Kartenausschnitt zum Festlegen des Treffpunkts. Die Nadel hüpft kurz, wenn ein neuer Punkt gewählt wurde.
  * Eingaben: aktueller Punkt, Änderungs-Callback, Fehlermeldung. Rückgabe: Kartenbereich mit Nadel.
- * Feature: F-17
+ * Der Punkt steht auch als `data-latitude`/`data-longitude` am Kartenbereich (Nachweis des Entwurfspunkts, F-52).
+ * Feature: F-17, F-52
  */
 export function LocationPicker({ value, onChange, error }: LocationPickerProps) {
   const canRenderMap = useCanRenderMap();
@@ -36,7 +37,7 @@ export function LocationPicker({ value, onChange, error }: LocationPickerProps) 
   const online = canRenderMap && !failed;
 
   return (
-    <div className={styles.picker} role="group" aria-label="Treffpunkt auf der Karte" data-map-mode={online ? 'online' : 'offline'}>
+    <div className={styles.picker} role="group" aria-label="Treffpunkt auf der Karte" data-map-mode={online ? 'online' : 'offline'} data-latitude={value.latitude} data-longitude={value.longitude}>
       {online ? (
         <LocationPickerMap initial={value} onChange={handleChange} onUnavailable={markUnavailable} />
       ) : (

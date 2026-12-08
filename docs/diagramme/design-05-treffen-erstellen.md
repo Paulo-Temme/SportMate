@@ -3,9 +3,9 @@
 - Art: Sequenzdiagramm
 - Zweck: Wie wird ein Treffen geprüft und gespeichert, und wo werden Eingabefehler erkannt?
 - Notation: Ein Sequenzdiagramm zeigt, dass dieselben Regeln im Formular und in der Datenbank greifen.
-- Quellen: `src/components/create-event/create-wizard.tsx`, `src/components/create-event/event-draft.ts`, `src/lib/events/event-validation.ts`, `src/lib/events/event-creation.ts`, `src/lib/data/supabase-event-repository.ts`, `src/lib/data/supabase-error-translation.ts`, `supabase/migrations/0001_initial_schema.sql` (create_event, Trigger participations_sync_count); Stories F-17, F-25
+- Quellen: `src/components/create-event/create-wizard.tsx`, `src/components/create-event/event-draft.ts`, `src/lib/events/event-validation.ts`, `src/lib/events/event-creation.ts`, `src/lib/data/supabase-event-repository.ts`, `src/lib/data/supabase-error-translation.ts`, `supabase/migrations/0001_initial_schema.sql` (create_event, Trigger participations_sync_count), `src/components/create-event/place-search-fields.tsx`, `src/lib/geocoding/place-search.ts`, `src/lib/geocoding/nominatim-place-search.ts`; Stories F-17, F-25, F-52
 - Verwendet in: design 5, requirements 6 (Use Case 4.1)
-- Stand: 92d070d · 2026-12-06
+- Stand: a0223a2 · 2026-12-08
 
 ```mermaid
 sequenceDiagram
@@ -14,6 +14,8 @@ sequenceDiagram
   participant W as CreateWizard
   participant Dr as event-draft
   participant V as event-validation
+  participant PS as PlaceSearch
+  participant N as Nominatim (OSMF)
   participant R as EventRepository
   participant DB as Postgres create_event
   O->>W: /erstellen öffnen
@@ -30,6 +32,21 @@ sequenceDiagram
       W-->>O: Fehler direkt am Feld, Schritt bleibt
     else gültig
       V-->>W: null, nächster Schritt
+    end
+  end
+  opt Schritt 2: Ortssuche (F-52), nur auf „Suchen“, nie beim Tippen
+    O->>W: PLZ, Ort, Straße (optional), „Suchen“
+    W->>PS: validatePlaceQuery(query), findPlace(query)
+    alt Eingabe leer oder PLZ ohne 5 Ziffern
+      PS-->>W: „Bitte PLZ (5 Ziffern) oder Ort angeben.“
+    else Dienst erreichbar, Ort gefunden
+      PS->>N: GET /search (höchstens 1 Anfrage pro Sekunde, 8 s)
+      N-->>PS: lat, lon
+      PS-->>W: Punkt, Karte springt, Nadel setzt den Entwurfspunkt
+    else nicht gefunden
+      PS-->>W: „Ort nicht gefunden – prüfe PLZ und Ort.“
+    else nicht erreichbar oder abgeschaltet
+      PS-->>W: „Suche gerade nicht möglich – verschiebe die Karte selbst.“
     end
   end
   O->>W: „Veröffentlichen“

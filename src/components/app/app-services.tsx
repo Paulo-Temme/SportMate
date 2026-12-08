@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import type { AuthGateway, AuthUser } from '@/lib/data/auth-gateway';
 import { createDataServices, type DataMode } from '@/lib/data/data-services';
 import type { EventRepository } from '@/lib/data/event-repository';
+import type { PlaceSearch } from '@/lib/geocoding/place-search';
 import type { VenueRepository } from '@/lib/data/venue-repository';
 
 /** Was Komponenten über `useAppServices` erhalten. */
@@ -11,6 +12,7 @@ export type AppServicesValue = {
   events: EventRepository;
   venues: VenueRepository;
   auth: AuthGateway;
+  placeSearch: PlaceSearch;
   mode: DataMode;
   /** Angemeldete Person, `null` für Gäste. */
   user: AuthUser | null;

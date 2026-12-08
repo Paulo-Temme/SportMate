@@ -6,6 +6,10 @@ import { LocalAuthGateway } from './local-auth-gateway';
 import { LocalEventRepository } from './local-event-repository';
 import { LocalSession } from './local-session';
 import { LocalVenueRepository } from './local-venue-repository';
+import { createDemoPlaceSearch } from '@/lib/geocoding/demo-place-search';
+import { createNominatimPlaceSearch } from '@/lib/geocoding/nominatim-place-search';
+import { createThrottledPlaceSearch, type PlaceSearch } from '@/lib/geocoding/place-search';
+import { createUnavailablePlaceSearch } from '@/lib/geocoding/unavailable-place-search';
 import { SupabaseAuthGateway } from './supabase-auth-gateway';
 import { getSupabaseBrowserClient, readSupabaseEnvironment, toSupabaseConfig, type SupabaseEnvironment } from './supabase-client';
 import { SupabaseEventRepository } from './supabase-event-repository';
@@ -20,6 +24,7 @@ export interface DataServices {
   events: EventRepository;
   venues: VenueRepository;
   auth: AuthGateway;
+  placeSearch: PlaceSearch;
   mode: DataMode;
 }
 
@@ -47,27 +52,49 @@ export function buildLocalServices(storages: LocalStorages): DataServices {
     events: new LocalEventRepository({ storage: storages.events, session, findBooking: (bookingId) => venues.findBooking(bookingId) }),
     venues,
     auth: new LocalAuthGateway({ session, storage: storages.persistent }),
+    placeSearch: createDemoPlaceSearch(),
     mode: 'local',
   };
 }
 
 /**
+ * Wählt die Ortssuche für den Betrieb mit Supabase: `off` ergibt die abgeschaltete Suche, sonst Nominatim mit Drossel.
+ * Eingaben: Wert von `NEXT_PUBLIC_PLACE_SEARCH`. Rückgabe: `PlaceSearch`. Fehler: keine.
+ * Feature: F-52 AK9
+ */
+export function selectPlaceSearch(setting: string | undefined): PlaceSearch {
+  if (isPlaceSearchOff(setting)) return createUnavailablePlaceSearch();
+  return createThrottledPlaceSearch(createNominatimPlaceSearch());
+}
+
+/** `off` schaltet die Ortssuche ab, egal ob groß oder klein geschrieben und mit Rand-Leerzeichen (F-52 AK9). */
+function isPlaceSearchOff(setting: string | undefined): boolean {
+  return setting?.trim().toLowerCase() === 'off';
+}
+
+/**
  * Baut die Dienste passend zur Konfiguration.
- * Eingaben: Umgebungswerte, dauerhafter Speicher für den lokalen Modus (Standard: Arbeitsspeicher).
+ * Eingaben: Umgebungswerte, dauerhafter Speicher für den lokalen Modus (Standard: Arbeitsspeicher),
+ * Einstellung `NEXT_PUBLIC_PLACE_SEARCH` (`off` schaltet die Ortssuche ab).
  * Rückgabe: Supabase-Dienste, wenn URL und Schlüssel gesetzt sind, sonst lokale Dienste.
- * Feature: F-01, F-32
+ * Feature: F-01, F-32, F-52
  */
 export function buildDataServices(
   environment: SupabaseEnvironment,
   persistent: KeyValueStorage = createMemoryStorage(),
+  placeSearchSetting: string | undefined = undefined,
 ): DataServices {
   const config = toSupabaseConfig(environment);
-  if (!config) return buildLocalServices({ events: createMemoryStorage(), persistent });
+  if (!config) {
+    const local = buildLocalServices({ events: createMemoryStorage(), persistent });
+    return isPlaceSearchOff(placeSearchSetting) ? { ...local, placeSearch: createUnavailablePlaceSearch() } : local;
+  }
   const client = getSupabaseBrowserClient(config);
   return {
     events: new SupabaseEventRepository(client),
     venues: new SupabaseVenueRepository(client),
     auth: new SupabaseAuthGateway(client),
+    placeSearch: selectPlaceSearch(placeSearchSetting),
     mode: 'supabase',
   };
 }
@@ -79,7 +106,7 @@ export function buildDataServices(
  */
 export function createDataServices(): DataServices {
   const persistent = findBrowserStorage();
-  if (!persistent) return buildDataServices(readSupabaseEnvironment());
-  browserServices ??= buildDataServices(readSupabaseEnvironment(), persistent);
+  if (!persistent) return buildDataServices(readSupabaseEnvironment(), undefined, process.env.NEXT_PUBLIC_PLACE_SEARCH);
+  browserServices ??= buildDataServices(readSupabaseEnvironment(), persistent, process.env.NEXT_PUBLIC_PLACE_SEARCH);
   return browserServices;
 }

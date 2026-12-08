@@ -1,6 +1,6 @@
 # Konsistenzbericht
 
-Stand: `36d3e4d` · Umfang: F-51 neu (eigene Sportart, Migration 0007, Issue #3): Backlog, Spec, Use Cases 2.1/4.1, Architektur, Design, Tech-Debt, Probleme, Abgabetexte requirements/design/implementation/testing/LUECKEN, Traceability · davor BUG-05 (Stand `b577462`) · Prüfbefehle: `make check`, `make trace`, `npm run docs-check`
+Stand: `8369525` · Umfang: F-52 neu (Ortssuche über PLZ und Ort, ADR-0014, Issue #4): Backlog, Spec, Use Case 4.1, Architektur (Baustein Ortssuche, Nominatim), Diagramm design-05, Design, Tech-Debt, Abgabetexte requirements/design/implementation/testing/LUECKEN, Traceability · davor F-51 (Stand `36d3e4d`) · Prüfbefehle: `make check`, `make trace`, `npm run docs-check` · offen: `make stats` bricht ab (Zeiterfassung ohne Einträge)
 
 Diese Datei schreibt nur der auditor (`/audit`, `/sync`, `/abgabe`). Dieser Lauf (07.12.2026, abends) wurde im Auftrag des Orchestrators für F-37 durchgeführt und prüft die Änderung
 gezielt, nicht die gesamte Doku vollständig. Die Befunde K-01 bis K-03 des vorigen Laufs bleiben bestehen.
