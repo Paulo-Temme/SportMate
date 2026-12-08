@@ -65,7 +65,7 @@ Gemeinsame Begriffe für alle Akzeptanzkriterien:
 | E-7 | F-38 | Hallen nach Sportart, Datum und Uhrzeit filtern | FB-39, FB-25 | M | Should | nein | offen |  |  |
 | E-7 | F-39 | Hallendetails mit Ausstattung, Richtpreis und Mindestpreis | DR-5.4.1, SM-R15, FB-27, FB-39 | S | Should | nein | teilweise |  |  |
 | E-7 | F-34 | Preis und Stornobedingungen vor dem Absenden | DR-5.4.1–2, SM-R15, FB-27, FB-39 | S | Should | nein | teilweise |  |  |
-| E-7 | F-33 | Hallenanfrage mit Status „Angefragt“ | DR-5.1.1–2, DR-5.2.1, SM-R16, FB-24, FB-26, FB-39 | L | Should | nein | teilweise |  |  |
+| E-7 | F-33 | Hallenanfrage mit Status „Angefragt“ (Fassung 2: ohne Sportart, Person aus dem Konto) | DR-5.1.1–2, DR-5.2.1, SM-R16, FB-24, FB-26, FB-39; Änderung 07.12.2026: Annahme (Renat) | L | Should | nein | in Arbeit | Renat Schentler | #8 |
 | E-7 | F-40 | Meine Anfragen mit Status und Zurückziehen | SM-R19, DR-5.2.1, FB-24, FB-39 | S | Should | nein | teilweise |  |  |
 | E-7 | F-41 | Hinweis, wenn der Betreiber entschieden hat | FB-24, FB-39 | S | Could | nein | offen |  |  |
 | E-7 | F-50 | Treffen an bestätigte Hallenbuchung koppeln | Teamentscheidung 07.12.2026 (ADR-0011) / Annahme (SIM-05 ist KI-Simulation, INT-03), SM-R20 | M | Could | nein | teilweise |  |  |
@@ -554,6 +554,11 @@ Teilziele:
   - AK4: Gegeben eine angezeigte freie Zeit. Wenn sie angezeigt wird, dann steht dabei „Verfügbarkeit nicht garantiert – der Betreiber bestätigt“.
   - AK5 (Ergänzung aus der Umsetzung): Termin in der Vergangenheit, außerhalb der buchbaren Zeitfenster, nicht angebotene Sportart, mehr Personen als die Kapazität, zu kurzer Name oder ungültiger Kontakt werden mit Meldung am Feld abgelehnt.
   - AK6 (Ergänzung aus der Umsetzung): Gäste sehen statt des Formulars „Zum Anfragen bitte anmelden.“ mit Link zur Anmeldung.
+  - AK7 (Fassung 2): Das Formular hat kein Feld „Sportart“; Name und Kontakt kommen fest aus dem Konto („Kommt aus deinem Konto“).
+  - AK8: Demo-Konten ohne E-Mail haben den Kontakt „Demo-Konto ohne E-Mail“; eine Anfrage ohne Sportart ist gültig.
+  - AK9: Lokal und in Supabase werden Name und Kontakt aus dem Konto gesetzt; die Betreibersicht bleibt gleich.
+  - AK10: Migration `0005` macht die Sportart freiwillig und setzt Name und Kontakt in `request_booking` aus dem Konto.
+  - Änderung 07.12.2026 (Renat, Sammelfreigabe `/aenderung`, Issue #8): Anfrage ohne Sportart, Person aus dem Konto (AK7–AK10).
 
 #### F-40 Meine Anfragen mit Status und Zurückziehen
 - **User Story:** Als Gruppenverantwortliche möchte ich meine Hallenanfragen mit Status sehen und eine offene Anfrage zurückziehen, damit ich weiß, woran ich bin, und keine Halle blockiere, die wir nicht mehr brauchen.

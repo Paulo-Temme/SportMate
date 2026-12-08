@@ -40,3 +40,9 @@ Freigaben in diesem Epic: Freigabe durch Orchestrator im Auftrag am 07.12.2026, 
 - Ausgeführte Befehle und Ergebnis: `make check` grün (504/2 übersprungen), `npm run build` erfolgreich, `npx playwright test` 186 bestanden/2 übersprungen, `npx vitest run --coverage` (src/lib/venues 100 % Zeilen).
 - Versuche: 1
 - Auffälligkeiten / Mensch muss selbst lesen: **Besondere Vorsicht: Schema/Rechte – menschliches Review nötig** (Migration 0003, Seed). Ergebnis: Freigabe durch Agent; Freigabe durch Orchestrator im Auftrag am 07.12.2026, menschliche Bestätigung offen.
+
+## 2026-12-08 · planner (Fassung 2)
+- Geänderte Dateien: `specs/F-33/spec.md` (AK7–AK10, angepasste Tests, Besondere Vorsicht), `docs/backlog.md` (in Arbeit, #8).
+- Ausgeführte Befehle und Ergebnis: keine (nur Spec). Wortlaut im Auftrag festgelegt (Renat arbeitet vom Handy).
+- Versuche: 1
+- Auffälligkeiten / Mensch muss selbst lesen: **Besondere Vorsicht: Datenbankschema und Personendaten – menschliches Review nötig** (Migration 0005).

@@ -1,7 +1,10 @@
 # F-33: Hallenanfrage mit Status „Angefragt“
 
 Epic: E-8 Sportstätten-Buchungspilot · Priorität: mittel (Should) · Größe: L
-Status: freigegeben am 07.12.2026 durch Orchestrator im Auftrag (menschliche Bestätigung offen)
+Status: freigegeben am 07.12.2026 durch Orchestrator im Auftrag (menschliche Bestätigung offen) · Fassung 2 (Art: ändern, Issue #8): Inhalt freigegeben am 07.12.2026 von Renat Schentler (Sammelfreigabe `/aenderung`); Wortlaut AK7–AK10 vom Orchestrator im Auftrag festgelegt am 08.12.2026 (Renat arbeitet vom Handy und hat Detailentscheidungen übertragen).
+**Besondere Vorsicht: Datenbankschema und Personendaten (Migration 0005, RPC `request_booking`) – menschliches Review nötig.**
+
+- Fassung 2, angepasst (nicht gelöscht): E2E- und Integrationstests zu AK1, die Sportart, Name und Kontakt eingeben, wählen keine Sportart mehr und lesen Name und Kontakt aus dem Konto; AK3-Test: `sport` darf `null` sein.
 
 ## Story
 Als Gruppenverantwortliche möchte ich eine Halle mit allen nötigen Angaben anfragen und sehen, dass sie noch nicht bestätigt
@@ -27,6 +30,12 @@ Volleyball, Badminton, Basketball; Kapazität 30; Richtpreis 25 €/Std.; Zeitfe
 - AK4 (Komponente + E2E): Gegeben die Belegungsansicht einer Halle mit freien Zeiten. Wenn sie angezeigt wird, dann steht dabei „Verfügbarkeit nicht garantiert – der Betreiber bestätigt“.
 - AK5 (Unit, Fehlerfälle): Gegeben die Testhalle. Dann wird abgelehnt: Beginn 2026-12-07 09:00 (vor jetzt) mit „Der Termin muss in der Zukunft liegen.“; 2026-12-10 21:00–23:00 (nach Schluss 22:00) und 07:00–09:00 mit „Die Halle ist zu dieser Zeit nicht buchbar. Bitte ein Zeitfenster aus den Öffnungszeiten wählen.“; 08:00–22:00 wird angenommen; Sportart Tischtennis mit „Diese Sportart bietet die Halle nicht an.“; 31 Personen bzw. 0 Personen mit „Bitte 1 bis 30 Personen angeben.“ (30 angenommen); Name „L“ mit „Bitte den Namen der verantwortlichen Person angeben (2–60 Zeichen).“; Kontakt „lea“ mit „Bitte eine E-Mail-Adresse oder Telefonnummer angeben.“ (`0461 123456` angenommen).
 - AK6 (Unit + E2E): Gegeben ein Gast. Wenn er anfragen will, dann erscheint statt des Formulars „Zum Anfragen bitte anmelden.“ mit Link zu `/anmelden?weiter=…`; `requestBooking` als Gast wirft „Bitte zuerst anmelden.“
+
+Fassung 2 (08.12.2026): Anfrage ohne Sportart, verantwortliche Person aus dem Konto.
+- AK7 (E2E): Gegeben Lea ist angemeldet und öffnet die Testhalle. Dann hat das Anfrageformular kein Feld „Sportart“; „Verantwortliche Person“ zeigt „Lea“ und „Kontakt“ den Kontakt aus ihrem Konto, beide nicht bearbeitbar (kein Eingabefeld), darunter „Kommt aus deinem Konto“. Wenn sie Datum, 18:00–20:00, 10 Personen und das Häkchen absendet, dann steht die Anfrage unter „Meine Anfragen“; Nora sieht im Betreiberbereich „Lea“ und den Kontakt, ohne Sportart-Zeile.
+- AK8 (Unit): `resolveResponsiblePerson(user: AuthUser)` liefert `{ responsibleName: user.displayName, contact: user.email }`; hat das Konto keine E-Mail (Demo-Konto), ist der Kontakt „Demo-Konto ohne E-Mail“. Die Prüfung der Anfrage nimmt `sport: null` an; ist eine Sportart angegeben, muss die Halle sie anbieten (wie bisher „Diese Sportart bietet die Halle nicht an.“ bzw. der vorhandene Wortlaut).
+- AK9 (Unit + Integration): `requestBooking` setzt Name und Kontakt im lokalen Modus aus der angemeldeten Person, auch wenn andere Werte übergeben werden; der Supabase-Ersatz sendet weder Name noch Kontakt und `p_sport` nur, wenn eine Sportart gewählt ist; eine gespeicherte Anfrage ohne Sportart wird mit `sport: null` gelesen; die Betreibersicht (`toOperatorRequestView`) enthält weiter dieselben Schlüssel, `sport` darf `null` sein.
+- AK10 (manuell, Migration): Migration `0005_booking_without_sport.sql` macht `booking_requests.sport` freiwillig (NULL erlaubt, sonst wie bisher nur bekannte und von der Halle angebotene Sportarten) und ersetzt `request_booking`: ohne `p_responsible_name`/`p_contact`, Name aus `profiles.display_name`, Kontakt aus der E-Mail des Kontos; `p_sport` mit Standard NULL. Rechte, Fehlercodes und die Sicht der Betreiberin (nur Name und Kontakt der verantwortlichen Person, NFR-7) bleiben gleich.
 
 ## Qualitätsanforderungen
 - Q1 (NFR-7): Eine Anfrage speichert als Personendaten nur Name und Kontakt der verantwortlichen Person (geprüft in AK3 und durch das Schema ohne Teilnehmendenfelder).
@@ -78,3 +87,4 @@ Hinweis tester: AK4 nur per E2E (Text an der Belegungsansicht), kein eigener Kom
 
 ## Änderungen
 - 07.12.2026 (planner): Datum in AK1 von 2026-12-05 auf 2026-12-10 verschoben, weil der 05.12. vor dem Umsetzungstag liegt; AK5 und AK6 ergänzt (Randwerte, Gast).
+- 08.12.2026, Fassung 2 (Wunsch des Teams, Renat; Sammelfreigabe `/aenderung`, Issue #8): Sportart freiwillig und nicht mehr im Formular, verantwortliche Person fest aus dem Konto (AK7–AK10), Migration 0005.
