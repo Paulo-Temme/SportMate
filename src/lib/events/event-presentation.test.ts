@@ -10,6 +10,7 @@ import {
   formatEventDate,
   formatEventSchedule,
   formatEventTime,
+  formatTimeRange,
   summarizePlaces,
 } from './event-presentation';
 
@@ -156,5 +157,16 @@ describe('F-05 AK1 (REV-04): Tagesangabe Heute/Morgen', () => {
 
   it('F-05 AK1: wirft bei ungültigem Datum', () => {
     expect(() => describeDayLabel('kein Datum', fixedNow)).toThrow(RangeError);
+  });
+});
+
+describe('formatTimeRange', () => {
+  it('F-55 AK4: zeigt Uhrzeit von–bis und Dauer ("18:00–20:00 Uhr · 2 Std.")', () => {
+    expect(formatTimeRange('2026-12-10T17:00:00.000Z', '2026-12-10T19:00:00.000Z')).toBe('18:00–20:00 Uhr · 2 Std.');
+    expect(formatTimeRange('2026-12-10T17:00:00.000Z', '2026-12-10T18:30:00.000Z')).toBe('18:00–19:30 Uhr · 1 Std. 30 Min.');
+  });
+
+  it('F-55 AK4: ohne gültige Dauer nur die Startzeit', () => {
+    expect(formatTimeRange('2026-12-10T17:00:00.000Z', '2026-12-10T17:00:00.000Z')).toBe('18:00 Uhr');
   });
 });

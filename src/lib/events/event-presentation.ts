@@ -134,7 +134,12 @@ function readBerlinParts(date: Date): Record<'weekday' | 'day' | 'month', string
   return { weekday: pick('weekday').replace('.', ''), day: pick('day'), month: pick('month') };
 }
 
-function describeDuration(minutes: number): string {
+/**
+ * Beschreibt eine Dauer in Stunden und Minuten, zum Beispiel "2 Std." oder "1 Std. 30 Min.".
+ * Eingaben: Minuten (> 0). Rückgabe: Text.
+ * Feature: F-12, F-55
+ */
+export function describeDuration(minutes: number): string {
   const hours = Math.floor(minutes / 60);
   const rest = minutes % 60;
   if (hours === 0) return `${rest} Min.`;
@@ -162,4 +167,16 @@ export function formatEventSchedule(startsAtIso: string, endsAtIso: string): str
   const minutes = Math.round((endsAt.getTime() - startsAt.getTime()) / 60_000);
   if (minutes <= 0) return `${prefix} Uhr`;
   return `${prefix}–${formatEventTime(endsAtIso)} Uhr · ${describeDuration(minutes)}`;
+}
+
+/**
+ * Beschreibt Uhrzeit von–bis und Dauer in Berliner Zeit, zum Beispiel "18:00–20:00 Uhr · 2 Std.".
+ * Eingaben: Beginn und Ende als ISO-Zeitpunkte. Rückgabe: Text; liegt das Ende nicht nach dem Beginn, nur "18:00 Uhr".
+ * Fehler: wirft `RangeError` bei ungültigem Datum.
+ * Feature: F-55
+ */
+export function formatTimeRange(startsAtIso: string, endsAtIso: string): string {
+  const minutes = Math.round((parseValidDate(endsAtIso).getTime() - parseValidDate(startsAtIso).getTime()) / 60_000);
+  if (minutes <= 0) return `${formatEventTime(startsAtIso)} Uhr`;
+  return `${formatEventTime(startsAtIso)}–${formatEventTime(endsAtIso)} Uhr · ${describeDuration(minutes)}`;
 }

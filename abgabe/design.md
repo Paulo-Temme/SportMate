@@ -224,6 +224,7 @@ Umsetzungen: `createNominatimPlaceSearch` (Betrieb), `createDemoPlaceSearch` (fe
 | event-creation | `createEvent(input, organizer, eventId, now): StoredEvent` | neues Treffen, Organisator nimmt teil | `EventError` |
 | event-presentation | `summarizePlaces`, `describeAgeGroup`, `describeEventStatus`, `describeCost`, `describeBringAlong`, `formatEventSchedule`, `describeDayLabel`, `countMissingParticipants` | Anzeigetexte („5 von 10 Plätzen frei“, „Alter: offen für alle“, „… 17:00–19:00 Uhr · 2 Std.“, „Heute“) | `RangeError` bei ungültigem Datum (Termin, Tagesangabe) |
 | viewer-events, list-order, failure-message | `splitViewerEvents`, `orderEventCards`, `describeActionFailure` | Meine Treffen/Profilzähler, „Ausgebuchte zuletzt“, Fehlertexte nie roh | wirft nicht |
+| event-card-details, my-events-overview | `formatCardSchedule`, `describeLevelAndDuration`, `buildPlaceDots`, `describeCardPrice`, `describeMyEventBadges`, `findNextEvent`, `describeCountdown`, `pickSuggestedEvents`, `isPastEvent`, `selectTabEvents` (Reiter „Vergangen“, F-56); `formatTimeRange` (event-presentation, F-55) | Karten unter „Meine Treffen“: „Do, 10.12. \| 18:00 Uhr“, „Anfänger · 90 min“, Platzkreise „3/8“, „Kostenlos“/„5 €“, Schilder, nächstes Treffen mit Countdown, Vorschläge im Leerzustand (F-54) | `RangeError` bei ungültigem Datum (`formatCardSchedule`) |
 
 #### Supabase-RPC (Postgres-Funktionen, `supabase/migrations/0001_initial_schema.sql`; `join_event` und `create_event` ersetzt durch `0006_no_overlapping_participation.sql`)
 Alle `security definer`, `set search_path = ''`, nur `authenticated` darf ausführen, Identität aus `auth.uid()`.
@@ -271,21 +272,22 @@ src/
   components/
     app/                    App-Rahmen, Seitenrahmen, Toasts, app-services (DataServices für die Oberfläche)
     auth/                   Anmelde-/Registrierformular, Rücksprungziel
-    create-event/           Erstellen-Assistent (3 Schritte; Schritt 1 mit „Andere Sportart“, F-51; Schritt 2 mit Ortssuche `place-search-fields`, F-52), Entwurf → EventInput
+    create-event/           Erstellen-Assistent (3 Schritte; Schritt 1 mit „Andere Sportart“, F-51; Schritt 2 mit Ortssuche `place-search-fields`, F-52), Entwurf → EventInput, Vorlage aus früherem Treffen `?vorlage=` (F-56)
     discover/               Entdecken: Suchleiste, Sportarten-Chips (mit „Weitere“), Filterdialog, Trefferliste, Erstbesuch-Hinweis
     event/                  Trefferkarte, Detailansicht, Teilnehmen-Knopf, Bestätigungsdialog, Belegungsbalken, Sport-Symbol (neutrales Symbol für eigene Sportarten, F-51)
     map/                    Kartenbühne (MapLibre, Offline-Karte, Marker- und Gruppen-Pillen, Ortswahl), nur Client
-    my-events/              Meine Treffen
+    card/                   Kartenrahmen, Schilder, Platzkreise (F-54, auch Betreiberbereich F-55)
+    my-events/              Meine Treffen: Karten, Kachel „Nächstes Treffen“, Vorschläge im Leerzustand (F-54), Reiter „Vergangen“ mit „Nochmal organisieren“ (F-56)
     navigation/             Tab-Leiste (mobil), Seitenleiste (Desktop)
     profile/                Profil mit Zählern „dabei“ / „organisiert“
     sheet/                  Bottom Sheet mit Rastpunkten
-    venues/                 Hallen (E-8): Trefferliste, Detail, Anfrageformular, Betreiberbereich, Halle pflegen, Belegungskalender, Meine Anfragen, Entwürfe
+    venues/                 Hallen (E-8): Trefferliste, Detail, Anfrageformular, Betreiberbereich (Kacheln, Hallen- und Anfragekarten, F-55), Halle pflegen, Belegungskalender, Meine Anfragen, Entwürfe
     landing/                Landing (F-31): Kopf, Schritte, Sportarten, Vorschaukarte
     test-support/           Hilfsdaten für Komponententests (kein Produktivcode)
   hooks/                    use-event-list, use-event-detail, use-participation, use-dialog-focus, use-media-query, use-venue-query
   lib/
     events/                 Kernlogik Treffen (rein): event-model, stored-event, event-validation, event-search,
-                            participation, time-overlap (F-53), sport-name (F-51), event-creation, event-presentation, list-order, viewer-events,
+                            participation, time-overlap (F-53), sport-name (F-51), event-creation, event-presentation, event-card-details, my-events-overview (F-54), list-order, viewer-events,
                             failure-message, event-error, acting-user, discover-link, demo-events, demo-people
     auth/                   credential-validation, auth-error, auth-user
     map/                    map-theme (Kartenfarben aus Tokens), marker-grouping (Gruppen, Auffächern, Offline-Projektion), preview-frame (Vorschaukarte der Landing)
@@ -294,7 +296,7 @@ src/
                             demo-place-search, unavailable-place-search
     venues/                 Kernlogik Hallen und Anfragen (E-8, rein): venue-model, venue-error, venue-validation,
                             booking-validation, booking-price, booking-status, booking-conflict, occupancy-calendar, occupancy-grid (F-49 Raster),
-                            berlin-clock, booking-link, booking-creation, operator-view, responsible-person, venue-presentation,
+                            berlin-clock, booking-link, booking-creation, operator-view, operator-overview (F-55), responsible-person, venue-presentation,
                             demo-venues, demo-bookings, venue-list-expansion (F-37)
     data/                   Datenzugriff: event-repository und auth-gateway (Schnittstellen), local-event-repository,
                             local-auth-gateway, local-session, key-value-storage, supabase-event-repository,

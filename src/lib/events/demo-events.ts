@@ -231,3 +231,38 @@ export function createDemoEvents(now = new Date()): StoredEvent[] {
     isDemo: true,
   }));
 }
+
+/**
+ * Erzeugt vergangene Demotreffen für „Meine Treffen“ → „Vergangen“: Toms „Feierabendkick“ vor 7 Tagen, 18–20 Uhr.
+ * Getrennt von `createDemoEvents`, weil vergangene Treffen dort die Gültigkeitsprüfung (Beginn in der Zukunft) nicht bestehen.
+ * Eingaben: aktueller Zeitpunkt. Rückgabe: neue Liste.
+ * Feature: F-56
+ */
+export function createDemoPastEvents(now = new Date()): StoredEvent[] {
+  const startsAt = atBerlinTime(now, -7, 18);
+  return [
+    {
+      id: 'demo-fussball-feierabend',
+      title: 'Feierabendkick',
+      sport: 'Fußball',
+      locationName: 'Campus',
+      meetingPoint: 'Sportplatz am Campus, Eingang Süd (Beispiel)',
+      latitude: 54.7745,
+      longitude: 9.4507,
+      startsAt,
+      endsAt: plusHours(startsAt, 2),
+      capacity: 12,
+      minParticipants: 4,
+      level: 'Alle Niveaus',
+      ageGroup: '',
+      costCents: 0,
+      bringAlong: 'Fußballschuhe, Wasser',
+      description: 'Fiktive Beispieldaten. Lockeres Kicken nach Feierabend, jede Woche.',
+      organizerId: 'tom',
+      organizerName: demoPeople.tom,
+      status: 'published',
+      participants: [toMember('tom'), toMember('sam')],
+      isDemo: true,
+    },
+  ];
+}

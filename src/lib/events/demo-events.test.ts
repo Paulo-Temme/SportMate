@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createDemoEvents } from './demo-events';
+import { createDemoEvents, createDemoPastEvents } from './demo-events';
 import { isDemoPerson } from './demo-people';
 import { emptyFilters } from './event-model';
 import { searchEvents, toBerlinDay } from './event-search';
@@ -119,5 +119,18 @@ describe('F-53: Demotreffen ohne Überschneidung', () => {
         }
       }
     }
+  });
+});
+
+describe('F-56: vergangenes Demotreffen', () => {
+  it.each(moments)('F-56 AK4: Tom hat ein vergangenes Treffen „Feierabendkick“ vor 7 Tagen (jetzt = %s)', (now) => {
+    const [kick] = createDemoPastEvents(now);
+    expect(kick.title).toBe('Feierabendkick');
+    expect(kick.organizerId).toBe('tom');
+    expect(Date.parse(kick.endsAt)).toBeLessThan(now.getTime());
+    const daysAgo = (Date.parse(`${toBerlinDay(now)}T00:00:00Z`) - Date.parse(`${toBerlinDay(kick.startsAt)}T00:00:00Z`)) / 86_400_000;
+    expect(daysAgo).toBe(7);
+    expect(kick.participants.map((person) => person.id)).toEqual(['tom', 'sam']);
+    expect(findEventInputError(kick, new Date(Date.parse(kick.startsAt) - 3_600_000))).toBeNull();
   });
 });

@@ -35,11 +35,6 @@
   background: var(--ink);
 }
 
-.list {
-  display: flex;
-  flex-direction: column;
-}
-
 .empty {
   display: flex;
   flex-direction: column;

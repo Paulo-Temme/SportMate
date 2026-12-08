@@ -1,18 +1,21 @@
 'use client';
-// "Meine Treffen": Reiter "Ich nehme teil" und "Ich organisiere", Rückzug und Absage mit Bestätigung (F-24, F-18, F-23).
+// "Meine Treffen": Kachel "Nächstes Treffen", Reiter "Ich nehme teil" und "Ich organisiere" mit Karten,
+// Rückzug und Absage mit Bestätigung, Vorschläge im Leerzustand (F-24, F-54, F-18, F-23).
 import { motion, useReducedMotion } from 'motion/react';
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { useAppServices } from '@/components/app/app-services';
 import { ConfirmDialog } from '@/components/event/confirm-dialog';
-import { useEventList } from '@/hooks/use-event-list';
+import cardStyles from '@/components/card/card.module.css';
+import { type EventListState, useEventList } from '@/hooks/use-event-list';
 import { useParticipation } from '@/hooks/use-participation';
 import { emptyFilters, type SportEvent } from '@/lib/events/event-model';
-import { splitViewerEvents } from '@/lib/events/viewer-events';
-import { MyEventRow } from './my-event-row';
+import { findNextEvent, selectTabEvents, type MyEventsTab as Tab } from '@/lib/events/my-events-overview';
+import { MyEventCard } from './my-event-card';
 import styles from './my-events-view.module.css';
+import { NextEventTile } from './next-event-tile';
+import { SuggestedEvents } from './suggested-events';
 
-type Tab = 'participating' | 'organizing';
 type Pending = { action: 'leave' | 'cancel'; event: SportEvent } | null;
 
 const mineFilters = { ...emptyFilters, mine: true };
@@ -28,29 +31,30 @@ function GuestPrompt() {
   );
 }
 
+const emptyTexts: Record<Tab, { text: string; href: string; action: string }> = {
+  participating: { text: 'Wenn du bei einem Treffen mitmachst, steht es hier.', href: '/entdecken', action: 'Zur Übersicht' },
+  organizing: { text: 'Treffen, die du erstellst, stehen hier.', href: '/erstellen', action: 'Treffen erstellen' },
+  past: { text: 'Vorbei ist noch nichts. Hier kannst du später ein Treffen nochmal organisieren.', href: '/entdecken', action: 'Zur Übersicht' },
+};
+
 function EmptyTab({ tab }: { tab: Tab }) {
+  const empty = emptyTexts[tab];
   return (
     <div className={styles.empty}>
       <p className={styles.emptyTitle}>Noch keine Treffen</p>
-      <p className={styles.emptyText}>
-        {tab === 'participating' ? 'Wenn du bei einem Treffen mitmachst, steht es hier.' : 'Treffen, die du erstellst, stehen hier.'}
-      </p>
-      <Link href={tab === 'participating' ? '/entdecken' : '/erstellen'} className={styles.primary}>
-        {tab === 'participating' ? 'Zur Übersicht' : 'Treffen erstellen'}
+      <p className={styles.emptyText}>{empty.text}</p>
+      <Link href={empty.href} className={styles.primary}>
+        {empty.action}
       </Link>
+      {tab === 'participating' && <SuggestedEvents />}
     </div>
   );
 }
 
-function MyEventList({ tab }: { tab: Tab }) {
-  const list = useEventList(mineFilters, 'chronological');
+function MyEventList({ tab, list, now }: { tab: Tab; list: EventListState; now: Date }) {
   const participation = useParticipation();
   const [pending, setPending] = useState<Pending>(null);
-  const [now] = useState(() => new Date());
-  const items = useMemo(() => {
-    const split = splitViewerEvents(list.events);
-    return tab === 'organizing' ? split.organizing : split.participating;
-  }, [list.events, tab]);
+  const items = useMemo(() => selectTabEvents(list.events, tab, now), [list.events, tab, now]);
 
   const confirm = async () => {
     if (!pending) return;
@@ -64,10 +68,10 @@ function MyEventList({ tab }: { tab: Tab }) {
   if (items.length === 0) return <EmptyTab tab={tab} />;
   return (
     <>
-      <ul className={styles.list}>
+      <ul className={cardStyles.grid}>
         {items.map((event) => (
           <li key={event.id}>
-            <MyEventRow
+            <MyEventCard
               event={event}
               now={now}
               busy={participation.pendingId === event.id}
@@ -99,52 +103,62 @@ function MyEventList({ tab }: { tab: Tab }) {
   );
 }
 
+const tabs: Array<{ id: Tab; label: string }> = [
+  { id: 'participating', label: 'Ich nehme teil' },
+  { id: 'organizing', label: 'Ich organisiere' },
+  { id: 'past', label: 'Vergangen' },
+];
+
+function SignedInView() {
+  const reduceMotion = useReducedMotion();
+  const [tab, setTab] = useState<Tab>('participating');
+  const list = useEventList(mineFilters, 'chronological');
+  const [now] = useState(() => new Date());
+  const next = useMemo(() => findNextEvent(list.events, now), [list.events, now]);
+  return (
+    <>
+      {next && <NextEventTile event={next} now={now} />}
+      <div className={styles.tabs} role="tablist" aria-label="Meine Treffen">
+        {tabs.map((option) => (
+          <button
+            key={option.id}
+            type="button"
+            role="tab"
+            id={`reiter-${option.id}`}
+            aria-selected={tab === option.id}
+            aria-controls="meine-treffen-liste"
+            className={styles.tab}
+            onClick={() => setTab(option.id)}
+          >
+            {option.label}
+            {tab === option.id && (
+              <motion.span
+                layoutId="my-events-tab"
+                className={styles.tabLine}
+                transition={reduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 500, damping: 40 }}
+              />
+            )}
+          </button>
+        ))}
+      </div>
+      <div id="meine-treffen-liste" role="tabpanel" aria-labelledby={`reiter-${tab}`}>
+        <MyEventList tab={tab} list={list} now={now} />
+      </div>
+    </>
+  );
+}
+
 /**
- * Seite "Meine Treffen" mit zwei Reitern.
- * Rückgabe: Reiter und Liste; Gäste sehen einen Hinweis zur Anmeldung.
- * Feature: F-24
+ * Seite "Meine Treffen": Kachel „Nächstes Treffen“ und zwei Reiter mit Karten.
+ * Rückgabe: Kachel, Reiter und Karten; Gäste sehen einen Hinweis zur Anmeldung.
+ * Feature: F-24, F-54
  */
 export function MyEventsView() {
   const { user, authReady } = useAppServices();
-  const reduceMotion = useReducedMotion();
-  const [tab, setTab] = useState<Tab>('participating');
-  const tabs: Array<{ id: Tab; label: string }> = [
-    { id: 'participating', label: 'Ich nehme teil' },
-    { id: 'organizing', label: 'Ich organisiere' },
-  ];
   return (
     <div className={styles.view}>
       <h1 className={styles.title}>Meine Treffen</h1>
-      {!authReady ? (
-        <div className={styles.skeleton} aria-busy="true" />
-      ) : !user ? (
-        <GuestPrompt />
-      ) : (
-        <>
-          <div className={styles.tabs} role="tablist" aria-label="Meine Treffen">
-            {tabs.map((option) => (
-              <button
-                key={option.id}
-                type="button"
-                role="tab"
-                id={`reiter-${option.id}`}
-                aria-selected={tab === option.id}
-                aria-controls="meine-treffen-liste"
-                className={styles.tab}
-                onClick={() => setTab(option.id)}
-              >
-                {option.label}
-                {tab === option.id && (
-                  <motion.span layoutId="my-events-tab" className={styles.tabLine} transition={reduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 500, damping: 40 }} />
-                )}
-              </button>
-            ))}
-          </div>
-          <div id="meine-treffen-liste" role="tabpanel" aria-labelledby={`reiter-${tab}`}>
-            <MyEventList tab={tab} />
-          </div>
-        </>
-      )}
+      {!authReady ? <div className={styles.skeleton} aria-busy="true" /> : !user ? <GuestPrompt /> : <SignedInView />}
     </div>
   );
 }

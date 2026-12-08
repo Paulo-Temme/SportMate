@@ -276,3 +276,13 @@
     background: none;
   }
 }
+
+/* Hinweis bei „Nochmal organisieren“ (F-56). */
+.templateHint {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-element);
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-size: var(--text-s);
+  font-weight: 600;
+}

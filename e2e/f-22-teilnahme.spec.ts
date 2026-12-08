@@ -62,11 +62,11 @@ test('F-23 AK1: Teilnahme zurückziehen gibt den Platz frei und entfernt das Tre
 });
 
 test.describe('F-24 Meine Treffen', () => {
-  test('F-24 AK1/AK2: zeigt organisierte Treffen mit "Organisiert von dir" und abgesagte mit "Abgesagt"', async ({ page }) => {
+  test('F-24 AK1/AK2 (Text nach F-54): zeigt organisierte Treffen mit "Ich organisiere" und abgesagte mit "Abgesagt"', async ({ page }) => {
     await signInAsDemo(page, 'Lea');
     await page.getByRole('link', { name: 'Meine Treffen' }).click();
     await page.getByRole('tab', { name: 'Ich organisiere' }).click();
-    await expect(page.getByTestId('my-event').filter({ hasText: 'Strandlauf Solitüde' })).toContainText('Organisiert von dir');
+    await expect(page.getByTestId('my-event').filter({ hasText: 'Strandlauf Solitüde' })).toContainText('Ich organisiere');
     await expect(page.getByTestId('my-event').filter({ hasText: 'Beachvolleyball am Ostseebad' })).toContainText('Abgesagt');
   });
 

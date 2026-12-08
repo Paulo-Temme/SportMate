@@ -3,7 +3,7 @@
 - Art: Sequenzdiagramm
 - Zweck: Wie entstehen die Reiter „Ich nehme teil“ und „Ich organisiere“ und die Zähler im Profil?
 - Notation: Ein Sequenzdiagramm zeigt den Filter „mine“ vom Hook bis zur Datenbank.
-- Quellen: `src/components/my-events/my-events-view.tsx`, `src/components/profile/profile-summary.tsx`, `src/hooks/use-event-list.ts`, `src/lib/data/supabase-event-repository.ts`, `src/lib/events/viewer-events.ts`; Story F-24
+- Quellen: `src/components/my-events/my-events-view.tsx`, `src/components/my-events/my-event-card.tsx` (Karten, F-54), `src/components/profile/profile-summary.tsx`, `src/hooks/use-event-list.ts`, `src/lib/data/supabase-event-repository.ts`, `src/lib/events/viewer-events.ts`; Story F-24
 - Verwendet in: design 5, requirements 6 (Use Case 5.3)
 - Stand: 92d070d · 2026-12-06
 

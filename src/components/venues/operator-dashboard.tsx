@@ -1,56 +1,61 @@
 'use client';
-// Betreiberbereich: eigene Hallen mit Link zum Bearbeiten; ohne Rolle „Kein Zugriff“, im Demo-Modus mit Weg zum Demo-Umschalter (F-42).
-import { Building2, Pencil, Plus } from 'lucide-react';
+// Betreiberbereich: Übersichtskacheln, eigene Hallen und Anfragen als Karten (F-55); ohne Rolle „Kein Zugriff“, im Demo-Modus mit Weg zum Demo-Umschalter (F-42).
+import { Building2, Plus } from 'lucide-react';
 import Link from 'next/link';
-import type { ReactNode } from 'react';
+import { useState } from 'react';
 import { useAppServices } from '@/components/app/app-services';
+import cardStyles from '@/components/card/card.module.css';
 import { useVenueQuery } from '@/hooks/use-venue-query';
+import { countOpenRequestsByVenue, summarizeOperatorOverview } from '@/lib/venues/operator-overview';
 import { venueAccessMessages } from '@/lib/venues/venue-error';
-import type { Venue } from '@/lib/venues/venue-model';
-import { describeHourlyPrice } from '@/lib/venues/venue-presentation';
+import type { OperatorRequestView, Venue } from '@/lib/venues/venue-model';
 import styles from './venues.module.css';
+import operatorStyles from './operator.module.css';
+import { OperatorOverviewTiles } from './operator-overview-tiles';
+import { OperatorRequests } from './operator-requests';
+import { OperatorVenueCard } from './operator-venue-card';
 
-type OperatorData = { isOperator: boolean; venues: Venue[] };
+type OperatorData = { isOperator: boolean; venues: Venue[]; requests: OperatorRequestView[] };
 
-async function loadOperatorData(repository: { isOperator(): Promise<boolean>; listOwnVenues(): Promise<Venue[]> }): Promise<OperatorData> {
-  const [isOperator, venues] = await Promise.all([repository.isOperator(), repository.listOwnVenues()]);
-  return { isOperator, venues };
+type OperatorSource = { isOperator(): Promise<boolean>; listOwnVenues(): Promise<Venue[]>; listOperatorRequests(): Promise<OperatorRequestView[]> };
+
+async function loadOperatorData(repository: OperatorSource): Promise<OperatorData> {
+  const isOperator = await repository.isOperator();
+  if (!isOperator) return { isOperator, venues: [], requests: [] };
+  const [venues, requests] = await Promise.all([repository.listOwnVenues(), repository.listOperatorRequests()]);
+  return { isOperator, venues, requests };
 }
 
-function OwnVenues({ venues }: { venues: Venue[] }) {
+function AddVenueLink() {
   return (
-    <section className={styles.section} aria-labelledby="deine-hallen">
-      <div className={styles.sectionHeader}>
-        <h2 id="deine-hallen" className={styles.sectionTitle}>
+    <Link href="/betreiber/halle" className={operatorStyles.addButton}>
+      <Plus size={18} aria-hidden="true" />
+      Halle anlegen
+    </Link>
+  );
+}
+
+function OwnVenues({ venues, requests }: { venues: Venue[]; requests: OperatorRequestView[] }) {
+  const openByVenue = countOpenRequestsByVenue(requests);
+  return (
+    <section id="deine-hallen" className={operatorStyles.section} aria-labelledby="deine-hallen-titel">
+      <div className={operatorStyles.sectionHeader}>
+        <h2 id="deine-hallen-titel" className={operatorStyles.sectionTitle}>
           Deine Hallen
         </h2>
-        <Link href="/betreiber/halle" className={styles.secondary}>
-          <Plus size={18} aria-hidden="true" />
-          Halle anlegen
-        </Link>
+        {venues.length > 0 && <AddVenueLink />}
       </div>
       {venues.length === 0 ? (
-        <p className={styles.empty}>Noch keine Halle angelegt.</p>
+        <div className={operatorStyles.emptyCard}>
+          <p className={operatorStyles.emptyTitle}>Noch keine Halle angelegt</p>
+          <p className={operatorStyles.hint}>Leg deine erste Halle an, damit Gruppen sie anfragen können.</p>
+          <AddVenueLink />
+        </div>
       ) : (
-        <ul className={styles.list}>
+        <ul className={cardStyles.grid}>
           {venues.map((venue) => (
-            <li key={venue.id} className={styles.row}>
-              <div className={styles.rowHead}>
-                <Link href={`/hallen/${encodeURIComponent(venue.id)}`} className={styles.rowTitle}>
-                  {venue.name}
-                </Link>
-                <Link
-                  href={`/betreiber/halle?id=${encodeURIComponent(venue.id)}`}
-                  className={styles.quiet}
-                  aria-label={`${venue.name} bearbeiten`}
-                >
-                  <Pencil size={16} aria-hidden="true" />
-                  Bearbeiten
-                </Link>
-              </div>
-              <p className={styles.meta}>
-                {venue.address} · {venue.capacity} Personen · {describeHourlyPrice(venue.pricePerHourCents)}
-              </p>
+            <li key={venue.id}>
+              <OperatorVenueCard venue={venue} openRequests={openByVenue.get(venue.id) ?? 0} />
             </li>
           ))}
         </ul>
@@ -59,12 +64,23 @@ function OwnVenues({ venues }: { venues: Venue[] }) {
   );
 }
 
+function OperatorContent({ data }: { data: OperatorData }) {
+  const [now] = useState(() => new Date());
+  return (
+    <>
+      <OperatorOverviewTiles overview={summarizeOperatorOverview(data.venues.length, data.requests, now)} />
+      <OwnVenues venues={data.venues} requests={data.requests} />
+      <OperatorRequests requests={data.requests} />
+    </>
+  );
+}
+
 /**
- * Inhalt der Seite `/betreiber`. Weitere Abschnitte (Anfragen) kommen als Kinder dazu.
- * Eingaben: zusätzliche Abschnitte. Rückgabe: Betreiberbereich; Gäste und Personen ohne Rolle sehen einen Hinweis.
- * Feature: F-42
+ * Inhalt der Seite `/betreiber`: Kacheln, Hallen und Anfragen als Karten.
+ * Rückgabe: Betreiberbereich; Gäste und Personen ohne Rolle sehen einen Hinweis.
+ * Feature: F-42, F-55
  */
-export function OperatorDashboard({ children }: { children?: ReactNode }) {
+export function OperatorDashboard() {
   const { user, authReady, venues } = useAppServices();
   const canToggleDemoRole = typeof venues.setDemoOperatorRole === 'function';
   const state = useVenueQuery(loadOperatorData, 'betreiber');
@@ -99,10 +115,7 @@ export function OperatorDashboard({ children }: { children?: ReactNode }) {
           )}
         </div>
       ) : state.status === 'ready' ? (
-        <>
-          <OwnVenues venues={state.value.venues} />
-          {children}
-        </>
+        <OperatorContent data={state.value} />
       ) : null}
     </div>
   );

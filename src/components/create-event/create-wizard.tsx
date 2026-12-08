@@ -8,7 +8,7 @@ import { useAppServices } from '@/components/app/app-services';
 import { useToast } from '@/components/app/toast-provider';
 import { EventError } from '@/lib/events/event-error';
 import { describeActionFailure } from '@/lib/events/failure-message';
-import { buildEventInput, createEmptyDraft, findStepErrors, stepOfField, toDraftErrors, type DraftErrors, type EventDraft, type WizardStep } from './event-draft';
+import { buildEventInput, createDraftFromEvent, createEmptyDraft, findStepErrors, stepOfField, toDraftErrors, type DraftErrors, type EventDraft, type WizardStep } from './event-draft';
 import { StepBasics } from './step-basics';
 import { StepDetails } from './step-details';
 import { StepPlaceTime } from './step-place-time';
@@ -57,13 +57,31 @@ function useGuestRedirect() {
   return authReady && Boolean(user);
 }
 
+function useTemplate(templateId: string | undefined, apply: (draft: EventDraft, title: string) => void) {
+  const { events } = useAppServices();
+  useEffect(() => {
+    if (!templateId) return;
+    let active = true;
+    // Unbekannte oder nicht lesbare Vorlage: der Assistent bleibt leer wie ohne Vorlage (F-56).
+    events
+      .getEvent(templateId)
+      .then((template) => active && template && apply(createDraftFromEvent(template, new Date()), template.title))
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [events, templateId, apply]);
+}
+
 /**
  * Assistent zum Erstellen eines Treffens. Nach Erfolg kurze Bestätigung, dann Weiterleitung zum Treffen.
+ * Mit `templateId` („Nochmal organisieren“, F-56) ist der Entwurf aus dem alten Treffen ausgefüllt und der Assistent beginnt bei „Wo und wann?“.
+ * Eingaben: optional Kennung des Treffens, das als Vorlage dient.
  * Rückgabe: Assistent; für Gäste nichts (Weiterleitung zur Anmeldung).
  * Die Ortssuche in Schritt 2 ist ein eigenes Formular und liegt deshalb in einem Platz neben dem Assistenten-Formular.
- * Feature: F-17, F-53, F-52
+ * Feature: F-17, F-53, F-52, F-56
  */
-export function CreateWizard() {
+export function CreateWizard({ templateId }: { templateId?: string } = {}) {
   const { events, notifyDataChanged } = useAppServices();
   const router = useRouter();
   const showToast = useToast();
@@ -76,6 +94,13 @@ export function CreateWizard() {
   const [busy, setBusy] = useState(false);
   const [published, setPublished] = useState(false);
   const [searchSlot, setSearchSlot] = useState<HTMLElement | null>(null);
+  const [templateTitle, setTemplateTitle] = useState<string | null>(null);
+  const applyTemplate = useCallback((templateDraft: EventDraft, title: string) => {
+    setDraft(templateDraft);
+    setTemplateTitle(title);
+    setStep(2);
+  }, []);
+  useTemplate(templateId, applyTemplate);
 
   const update = useCallback((patch: Partial<EventDraft>) => {
     setDraft((current) => ({ ...current, ...patch }));
@@ -146,6 +171,11 @@ export function CreateWizard() {
         <Progress step={step} />
       </header>
       <h1 className={styles.title}>{stepTitles[step]}</h1>
+      {templateTitle && (
+        <p className={styles.templateHint}>
+          Vorlage: „{templateTitle}“. Wähle ein neues Datum.
+        </p>
+      )}
       {step === 2 && <div ref={setSearchSlot} />}
       <form
         className={styles.form}
