@@ -194,7 +194,7 @@ Stand: 06.12.2026; Stand der Use Cases 7.1–8.2 am 07.12.2026 nach dem Abgleich
 
 - **Ziel:** Ein Treffen veröffentlichen, damit fehlende Mitspieler beitreten.
 - **Akteure:** Organisator
-- **Stories:** F-17, F-25 · **Stand:** umgesetzt
+- **Stories:** F-17, F-25, F-53 · **Stand:** teilweise (F-53: Supabase erst nach Migration 0006)
 - **Ablauf im Entwurf:** [design-05](../diagramme/design-05-treffen-erstellen.md)
 - **Vorbedingung:** Die Person ist angemeldet; sonst zuerst Use Case 1.2.
 - **Schritte:**
@@ -207,6 +207,7 @@ Stand: 06.12.2026; Stand der Use Cases 7.1–8.2 am 07.12.2026 nach dem Abgleich
      - c) Ende vor Beginn: „Das Ende muss nach dem Beginn liegen“.
      - d) Kapazität unter 2 oder über 50: „Die maximale Teilnehmerzahl muss zwischen 2 und 50 liegen.“
      - e) Mindestzahl größer als Kapazität: „Mindestzahl darf die Plätze nicht übersteigen“.
+     - f) Das neue Treffen überschneidet sich zeitlich mit einem eigenen, nicht abgesagten Treffen: Das Formular zeigt „Zur selben Zeit bist du schon bei „<Titel>“ dabei.“ als Fehler, nichts wird gespeichert; direkt anschließend ist erlaubt (F-53).
   4. Das System speichert das Treffen; der Organisator zählt als erster Teilnehmender.
 - **Ergebnis:** Das Treffen erscheint in Liste und Karte und unter „Meine Treffen“ mit „Organisiert von dir“.
 
@@ -259,13 +260,14 @@ Stand: 06.12.2026; Stand der Use Cases 7.1–8.2 am 07.12.2026 nach dem Abgleich
 
 - **Ziel:** Sicher wissen, dass man dabei ist.
 - **Akteure:** Sportinteressierte
-- **Stories:** F-22, F-25, F-27 · **Stand:** teilweise
+- **Stories:** F-22, F-25, F-27, F-53 · **Stand:** teilweise
 - **Ablauf im Entwurf:** [design-06](../diagramme/design-06-teilnehmen.md)
 - **Vorbedingung:** Das Treffen ist kommend und nicht abgesagt.
 - **Schritte:**
   1. Die Person wählt in der Liste oder in den Details „Jetzt teilnehmen“.
      - a) Nicht angemeldet: Use Case 1.2, danach zurück zum Treffen.
      - b) Ausgebucht: Statt „Jetzt teilnehmen“ steht „Ausgebucht“.
+     - c) Das Treffen überschneidet sich zeitlich mit einem eigenen, nicht abgesagten Treffen: Statt „Jetzt teilnehmen“ steht in den Details „Zur selben Zeit bist du schon bei „<Titel>“ dabei.“; ein Klick in der Liste zeigt dieselbe Meldung als Fehler. Direkt anschließende Treffen (Ende = Beginn) sind erlaubt (F-53).
   2. Das System trägt die Person ein und zeigt „Du bist dabei“.
      - a) Zwei Personen wollen gleichzeitig den letzten Platz: Genau eine bekommt ihn, die andere sieht „Leider gerade ausgebucht“.
      - b) Doppelklick oder Wiederholung nach Netzfehler: Die Teilnehmerzahl bleibt gleich.
@@ -491,11 +493,11 @@ Im Pilot sind alle Hallen gekennzeichnete Testdaten („Testdaten – keine echt
 | 2.3 Treffen in der Nähe eines Ortes suchen | F-10, F-11 | geplant |
 | 3.1 Treffendetails ansehen und entscheiden | F-12, F-13, F-14, F-20, F-25 | teilweise |
 | 3.2 Treffen teilen und Route öffnen | F-15, F-16 | teilweise |
-| 4.1 Treffen erstellen | F-17, F-25 | umgesetzt |
+| 4.1 Treffen erstellen | F-17, F-25, F-53 | teilweise |
 | 4.2 Treffen bearbeiten | F-19, F-26 | geplant |
 | 4.3 Treffen absagen | F-18, F-26, F-29 | teilweise |
 | 4.4 Teilnehmende verwalten | F-20, F-21 | teilweise |
-| 5.1 Einem Treffen beitreten | F-22, F-25, F-27 | teilweise |
+| 5.1 Einem Treffen beitreten | F-22, F-25, F-27, F-53 | teilweise |
 | 5.2 Teilnahme zurückziehen | F-23, F-27 | teilweise |
 | 5.3 Eigene Treffen überblicken | F-24 | umgesetzt |
 | 6.1 Über Änderung oder Absage informiert werden | F-26, F-29 | geplant |

@@ -116,6 +116,11 @@ Der Testfallkatalog `docs/testing/testfaelle.md` und der Testbericht `docs/testi
 `004a9fa` (F-31, E-8) noch nicht (offen); die Zuordnung AK → Test für E-8 steht in `specs/F-33/spec.md` … `specs/F-50/spec.md`
 und in den Reviews. Die E-8-Akzeptanztests stehen vollständig in Abschnitt 2.6.
 
+**Stand 08.12.2026 (Branch `feature/F-53-keine-ueberschneidung`, nach der Überschneidungsregel F-53):** Vitest 662 Fälle bestanden, 2 übersprungen
+(`make check`); Playwright 252 Läufe bestanden, 2 übersprungen (vollständiger Lauf). Neu ist
+`e2e/f-53-ueberschneidung.spec.ts` mit 4 Tests (Ende von Abschnitt 2.6). Die manuellen Fälle F-53 M1 und M2 gegen Migration `0006`
+sind offen (Abschnitt 3.1). Die Aufteilung nach Ebenen ist für diesen Stand nicht neu gezählt.
+
 ### 2.1 Unit-Tests: Anzahl je Datei (Stand `004a9fa`)
 
 Neu seit `004a9fa` für E-8 (Stand `7685d8a`): `src/lib/venues/` – `booking-validation.test.ts` 25, `venue-validation.test.ts` 25,
@@ -340,6 +345,15 @@ Alle im lokalen Demo-Modus mit den Demo-Personen Lea, Tom, Kim (Anfragende) und 
 | `f-39-anfrageseite.spec.ts` | F-39 AK10: am Rechner (1280 × 800) rechts neben dem Inhalt und beim Scrollen sichtbar |
 | `f-39-anfrageseite.spec.ts` | F-39 AK11: am Handy (360 und 390 px) über der Überschrift, höchstens 180 px hoch, ohne horizontale Scrollleiste (2 Tests) |
 
+Überschneidungsregel F-53 (lokaler Demo-Modus, ebenfalls in „Mobile Chrome“ und „Desktop Chrome“):
+
+| Datei | Test (Titel = AK) |
+| --- | --- |
+| `f-53-ueberschneidung.spec.ts` | F-53 AK5: wer morgen 18:00–20:00 ein eigenes Treffen hat, sieht beim Fußball 17:00–19:00 die Meldung statt „Jetzt teilnehmen“ |
+| `f-53-ueberschneidung.spec.ts` | F-53 AK5: ein Klick auf „Jetzt teilnehmen“ in der Liste zeigt bei Überschneidung die Meldung als Fehler |
+| `f-53-ueberschneidung.spec.ts` | F-53 AK5: nach eigenem Treffen morgen 15:00–17:00 kann Lea dem Fußball beitreten und sieht „Du bist dabei“ (direkt anschließend) |
+| `f-53-ueberschneidung.spec.ts` | F-53 AK4: ein zweites Treffen zur selben Zeit wird beim Absenden mit `role="alert"` abgelehnt |
+
 Die AK-Nummern in den Titeln folgen den Specs (`specs/F-XX/spec.md`), die bei F-49 und F-50 mehr Kriterien haben als das Backlog.
 
 ## 3. Manuelle Testfälle und Ergebnisse
@@ -377,10 +391,14 @@ ausgeführt, und die Datenbankseite des Hallenpilots (RLS, RPCs, Exclusion-Const
 | F-43 | M2 | AK4 | zweites Konto mit Rolle: `rpc('save_venue', …)` für die Halle von Konto 1 | Fehler `NOT_VENUE_OPERATOR`, Zeile unverändert | offen |
 | F-49 | M1 | AK4 | als Gast `rpc('list_venue_occupancy', …)`; als fremdes Konto `select * from booking_requests` | Gast: nur Zeitspannen der bestätigten Buchung; Konto: keine fremden Zeilen | offen |
 | F-50 | M1 | AK3, AK4 | Treffen mit eigener Buchung erstellen; zweites Konto mit fremder `p_booking_id` | erstes: `events.booking_id` gesetzt; zweites: `BOOKING_NOT_OWN` | offen |
+| F-53 | M1 | AK7, Q2 | Migration 0001–0006 auf einer Test-Datenbank; zwei Treffen A 17–19 und B 18–20; in zwei SQL-Sitzungen als dieselbe Person gleichzeitig `join_event(A)` und `join_event(B)` | genau ein Beitritt, der andere `EVENT_OVERLAP` | offen |
+| F-53 | M2 | AK7 | wie M1, Person ist in A; `join_event(C)` mit C 19–21; `create_event` 18:30–19:30 | C angenommen; Erstellen `EVENT_OVERLAP` | offen |
 
 Hinweis für die Durchführung: Testhallen im Seed haben kein Betreiberkonto; für F-35 M2 muss ein Mensch einer Testhalle ein
 Testkonto als Betreiber zuordnen (Anleitung im Kommentar von `supabase/seed.sql`) oder eine Halle mit einem Testkonto neu
 anlegen (F-43 M1).
+
+Für F-53 gilt dasselbe mit Migration `0006` statt `0003`: M1 und M2 sind nicht ausgeführt, die Sperre der Profilzeile in der echten Datenbank ist ungeprüft. Weitere negative Fälle N1–N10 stehen in `specs/F-53/sicherheit.md`.
 
 Alle Befunde aus den manuellen Tests (BUG-02, BUG-03) sind inzwischen behoben (Abschnitt 7).
 

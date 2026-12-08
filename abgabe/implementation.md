@@ -41,7 +41,7 @@ Die Ordner folgen den Bausteinen der Architektur (`docs/architecture.md`, Ordner
 | `src/components/create-event/` | Erstellen-Assistent | drei Schritte, Feldfehler; E-8: Auswahl „Gebuchte Halle verwenden“ (`booking-choice.tsx`) |
 | `src/components/venues/` (E-8) | Hallen-Bereich | Hallenseite mit „Auf einen Blick“ und Kartenausschnitt (`venue-detail-view`, `venue-location-map`, `venue-location-canvas`, `venue-location-pin`; F-39), Anfrageformular mit Richtpreis und Häkchen (`booking-request-form`), Belegungskalender, Meine Anfragen, Betreiberbereich mit Anfragen (`operator-dashboard`, `operator-requests`), Hallenformular mit Zeitfenster-Editor, Hallenliste in Entdecken, Rolle im Profil (`operator-role-section`) |
 | `src/components/auth/`, `profile/`, `my-events/`, `navigation/`, `app/` | weitere Oberfläche | Anmelden/Registrieren, Profil, Meine Treffen, Tab-Leiste, App-Rahmen, Toasts, Verdrahtung der Dienste |
-| `src/lib/events/` | Kernlogik (rein, ohne I/O) | Modell, Validierung, Erstellen, Suche/Filter, Teilnahmeregeln, Anzeige, Listenreihenfolge, Demodaten |
+| `src/lib/events/` | Kernlogik (rein, ohne I/O) | Modell, Validierung, Erstellen, Suche/Filter, Teilnahmeregeln, Überschneidungsprüfung (`time-overlap`, F-53), Anzeige, Listenreihenfolge, Demodaten |
 | `src/lib/auth/` | Kernlogik Anmeldung | Prüfung der Anmeldedaten, Fehler- und Nutzertypen |
 | `src/lib/venues/` (E-8) | Kernlogik Hallenpilot (rein, ohne I/O) | Modell und Fehlertyp, Prüfung von Halle und Anfrage, Richtpreis, Zustandsübergänge, Konfliktprüfung `[Beginn, Ende)`, 7-Tage-Belegung, Berliner Uhrzeit, Kopplung Treffen ↔ Buchung, Betreibersicht ohne Konto-Kennung, Demohallen und -buchungen (15 Module) |
 | `src/lib/data/` | Datenzugriff | `EventRepository`, `AuthGateway`, seit E-8 `VenueRepository` (Schnittstellen), lokale und Supabase-Umsetzungen (`local-venue-repository`, `supabase-venue-repository`), Fehlerübersetzung, Zeilenabbildung (`venue-row-mapping`, `booking-row-mapping`), `data-services` (Wahl lokal/Supabase) |
@@ -68,6 +68,15 @@ Größe (gezählt am 07.12.2026 mit `git ls-tree -r` auf Commit `7685d8a`): 429 
 | Status | **Nicht auf der Live-Datenbank angewendet** und nicht gegen eine Datenbank ausgeführt (Kopfkommentar der Datei: „NICHT gegen eine Datenbank ausgeführt. Der Orchestrator wendet sie an.“). **Menschliches Review offen** (Pflicht laut CLAUDE.md „Besondere Vorsicht“; alle sechs Story-Reviews verlangen es). Supabase-Integrationstests für E-8 fehlen (`docs/tech-debt.md`). |
 | Reihenfolge beim Einspielen | **erst Migration, dann Code bereitstellen:** `eventRowColumns` (`src/lib/data/event-row-mapping.ts`) liest `booking_id`; ohne `0003` scheitert im Supabase-Modus schon das Laden der Treffen (Review F-50, Befund 1). Danach `supabase/seed.sql` (Testhallen). |
 | Folge für die Live-App | Solange `0003` fehlt, gibt es im Supabase-Modus keine Hallen; der Hallenpilot ist nur im lokalen Demo-Modus bedienbar. Testhallen im Seed haben kein Betreiberkonto; Anfragen an sie bleiben „Angefragt“, bis ein Mensch einer Testhalle ein Testkonto zuordnet (Anleitung im Seed-Kommentar). |
+
+### 2.2 Migration `0006` (Überschneidungsregel F-53) – Stand
+
+| | |
+| --- | --- |
+| Datei | `supabase/migrations/0006_no_overlapping_participation.sql`, Reihenfolge nach `0005` |
+| Inhalt | Ersetzt `join_event` und `create_event`: beide sperren zuerst die Profilzeile der Person (`for no key update`), dann bei `join_event` die Zeile des Treffens, und lehnen mit `EVENT_OVERLAP` ab, wenn die Person bei einem nicht abgesagten anderen Treffen teilnimmt, das sich zeitlich überschneidet (halb offen, direkt anschließend erlaubt). Rechte, `security definer` und leerer `search_path` bleiben. |
+| Status | **Nicht gegen eine Datenbank ausgeführt und nicht angewendet.** Menschliches Review offen (Sicherheitsprüfung `specs/F-53/sicherheit.md`: keine blockierenden Befunde, SEC-01 bis SEC-04 behoben). Manuelle Fälle M1 (Parallelaufruf) und M2 sowie die negativen Fälle N1–N10 sind offen. |
+| Folge für die Live-App | Solange `0006` fehlt, greift die Regel nur im lokalen Demo-Modus; im Supabase-Modus kann dieselbe Person weiter zwei überschneidenden Treffen beitreten. |
 
 ## 3. Coding-Standards mit Begründung und Durchsetzung
 
@@ -272,6 +281,15 @@ laut Review vor dem Nutzertest mit echten Personen entschieden werden.
 | F-43 | `src/lib/events/failure-message.ts` importiert `VenueError` aus `src/lib/venues` (gegenseitige Modulabhängigkeit der Kernlogik) | einfachste Lösung für einheitliche Fehlermeldungen | Kopplung events ↔ venues; besser: gemeinsamer Fehlertyp in eigenem Modul |
 | F-43 | Gruppen-Marker sagt „Treffen“ auch im Bereich „Hallen“; Zeitfenster gleicher Tage nicht zusammengefasst | Darstellung, kein Fehlverhalten | kleine Unschärfe in der Oberfläche |
 | F-33 | Betreiberin sieht auf eigener Halle das Anfrageformular | nicht in der Spec geregelt | Selbstanfrage möglich, ohne Schaden |
+
+**Überschneidungsregel F-53** – Einträge in `docs/tech-debt.md` (alle „offen“, Datum 08.12.2026):
+
+| Story | Was | Warum aufgeschoben | Folge, wenn es bleibt |
+| --- | --- | --- | --- |
+| F-53 | Detailseite lädt angemeldet alle eigenen Treffen (zwei zusätzliche Abfragen, REV-03) | einfachste Lösung | Kosten wachsen mit der Nutzungsdauer |
+| F-53 | Künftiges „Treffen bearbeiten“ oder Wiederaufnehmen abgesagter Treffen muss die Regel prüfen (SEC-06) | nicht im Umfang | Bearbeiten ohne Prüfung erzeugt wieder Überschneidungen |
+| F-53 | Migration `0006` nicht angewendet; M1, M2 und N1–N10 offen | Handprüfung nur durch einen Menschen möglich | Sperre und Rechte in der echten Datenbank ungeprüft |
+| F-53 | Begründung der doppelten Regel (TS und SQL) steht nur im Architekturtext; ADR-0003 und ADR-0006 nennen nur Platzregeln (REV-08) | ADR-Änderung ist ein Freigabepunkt | Entscheidungsgrundlage schwer auffindbar |
 
 Weitere Hinweise aus den Story-Reviews (Schweregrad „Hinweis“, nicht in `docs/tech-debt.md`):
 

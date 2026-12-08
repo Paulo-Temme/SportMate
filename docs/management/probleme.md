@@ -6,6 +6,7 @@ Regeln für Agenten, die daraus folgen, stehen zusätzlich in `docs/learnings.md
 
 | Datum | Problem | Auswirkung | Lösung | Status | Verweis (Story, Ticket, Retro) |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-08 | F-53: Spec-Beispiel in AK5 war fehlerhaft (das Demo-Treffen „Beachvolleyball am Ostseebad“ ist abgesagt und sperrt nichts); später widersprach der AK3-Test einem Kriterium (eine Person erstellte zwei überschneidende Treffen) | tester bzw. coder stoppten und meldeten den Widerspruch, statt Tests oder Code anzupassen | Spec-Nachtrag AK5 mit anderem Beispiel, Tests angepasst (`97232b2`); Arrange im AK3-Test mit dritter Person (`6b1adc8`) | gelöst | F-53, #17 |
 | 2026-12-07 | Test-Commit von F-37 durch den pre-commit-Hook abgelehnt (`tsc` findet das neue Modul nicht) | tester stoppte, Tests blieben ungespeichert | Schnittstelle ohne Logik als eigener Commit vor den Tests (`c7260a4`), dann Tests (`d251a76`) | gelöst | F-37, #2 |
 | 2026-12-07 | Port 3010 für Playwright von einem alten Dev-Server aus einem anderen Ordner belegt | E2E-Tests im Repo liefen gegen die falsche App (404) | E2E in einer Kopie mit freiem Port ausgeführt; alten Server beendet nur der Mensch | offen (Mensch) | F-37 |
 | 2026-12-07 | Nach der Änderung von F-37 schlug der ältere E2E-Test F-43 AK7 fehl (Hallen sind keine Links mehr) | 2 von 208 E2E-Läufen rot | tester passte nur den Locator an (`994a1f2`), in der Spec vermerkt | gelöst | F-37, #2 |
