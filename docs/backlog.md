@@ -52,7 +52,7 @@ Gemeinsame Begriffe für alle Akzeptanzkriterien:
 | E-4 | F-19 | Eigenes Treffen bearbeiten | DR-3.3.1, SM-R08, FB-19, FB-57 | M | Should | nein | offen |  |  |
 | E-4 | F-20 | Teilnehmerliste sehen | SM-R13, FB-18, FB-37, FB-56 | S | Should | nein | teilweise |  |  |
 | E-4 | F-21 | Teilnehmende aus eigenem Treffen entfernen | FB-55 | S | Could | nein | offen |  |  |
-| E-4 | F-51 | Eigene Sportart beim Erstellen eines Treffens | Annahme (Renat, 07.12.2026) | M | Should | nein | in Arbeit | Renat Schentler | #3 |
+| E-4 | F-51 | Eigene Sportart beim Erstellen eines Treffens | Annahme (Renat, 07.12.2026) | M | Should | nein | teilweise | Renat Schentler | #3 |
 | E-5 Teilnahme | F-22 | Einem Treffen beitreten („Jetzt teilnehmen“) | DR-4.1.1–4, SM-R10–11, NFR-5, FB-44, FB-34, FB-19 | M | Must | ja | teilweise |  |  |
 | E-5 | F-53 | Keine Teilnahme an zeitlich überschneidenden Treffen | Annahme (Renat, 07.12.2026) | M | Must | nein | teilweise | Renat Schentler | #17 |
 | E-5 | F-23 | Teilnahme zurückziehen | DR-4.2.1, SM-R12, FB-34, FB-16 | S | Must | ja | umgesetzt |  |  |
@@ -365,7 +365,7 @@ Teilziele:
 #### F-51 Eigene Sportart beim Erstellen eines Treffens
 - **User Story:** Als Organisatorin möchte ich beim Erstellen eines Treffens eine eigene Sportart eingeben können, wenn meine Sportart nicht in der Auswahl steht, damit ich auch dafür Mitspielende finde.
 - **Quelle:** Annahme des Teams (Renat Schentler, 07.12.2026), nicht validiert; freigegeben am 07.12.2026 (Sammelfreigabe `/aenderung`).
-- **Priorität / Größe / Release 1:** Should / M / nein · **Status:** in Arbeit (`specs/F-51/spec.md`, Issue #3)
+- **Priorität / Größe / Release 1:** Should / M / nein · **Status:** teilweise (Demo-Modus: AK1–AK6 grün; Supabase-Modus erst nach Migration `0007`, manueller Testfall M1 (AK7) offen; `specs/F-51/spec.md`, Issue #3)
 - **Akzeptanzkriterien (Kurzfassung, vollständig in der Spec):**
   - AK1–AK4: „Andere Sportart“ öffnet „Deine Sportart“; Rand-Leerzeichen entfernt; 2–30 Zeichen („Bitte eine Sportart mit 2–30 Zeichen angeben.“); „volleyball“ wird „Volleyball“.
   - AK5/AK6: Liste, Karte, Detailseite zeigen die eigene Sportart mit neutralem Symbol; Filterknopf „Weitere“.
