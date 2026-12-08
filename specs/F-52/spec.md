@@ -5,6 +5,9 @@ Art: neu · Issue: #4
 Status: freigegeben am 07.12.2026 von Renat Schentler (Sammelfreigabe `/aenderung`; gilt auch für ADR-0014)
 Nachtrag 08.12.2026 (Orchestrator): Nach Lesen der Nutzungsregeln von Nominatim (Quelle in ADR-0014) ergänzt: AK7 um den
 Zwischenspeicher für gleiche Anfragen, neues AK9 (Quellenangabe, Abschalten per Einstellung). Inhalt sonst unverändert.
+Nachtrag 08.12.2026 (Orchestrator, nach Tests): AK6 wird nur auf Unit- und Komponentenebene geprüft (im Demo-Modus ohne Netz
+nicht auslösbar); AK2 nur auf Komponentenebene (Offline-Karte im E2E nicht verschiebbar). Ein Ergebnis „nicht gefunden“ (`null`)
+wird wie ein Treffer zwischengespeichert, damit dieselbe Anfrage nicht wiederholt an den Dienst geht (Nutzungsregeln, ADR-0014).
 
 ## Story
 Als Organisatorin möchte ich beim Erstellen PLZ und Ort (und auf Wunsch die Straße) eingeben, damit die Nadel sofort an die richtige
