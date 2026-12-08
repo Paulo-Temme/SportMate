@@ -54,10 +54,10 @@ describe('MyEventCard', () => {
     expect(handlers.onCancel).not.toHaveBeenCalled();
   });
 
-  it('F-54 AK9: eigenes Treffen zeigt "Ich organisiere", "Du" als Organisator und "Absagen"', () => {
+  it('F-54 AK9: eigenes Treffen zeigt "Ich organisiere" und "Absagen", aber keine Angabe "Organisiert von"', () => {
     const { card, handlers } = renderCard({ isViewerOrganizer: true });
     expect(within(card).getByText('Ich organisiere')).toBeTruthy();
-    expect(within(card).getByText('Du')).toBeTruthy();
+    expect(within(card).queryByText('Organisiert von')).toBeNull();
     fireEvent.click(within(card).getByRole('button', { name: /Absagen/ }));
     expect(handlers.onCancel).toHaveBeenCalledTimes(1);
   });

@@ -34,7 +34,7 @@ Im leeren Reiter „Ich nehme teil“ schlägt die Seite ihr drei kommende Treff
 - AK6 (Unit): `findNextEvent` liefert das früheste nicht abgesagte, noch nicht begonnene Treffen, sonst `null`.
 - AK7 (Unit): `describeCountdown`: < 60 Min. → „in 25 Min.“; gleicher Tag (Berlin) → „in 2 Std.“; nächster Tag → „morgen“; danach „in n Tagen“; begonnen → „jetzt“.
 - AK8 (Unit): `pickSuggestedEvents` liefert bis zu drei kommende, nicht abgesagte, nicht ausgebuchte, fremde Treffen, früheste zuerst.
-- AK9 (Komponente): Die Karte ist ein `article` mit `data-testid="my-event"`; Reihenfolge im DOM Zeit → Titel → Details; zeigt Plätze („3/8“, Kreise mit „+5“), organisierende Person („Du“ bei eigenen), Ort und Treffpunkt, Preis; „Zurückziehen“/„Absagen“ rufen den Bestätigungsdialog auf; abgesagte und begonnene Treffen haben keinen Button und `data-muted="true"`.
+- AK9 (Komponente): Die Karte ist ein `article` mit `data-testid="my-event"`; Reihenfolge im DOM Zeit → Titel → Details; zeigt Plätze („3/8“, Kreise mit „+5“), organisierende Person (bei eigenen Treffen entfällt die Angabe, Nachtrag 08.12.2026), Ort und Treffpunkt, Preis; „Zurückziehen“/„Absagen“ rufen den Bestätigungsdialog auf; abgesagte und begonnene Treffen haben keinen Button und `data-muted="true"`.
 - AK10 (Komponente): Kachel „Nächstes Treffen“ als Region mit Titel-Link, Zeit, Ort (sonst Treffpunkt) und Countdown.
 - AK11 (E2E): Lea sieht im Reiter „Ich organisiere“ die Strandlauf-Karte mit Schild, „Erfahren · 60 min“, „2/12“ und „Absagen“; die Kachel zeigt den Strandlauf mit „in 4 Tagen“; der leere Reiter „Ich nehme teil“ zeigt 1 bis 3 „Mitmachen“-Links.
 
@@ -75,3 +75,4 @@ Zustände: lädt (Skelett), Fehler (`role="alert"`), leer (Hinweis + Vorschläge
 | AK11 | E2E | `F-54 AK11` | `e2e/f-54-meine-treffen-karten.spec.ts` |
 
 ## Änderungen
+- 08.12.2026 (Julien, nach Ansicht der Seite): Im Reiter „Ich organisiere“ entfällt „Organisiert von Du“, weil dort nur man selbst stehen kann (AK9).
