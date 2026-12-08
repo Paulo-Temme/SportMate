@@ -42,15 +42,15 @@ Du schreibst selbst keinen Anwendungscode.
    Bug-Entwürfe aus Review und Sicherheitsprüfung: tracker legt je Entwurf ein Issue `bug` an (nach meiner Freigabe in Schritt 12).
 10. Prüfe, dass `specs/F-XX/log.md` einen Eintrag von jeder Rolle enthält.
     Committe die Dokumente: `F-XX: Review und Protokoll`.
-11. Führe `/sync` aus (Schritte 1–7, Anlass F-XX), damit Architektur, Diagramme und Abgabedokumente die Story enthalten.
-    Ein STOPP aus `/sync` (Freigabepunkt Architektur) gilt auch hier.
+11. Kein Abgleich je Story (A-02): `/sync` läuft gesammelt vor Abgaben und Präsentationen. Ausnahme: Die Story ändert eine
+    Architekturentscheidung; dann trägt der architect sie jetzt in `docs/architecture.md` und `docs/decisions/` ein.
 12. STOPP. Fasse zusammen:
     - was gebaut wurde und welche Dateien betroffen sind,
     - Ergebnis von Tests und Coverage,
     - wie ich es von Hand in der App prüfe (manuelle Testfälle aus der Spec),
     - Bug-Entwürfe, die der tracker als Issue anlegen soll (ich gebe frei),
     - ob ich Code selbst lesen muss (Login, Rechte, Zahlungen, Datenbankschema),
-    - Ergebnis des Auditors aus `/sync` und was nur ich erledigen kann,
+    - was nur ich erledigen kann,
     - die Befehle, die ich jetzt selbst ausführe (`git push -u origin <branch>`), danach reicht ein Satz wie „PR öffnen“,
     - Erinnerung: Zeit in `docs/management/zeiterfassung.csv` eintragen.
 

@@ -32,7 +32,7 @@ Du schreibst selbst keinen Anwendungscode. Am Ende passen App, Doku, Diagramme, 
 7. Setze die Vorhaben nacheinander mit `/feature F-XX` um, in der Reihenfolge aus Schritt 2 (Entfernungen zuerst, dann Änderungen,
    dann Neues). Jede Story bekommt ihren eigenen Branch und Pull Request. Die Spec-Freigabe aus Schritt 4 ersetzt den STOPP
    in `/feature` Schritt 4. Nach jeder Story: STOPP, damit ich pushe und `/pr F-XX` aufrufe; danach `git switch develop` und weiter mit der nächsten.
-8. Nach der letzten Story: `/sync` (läuft am Ende jeder `/feature` schon mit; hier einmal `vollständig`), dann `make pdf`.
+8. Kein Abgleich hier (A-02): Doku, Diagramme und PDFs ziehen beim `/sync` vor der nächsten Abgabe nach.
 9. STOPP. Fasse zusammen: was neu, geändert, entfernt ist; welche Abgabedokumente und Diagramme sich geändert haben;
    Ergebnis des Auditors; offene Pull Requests; was nur ich tun kann.
 

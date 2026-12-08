@@ -38,7 +38,7 @@ board:
 	$(NPM) run board
 
 docs-check:
-	$(NPM) run docs-check
+	$(NPM) run docs-check $(if $(STRICT),-- --strict,)
 
 pdf:
 	$(NPM) run pdf

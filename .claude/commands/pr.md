@@ -14,4 +14,4 @@ Du bist der Orchestrator.
 4. STOPP. Nenne mir die PR-Adresse und erinnere mich:
    - die zweite Person reviewt im PR nach `docs/review-leitfaden.md` und gibt frei,
    - gemergt wird erst nach Freigabe und grüner CI, durch einen Menschen,
-   - nach dem Merge reicht ein Satz wie „ist gemergt“: der Abgleich schließt das Issue, setzt die Story auf „umgesetzt“ und zieht die Doku nach.
+   - nach dem Merge reicht ein Satz wie „ist gemergt“: der tracker schließt das Issue und setzt die Story auf „umgesetzt“; die Doku zieht beim `/sync` vor der nächsten Abgabe nach.

@@ -17,4 +17,4 @@ Du bist der Orchestrator.
    (Nachdokumentation) oder, wenn es eine Entscheidung ist, STOPP und frage mich.
 5. auditor: Prüfung K2 und K3.
 6. STOPP. Zeige mir die neuen und geänderten Diagramme (Pfad der SVG in `docs/diagramme/svg/`), offene Einträge im Katalog
-   und gemeldete Widersprüche. Danach arbeitest du `.claude/commands/sync.md` ab, damit die Abgabedokumente die Diagramme übernehmen.
+   und gemeldete Widersprüche. Die Abgabedokumente übernehmen die Diagramme beim `/sync` vor der nächsten Abgabe (A-02).

@@ -1,7 +1,6 @@
 // Hook bei jeder Eingabe (UserPromptSubmit). Die Menschen tippen keine Befehle, sondern schreiben einfach, was sie wollen.
 // Der Hook gibt Claude jedes Mal die Zuordnung mit: welcher Ablauf aus `.claude/commands/` zu dieser Eingabe passt.
-// Jeder Ablauf, der etwas ändert, endet mit dem Abgleich (sync), der selbst entscheidet, ob Doku, Diagramme,
-// Abgabedokumente, PDFs oder Präsentationen nachgezogen werden müssen.
+// Der Abgleich (sync) läuft gesammelt vor Abgaben und Präsentationen oder auf Wunsch, nicht nach jeder Änderung (A-02).
 // Eingabe: JSON auf stdin (prompt). Ausgabe: Text auf stdout, den Claude als Zusatzkontext erhält; Exit-Code immer 0.
 // Mit --liste gibt er die Zuordnung ohne Eingabe aus (für Codex, siehe AGENTS.md). Eine Quelle für beide Werkzeuge.
 import { readFileSync } from 'node:fs';
@@ -28,8 +27,8 @@ const HINT = [
   ...ROUTES.map(([wish, command]) => `- ${wish} → \`.claude/commands/${command}.md\``),
   'Passt ein Ablauf: lies die Datei und arbeite sie ab, mit dieser Eingabe als $ARGUMENTS. Sage dem Menschen in einem kurzen',
   'Satz, was du machst (ohne Befehlsnamen als Aufgabe für ihn). Passen mehrere: in der Reihenfolge der Liste.',
-  'Passt keiner (Frage, Erklärung, Kleinigkeit): antworte direkt. Änderst du dabei Dateien in `docs/`, `specs/` oder `abgabe/`,',
-  'arbeite danach `.claude/commands/sync.md` ab, damit alles Abhängige nachzieht. Anwendungscode änderst du nie ohne Story.',
+  'Passt keiner (Frage, Erklärung, Kleinigkeit): antworte direkt. Den Abgleich (`.claude/commands/sync.md`) startest du nur',
+  'vor Abgaben und Präsentationen oder auf Wunsch, nicht nach jeder Änderung. Anwendungscode änderst du nie ohne Story.',
   'Freigabepunkte (STOPP) der Abläufe gelten weiter: dort fragst du den Menschen und wartest.',
 ].join('\n');
 

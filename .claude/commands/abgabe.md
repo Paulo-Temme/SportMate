@@ -11,7 +11,7 @@ Du bist der Orchestrator. Maßstab: Aufgabenstellung §10 und Bewertungsrubrik (
    auditor (vollständig): Befunde für architect und diagrammer lässt du vor dem reporter beheben (eine Runde).
 2. reporter: je Dokument einmal aufrufen, Gliederung und Quellen aus `docs/abgabe.md`, Stil aus `docs/schreibstil.md`.
    Prüfung: Datei in `abgabe/` aktualisiert, Lücken in `abgabe/LUECKEN.md` (nicht im Dokument).
-3. Führe `make pdf` und `make docs-check` aus. Warnungen außer fehlenden Autorenanteilen gehen zurück an den reporter (eine Runde).
+3. Führe `make pdf` und `make docs-check STRICT=1` aus. Warnungen außer fehlenden Autorenanteilen gehen zurück an den reporter (eine Runde).
 4. auditor: zweiter Lauf, Prüfungen K7–K14.
 5. Gehe die Checkliste am Ende von `docs/abgabe.md` und die Pflichten in `docs/kurs/pflichten.md` durch und hake nur ab, was du geprüft hast.
 6. Committe `abgabe/`, `docs/konsistenz.md` und die geänderte Doku, wenn ich nicht auf `main` bin und `make check` grün ist:

@@ -20,4 +20,4 @@ Bei "auswerten":
 4. STOPP. Zeige mir Befunde nach Schwere, SUS-Wert und vorgeschlagene Konsequenzen. Ich entscheide je Konsequenz.
 5. Trage meine Entscheidungen ein wie in `/feedback` Schritt 4. Bugs: Eintrag in `docs/testing/fehlerprotokoll.md`
    über den Orchestrator, danach legt der tracker je Bug ein Issue an (Label `bug`, Bereich `qa`, Milestone der nächsten Präsentation).
-6. Führe `/sync` aus.
+6. Kein Abgleich hier (A-02): die Abgabe zieht beim `/sync` vor der nächsten Abgabe nach.
