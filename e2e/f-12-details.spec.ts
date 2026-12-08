@@ -15,10 +15,13 @@ test.describe('F-12 Detailansicht', () => {
     await expect(detail.getByText('5 von 10 Plätzen frei')).toBeVisible();
   });
 
-  test('F-12 AK2: Altersangabe ist eindeutig mit Jahren beschriftet', async ({ page }) => {
+  // Erwarteter Text geändert durch F-58 (FB-63): vorher „Alter: 20–25 Jahre“.
+  test('F-12 AK2 / F-58 AK3: Altersangabe ist als Empfehlung mit Jahren beschriftet', async ({ page }) => {
     await openDiscover(page);
     await openEventFromList(page, 'Basketball auf dem Exe');
-    await expect(page.getByTestId('event-detail').getByText('Alter: 20–25 Jahre', { exact: true })).toBeVisible();
+    const detail = page.getByTestId('event-detail');
+    await expect(detail.getByText('Empfohlen: 20–25 Jahre', { exact: true })).toBeVisible();
+    await expect(detail.getByText('Alter: 20–25 Jahre')).toHaveCount(0);
   });
 
   test('F-12 AK2 (FB-45): Treffen ohne Altersgrenze zeigt "Alter: offen für alle"', async ({ page }) => {

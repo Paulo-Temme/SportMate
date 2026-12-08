@@ -18,9 +18,16 @@ describe('EventCard', () => {
     expect(screen.getByText('5 von 10 Plätzen frei')).toBeTruthy();
   });
 
-  it('F-12 AK2: beschriftet die Altersangabe eindeutig mit Jahren', () => {
+  // Erwarteter Text geändert durch F-58 (FB-63): vorher „Alter: 20–25 Jahre“.
+  it('F-12 AK2 (geändert durch F-58): beschriftet die Altersangabe als Empfehlung mit Jahren', () => {
     renderCard();
-    expect(screen.getByText('Alter: 20–25 Jahre')).toBeTruthy();
+    expect(screen.getByText('Empfohlen: 20–25 Jahre')).toBeTruthy();
+  });
+
+  it('F-58 AK3: Karte mit Altersgruppe „20–25“ zeigt „Empfohlen: 20–25 Jahre“ und nirgends „Alter: 20–25 Jahre“', () => {
+    renderCard({ ageGroup: '20–25' });
+    expect(screen.getByText('Empfohlen: 20–25 Jahre')).toBeTruthy();
+    expect(screen.queryByText(/Alter: 20–25 Jahre/)).toBeNull();
   });
 
   it('F-12 AK2 (FB-45): ohne Altersgrenze steht "Alter: offen für alle"', () => {

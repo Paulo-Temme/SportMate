@@ -57,11 +57,13 @@ test.describe('F-05 Liste kommender Treffen', () => {
     }
   });
 
-  test('F-05 AK2: Niveau, Alter und Kosten passen auf Mobilgeräten in eine Zeile', async ({ page, isMobile }) => {
+  // Erwarteter Text geändert durch F-58 (FB-63): vorher „Alter: 20–25 Jahre“; die Ein-Zeilen-Prüfung bleibt.
+  test('F-05 AK2 / F-58 AK3: Niveau, Altersempfehlung und Kosten passen auf Mobilgeräten in eine Zeile', async ({ page, isMobile }) => {
     test.skip(!isMobile, 'nur mobil relevant');
     await openDiscover(page);
+    await expect(page.getByText('Alter: 20–25 Jahre')).toHaveCount(0);
     const facts = eventCards(page).filter({ hasText: 'Basketball auf dem Exe' }).locator('[data-part="meta-row"]').nth(1);
-    await expect(facts).toContainText('Alter: 20–25 Jahre');
+    await expect(facts).toContainText('Empfohlen: 20–25 Jahre');
     const tops = await facts.evaluate((row) => [...row.children].map((child) => Math.round(child.getBoundingClientRect().top)));
     expect(tops).toHaveLength(3);
     expect(new Set(tops).size).toBe(1);
