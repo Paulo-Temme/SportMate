@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Komponententests der Treffen-Karte in der Liste: Plätze, Altersangabe, Kosten und Teilnahme-Button (F-05, F-12, F-13, F-22).
+// Komponententests der Treffen-Karte in der Liste: Plätze, Altersangabe, Kosten und Teilnahme-Button, Stadt (F-05, F-12, F-13, F-22, F-60).
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { buildViewerEvent, componentTestNow } from '@/components/test-support/sample-viewer-event';
@@ -40,6 +40,22 @@ describe('EventCard', () => {
   it('F-13 AK1: zeigt "Kostenlos" bei Kosten 0', () => {
     renderCard();
     expect(screen.getByText('Kostenlos')).toBeTruthy();
+  });
+
+  it('F-60 AK1: zeigt in der Ortszeile nur die Stadt des Treffpunkts, nicht die volle Adresse', () => {
+    renderCard({ meetingPoint: 'Teststraße 1, 24937 Flensburg' });
+    const metaRow = screen.getByText('Sporthalle Sandberg').closest('p');
+    expect(metaRow?.textContent).toContain('Flensburg');
+    expect(screen.getByText('Flensburg')).toBeTruthy();
+    expect(screen.queryByText(/Teststraße 1/)).toBeNull();
+    expect(screen.queryByText(/24937/)).toBeNull();
+  });
+
+  it('F-60 AK2: ohne bekannte Stadt entfällt die Angabe ohne Platzhalter', () => {
+    renderCard({ meetingPoint: 'Sporthalle Sandberg, Eingang Nord' });
+    const metaRow = screen.getByText('Sporthalle Sandberg').closest('p');
+    expect(metaRow?.querySelectorAll('span').length).toBe(2);
+    expect(metaRow?.textContent).not.toMatch(/Stadt|unbekannt|offen|–/);
   });
 
   it('F-22 AK5: trägt bei freien Plätzen einen sichtbaren Button "Jetzt teilnehmen"', () => {
