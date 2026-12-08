@@ -1,6 +1,6 @@
 # Konsistenzbericht
 
-Stand: `9b33014` · Umfang: BUG-05 behoben (Fokus nach Escape in der Hallenliste, Issue #5), BUG-06 erfasst (Issue #19): Fehlerprotokoll, F-37 Review/Log · davor F-53 (Stand `8f23d36`) · Prüfbefehle: `make check`, `npm run docs-check`
+Stand: `b577462` · Umfang: BUG-05 behoben (Fokus nach Escape in der Hallenliste, Issue #5), BUG-06 erfasst (Issue #19): Fehlerprotokoll, F-37 Review/Log, Abgabe testing/management/installation · davor F-53 (Stand `8f23d36`) · Prüfbefehle: `make check`, `npm run docs-check`
 
 Diese Datei schreibt nur der auditor (`/audit`, `/sync`, `/abgabe`). Dieser Lauf (07.12.2026, abends) wurde im Auftrag des Orchestrators für F-37 durchgeführt und prüft die Änderung
 gezielt, nicht die gesamte Doku vollständig. Die Befunde K-01 bis K-03 des vorigen Laufs bleiben bestehen.
