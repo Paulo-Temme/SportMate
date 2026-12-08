@@ -276,7 +276,7 @@ src/
 e2e/                        Playwright-Akzeptanztests (lokaler Modus, Offline-Karte), 94 Tests × 2 Projekte (Stand 7685d8a)
 tests/integration/          Vitest-Integrationstests (lokal; Supabase nur mit SUPABASE_INTEGRATION=1)
 supabase/
-  migrations/0001_initial_schema.sql, 0002_cost_limit.sql, 0003_venue_booking_pilot.sql (E-8, nicht live angewendet)
+  migrations/0001_initial_schema.sql, 0002_cost_limit.sql, 0003_venue_booking_pilot.sql (E-8), 0004_venue_equipment.sql (F-43 Ausstattung; beide nicht live angewendet)
   seed.sql                  (Testhallen setzen 0003 voraus)
   README.md
 docs/decisions/             ADRs 0001–0012
@@ -1708,6 +1708,7 @@ classDiagram
     +capacity: number
     +pricePerHourCents: number
     +cancellationTerms, houseRules
+    +equipment string[]
     +openingHours: OpeningSlot[]
   }
   class Venue {
@@ -1955,6 +1956,7 @@ erDiagram
     int price_per_hour_cents
     text cancellation_terms
     text house_rules
+    text_array equipment
   }
   VENUE_OPENING_HOURS {
     uuid venue_id PK "FK venues"
@@ -1995,6 +1997,7 @@ Abbildung: ER-Diagramm – Erweiterung Hallenpilot (Migration `0003`, E-8)
 | venues | capacity | smallint | 2–200 Personen |
 | venues | price_per_hour_cents | int | 0–50000 (Richtpreis je Stunde, 0 = kostenlos) |
 | venues | cancellation_terms / house_rules | text | 10–500 Zeichen / ≤ 500 Zeichen |
+| venues | equipment (Migration 0004) | text[] | höchstens 20 Punkte, je 2–40 Zeichen, keine Doppelten (`venues_equipment_valid`) |
 | venue_opening_hours | weekday, opens_at, closes_at | smallint, time, time | 1–7 (ISO, Montag = 1); `closes_at > opens_at`; keine Überschneidung am selben Tag (geprüft in `save_venue`); mindestens ein Zeitfenster je Halle |
 | booking_requests | starts_at / ends_at | timestamptz | Ende nach Beginn; Beginn in der Zukunft und innerhalb eines Zeitfensters (Berliner Zeit, gleicher Tag; in `request_booking`) |
 | booking_requests | group_size | smallint | 1–200 und ≤ Kapazität der Halle (in `request_booking`) |

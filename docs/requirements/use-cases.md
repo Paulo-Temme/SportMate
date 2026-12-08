@@ -412,7 +412,7 @@ Im Pilot sind alle Hallen gekennzeichnete Testdaten („Testdaten – keine echt
 - **Schritte:**
   1. Der Betreiber öffnet „Mein Betrieb“ und wählt seine Halle.
      - a) Konto ohne Betreiberrolle: „Kein Zugriff“.
-  2. Er ändert Adresse, Sportarten, Ausstattung, Richtpreis, Mindestdauer, Stornobedingungen oder Öffnungszeiten und speichert.
+  2. Er ändert Adresse, Sportarten, Ausstattung (feste Auswahl und eigene Punkte, F-43 seit 08.12.2026), Richtpreis, Mindestdauer, Stornobedingungen oder Öffnungszeiten und speichert; Bedingungen wie „keine Straßenschuhe“ stehen in den Hallenregeln.
      - a) Name oder Adresse fehlt: Feld als „Pflichtfeld“ markiert, nichts wird gespeichert.
      - b) Preis unter 0 €: „Der Preis muss 0 € oder mehr betragen“.
      - c) Ende der Öffnungszeit vor dem Beginn: „Das Ende muss nach dem Beginn liegen“.

@@ -679,7 +679,7 @@ Teilziele:
 ##### F-39 Hallendetails mit Ausstattung, Richtpreis und Mindestpreis
 - **User Story:** Als Gruppenverantwortliche möchte ich Ausstattung, Öffnungszeiten, Richtpreis und Mindestpreis einer Halle sehen, damit ich die Kosten kenne, bevor ich anfrage.
 - **Quelle:** DR-5.4.1 (Richtpreis mit Angebotsvorbehalt), SM-R15; FB-27 (Preis vor dem Absenden), FB-39 (Kosten vorher sehen).
-- **Priorität / Größe / Release 1:** Should / S / nein · **Status:** teilweise (Hallenseite `/hallen/[id]` aus dem Hallenpilot, ohne eigene Spec). Vorhanden: Adresse, Sportarten, buchbare Zeitfenster je Wochentag, „Richtpreis 25 € pro Stunde“, Schild „Testdaten“ (AK3 teilweise, AK5 teilweise). Fehlt: Mindestdauer und Mindestpreis (AK1), Ausstattung (AK2), „Preis auf Anfrage“ (AK4, ein Preis ist Pflicht). Kein Test nennt F-39.
+- **Priorität / Größe / Release 1:** Should / S / nein · **Status:** teilweise (Hallenseite `/hallen/[id]` aus dem Hallenpilot, ohne eigene Spec). Vorhanden: Adresse, Sportarten, buchbare Zeitfenster je Wochentag, „Richtpreis 25 € pro Stunde“, Schild „Testdaten“ (AK3 teilweise, AK5 teilweise). Ausstattung (AK2) seit F-43 Fassung 2 (08.12.2026) als Abschnitt „Ausstattung“. Fehlt: Mindestdauer und Mindestpreis (AK1), „Preis auf Anfrage“ (AK4, ein Preis ist Pflicht). Kein Test nennt F-39.
 - **Akzeptanzkriterien:**
   - AK1: Gegeben „Halle Demo Nord“ mit 25 € pro Stunde und Mindestdauer 1 Stunde. Wenn die Details geöffnet werden, dann steht dort „Richtpreis 25 € pro Stunde · Mindestbuchung 1 Stunde (ab 25 €)“.
   - AK2: Gegeben die Ausstattung „Umkleide, Duschen, 2 Volleyballnetze“. Wenn die Details geöffnet werden, dann sind alle drei Punkte aufgeführt.
@@ -772,7 +772,7 @@ Teilziele:
 ##### F-43 Halle pflegen
 - **User Story:** Als Hallenbetreiber möchte ich Adresse, Sportarten, Ausstattung, Richtpreis, Mindestdauer, Stornobedingungen und Öffnungszeiten meiner Halle pflegen, damit Gruppen vor der Anfrage richtige Angaben sehen.
 - **Quelle:** FB-26 (nötige Angaben), FB-27 (Preis und Stornobedingungen), FB-28 (kein zweiter Kalender: nur Stammdaten, keine Belegung pflegen); SM-R15.
-- **Priorität / Größe / Release 1:** Should / M / nein · **Status:** teilweise (Hallenformular `/betreiber/halle` aus dem Hallenpilot; `specs/F-43/spec.md`). AK1 erfüllt (Werte im Test: 25 € → 28 €), AK5 erfüllt (Test F-34 AK4: gespeicherter Richtpreis). Abweichend: AK2 Meldung je Feld („Bitte einen Namen mit 3–80 Zeichen angeben.“) statt „Pflichtfeld“; AK3 Meldung „Bitte einen Richtpreis zwischen 0 und 500 € pro Stunde angeben.“; AK4 Öffnungszeiten als buchbare Zeitfenster je Wochentag, Meldung „Ein Zeitfenster muss nach seinem Beginn enden.“; AK6 lokal per Unit-Test, gegen die Datenbank nur manuell. Ausstattung und Mindestdauer aus der User Story fehlen.
+- **Priorität / Größe / Release 1:** Should / M / nein · **Status:** teilweise (Hallenformular `/betreiber/halle` aus dem Hallenpilot; `specs/F-43/spec.md`). AK1 erfüllt (Werte im Test: 25 € → 28 €), AK5 erfüllt (Test F-34 AK4: gespeicherter Richtpreis). Abweichend: AK2 Meldung je Feld („Bitte einen Namen mit 3–80 Zeichen angeben.“) statt „Pflichtfeld“; AK3 Meldung „Bitte einen Richtpreis zwischen 0 und 500 € pro Stunde angeben.“; AK4 Öffnungszeiten als buchbare Zeitfenster je Wochentag, Meldung „Ein Zeitfenster muss nach seinem Beginn enden.“; AK6 lokal per Unit-Test, gegen die Datenbank nur manuell. Ausstattung seit Fassung 2 (08.12.2026, AK9–AK12: feste Auswahl plus eigene Punkte, Migration 0004); Mindestdauer fehlt.
 - **Akzeptanzkriterien:**
   - AK1: Gegeben „Halle Demo Nord“ mit 25 € pro Stunde. Wenn der Betreiber 30 € speichert, dann zeigen die Hallendetails „Richtpreis 30 € pro Stunde“ (F-39).
   - AK2: Gegeben das Formular ohne Namen oder ohne Adresse. Wenn gespeichert wird, dann wird nichts gespeichert und das leere Feld ist mit „Pflichtfeld“ markiert.
@@ -1490,7 +1490,7 @@ Im Pilot sind alle Hallen gekennzeichnete Testdaten („Testdaten – keine echt
 - **Schritte:**
   1. Der Betreiber öffnet „Mein Betrieb“ und wählt seine Halle.
      - a) Konto ohne Betreiberrolle: „Kein Zugriff“.
-  2. Er ändert Adresse, Sportarten, Ausstattung, Richtpreis, Mindestdauer, Stornobedingungen oder Öffnungszeiten und speichert.
+  2. Er ändert Adresse, Sportarten, Ausstattung (feste Auswahl und eigene Punkte, F-43 seit 08.12.2026), Richtpreis, Mindestdauer, Stornobedingungen oder Öffnungszeiten und speichert; Bedingungen wie „keine Straßenschuhe“ stehen in den Hallenregeln.
      - a) Name oder Adresse fehlt: Feld als „Pflichtfeld“ markiert, nichts wird gespeichert.
      - b) Preis unter 0 €: „Der Preis muss 0 € oder mehr betragen“.
      - c) Ende der Öffnungszeit vor dem Beginn: „Das Ende muss nach dem Beginn liegen“.
@@ -1685,14 +1685,14 @@ Tabelle: Stories mit Priorität und Umsetzungsstand
 | E-6 | F-30 Nachricht an alle Teilnehmenden | Won't | nein | offen | – |
 | E-7 Hallen finden und anfragen | F-37 Hallen mit Standort auf Karte und Liste | Should | nein | teilweise | Bereich „Hallen“ in Entdecken (Liste und Hallen-Marker); zwei statt drei Testhallen, Kennzeichnung anders formuliert |
 | E-7 | F-38 Hallen nach Sportart, Datum und Uhrzeit filtern | Should | nein | offen | im Hallenpilot nicht gebaut |
-| E-7 | F-39 Hallendetails mit Ausstattung, Richtpreis und Mindestpreis | Should | nein | teilweise | Hallenseite mit Adresse, Sportarten, Zeitfenstern, Richtpreis; Ausstattung und Mindestpreis fehlen |
+| E-7 | F-39 Hallendetails mit Ausstattung, Richtpreis und Mindestpreis | Should | nein | teilweise | Hallenseite mit Adresse, Sportarten, Zeitfenstern, Richtpreis, Ausstattung (seit 08.12.2026); Mindestpreis fehlt |
 | E-7 | F-34 Preis und Stornobedingungen vor dem Absenden | Should | nein | teilweise | AK1–AK4 grün im Demo-Modus; serverseitige Prüfung offen (Migration `0003`) |
 | E-7 | F-33 Hallenanfrage mit Status „Angefragt“ | Should | nein | teilweise | AK1–AK6 grün im Demo-Modus (Test mit 2026-12-10); Supabase-Testfälle offen |
 | E-7 | F-40 Meine Anfragen mit Status und Zurückziehen | Should | nein | teilweise | „Stornieren“ statt „Zurückziehen“, auch bestätigte Buchungen; kein Ablehnungsgrund |
 | E-7 | F-41 Hinweis, wenn der Betreiber entschieden hat | Could | nein | offen | neu am 06.12.2026 |
 | E-7 | F-50 Treffen an bestätigte Hallenbuchung koppeln | Could | nein | teilweise | neu am 07.12.2026 (vorher F-38 des Pilots); AK1–AK6 grün im Demo-Modus |
 | E-8 Bereich für Hallenbetreiber | F-42 Betreiberzugang mit eigener Rolle | Should | nein | teilweise | Betreiberbereich `/betreiber`; keine Selbstvergabe der Rolle (AK4); RLS-Test nur manuell |
-| E-8 | F-43 Halle pflegen | Should | nein | teilweise | Hallenformular; Meldungen anders formuliert, Ausstattung und Mindestdauer fehlen |
+| E-8 | F-43 Halle pflegen | Should | nein | teilweise | Hallenformular mit Ausstattung (Fassung 2, 08.12.2026); Meldungen anders formuliert, Mindestdauer fehlt |
 | E-8 | F-35 Betreiber bestätigt oder lehnt ab, keine Doppelbestätigung | Should | nein | teilweise | AK1 grün; Ablehnungsgrund (AK2/AK3) fehlt; Doppelbestätigung beim Versuch abgewiesen, Constraint ungeprüft |
 | E-8 | F-49 Belegungskalender je Halle | Could | nein | teilweise | neu am 07.12.2026 (vorher F-37 des Pilots); Fassung 2 vom 07.12.2026: Raster Tage × Stunden mit Legende und Mustern, Anfragenliste für den Betreiber; AK1–AK11 grün im Demo-Modus |
 | E-9 Vertrauen, Recht und Bedienbarkeit | F-31 Startseite mit Erklärung und zwei Einstiegen | Should | nein | umgesetzt | Startseite unter `/`, AK1–AK9 E2E grün (`e2e/f-31-landing.spec.ts`) |
