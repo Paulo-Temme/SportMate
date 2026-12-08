@@ -43,3 +43,6 @@ Freigaben in diesem Epic: Freigabe durch Orchestrator im Auftrag am 07.12.2026, 
 
 ## 07.12.2026 · ID-Abgleich nach Merge von PR #1
 - Story-ID F-38 → F-50 (ADR-0013). Ordner `specs/F-38` → `specs/F-50`, Testnamen und Kommentare umbenannt, Verhalten unverändert. Frühere Einträge und Commit-Nachrichten nennen die alte ID.
+
+## Nachtrag 08.12.2026 (planner, Abgleich A-01, KON-26)
+Der Verweis auf `specs/F-38` (umbenannt in `specs/F-50`, ADR-0013) bleibt als Stand des damaligen Eintrags stehen. Das Protokoll wurde nicht geändert.

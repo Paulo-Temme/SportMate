@@ -198,3 +198,6 @@ Aus Fassung 2: REV-03 bis REV-09 und REV-11 bis REV-13 behoben, REV-10 teilweise
 Mensch muss selbst lesen: nichts Neues (kein Login, keine Rechte, kein Schema). Offen bleibt das menschliche Review von Migration 0003 aus Fassung 1.
 
 Freigabe
+
+### Nachtrag 08.12.2026 (planner, Abgleich A-01, KON-26)
+Die RPC `set_operator_role` ist entfallen (Selbstvergabe der Betreiberrolle, siehe `specs/F-42/spec.md` und ADR-0012). Der Review bleibt als Stand der Prüfung unverändert.

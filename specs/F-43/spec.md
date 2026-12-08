@@ -1,7 +1,7 @@
 # F-43: Halle pflegen
 
 Epic: E-8 Bereich für Hallenbetreiber, Teilziel 8.2 · Priorität: mittel (Should) · Größe: M
-Art: neu · Issue: offen · Fassung 2 (Ausstattung, Art: ändern, Issue #7): Inhalt freigegeben am 07.12.2026 von Renat Schentler (Sammelfreigabe `/aenderung`); Wortlaut AK9–AK12 vom Orchestrator im Auftrag festgelegt am 08.12.2026 (Renat arbeitet vom Handy und hat Detailentscheidungen übertragen).
+Art: neu · Issue: #7 · Fassung 2 (Ausstattung, Art: ändern, Issue #7): Inhalt freigegeben am 07.12.2026 von Renat Schentler (Sammelfreigabe `/aenderung`); Wortlaut AK9–AK12 vom Orchestrator im Auftrag festgelegt am 08.12.2026 (Renat arbeitet vom Handy und hat Detailentscheidungen übertragen).
 **Besondere Vorsicht: Datenbankschema (Migration 0004, RPC `save_venue`) – menschliches Review nötig.**
 Status: freigegeben am 07.12.2026 durch Orchestrator im Auftrag (menschliche Bestätigung offen). Bis zum ID-Abgleich
 (07.12.2026, ADR-0013) Teil der Pilot-Story F-36 „Betreiber bietet Halle an“; deren Rollenteil steht jetzt in F-42.

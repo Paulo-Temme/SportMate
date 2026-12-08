@@ -117,3 +117,6 @@ Freigabe
 
 ### Nachtrag 08.12.2026 (Orchestrator)
 REV-05 (wichtig) und die Hinweise REV-06, REV-07, REV-08 (Test), REV-09, REV-10, REV-11 sowie H1 und H5 der Sicherheitsprüfung sind behoben: Tests `a747585`, Umsetzung `7d92939`. Prüfläufe: `make check` grün (566 bestanden, 2 übersprungen), Playwright gesamt 226 bestanden, 2 übersprungen (Lauf des coder). Keine erneute Prüfung durch den reviewer, weil kein Befund blockierend war. Offen bleiben REV-12 (akzeptiert), REV-13 (Spec angepasst in `cef8ad8`) und H2–H4 (`docs/tech-debt.md`).
+
+### Nachtrag 08.12.2026 (planner, Abgleich A-01, KON-26)
+Die RPC `set_operator_role` ist entfallen (Selbstvergabe der Betreiberrolle, siehe `specs/F-42/spec.md` und ADR-0012). Der Review bleibt als Stand der Prüfung unverändert.

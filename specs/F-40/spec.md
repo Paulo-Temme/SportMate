@@ -37,7 +37,7 @@ Je AK steht, was die Umsetzung erfüllt und mit welchen Werten getestet wird.
 - Hinweis bei Entscheidung des Betreibers (F-41).
 
 ## Entwurf
-Vorhanden: `src/components/venues/my-requests-view.tsx`, `src/lib/venues/booking-decision.ts` (`cancelBooking`), `VenueRepository.listMyRequests()`, `cancelRequest(id)`.
+Vorhanden: `src/components/venues/my-requests-view.tsx`, `src/lib/venues/booking-status.ts` (`cancelBooking`), `VenueRepository.listMyRequests()`, `cancelRequest(id)`.
 
 ## Oberfläche
 `/meine-anfragen`: Liste mit Status; „Stornieren“ mit Bestätigungsdialog; leer: „Noch keine Anfragen.“ mit „Hallen ansehen“.
