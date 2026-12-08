@@ -140,6 +140,16 @@ describe('createThrottledPlaceSearch', () => {
     expect(clock.waits).toEqual([]);
   });
 
+  it('F-52 AK7: "nicht gefunden" (null) wird wie ein Treffer zwischengespeichert, die innere Suche läuft nur einmal', async () => {
+    const clock = createClock();
+    const recorder = createRecorder(clock, null);
+    const search = createThrottledPlaceSearch(recorder.inner, { now: clock.now, wait: clock.wait });
+    const nowhere: PlaceQuery = { postalCode: '99999', city: 'Nirgendwo', street: '' };
+    expect(await search.findPlace(nowhere)).toBeNull();
+    expect(await search.findPlace({ ...nowhere })).toBeNull();
+    expect(recorder.findPlace).toHaveBeenCalledTimes(1);
+  });
+
   it('F-52 AK7: gleiche Anfrage nach Entfernen der Rand-Leerzeichen kommt aus dem Zwischenspeicher', async () => {
     const clock = createClock();
     const recorder = createRecorder(clock);

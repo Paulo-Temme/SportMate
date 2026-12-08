@@ -19,3 +19,8 @@ Freigabe: Sammelfreigabe `/aenderung` am 07.12.2026 von Renat Schentler (gilt au
 - Ausgeführte Befehle und Ergebnis: `npx eslint .` 0 Fehler (7 Warnungen `no-unused-vars` in den coder-Stubs, verschwinden mit der Umsetzung); `npx tsc --noEmit` grün; `npx vitest run`: 74 rot (alle F-52), 713 grün, 2 übersprungen; `npx playwright test e2e/f-52-ortssuche.spec.ts --list`: 16 Tests (8 je Projekt), E2E nicht ausgeführt.
 - Versuche: 1
 - Auffälligkeiten: Neue Festlegungen (Prüfung in der Oberfläche, `data-latitude`/`data-longitude` am Picker, AK2 nur Komponente, AK6 nur Unit + Komponente) stehen in der Spec; der Mensch sollte AK6/AK2 als Abweichung von der Freigabe gegenlesen. Rote Tests schlagen am fehlenden Verhalten fehl (Stubs werfen „noch nicht umgesetzt“), nicht an Testfehlern.
+
+## 2026-12-08 · tester (Nachtrag Zwischenspeicher für „nicht gefunden“)
+- Geänderte Dateien: `src/lib/geocoding/place-search.test.ts` (ein Test), `specs/F-52/spec.md` (Festlegung), `specs/F-52/log.md`.
+- Ergebnis: eslint 0 Fehler, tsc grün; neuer Test rot (Stub), sonst unverändert.
+- Versuche: 1
