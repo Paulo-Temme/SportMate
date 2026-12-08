@@ -279,7 +279,7 @@ dem Repository stehen jeweils als Anstoß dabei, sie ersetzen keine Bewertung.
 Leitfragen: Welche Praktik hat uns spürbar geholfen (z. B. Tests zuerst, Review, Freigabepunkte)? Wo hat das Feedback
 echter Personen das Produkt verbessert? Was hat in der Zusammenarbeit funktioniert?
 
-Anstoß aus dem Repository: 4 von 4 gefundenen Fehlern behoben (`docs/testing/fehlerprotokoll.md`); getrennte Commits
+Anstoß aus dem Repository: 5 von 6 gefundenen Fehlern behoben, BUG-06 offen (`docs/testing/fehlerprotokoll.md`, Stand 08.12.2026); getrennte Commits
 „Tests vor Code“ (Abschnitt 4); Feedback-Konsequenzen mit Story-Bezug (Dokument „Feedback“).
 
 Antwort des Teams: offen.
