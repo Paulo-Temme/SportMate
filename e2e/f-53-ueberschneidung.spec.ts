@@ -11,10 +11,12 @@ async function createEveningMeeting(page: Page, title: string, from = '18:00', t
   await page.getByRole('radio', { name: 'Volleyball' }).check();
   await page.getByLabel('Titel').fill(title);
   await page.getByRole('button', { name: 'Weiter' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Wo und wann?' })).toBeVisible();
   await page.getByLabel('Beginn').fill(from);
   await page.getByLabel('Ende').fill(to);
   await page.getByRole('button', { name: 'Weiter' }).click();
-  await page.getByLabel('Treffpunkt').fill('Halle Sandberg, Eingang Nord');
+  await expect(page.getByRole('heading', { level: 1, name: 'Details' })).toBeVisible();
+  await page.getByRole('textbox', { name: 'Treffpunkt' }).fill('Halle Sandberg, Eingang Nord');
   await page.getByRole('button', { name: 'Veröffentlichen' }).click();
 }
 
