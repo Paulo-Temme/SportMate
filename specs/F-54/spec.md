@@ -26,7 +26,7 @@ Lea öffnet „Meine Treffen“. Oben steht die Kachel „Nächstes Treffen“ m
 Im leeren Reiter „Ich nehme teil“ schlägt die Seite ihr drei kommende Treffen zum Mitmachen vor.
 
 ## Akzeptanzkriterien (funktional)
-- AK1 (Unit): `formatCardSchedule('2026-12-10T17:00:00Z')` → „Mi, 10.12. | 18:00 Uhr“ (Berliner Zeit, auch Sommerzeit); ungültig → `RangeError`.
+- AK1 (Unit): `formatCardSchedule('2026-12-10T17:00:00Z')` → „Do, 10.12. | 18:00 Uhr“ (Berliner Zeit, auch Sommerzeit); ungültig → `RangeError`.
 - AK2 (Unit): `describeLevelAndDuration` → „Anfänger · 90 min“ (Dauer aus Beginn und Ende); Ende nicht nach Beginn oder ungültig → nur Niveau.
 - AK3 (Unit): `buildPlaceDots`: bis 4 Plätze alle als Kreise (2/4 → 2 gefüllt, 2 frei); mehr Plätze → 3 Kreise und „+n“ für den Rest (3/8 → 3 gefüllt, +5; 0/12 → 3 frei, +9); Text „3/8“; ungültige Angaben → `null`.
 - AK4 (Unit): `describeCardPrice`: 0 → „Kostenlos“, 500 → „5 €“, 350 → „3,50 €“, ungültig → „Preis offen“.

@@ -3,8 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { buildPlaceDots, describeCardPrice, describeLevelAndDuration, formatCardSchedule } from './event-card-details';
 
 describe('formatCardSchedule', () => {
-  it('F-54 AK1: zeigt Wochentag, Datum und Uhrzeit in Berliner Zeit ("Mi, 10.12. | 18:00 Uhr")', () => {
-    expect(formatCardSchedule('2026-12-10T17:00:00.000Z')).toBe('Mi, 10.12. | 18:00 Uhr');
+  it('F-54 AK1: zeigt Wochentag, Datum und Uhrzeit in Berliner Zeit ("Do, 10.12. | 18:00 Uhr")', () => {
+    expect(formatCardSchedule('2026-12-10T17:00:00.000Z')).toBe('Do, 10.12. | 18:00 Uhr');
   });
 
   it('F-54 AK1: rechnet die Sommerzeit richtig um', () => {
