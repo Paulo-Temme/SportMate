@@ -126,3 +126,6 @@ Mensch muss diesen Code selbst lesen. `supabase/migrations/0005_booking_without_
 Zusammenfassung: 0 blockierend, 2 wichtig (REV-04, REV-05), 7 Hinweise (REV-06 bis REV-12).
 
 Freigabe
+
+### Nachtrag 08.12.2026 (Orchestrator)
+REV-04/W1, REV-05, REV-08, REV-11 und P1 sind behoben (Tests `fe1fba4`, Umsetzung `ea0a0aa`); REV-06 durch Test abgesichert; REV-09 und REV-12 in der Spec geklärt (`1d93639`). Prüfläufe: Vitest 584 bestanden, 2 übersprungen; Playwright gesamt 228 bestanden, 2 übersprungen (zweiter Lauf des coder; im ersten Lauf eine Zeitüberschreitung in `smoke F-05 AK5` beim ersten Kompilieren von `/erstellen`, nicht berührt). Offen: REV-07 (`docs/tech-debt.md`), REV-10 akzeptiert, manueller Test M3. Keine erneute Prüfung durch den reviewer, weil kein Befund blockierend war.
