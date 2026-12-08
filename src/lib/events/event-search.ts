@@ -1,5 +1,6 @@
-// Filtert und sortiert Treffen nach Suchtext, Sportart, Niveau, Alter, Zeitraum und "Meine Treffen" (F-00).
-import type { EventFilters, SportEvent } from './event-model';
+// Filtert und sortiert Treffen nach Suchtext, Sportart (feste und „Weitere“), Niveau, Alter, Zeitraum und "Meine Treffen" (F-00, F-51).
+import { otherSportsFilter, type EventFilters, type SportEvent } from './event-model';
+import { isFixedSport } from './sport-name';
 
 type EventPredicate = (event: SportEvent) => boolean;
 
@@ -58,12 +59,18 @@ function matchesPeriod(day: string, filters: EventFilters, window: CalendarWindo
   }
 }
 
+// Sportfilter (ODER): feste Sportart als Treffer auf den Namen, „Weitere“ als Treffer auf jede nicht feste Sportart (F-51).
+function matchesSport(event: SportEvent, filters: EventFilters): boolean {
+  if (filters.sports.length === 0) return true;
+  return filters.sports.some((sport) => (sport === otherSportsFilter ? !isFixedSport(event.sport) : sport === event.sport));
+}
+
 function buildPredicates(filters: EventFilters, now: Date): EventPredicate[] {
   const query = filters.query.trim().toLocaleLowerCase('de');
   const window = buildCalendarWindow(now);
   return [
     (event) => (filters.mine ? event.isViewerParticipant || event.isViewerOrganizer : event.status === 'published' && new Date(event.startsAt) > now),
-    (event) => filters.sports.length === 0 || filters.sports.includes(event.sport),
+    (event) => matchesSport(event, filters),
     (event) => !filters.level || event.level === filters.level || event.level === 'Alle Niveaus',
     (event) => !filters.ageGroup || !event.ageGroup || event.ageGroup === filters.ageGroup,
     (event) => !query || `${event.title} ${event.locationName} ${event.meetingPoint} ${event.sport}`.toLocaleLowerCase('de').includes(query),
@@ -77,7 +84,8 @@ function buildPredicates(filters: EventFilters, now: Date): EventPredicate[] {
  * mit "Meine Treffen" alle, die die betrachtende Person organisiert oder an denen sie teilnimmt, auch abgesagte.
  * Eingaben: Treffen aus Sicht der betrachtenden Person, Filter, aktueller Zeitpunkt.
  * Rückgabe: neue Liste, aufsteigend nach Beginn. Die Eingabe bleibt unverändert.
- * Feature: F-05, F-24
+ * „Weitere“ im Sportfilter trifft jede eigene (nicht feste) Sportart, kombinierbar mit festen Sportarten.
+ * Feature: F-05, F-24, F-51
  */
 export function searchEvents(events: readonly SportEvent[], filters: EventFilters, now = new Date()): SportEvent[] {
   const predicates = buildPredicates(filters, now);

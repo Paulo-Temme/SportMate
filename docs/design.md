@@ -57,7 +57,9 @@ dunkleren Textvarianten desselben Tons. Es bleibt bei einem Akzent: Die neuen We
 Farben. Kontrastwerte nach der WCAG-2.1-Formel für relative Leuchtdichte, nachgerechnet am 23.11.2026 (coder).
 
 Sportarten bekommen **keine** eigenen Knallfarben, sondern ein Lucide-Icon im neutralen Kreis. Ausnahme: der
-ausgewählte Marker nutzt den Akzent.
+ausgewählte Marker nutzt den Akzent. Eigene Sportarten (F-51) zeigen das neutrale Symbol `Trophy`; das SVG trägt
+`data-sport-icon="neutral"` (feste Sportarten: `data-sport-icon="<Sportart>"`). Der Pokal wurde im Review als leicht
+wettbewerblich angemerkt (REV-08); er bleibt vorerst, ein Wechsel ist eine reine Symbolwahl in `sport-icon.tsx`.
 
 ## Typografie
 - Schrift: **Schibsted Grotesk** (über `next/font/google`, selbst gehostet), Fallback system-ui.
@@ -100,7 +102,9 @@ die Karte fliegt gleichzeitig zum Treffpunkt.
 ## Treffen erstellen
 Drei Schritte mit Fortschrittsanzeige: 1. Sportart und Titel, 2. Ort (Vollbildkarte mit fester Nadel in der Mitte,
 Karte darunter verschieben) und Zeit, 3. Details (Plätze, Niveau, Alter, Kosten, Mitbringen, Treffpunktbeschreibung).
-Validierung direkt am Feld, verständliche Fehlermeldungen.
+Validierung direkt am Feld, verständliche Fehlermeldungen. In Schritt 1 folgt nach den 6 Sportarten die Auswahl „Andere Sportart“
+(Radiogruppe wie die übrigen, mindestens 44 px); sie blendet das Feld „Deine Sportart“ mit Fokus und dem Hinweis „2–30 Zeichen, z. B. „Padel““ ein. Ein getippter Name bleibt erhalten, wenn kurz eine feste Sportart gewählt wird (F-51). In Entdecken steht
+hinter den Sportarten-Chips der Chip „Weitere“ für alle eigenen Sportarten.
 
 ## Belegungsraster (F-49)
 Belegung als Tabelle: Zeilen = Wochentage (Spalte klebt links), Spalten = Stunden, jede Zelle mindestens 28 px breit und in

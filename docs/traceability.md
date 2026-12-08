@@ -95,6 +95,13 @@ Erzeugt von `make trace`. Nicht von Hand ändern.
 | F-19 | DR-3.3.1, SM-R08, FB-19, FB-57 | nein | – | – | – |
 | F-20 | SM-R13, FB-18, FB-37, FB-56 | nein | – | – | – |
 | F-21 | FB-55 | nein | – | – | – |
+| F-51 | Annahme (Renat, 07.12.2026) | nein | AK1 | E2E | src/components/create-event/step-fields.test.tsx<br>e2e/f-51-eigene-sportart.spec.ts |
+| F-51 | Annahme (Renat, 07.12.2026) | nein | AK2 | Unit | src/lib/data/event-row-mapping.test.ts<br>src/lib/events/event-creation.test.ts<br>src/lib/events/sport-name.test.ts |
+| F-51 | Annahme (Renat, 07.12.2026) | nein | AK3 | Unit, Fehlerfall | src/components/create-event/step-fields.test.tsx<br>src/lib/data/supabase-error-translation.test.ts<br>src/lib/events/event-creation.test.ts<br>src/lib/events/sport-name.test.ts<br>e2e/f-51-eigene-sportart.spec.ts |
+| F-51 | Annahme (Renat, 07.12.2026) | nein | AK4 | Unit | src/lib/data/event-row-mapping.test.ts<br>src/lib/events/event-creation.test.ts<br>src/lib/events/sport-name.test.ts |
+| F-51 | Annahme (Renat, 07.12.2026) | nein | AK5 | E2E | src/components/event/sport-icon.test.tsx<br>e2e/f-51-eigene-sportart.spec.ts |
+| F-51 | Annahme (Renat, 07.12.2026) | nein | AK6 | Unit + E2E | src/lib/events/event-search.test.ts |
+| F-51 | Annahme (Renat, 07.12.2026) | nein | AK7 | manuell M1, Supabase | manueller Testfall in der Spec |
 | F-22 | DR-4.1.1–4, SM-R10–11, NFR-5, FB-44, FB-34, FB-19 | ja | AK1 | Unit + Integration | src/components/event/event-card.test.tsx<br>tests/integration/local-event-repository.int.test.ts<br>tests/integration/supabase-event-repository.int.test.ts<br>e2e/f-22-teilnahme.spec.ts |
 | F-22 | DR-4.1.1–4, SM-R10–11, NFR-5, FB-44, FB-34, FB-19 | ja | AK2 | Unit + Integration | src/components/event/event-card.test.tsx<br>src/lib/events/participation.test.ts<br>tests/integration/local-auth-flow.int.test.ts<br>tests/integration/supabase-event-repository.int.test.ts<br>e2e/f-22-teilnahme.spec.ts |
 | F-22 | DR-4.1.1–4, SM-R10–11, NFR-5, FB-44, FB-34, FB-19 | ja | AK3 | Unit + Integration | tests/integration/local-auth-flow.int.test.ts |

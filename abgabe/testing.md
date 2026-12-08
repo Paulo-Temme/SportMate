@@ -121,6 +121,11 @@ und in den Reviews. Die E-8-Akzeptanztests stehen vollständig in Abschnitt 2.6.
 `e2e/f-53-ueberschneidung.spec.ts` mit 4 Tests (Ende von Abschnitt 2.6). Die manuellen Fälle F-53 M1 und M2 gegen Migration `0006`
 sind offen (Abschnitt 3.1). Die Aufteilung nach Ebenen ist für diesen Stand nicht neu gezählt.
 
+**Stand 08.12.2026 (Branch `feature/F-51-eigene-sportart`, nach der eigenen Sportart F-51):** Vitest 713 Fälle bestanden, 2 übersprungen
+(`make check`); Playwright 264 Läufe bestanden, 2 übersprungen (vollständiger Lauf). Neu ist
+`e2e/f-51-eigene-sportart.spec.ts` mit 5 Tests (Ende von Abschnitt 2.6). Der manuelle Fall F-51 M1 gegen Migration `0007`
+ist offen (Abschnitt 3.1). Die Aufteilung nach Ebenen ist für diesen Stand nicht neu gezählt.
+
 ### 2.1 Unit-Tests: Anzahl je Datei (Stand `004a9fa`)
 
 Neu seit `004a9fa` für E-8 (Stand `7685d8a`): `src/lib/venues/` – `booking-validation.test.ts` 25, `venue-validation.test.ts` 25,
@@ -354,6 +359,16 @@ Alle im lokalen Demo-Modus mit den Demo-Personen Lea, Tom, Kim (Anfragende) und 
 | `f-53-ueberschneidung.spec.ts` | F-53 AK5: nach eigenem Treffen morgen 15:00–17:00 kann Lea dem Fußball beitreten und sieht „Du bist dabei“ (direkt anschließend) |
 | `f-53-ueberschneidung.spec.ts` | F-53 AK4: ein zweites Treffen zur selben Zeit wird beim Absenden mit `role="alert"` abgelehnt |
 
+Eigene Sportart F-51 (lokaler Demo-Modus, ebenfalls in „Mobile Chrome“ und „Desktop Chrome“):
+
+| Datei | Test (Titel = AK) |
+| --- | --- |
+| `f-51-eigene-sportart.spec.ts` | F-51 AK1: „Andere Sportart“ zeigt das Feld „Deine Sportart“ mit Fokus und wählt keine feste Sportart |
+| `f-51-eigene-sportart.spec.ts` | F-51 AK3: „P“ wird am Feld gemeldet, Schritt 2 öffnet sich nicht |
+| `f-51-eigene-sportart.spec.ts` | F-51 AK1 (REV-06): nach „Weiter“ und „Zurück“ ist „Andere Sportart“ gewählt und das Feld zeigt „Padel“ |
+| `f-51-eigene-sportart.spec.ts` | F-51 AK5: „Padel“ erscheint auf der Detailseite mit neutralem Symbol |
+| `f-51-eigene-sportart.spec.ts` | F-51 AK5/AK6: „Weitere“ zeigt das Padel-Treffen (Liste mit neutralem Symbol, Karte), „Volleyball“ nicht |
+
 Die AK-Nummern in den Titeln folgen den Specs (`specs/F-XX/spec.md`), die bei F-49 und F-50 mehr Kriterien haben als das Backlog.
 
 ## 3. Manuelle Testfälle und Ergebnisse
@@ -393,12 +408,15 @@ ausgeführt, und die Datenbankseite des Hallenpilots (RLS, RPCs, Exclusion-Const
 | F-50 | M1 | AK3, AK4 | Treffen mit eigener Buchung erstellen; zweites Konto mit fremder `p_booking_id` | erstes: `events.booking_id` gesetzt; zweites: `BOOKING_NOT_OWN` | offen |
 | F-53 | M1 | AK7, Q2 | Migration 0001–0006 auf einer Test-Datenbank; zwei Treffen A 17–19 und B 18–20; in zwei SQL-Sitzungen als dieselbe Person gleichzeitig `join_event(A)` und `join_event(B)` | genau ein Beitritt, der andere `EVENT_OVERLAP` | offen |
 | F-53 | M2 | AK7 | wie M1, Person ist in A; `join_event(C)` mit C 19–21; `create_event` 18:30–19:30 | C angenommen; Erstellen `EVENT_OVERLAP` | offen |
+| F-51 | M1 | AK7 | Migration 0001–0007 auf einer Test-Datenbank; Treffen mit „Padel“ erstellen; danach leere und 31 Zeichen lange Sportart per `rpc('create_event', …)` | „Padel“ gespeichert und in Entdecken unter „Weitere“; die beiden anderen Aufrufe `INVALID_INPUT` (`events_sport_allowed`) | offen |
 
 Hinweis für die Durchführung: Testhallen im Seed haben kein Betreiberkonto; für F-35 M2 muss ein Mensch einer Testhalle ein
 Testkonto als Betreiber zuordnen (Anleitung im Kommentar von `supabase/seed.sql`) oder eine Halle mit einem Testkonto neu
 anlegen (F-43 M1).
 
 Für F-53 gilt dasselbe mit Migration `0006` statt `0003`: M1 und M2 sind nicht ausgeführt, die Sperre der Profilzeile in der echten Datenbank ist ungeprüft. Weitere negative Fälle N1–N10 stehen in `specs/F-53/sicherheit.md`.
+
+Für F-51 gilt dasselbe mit Migration `0007`: M1 ist nicht ausgeführt, der neue Check `events_sport_allowed` ist in der echten Datenbank ungeprüft. Weitere negative Fälle N1–N8 stehen in `specs/F-51/sicherheit.md`.
 
 Alle Befunde aus den manuellen Tests (BUG-02, BUG-03) sind inzwischen behoben (Abschnitt 7).
 

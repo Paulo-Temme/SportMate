@@ -3,6 +3,15 @@
 /** Sportarten, die ein Treffen haben kann. */
 export const sports = ['Fußball', 'Volleyball', 'Badminton', 'Basketball', 'Laufen', 'Tischtennis'] as const;
 
+/** Zulässige Länge (Zeichen, nach Entfernen der Randleerzeichen) einer eigenen Sportart (F-51). */
+export const customSportLimits = { min: 2, max: 30 } as const;
+
+/** Filterwert „Weitere“ in Entdecken: alle Treffen mit eigener Sportart (F-51, AK6). */
+export const otherSportsFilter = 'Weitere';
+
+/** Wert eines Sportfilter-Knopfs: feste Sportart oder „Weitere“ (F-51). */
+export type SportFilterValue = Sport | typeof otherSportsFilter;
+
 /** Spielniveaus. "Alle Niveaus" passt zu jedem Niveaufilter. */
 export const levels = ['Alle Niveaus', 'Anfänger', 'Fortgeschritten', 'Erfahren'] as const;
 
@@ -10,6 +19,11 @@ export const levels = ['Alle Niveaus', 'Anfänger', 'Fortgeschritten', 'Erfahren
 export const ageGroups = ['unter 20', '20–25', '26–30', '31–40', 'über 40'] as const;
 
 export type Sport = (typeof sports)[number];
+/**
+ * Sportart eines Treffens: eine feste `Sport` oder ein frei eingegebener Name (F-51).
+ * Hallen und Hallenanfragen behalten `Sport`.
+ */
+export type EventSport = Sport | string;
 export type Level = (typeof levels)[number];
 export type AgeGroup = (typeof ageGroups)[number] | '';
 export type EventStatus = 'published' | 'cancelled';
@@ -20,7 +34,7 @@ export type GeoPoint = { latitude: number; longitude: number };
 /** Eingaben beim Anlegen eines Treffens, wie sie aus dem Formular kommen. */
 export type EventInput = GeoPoint & {
   title: string;
-  sport: Sport;
+  sport: EventSport;
   /** Kurzer Ortsname für Liste und Marker, z. B. "Volkspark". Darf leer sein. */
   locationName: string;
   /** Treffpunktbeschreibung, Pflichtfeld. */
@@ -70,7 +84,7 @@ export type PeriodFilter = '' | 'today' | 'tomorrow' | 'week' | 'date';
 /** Suchkriterien. Leere Werte bedeuten: nicht einschränken. */
 export type EventFilters = {
   query: string;
-  sports: Sport[];
+  sports: SportFilterValue[];
   level: string;
   ageGroup: string;
   period: PeriodFilter;

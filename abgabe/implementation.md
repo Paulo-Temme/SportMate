@@ -41,7 +41,7 @@ Die Ordner folgen den Bausteinen der Architektur (`docs/architecture.md`, Ordner
 | `src/components/create-event/` | Erstellen-Assistent | drei Schritte, Feldfehler; E-8: Auswahl „Gebuchte Halle verwenden“ (`booking-choice.tsx`) |
 | `src/components/venues/` (E-8) | Hallen-Bereich | Hallenseite mit „Auf einen Blick“ und Kartenausschnitt (`venue-detail-view`, `venue-location-map`, `venue-location-canvas`, `venue-location-pin`; F-39), Anfrageformular mit Richtpreis und Häkchen (`booking-request-form`), Belegungskalender, Meine Anfragen, Betreiberbereich mit Anfragen (`operator-dashboard`, `operator-requests`), Hallenformular mit Zeitfenster-Editor, Hallenliste in Entdecken, Rolle im Profil (`operator-role-section`) |
 | `src/components/auth/`, `profile/`, `my-events/`, `navigation/`, `app/` | weitere Oberfläche | Anmelden/Registrieren, Profil, Meine Treffen, Tab-Leiste, App-Rahmen, Toasts, Verdrahtung der Dienste |
-| `src/lib/events/` | Kernlogik (rein, ohne I/O) | Modell, Validierung, Erstellen, Suche/Filter, Teilnahmeregeln, Überschneidungsprüfung (`time-overlap`, F-53), Anzeige, Listenreihenfolge, Demodaten |
+| `src/lib/events/` | Kernlogik (rein, ohne I/O) | Modell, Validierung, Erstellen, Suche/Filter, Teilnahmeregeln, Überschneidungsprüfung (`time-overlap`, F-53), Sportartnamen (`sport-name`, F-51), Anzeige, Listenreihenfolge, Demodaten |
 | `src/lib/auth/` | Kernlogik Anmeldung | Prüfung der Anmeldedaten, Fehler- und Nutzertypen |
 | `src/lib/venues/` (E-8) | Kernlogik Hallenpilot (rein, ohne I/O) | Modell und Fehlertyp, Prüfung von Halle und Anfrage, Richtpreis, Zustandsübergänge, Konfliktprüfung `[Beginn, Ende)`, 7-Tage-Belegung, Berliner Uhrzeit, Kopplung Treffen ↔ Buchung, Betreibersicht ohne Konto-Kennung, Demohallen und -buchungen (15 Module) |
 | `src/lib/data/` | Datenzugriff | `EventRepository`, `AuthGateway`, seit E-8 `VenueRepository` (Schnittstellen), lokale und Supabase-Umsetzungen (`local-venue-repository`, `supabase-venue-repository`), Fehlerübersetzung, Zeilenabbildung (`venue-row-mapping`, `booking-row-mapping`), `data-services` (Wahl lokal/Supabase) |
@@ -77,6 +77,15 @@ Größe (gezählt am 07.12.2026 mit `git ls-tree -r` auf Commit `7685d8a`): 429 
 | Inhalt | Ersetzt `join_event` und `create_event`: beide sperren zuerst die Profilzeile der Person (`for no key update`), dann bei `join_event` die Zeile des Treffens, und lehnen mit `EVENT_OVERLAP` ab, wenn die Person bei einem nicht abgesagten anderen Treffen teilnimmt, das sich zeitlich überschneidet (halb offen, direkt anschließend erlaubt). Rechte, `security definer` und leerer `search_path` bleiben. |
 | Status | **Nicht gegen eine Datenbank ausgeführt und nicht angewendet.** Menschliches Review offen (Sicherheitsprüfung `specs/F-53/sicherheit.md`: keine blockierenden Befunde, SEC-01 bis SEC-04 behoben). Manuelle Fälle M1 (Parallelaufruf) und M2 sowie die negativen Fälle N1–N10 sind offen. |
 | Folge für die Live-App | Solange `0006` fehlt, greift die Regel nur im lokalen Demo-Modus; im Supabase-Modus kann dieselbe Person weiter zwei überschneidenden Treffen beitreten. |
+
+### 2.3 Migration `0007` (eigene Sportart F-51) – Stand
+
+| | |
+| --- | --- |
+| Datei | `supabase/migrations/0007_custom_sport.sql`, Reihenfolge nach `0006` |
+| Inhalt | Ersetzt den Check `events_sport_allowed` (bisher nur die 6 festen Sportarten) durch `sport = btrim(sport) and char_length(sport) between 2 and 30`. Der Name bleibt, damit die Fehlerübersetzung unverändert gilt. Eine Sperrfrist von 5 s (`lock_timeout`) verhindert langes Blockieren von `events`. Hallen (`venues.sports`) und Hallenanfragen (`booking_requests.sport`) behalten die 6 festen Sportarten. |
+| Status | **Nicht gegen eine Datenbank ausgeführt und nicht angewendet.** Menschliches Review offen (Sicherheitsprüfung `specs/F-51/sicherheit.md`: keine blockierenden Befunde, SEC-01, SEC-04 bis SEC-06 behoben). Der manuelle Fall M1 und die negativen Fälle N1–N8 sind offen. |
+| Folge für die Live-App | Solange `0007` fehlt, lehnt die Datenbank eigene Sportarten ab; der Code sollte erst nach der Migration bereitgestellt werden. Im lokalen Demo-Modus funktioniert die Funktion. |
 
 ## 3. Coding-Standards mit Begründung und Durchsetzung
 
@@ -290,6 +299,15 @@ laut Review vor dem Nutzertest mit echten Personen entschieden werden.
 | F-53 | Künftiges „Treffen bearbeiten“ oder Wiederaufnehmen abgesagter Treffen muss die Regel prüfen (SEC-06) | nicht im Umfang | Bearbeiten ohne Prüfung erzeugt wieder Überschneidungen |
 | F-53 | Migration `0006` nicht angewendet; M1, M2 und N1–N10 offen | Handprüfung nur durch einen Menschen möglich | Sperre und Rechte in der echten Datenbank ungeprüft |
 | F-53 | Begründung der doppelten Regel (TS und SQL) steht nur im Architekturtext; ADR-0003 und ADR-0006 nennen nur Platzregeln (REV-08) | ADR-Änderung ist ein Freigabepunkt | Entscheidungsgrundlage schwer auffindbar |
+
+**Eigene Sportart F-51** – Einträge in `docs/tech-debt.md` (alle „offen“, Datum 08.12.2026):
+
+| Story | Was | Warum aufgeschoben | Folge, wenn es bleibt |
+| --- | --- | --- | --- |
+| F-51 | Steuer-, Zero-Width- und Bidi-Zeichen werden in Freitext nicht abgelehnt, auch in Titel und Treffpunkt (SEC-02) | nicht im Umfang | täuschende Texte im eigenen Treffen, kein XSS |
+| F-51 | Nur der Client bildet Schreibweisen fester Sportarten auf die feste Form ab (SEC-03) | Werteliste sonst an drei Stellen | am Client vorbei gespeicherte Schreibweisen erscheinen unter „Weitere“ |
+| F-51 | Freitext ohne Moderation oder Meldefunktion (SEC-07) | nicht im Umfang | beleidigende Texte möglich |
+| F-51 | Migration `0007` nicht angewendet; M1 und N1–N8 offen | Handprüfung nur durch einen Menschen möglich | Check in der echten Datenbank ungeprüft |
 
 Weitere Hinweise aus den Story-Reviews (Schweregrad „Hinweis“, nicht in `docs/tech-debt.md`):
 

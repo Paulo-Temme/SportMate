@@ -249,7 +249,7 @@ Anwendungsfälle sind; außerdem „Meine Anfragen ansehen“ (F-40) und „Hall
 Vollständig übernommen aus `docs/backlog.md` (Gliederung vom 06.12.2026; Status nach dem Endlauf vom 23.11.2026, Commit
 `004a9fa`; Hallen-Stories in E-7 und E-8 nach dem Abgleich mit dem Hallenpilot vom 07.12.2026, ADR-0013). Jedes Epic nennt
 sein Ziel und seine Teilziele; darunter stehen die Stories je Teilziel. Specs mit zusätzlichem Szenario und Testzuordnung
-liegen für F-01, F-22, F-33, F-34, F-35, F-37, F-40, F-42, F-43, F-49, F-50 und F-53 vor (`specs/`). Status-Regel: „umgesetzt“
+liegen für F-01, F-22, F-33, F-34, F-35, F-37, F-40, F-42, F-43, F-49, F-50, F-51 und F-53 vor (`specs/`). Status-Regel: „umgesetzt“
 nur, wenn zu jedem AK ein Test existiert und im Endlauf grün war; „teilweise“, wenn einzelne AKs fehlen, abweichen oder
 ungetestet sind. Übersicht in Abschnitt 8.2, Abläufe in Kapitel 6.
 
@@ -467,7 +467,7 @@ Teilziele:
 Wer Mitspieler sucht, stellt selbst ein Treffen ein und behält es bis zum Termin im Griff. Ziel: Z2. Hypothese H-3a. Besondere Vorsicht: Rechte (RLS) – im Protokoll markieren.
 
 Teilziele:
-- 4.1 Erstellen: Treffen mit Sportart, Ort, Zeit, Plätzen und Niveau veröffentlichen. (F-17)
+- 4.1 Erstellen: Treffen mit Sportart (auch eigener), Ort, Zeit, Plätzen und Niveau veröffentlichen. (F-17, F-51)
 - 4.2 Bearbeiten und Absagen: Angaben ändern oder das Treffen absagen. (F-18, F-19)
 - 4.3 Teilnehmende verwalten: Sehen, wer kommt, und bei Bedarf Personen entfernen. (F-20, F-21)
 
@@ -483,6 +483,15 @@ Teilziele:
   - AK3: Gegeben Beginn 2026-11-25 09:00 (vor jetzt). Wenn veröffentlicht wird, dann erscheint „Der Termin muss in der Zukunft liegen“; bei Ende 17:00 vor Beginn 18:00 erscheint „Das Ende muss nach dem Beginn liegen“.
   - AK4: Gegeben Kapazität 1 oder 51. Wenn veröffentlicht wird, dann erscheint „Die maximale Teilnehmerzahl muss zwischen 2 und 50 liegen.“ und nichts wird gespeichert (Wortlaut am 06.12.2026 an die App angepasst).
   - AK5: Gegeben die Übersicht auf 360 px Breite. Wenn sie angezeigt wird, dann ist „Treffen erstellen“ ohne Scrollen sichtbar und als aktiver Button gestaltet (Kontrast mind. 4,5:1).
+
+##### F-51 Eigene Sportart beim Erstellen eines Treffens
+- **User Story:** Als Organisatorin möchte ich beim Erstellen eines Treffens eine eigene Sportart eingeben können, wenn meine Sportart nicht in der Auswahl steht, damit ich auch dafür Mitspielende finde.
+- **Quelle:** Annahme des Teams (Renat Schentler, 07.12.2026), nicht validiert; freigegeben am 07.12.2026 (Sammelfreigabe `/aenderung`).
+- **Priorität / Größe / Release 1:** Should / M / nein · **Status:** teilweise (Demo-Modus: AK1–AK6 grün; Supabase-Modus erst nach Migration `0007`, manueller Testfall M1 (AK7) offen; `specs/F-51/spec.md`, Issue #3)
+- **Akzeptanzkriterien (Kurzfassung, vollständig in der Spec):**
+  - AK1–AK4: „Andere Sportart“ öffnet „Deine Sportart“; Rand-Leerzeichen entfernt; 2–30 Zeichen („Bitte eine Sportart mit 2–30 Zeichen angeben.“); „volleyball“ und „Fussball“ werden zur festen Sportart „Volleyball“ bzw. „Fußball“.
+  - AK5/AK6: Liste, Karte und Detailseite zeigen die eigene Sportart mit neutralem Symbol; der Filterknopf „Weitere“ zeigt nur eigene Sportarten.
+  - AK7: Migration 0007 erlaubt eigene Sportarten mit 2–30 Zeichen (manuell).
 
 #### Teilziel 4.2 Bearbeiten und Absagen
 
@@ -1207,7 +1216,7 @@ Halle (F-50) kamen mit dem Pilot dazu. Die Hallen sind gekennzeichnete Testdaten
 - **Schritte:**
   1. Die Person öffnet „Entdecken“.
   2. Das System zeigt kommende Treffen mit „x von y Plätzen frei“; ausgebuchte stehen zuletzt, begonnene und abgesagte fehlen.
-  3. Die Person wählt Sportarten, Zeitraum („Heute“, „Morgen“, „Diese Woche“ oder ein Datum), Niveau oder Altersgruppe
+  3. Die Person wählt Sportarten (oder „Weitere“ für Treffen mit eigener Sportart), Zeitraum („Heute“, „Morgen“, „Diese Woche“ oder ein Datum), Niveau oder Altersgruppe
      oder gibt ein Suchwort ein.
   4. Das System zeigt nur passende Treffen; Treffen mit „Alle Niveaus“ oder ohne Altersgruppe passen immer.
      - a) Kein Treffen passt: „Keine Treffen gefunden“ mit Link „Selbst ein Treffen erstellen“.
@@ -1285,12 +1294,12 @@ Halle (F-50) kamen mit dem Pilot dazu. Die Hallen sind gekennzeichnete Testdaten
 
 - **Ziel:** Ein Treffen veröffentlichen, damit fehlende Mitspieler beitreten.
 - **Akteure:** Organisator
-- **Stories:** F-17, F-25, F-53 · **Stand:** teilweise (F-53: Supabase erst nach Migration 0006)
+- **Stories:** F-17, F-25, F-51, F-53 · **Stand:** teilweise (F-53: Supabase erst nach Migration 0006; F-51: Supabase erst nach Migration 0007)
 - **Ablauf im Entwurf:** design-05 (design, Kapitel 5)
 - **Vorbedingung:** Die Person ist angemeldet; sonst zuerst Use Case 1.2.
 - **Schritte:**
   1. Der Organisator wählt „Treffen erstellen“.
-  2. Er gibt Titel, Sportart, Treffpunkt mit Kartenpunkt, Datum, Beginn und Ende, Kapazität, Mindestzahl, Niveau,
+  2. Er gibt Titel, Sportart (eine der festen oder „Andere Sportart“ mit eigenem Namen), Treffpunkt mit Kartenpunkt, Datum, Beginn und Ende, Kapazität, Mindestzahl, Niveau,
      Altersgruppe, Kosten, Mitbringen und Beschreibung ein.
   3. Er wählt „Veröffentlichen“; das System prüft die Angaben.
      - a) Treffpunkt fehlt: Feld markiert mit „Bitte den Treffpunkt mit 5–200 Zeichen beschreiben.“, nichts wird gespeichert.
@@ -1299,6 +1308,7 @@ Halle (F-50) kamen mit dem Pilot dazu. Die Hallen sind gekennzeichnete Testdaten
      - d) Kapazität unter 2 oder über 50: „Die maximale Teilnehmerzahl muss zwischen 2 und 50 liegen.“
      - e) Mindestzahl größer als Kapazität: „Mindestzahl darf die Plätze nicht übersteigen“.
      - f) Das neue Treffen überschneidet sich zeitlich mit einem eigenen, nicht abgesagten Treffen: Das Formular zeigt „Zur selben Zeit bist du schon bei „<Titel>“ dabei.“ als Fehler, nichts wird gespeichert; direkt anschließend ist erlaubt (F-53).
+     - g) „Andere Sportart“ ist gewählt, der Name hat weniger als 2 oder mehr als 30 Zeichen: Feld markiert mit „Bitte eine Sportart mit 2–30 Zeichen angeben.“, Schritt 2 öffnet sich nicht. Leerzeichen am Rand werden entfernt; eine Schreibweise einer festen Sportart („volleyball“) wird zur festen Sportart (F-51).
   4. Das System speichert das Treffen; der Organisator zählt als erster Teilnehmender.
 - **Ergebnis:** Das Treffen erscheint in Liste und Karte und unter „Meine Treffen“ mit „Organisiert von dir“.
 
@@ -1583,7 +1593,7 @@ Tabelle: Zuordnung Use Case → Stories
 | 2.3 Treffen in der Nähe eines Ortes suchen | F-10, F-11 | geplant |
 | 3.1 Treffendetails ansehen und entscheiden | F-12, F-13, F-14, F-20, F-25 | teilweise |
 | 3.2 Treffen teilen und Route öffnen | F-15, F-16 | teilweise |
-| 4.1 Treffen erstellen | F-17, F-25, F-53 | teilweise |
+| 4.1 Treffen erstellen | F-17, F-25, F-51, F-53 | teilweise |
 | 4.2 Treffen bearbeiten | F-19, F-26 | geplant |
 | 4.3 Treffen absagen | F-18, F-26, F-29 | teilweise |
 | 4.4 Teilnehmende verwalten | F-20, F-21 | teilweise |
@@ -1686,6 +1696,7 @@ Tabelle: Stories mit Priorität und Umsetzungsstand
 | E-4 | F-19 Eigenes Treffen bearbeiten | Should | nein | offen | – |
 | E-4 | F-20 Teilnehmerliste sehen | Should | nein | teilweise | AK1/AK2 Unit und Supabase-Integration grün; AK3 ohne eigenen Test |
 | E-4 | F-21 Teilnehmende aus eigenem Treffen entfernen | Could | nein | offen | – |
+| E-4 | F-51 Eigene Sportart beim Erstellen eines Treffens | Should | nein | teilweise | Demo-Modus: AK1–AK6 grün; Supabase erst nach Migration 0007, manueller Testfall M1 (AK7) offen |
 | E-5 Teilnahme | F-22 Einem Treffen beitreten („Jetzt teilnehmen“) | Must | ja | teilweise | AK1–AK3, AK5 grün; AK4 nur sequenziell (EVENT_FULL) geprüft, kein Paralleltest |
 | E-5 | F-23 Teilnahme zurückziehen | Must | ja | umgesetzt | AK1 E2E, AK2 Unit, AK3 Integration grün |
 | E-5 | F-24 Meine Treffen | Must | ja | umgesetzt | AK1–AK4 E2E grün |

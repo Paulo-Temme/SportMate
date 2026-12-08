@@ -116,7 +116,7 @@ Stand: 06.12.2026; Stand der Use Cases 7.1–8.2 am 07.12.2026 nach dem Abgleich
 - **Schritte:**
   1. Die Person öffnet „Entdecken“.
   2. Das System zeigt kommende Treffen mit „x von y Plätzen frei“; ausgebuchte stehen zuletzt, begonnene und abgesagte fehlen.
-  3. Die Person wählt Sportarten, Zeitraum („Heute“, „Morgen“, „Diese Woche“ oder ein Datum), Niveau oder Altersgruppe
+  3. Die Person wählt Sportarten (oder „Weitere“ für Treffen mit eigener Sportart), Zeitraum („Heute“, „Morgen“, „Diese Woche“ oder ein Datum), Niveau oder Altersgruppe
      oder gibt ein Suchwort ein.
   4. Das System zeigt nur passende Treffen; Treffen mit „Alle Niveaus“ oder ohne Altersgruppe passen immer.
      - a) Kein Treffen passt: „Keine Treffen gefunden“ mit Link „Selbst ein Treffen erstellen“.
@@ -194,12 +194,12 @@ Stand: 06.12.2026; Stand der Use Cases 7.1–8.2 am 07.12.2026 nach dem Abgleich
 
 - **Ziel:** Ein Treffen veröffentlichen, damit fehlende Mitspieler beitreten.
 - **Akteure:** Organisator
-- **Stories:** F-17, F-25, F-53 · **Stand:** teilweise (F-53: Supabase erst nach Migration 0006)
+- **Stories:** F-17, F-25, F-51, F-53 · **Stand:** teilweise (F-53: Supabase erst nach Migration 0006; F-51: Supabase erst nach Migration 0007)
 - **Ablauf im Entwurf:** [design-05](../diagramme/design-05-treffen-erstellen.md)
 - **Vorbedingung:** Die Person ist angemeldet; sonst zuerst Use Case 1.2.
 - **Schritte:**
   1. Der Organisator wählt „Treffen erstellen“.
-  2. Er gibt Titel, Sportart, Treffpunkt mit Kartenpunkt, Datum, Beginn und Ende, Kapazität, Mindestzahl, Niveau,
+  2. Er gibt Titel, Sportart (eine der festen oder „Andere Sportart“ mit eigenem Namen), Treffpunkt mit Kartenpunkt, Datum, Beginn und Ende, Kapazität, Mindestzahl, Niveau,
      Altersgruppe, Kosten, Mitbringen und Beschreibung ein.
   3. Er wählt „Veröffentlichen“; das System prüft die Angaben.
      - a) Treffpunkt fehlt: Feld markiert mit „Bitte den Treffpunkt mit 5–200 Zeichen beschreiben.“, nichts wird gespeichert.
@@ -208,6 +208,7 @@ Stand: 06.12.2026; Stand der Use Cases 7.1–8.2 am 07.12.2026 nach dem Abgleich
      - d) Kapazität unter 2 oder über 50: „Die maximale Teilnehmerzahl muss zwischen 2 und 50 liegen.“
      - e) Mindestzahl größer als Kapazität: „Mindestzahl darf die Plätze nicht übersteigen“.
      - f) Das neue Treffen überschneidet sich zeitlich mit einem eigenen, nicht abgesagten Treffen: Das Formular zeigt „Zur selben Zeit bist du schon bei „<Titel>“ dabei.“ als Fehler, nichts wird gespeichert; direkt anschließend ist erlaubt (F-53).
+     - g) „Andere Sportart“ ist gewählt, der Name hat weniger als 2 oder mehr als 30 Zeichen: Feld markiert mit „Bitte eine Sportart mit 2–30 Zeichen angeben.“, Schritt 2 öffnet sich nicht. Leerzeichen am Rand werden entfernt; eine Schreibweise einer festen Sportart („volleyball“) wird zur festen Sportart (F-51).
   4. Das System speichert das Treffen; der Organisator zählt als erster Teilnehmender.
 - **Ergebnis:** Das Treffen erscheint in Liste und Karte und unter „Meine Treffen“ mit „Organisiert von dir“.
 

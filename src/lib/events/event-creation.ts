@@ -2,6 +2,7 @@
 import { requireUser } from './acting-user';
 import type { EventInput } from './event-model';
 import { validateEventInput } from './event-validation';
+import { normalizeSport } from './sport-name';
 import type { EventMember, StoredEvent } from './stored-event';
 
 /**
@@ -9,7 +10,8 @@ import type { EventMember, StoredEvent } from './stored-event';
  * Eingaben: Formularwerte, handelnde Person (Kennung und Anzeigename), neue Kennung des Treffens, aktueller Zeitpunkt.
  * Rückgabe: neues gespeichertes Treffen mit getrimmten Texten und Zeiten als ISO-Text in UTC.
  * Fehler: `EventError`, wenn keine Person angemeldet ist oder eine Eingabe ungültig ist.
- * Feature: F-17
+ * Die Sportart wird normalisiert gespeichert (Randleerzeichen entfernt, feste Sportarten in fester Schreibweise).
+ * Feature: F-17, F-51
  */
 export function createEvent(input: EventInput, organizer: EventMember, eventId: string, now = new Date()): StoredEvent {
   requireUser(organizer.id);
@@ -17,6 +19,7 @@ export function createEvent(input: EventInput, organizer: EventMember, eventId: 
   return {
     ...input,
     title: input.title.trim(),
+    sport: normalizeSport(input.sport),
     locationName: input.locationName.trim(),
     meetingPoint: input.meetingPoint.trim(),
     bringAlong: input.bringAlong.trim(),

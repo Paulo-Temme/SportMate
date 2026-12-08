@@ -1,11 +1,12 @@
 // Neutrales Linien-Icon je Sportart; eigene Zeichnungen im Lucide-Stil, wo Lucide keine passende Form hat (F-05).
-import { Feather, Footprints, Volleyball } from 'lucide-react';
+import { Feather, Footprints, Trophy, Volleyball } from 'lucide-react';
 import type { SVGProps } from 'react';
-import type { Sport } from '@/lib/events/event-model';
+import type { EventSport } from '@/lib/events/event-model';
+import { isFixedSport } from '@/lib/events/sport-name';
 
-type IconProps = { size?: number; className?: string };
+type IconProps = { size?: number; className?: string; marker?: string };
 
-function LineIcon({ size = 20, className, children }: IconProps & { children: React.ReactNode }) {
+function LineIcon({ size = 20, className, marker, children }: IconProps & { children: React.ReactNode }) {
   const props: SVGProps<SVGSVGElement> = {
     width: size,
     height: size,
@@ -17,7 +18,7 @@ function LineIcon({ size = 20, className, children }: IconProps & { children: Re
     strokeLinejoin: 'round',
   };
   return (
-    <svg {...props} className={className} aria-hidden="true" focusable="false">
+    <svg {...props} className={className} aria-hidden="true" focusable="false" data-sport-icon={marker}>
       {children}
     </svg>
   );
@@ -55,11 +56,14 @@ function TableTennisIcon(props: IconProps) {
 
 /**
  * Zeigt das Icon einer Sportart. Dekorativ (`aria-hidden`); die Sportart steht immer zusätzlich als Text daneben.
- * Eingaben: Sportart, Größe in Pixeln, optionale CSS-Klasse. Rückgabe: SVG-Element.
- * Feature: F-05
+ * Eingaben: Sportart (fest oder eigen), Größe in Pixeln, optionale CSS-Klasse. Rückgabe: SVG-Element.
+ * Eigene Sportarten zeigen den Pokal als neutrales Symbol. Das SVG trägt `data-sport-icon` mit dem Namen der festen
+ * Sportart bzw. `neutral` (F-51).
+ * Feature: F-05, F-51
  */
-export function SportIcon({ sport, size = 20, className }: IconProps & { sport: Sport }) {
-  const shared = { size, className, 'aria-hidden': true, strokeWidth: 2 } as const;
+export function SportIcon({ sport, size = 20, className }: IconProps & { sport: EventSport }) {
+  const marker = isFixedSport(sport) ? sport : 'neutral';
+  const shared = { size, className, 'aria-hidden': true, strokeWidth: 2, 'data-sport-icon': marker } as const;
   switch (sport) {
     case 'Volleyball':
       return <Volleyball {...shared} />;
@@ -68,10 +72,12 @@ export function SportIcon({ sport, size = 20, className }: IconProps & { sport: 
     case 'Badminton':
       return <Feather {...shared} />;
     case 'Basketball':
-      return <BasketballIcon size={size} className={className} />;
+      return <BasketballIcon size={size} className={className} marker={marker} />;
     case 'Tischtennis':
-      return <TableTennisIcon size={size} className={className} />;
+      return <TableTennisIcon size={size} className={className} marker={marker} />;
+    case 'Fußball':
+      return <SoccerIcon size={size} className={className} marker={marker} />;
     default:
-      return <SoccerIcon size={size} className={className} />;
+      return <Trophy {...shared} />;
   }
 }
