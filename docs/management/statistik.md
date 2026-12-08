@@ -8,7 +8,7 @@ Commits und Zeilen zeigen Aktivität, keine Leistung. Lockfiles und erzeugte Dat
 | Person | Commits | Aktive Tage | Zeilen + | Zeilen − | Commits mit KI-Co-Autor |
 | --- | --- | --- | --- | --- | --- |
 | Paulo-Temme | 1 | 1 | 1 | 0 | 0 |
-| Renat Schentler | 124 | 3 | 16086 | 1982 | 0 |
+| Renat Schentler | 126 | 3 | 16093 | 1988 | 0 |
 | nife1060 | 100 | 2 | 39690 | 3923 | 94 |
 
 ## Commits je Woche
@@ -18,7 +18,7 @@ Commits und Zeilen zeigen Aktivität, keine Leistung. Lockfiles und erzeugte Dat
 | 2026-11-09 | 1 | 0 | 0 | 1 |
 | 2026-11-23 | 0 | 0 | 72 | 72 |
 | 2026-11-30 | 0 | 1 | 0 | 1 |
-| 2026-12-07 | 0 | 123 | 28 | 151 |
+| 2026-12-07 | 0 | 125 | 28 | 153 |
 
 ## Codezuwachs über die Zeit
 
@@ -27,7 +27,7 @@ Commits und Zeilen zeigen Aktivität, keine Leistung. Lockfiles und erzeugte Dat
 | 2026-11-09 | 1 | 0 | 1 | 1 |
 | 2026-11-23 | 27829 | 2726 | 25103 | 25104 |
 | 2026-11-30 | 6517 | 937 | 5580 | 30684 |
-| 2026-12-07 | 21430 | 2242 | 19188 | 49872 |
+| 2026-12-07 | 21437 | 2248 | 19189 | 49873 |
 
 ## Hauptbeitragende je Datei
 
@@ -282,7 +282,7 @@ Nach hinzugefügten Zeilen, nur Dateien, die es noch gibt.
 | `scripts/diagrams.mjs` | Renat Schentler | 100 % | – |
 | `scripts/docs-check.mjs` | Renat Schentler | 100 % | – |
 | `scripts/git-hooks.mjs` | Renat Schentler | 100 % | – |
-| `scripts/stats.mjs` | nife1060 | 100 % | – |
+| `scripts/stats.mjs` | nife1060 | 95 % | Renat Schentler |
 | `scripts/trace.mjs` | nife1060 | 100 % | – |
 | `specs/F-00/log.md` | nife1060 | 100 % | – |
 | `specs/F-01/log.md` | nife1060 | 100 % | – |
