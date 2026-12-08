@@ -278,3 +278,10 @@
 .back {
   padding-left: 0;
 }
+
+.equipmentList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  list-style: none;
+}

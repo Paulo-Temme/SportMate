@@ -1,5 +1,5 @@
 'use client';
-// Seite einer Halle: Name, Adresse, Sportarten, Kapazität, Richtpreis, Zeitfenster, Belegungskalender und Anfrage (F-39, F-33, F-34, F-49).
+// Seite einer Halle: Name, Adresse, Sportarten, Kapazität, Richtpreis, Zeitfenster, Ausstattung, Belegungskalender und Anfrage (F-39, F-33, F-34, F-49).
 import { ArrowLeft, Clock, Euro, MapPin, UserRound, Users } from 'lucide-react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
@@ -47,6 +47,24 @@ function VenueFacts({ venue }: { venue: Venue }) {
         Betrieben von {venue.isViewerOperator ? 'dir' : venue.operatorName}
       </Fact>
     </dl>
+  );
+}
+
+function EquipmentSection({ equipment }: { equipment: readonly string[] }) {
+  if (equipment.length === 0) return null;
+  return (
+    <section className={styles.section} aria-labelledby="ausstattung-titel">
+      <h2 id="ausstattung-titel" className={styles.sectionTitle}>
+        Ausstattung
+      </h2>
+      <ul className={styles.equipmentList}>
+        {equipment.map((item) => (
+          <li key={item} className={styles.tag}>
+            {item}
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
@@ -104,6 +122,7 @@ export function VenueDetailView({ venueId }: { venueId: string }) {
     <div className={styles.view}>
       {back}
       <VenueHeader venue={state.value} />
+      <EquipmentSection equipment={state.value.equipment} />
       <OccupancyCalendar venue={state.value} />
       <BookingRequestSection venue={state.value} />
     </div>

@@ -19,6 +19,14 @@ function isIntegerBetween(value: number, min: number, max: number): boolean {
   return Number.isInteger(value) && value >= min && value <= max;
 }
 
+const equipmentItemMessage = `Bitte jeden Ausstattungspunkt mit ${venueLimits.equipmentItemMin}–${venueLimits.equipmentItemMax} Zeichen angeben.`;
+const equipmentCountMessage = `Bitte höchstens ${venueLimits.equipmentMax} Ausstattungspunkte angeben.`;
+const equipmentDuplicateMessage = 'Jeden Ausstattungspunkt nur einmal angeben.';
+
+function hasUniqueItems(items: readonly string[]): boolean {
+  return new Set(items.map((item) => item.trim().toLowerCase())).size === items.length;
+}
+
 const fieldRules: VenueRule[] = [
   {
     field: 'name',
@@ -39,6 +47,11 @@ const fieldRules: VenueRule[] = [
     field: 'sports',
     message: 'Bitte mindestens eine Sportart wählen.',
     isValid: (input) => input.sports.length > 0 && input.sports.every((sport) => sports.includes(sport)),
+  },
+  {
+    field: 'equipment',
+    message: equipmentItemMessage,
+    isValid: (input) => findEquipmentMessage(input.equipment) === null,
   },
   {
     field: 'capacity',
@@ -67,6 +80,12 @@ const fieldRules: VenueRule[] = [
   },
 ];
 
+function findEquipmentMessage(items: readonly string[]): string | null {
+  if (!items.every((item) => hasTrimmedLength(item, venueLimits.equipmentItemMin, venueLimits.equipmentItemMax))) return equipmentItemMessage;
+  if (items.length > venueLimits.equipmentMax) return equipmentCountMessage;
+  return hasUniqueItems(items) ? null : equipmentDuplicateMessage;
+}
+
 function isReadableSlot(slot: OpeningSlot): boolean {
   return weekdays.includes(slot.weekday) && parseClock(slot.opensAt) !== null && parseClock(slot.closesAt) !== null;
 }
@@ -92,7 +111,7 @@ function findSlotMessage(slots: readonly OpeningSlot[]): string | null {
  */
 export function findVenueInputError(input: VenueInput): VenueError | null {
   const broken = fieldRules.find((rule) => !rule.isValid(input));
-  if (broken) return new VenueError(broken.message, broken.field);
+  if (broken) return new VenueError(broken.field === 'equipment' ? (findEquipmentMessage(input.equipment) ?? broken.message) : broken.message, broken.field);
   const slotMessage = findSlotMessage(input.openingHours);
   return slotMessage ? new VenueError(slotMessage, 'openingHours') : null;
 }

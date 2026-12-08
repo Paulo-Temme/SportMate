@@ -75,3 +75,10 @@ Freigaben in diesem Epic: Freigabe durch Orchestrator im Auftrag am 07.12.2026, 
 - Ausgeführte Befehle und Ergebnis: ESLint und `tsc` ohne Befund. E2E `f-43-halle-pflegen.spec.ts` im Scratch-Ordner (Port 3071) mit dem uncommitteten Code des Coders: 16 bestanden (beide Projekte).
 - Versuche: 1
 - Auffälligkeiten / Mensch muss selbst lesen: keine.
+
+## 2026-12-08 · coder (Fassung 2, Ausstattung)
+- Geänderte Dateien: `src/lib/venues/venue-validation.ts` (Ausstattungsregel, Meldungen aus `venueLimits`), `demo-venues.ts` (Noras Halle: Volleyballnetz, Badmintonfelder, Basketballkörbe, Umkleiden, Duschen; Nord: Badmintonfelder, Tischtennisplatten, Umkleiden), `src/lib/data/local-venue-repository.ts` (Trimmen), `venue-row-mapping.ts` (Spalte `equipment`, fehlt → `[]`, `p_equipment`), UI `src/components/venues/equipment-choice.tsx` (neu), `venue-form.tsx`, `venue-draft.ts`, `venue-detail-view.tsx`, CSS; `supabase/migrations/0004_venue_equipment.sql` (neu), `supabase/seed.sql`.
+- Migration 0004: Spalte `venues.equipment text[] not null default '{}'` mit Prüfung `venues_equipment_valid` (Hilfsfunktion `private.is_valid_equipment`, unveränderlich); `save_venue` ohne alte Signatur neu mit `p_equipment`, Rechte, Rollen- und Besitzprüfung, Fehlercodes wie 0003. Nicht gegen eine Datenbank ausgeführt. **Besondere Vorsicht: Datenbankschema – menschliches Review nötig.**
+- Ausgeführte Befehle und Ergebnis: ESLint und `tsc` ohne Befund; `npx vitest run` 560 bestanden, 2 übersprungen; Playwright komplett (Scratch-Kopie, Port 3071) 224 bestanden, 2 übersprungen.
+- Versuche: 2 (erster E2E-Lauf rot: Locator-Kollision „Volleyball“/„Volleyballnetz“ im Test, vom Tester in cc7360a behoben).
+- Auffälligkeiten / Mensch muss selbst lesen: Migration 0004 und Seed; AK12 nur manuell (M3).

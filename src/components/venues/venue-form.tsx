@@ -1,5 +1,5 @@
 'use client';
-// Formular zum Anlegen und Bearbeiten einer Halle: Name, Adresse, Kartenpunkt, Sportarten, Kapazität, Richtpreis, Regeln, Zeitfenster (F-43).
+// Formular zum Anlegen und Bearbeiten einer Halle: Name, Adresse, Kartenpunkt, Sportarten, Ausstattung, Kapazität, Richtpreis, Regeln, Zeitfenster (F-43).
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useState } from 'react';
 import { useAppServices } from '@/components/app/app-services';
@@ -14,6 +14,7 @@ import { sports, type GeoPoint, type Sport } from '@/lib/events/event-model';
 import { VenueError, type VenueField } from '@/lib/venues/venue-error';
 import type { Venue } from '@/lib/venues/venue-model';
 import { findVenueInputError } from '@/lib/venues/venue-validation';
+import { EquipmentChoice } from './equipment-choice';
 import { OpeningHoursEditor } from './opening-hours-editor';
 import { buildVenueInput, createEmptyVenueDraft, toVenueDraft, type VenueDraft } from './venue-draft';
 import formStyles from './venue-form.module.css';
@@ -65,6 +66,7 @@ function VenueFields({ draft, errors, onChange }: { draft: VenueDraft; errors: F
         <LocationPicker value={{ latitude: draft.latitude, longitude: draft.longitude }} onChange={moveTo} error={errors.latitude} />
       </div>
       <SportChoice value={draft.sports} error={errors.sports} onChange={(chosen) => onChange({ sports: chosen })} />
+      <EquipmentChoice value={draft.equipment} error={errors.equipment} onChange={(equipment) => onChange({ equipment })} />
       <div className={wizardStyles.row}>
         <FormField label="Kapazität (Personen)" error={errors.capacity}>
           {(props) => <input {...props} inputMode="numeric" className={wizardStyles.input} value={draft.capacity} onChange={(event) => onChange({ capacity: event.target.value })} />}
@@ -76,7 +78,7 @@ function VenueFields({ draft, errors, onChange }: { draft: VenueDraft; errors: F
       <FormField label="Stornobedingungen" error={errors.cancellationTerms} hint="Werden vor jeder Anfrage gezeigt.">
         {(props) => <textarea {...props} rows={3} className={wizardStyles.textarea} value={draft.cancellationTerms} onChange={(event) => onChange({ cancellationTerms: event.target.value })} />}
       </FormField>
-      <FormField label="Hallenregeln" error={errors.houseRules} hint="Optional, z. B. Hallenschuhe.">
+      <FormField label="Hallenregeln" error={errors.houseRules} hint="Bedingungen gehören hierher, z. B. „Nur Hallenschuhe mit heller Sohle, keine Straßenschuhe.“">
         {(props) => <textarea {...props} rows={3} className={wizardStyles.textarea} value={draft.houseRules} onChange={(event) => onChange({ houseRules: event.target.value })} />}
       </FormField>
       <OpeningHoursEditor slots={draft.slots} error={errors.openingHours} onChange={(slots) => onChange({ slots })} />

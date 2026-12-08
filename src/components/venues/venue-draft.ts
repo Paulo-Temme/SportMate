@@ -1,6 +1,6 @@
 // Formularwerte des Hallenformulars und Umwandlung in die Eingabe der Kernlogik (F-43).
 import type { Sport } from '@/lib/events/event-model';
-import { toVenueInput, type Venue, type VenueInput, type Weekday } from '@/lib/venues/venue-model';
+import { toVenueInput, venueEquipmentOptions, type Venue, type VenueInput, type Weekday } from '@/lib/venues/venue-model';
 
 /** Ein Zeitfenster, wie es im Formular steht. */
 export type SlotDraft = { weekday: string; opensAt: string; closesAt: string };
@@ -12,6 +12,8 @@ export type VenueDraft = {
   latitude: number;
   longitude: number;
   sports: Sport[];
+  /** Angehakte Punkte der festen Auswahl und eigene Punkte. */
+  equipment: string[];
   capacity: string;
   price: string;
   cancellationTerms: string;
@@ -30,6 +32,7 @@ export function createEmptyVenueDraft(): VenueDraft {
     latitude: 54.7856,
     longitude: 9.4366,
     sports: [],
+    equipment: [],
     capacity: '',
     price: '',
     cancellationTerms: '',
@@ -72,11 +75,37 @@ export function buildVenueInput(draft: VenueDraft): VenueInput {
     latitude: draft.latitude,
     longitude: draft.longitude,
     sports: draft.sports,
-    equipment: [],
+    equipment: draft.equipment,
     capacity: toInteger(draft.capacity),
     pricePerHourCents: toCents(draft.price),
     cancellationTerms: draft.cancellationTerms,
     houseRules: draft.houseRules,
     openingHours: draft.slots.map((slot) => ({ weekday: Number(slot.weekday) as Weekday, opensAt: slot.opensAt, closesAt: slot.closesAt })),
   };
+}
+
+/**
+ * Liefert die eigenen Punkte, also alle Punkte außerhalb der festen Auswahl, in der Reihenfolge des Hinzufügens.
+ * Eingaben: Ausstattung. Rückgabe: Liste. Feature: F-43
+ */
+export function listCustomEquipment(equipment: readonly string[]): string[] {
+  return equipment.filter((item) => !venueEquipmentOptions.includes(item));
+}
+
+/**
+ * Schaltet einen Punkt der festen Auswahl um; die feste Auswahl steht in ihrer Reihenfolge vor den eigenen Punkten.
+ * Eingaben: Ausstattung, Punkt der Auswahl. Rückgabe: neue Liste. Feature: F-43
+ */
+export function toggleEquipmentOption(equipment: readonly string[], option: string): string[] {
+  const chosen = venueEquipmentOptions.filter((entry) => (entry === option ? !equipment.includes(entry) : equipment.includes(entry)));
+  return [...chosen, ...listCustomEquipment(equipment)];
+}
+
+/**
+ * Hängt einen eigenen Punkt an. Leere Eingaben (nach dem Trimmen) werden ignoriert.
+ * Eingaben: Ausstattung, Text. Rückgabe: neue Liste. Feature: F-43
+ */
+export function addCustomEquipment(equipment: readonly string[], text: string): string[] {
+  const item = text.trim();
+  return item === '' ? [...equipment] : [...equipment, item];
 }
