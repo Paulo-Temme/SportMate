@@ -134,7 +134,7 @@ Playwright 117/1. Für den Hallenpilot gibt es noch keine Supabase-Integrationst
 
 - Der Supabase-Free-Tarif kann inaktive Projekte pausieren; dann zeigt die Live-App keine Daten (`docs/architecture.md`, Risiken).
 - OpenFreeMap hat keine Verfügbarkeitszusage; bei Ausfall erscheint die Offline-Karte.
-- Fehler: BUG-01 bis BUG-04 sind laut `docs/testing/fehlerprotokoll.md` behoben (Endlauf 23.11.2026).
+- Fehler: BUG-01 bis BUG-05 sind laut `docs/testing/fehlerprotokoll.md` behoben; BUG-06 (Fokus im Belegungsraster, Issue #19) ist offen (Stand 08.12.2026).
 - Hallenpilot E-8: nur Testhallen; Öffnungszeiten nur als Wochenmuster (keine Feiertage), keine Buchung über Mitternacht,
   keine Benachrichtigung bei Bestätigung oder Ablehnung (Status beim Öffnen von „Meine Anfragen“). Im Supabase-Modus erst
   nach Migration `0003`.

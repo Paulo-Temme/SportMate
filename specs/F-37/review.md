@@ -151,3 +151,52 @@ Feature-ID in allen Commits: ja. Umgangene Regeln: keine. Nichts gebaut, was nic
 Nichts: kein Login, keine Rechte, keine Zahlungen, kein Datenbankschema.
 
 Zusammenfassung Fassung 2: 0 blockierend, 3 wichtig (REV-01, REV-10, REV-11), 7 Hinweise (REV-02–REV-08, REV-12; REV-09 behoben). Freigabe.
+
+## BUG-05 (08.12.2026)
+
+Geprüft: `git diff 8f23d36..HEAD` bei `56e2c0b` (Commits `79a7e37` Tests, `56e2c0b` Fix), Issue #5, REV-01. Rolle: reviewer.
+Umfang: `src/components/venues/venue-result-list.tsx` (+5/−1), `src/components/venues/venue-result-list.test.tsx` (neu, 67 Zeilen),
+`e2e/f-37-hallen-aufklappen.spec.ts` (+16), `docs/testing/fehlerprotokoll.md`, `specs/F-37/log.md`.
+
+### Ergebnis der Prüfung
+- **Fix wirkt für alle fokussierbaren Elemente der offenen Zeile.** `venue-result-list.tsx:89–90` prüft, ob der Fokus irgendwo im
+  `li` der offenen Zeile liegt, nicht nur auf dem Link. Probe des reviewers in der Kopie (Port 3071, Mobile Chrome und Desktop
+  Chrome, temporäre Datei, danach gelöscht): Fokus auf „Nächste 7 Tage“, auf „Vorherige 7 Tage“ (nach einem Wochenwechsel) und auf dem
+  Belegungsraster (`occupancy-scroll`, `tabIndex=0`) → Escape → Zeile zu, Fokus auf „Halle Demo (Testdaten)“; 6 von 6 bestanden.
+  Nach Ablauf der Animation führt Tab zur nächsten Zeile „Sporthalle Nord“, nicht an den Seitenanfang.
+- **Nebenwirkungen: keine gefunden.** Escape ohne offene Zeile: der Listener hängt nur bei `openId !== null` (`:79`, `:111`), Probe:
+  Fokus bleibt auf der geschlossenen Zeile. Fokus außerhalb der Zeile (z. B. Karte, Tab-Leiste): Bedingung `:90` falsch, nur
+  `onClose` wie vorher (Komponententest 2). Andere Dialoge: Der Filterdialog (`filter-panel.tsx:108`) ist im Bereich „Hallen“ nicht
+  erreichbar, weil Suche und Filter dort ausgeblendet sind (`discover-screen.tsx:239,251`); weitere Escape-Behandlung auf der Seite
+  gibt es nicht (grep `Escape` in `src`), das Sheet reagiert nicht auf Escape. Der Selektor `button[aria-expanded="true"]` ist auf die
+  Liste begrenzt (`listRef`), der Griff des Sheets (`bottom-sheet.tsx:105`, ebenfalls `aria-expanded`) wird nicht getroffen; in den
+  Details gibt es kein weiteres `aria-expanded`.
+- **Tests prüfen Verhalten:** Orakel sind `document.activeElement` bzw. `toBeFocused()` und `aria-expanded`, nicht Interna. Der
+  Komponententest ersetzt nur den Kalender (Datenzugriff) und `scrollIntoView` (jsdom). Test 2 (Fokus außerhalb bleibt) war schon vor
+  dem Fix grün; als Schutz gegen ein zu breites „Fokus immer auf die Zeile“ sinnvoll.
+- **Reihenfolge:** `79a7e37` enthält nur Tests und Protokoll, `56e2c0b` nur Code, Fehlerprotokoll und Protokoll;
+  `git diff 79a7e37 56e2c0b -- e2e '*.test.tsx'` leer. Nachgeprüft rot bei `79a7e37` (Stand per `git archive` in die Kopie):
+  Vitest 1 rot/1 grün, Playwright 2 rot (Mobile/Desktop) an `toBeFocused()` (`f-37-hallen-aufklappen.spec.ts:185`), also aus dem
+  richtigen Grund. Beide Commits beginnen mit `F-37:`.
+- **Kommentar und Komplexität:** Kommentar `:87–88` nennt BUG-05/AK2h, Grund und Ausnahme; `onKeyDown` hat eine Bedingung und eine
+  frühe Rückkehr, weit unter Grenze C3. Keine Umgehungen (`skip`, `only`, `any`, `eslint-disable`, `@ts-…`).
+
+### Befunde
+
+| ID | Datei:Zeile | Prüfpunkt | Schweregrad | Beschreibung | Empfehlung | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| REV-13 | `e2e/f-37-hallen-aufklappen.spec.ts:172`, `src/components/venues/venue-result-list.test.tsx:47` | A3 | Hinweis | Beide Tests setzen den Fokus nur auf „Halle anfragen“. Kalender-Knöpfe und Belegungsraster sind nur durch die Probe des reviewers belegt; der Fix ist allgemein (`li.contains`), eine Umstellung auf „nur der Link“ würde aber kein Test bemerken. | Im Komponententest einen zweiten Fall mit Fokus auf einem Element außerhalb des Links (z. B. Belegungsraster, dazu Kalender nicht wegmocken oder ein fokussierbares Element im Mock) ergänzen. | offen |
+| REV-14 | `src/components/venues/venue-result-list.tsx:57–70` | U3 | Hinweis | Während der Schließ-Animation (0,25 s) bleiben die Details im DOM und fokussierbar. Probe: Tab sofort nach Escape landet auf „Nächste 7 Tage“ der zugehenden Zeile, nach 400 ms auf der nächsten Zeile. Nicht durch den Fix entstanden (gilt auch für Schließen per Enter), bei `prefers-reduced-motion` nicht vorhanden. | `inert` auf den austretenden `motion.div` setzen oder hinnehmen. | offen |
+| REV-15 | `src/components/venues/occupancy-calendar.tsx:142` | U3 | Hinweis | Nicht Teil des Fixes, bei der Probe aufgefallen: Wird „Vorherige 7 Tage“ per Tastatur bis heute gedrückt, wird der Knopf `disabled`, während er den Fokus hat; der Fokus fällt dann auf `body` (gleiches Muster wie BUG-05, auch auf der Hallenseite). | Eigenes Issue; z. B. Fokus auf „Nächste 7 Tage“ setzen, wenn der Knopf deaktiviert wird. | offen |
+
+REV-01 / BUG-05: **behoben** (`56e2c0b`).
+
+### Prüfläufe
+- `make check` (selbst ausgeführt): lint grün, typecheck grün, Vitest 63 Dateien bestanden, 1 übersprungen; 664 Tests bestanden, 2 übersprungen, 0 rot.
+- Playwright `e2e/f-37-hallen-aufklappen.spec.ts` in der Kopie (Port 3071) nach Abgleich von `src/` und `e2e/`: 24 bestanden, 0 rot (Mobile und Desktop).
+- Temporäre Probe (Kalender-Knöpfe, Belegungsraster, Escape ohne offene Zeile, Tab nach Escape): 8 bestanden auf beiden Geräten; Datei gelöscht.
+
+### Mensch muss selbst lesen
+Nichts: kein Login, keine Rechte, keine Zahlungen, kein Datenbankschema.
+
+Zusammenfassung BUG-05: 0 blockierend, 0 wichtig, 3 Hinweise (REV-13–REV-15). REV-01 behoben. **Freigabe.**
