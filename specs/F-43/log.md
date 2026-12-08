@@ -49,3 +49,9 @@ Freigaben in diesem Epic: Freigabe durch Orchestrator im Auftrag am 07.12.2026, 
 
 ## 07.12.2026 · ID-Abgleich nach Merge von PR #1
 - Pilot-Story F-36 aufgeteilt (ADR-0013): Halle pflegen → F-43 (dieser Ordner, vorher `specs/F-36`), Betreiberrolle → F-42, Hallen in Entdecken → F-37. Testnamen umbenannt, Verhalten unverändert. Frühere Einträge und Commit-Nachrichten nennen F-36.
+
+## 2026-12-08 · planner (Fassung 2, Ausstattung)
+- Geänderte Dateien: `specs/F-43/spec.md` (AK9–AK12, Besondere Vorsicht), `docs/backlog.md` (Status „in Arbeit“, Ticket #7).
+- Ausgeführte Befehle und Ergebnis: keine (nur Spec). Wortlaut im Auftrag festgelegt (Renat arbeitet vom Handy).
+- Versuche: 1
+- Auffälligkeiten / Mensch muss selbst lesen: **Besondere Vorsicht: Datenbankschema – menschliches Review nötig** (Migration 0004).
