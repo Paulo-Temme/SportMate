@@ -249,7 +249,7 @@ Anwendungsfälle sind; außerdem „Meine Anfragen ansehen“ (F-40) und „Hall
 Vollständig übernommen aus `docs/backlog.md` (Gliederung vom 06.12.2026; Status nach dem Endlauf vom 23.11.2026, Commit
 `004a9fa`; Hallen-Stories in E-7 und E-8 nach dem Abgleich mit dem Hallenpilot vom 07.12.2026, ADR-0013). Jedes Epic nennt
 sein Ziel und seine Teilziele; darunter stehen die Stories je Teilziel. Specs mit zusätzlichem Szenario und Testzuordnung
-liegen für F-01, F-22, F-33, F-34, F-35, F-37, F-40, F-42, F-43, F-49 und F-50 vor (`specs/`). Status-Regel: „umgesetzt“
+liegen für F-01, F-22, F-33, F-34, F-35, F-37, F-40, F-42, F-43, F-49, F-50 und F-53 vor (`specs/`). Status-Regel: „umgesetzt“
 nur, wenn zu jedem AK ein Test existiert und im Endlauf grün war; „teilweise“, wenn einzelne AKs fehlen, abweichen oder
 ungetestet sind. Übersicht in Abschnitt 8.2, Abläufe in Kapitel 6.
 
@@ -528,7 +528,7 @@ Teilziele:
 Mit einem Klick dabei sein, mit einem Klick wieder abmelden und jederzeit wissen, ob das Treffen stattfindet. Ziel: Z1, Z2. Hypothese H-2.
 
 Teilziele:
-- 5.1 Beitreten und Zurückziehen: Zusagen mit Bestätigung, Zusage zurückziehen; kein doppelt vergebener Platz. (F-22, F-23)
+- 5.1 Beitreten und Zurückziehen: Zusagen mit Bestätigung, Zusage zurückziehen; kein doppelt vergebener Platz; keine Zusage zu zeitlich überschneidenden Treffen. (F-22, F-23, F-53)
 - 5.2 Meine Treffen: Überblick über organisierte und zugesagte Treffen. (F-24)
 - 5.3 Mindestzahl: Status „Sucht noch Mitspielende“ oder „Findet statt“. (F-25)
 
@@ -544,6 +544,16 @@ Teilziele:
   - AK3: Gegeben `lea` ist bereits Teilnehmerin. Wenn der Beitritt erneut ausgelöst wird (Doppelklick oder Wiederholung nach Netzfehler), dann bleibt die Teilnehmerzahl gleich.
   - AK4: Gegeben 1 freier Platz und zwei Personen treten gleichzeitig bei. Wenn beide Anfragen an Supabase gehen, dann wird genau eine angenommen, die andere sieht „Leider gerade ausgebucht“ (Integrationstest, NFR-5).
   - AK5: Gegeben die Liste. Wenn ein Treffen mit freien Plätzen angezeigt wird, dann trägt seine Karte einen sichtbaren Button „Jetzt teilnehmen“.
+
+##### F-53 Keine Teilnahme an zeitlich überschneidenden Treffen
+- **User Story:** Als Teilnehmerin möchte ich nicht an zwei Treffen teilnehmen können, die sich zeitlich überschneiden, damit ich keine Zusage gebe, die ich nicht halten kann.
+- **Quelle:** Annahme des Teams (Renat Schentler, 07.12.2026), nicht durch Feedback belegt.
+- **Priorität / Größe / Release 1:** Must / M / nein · **Status:** teilweise (Demo-Modus: AK1–AK6 grün; Supabase-Modus erst nach Migration `0006`, manuelle Testfälle M1 und M2 (AK7, Q2) offen; `specs/F-53/spec.md`, Issue #17)
+- **Akzeptanzkriterien (Kurzfassung, vollständig in der Spec):**
+  - AK1: 17:00–18:00 und 17:00–18:00 überschneiden sich, 17:00–18:00 und 18:00–19:00 nicht (direkt anschließend ist erlaubt); abgesagte Treffen zählen nicht.
+  - AK2/AK3: Beitritt zu einem überschneidenden Treffen wird abgelehnt mit „Zur selben Zeit bist du schon bei „<Titel>“ dabei.“; die Detailseite zeigt das vorab.
+  - AK4: Gleiche Regel beim Erstellen eines Treffens.
+  - AK5–AK7: E2E mit Demo-Daten, Fehlercode `EVENT_OVERLAP`, Migration 0006 mit Sperre der Profilzeile.
 
 ##### F-23 Teilnahme zurückziehen
 - **User Story:** Als Teilnehmerin möchte ich meine Zusage zurückziehen, damit mein Platz frei wird, wenn etwas dazwischenkommt.
@@ -1275,7 +1285,7 @@ Halle (F-50) kamen mit dem Pilot dazu. Die Hallen sind gekennzeichnete Testdaten
 
 - **Ziel:** Ein Treffen veröffentlichen, damit fehlende Mitspieler beitreten.
 - **Akteure:** Organisator
-- **Stories:** F-17, F-25 · **Stand:** umgesetzt
+- **Stories:** F-17, F-25, F-53 · **Stand:** teilweise (F-53: Supabase erst nach Migration 0006)
 - **Ablauf im Entwurf:** design-05 (design, Kapitel 5)
 - **Vorbedingung:** Die Person ist angemeldet; sonst zuerst Use Case 1.2.
 - **Schritte:**
@@ -1288,6 +1298,7 @@ Halle (F-50) kamen mit dem Pilot dazu. Die Hallen sind gekennzeichnete Testdaten
      - c) Ende vor Beginn: „Das Ende muss nach dem Beginn liegen“.
      - d) Kapazität unter 2 oder über 50: „Die maximale Teilnehmerzahl muss zwischen 2 und 50 liegen.“
      - e) Mindestzahl größer als Kapazität: „Mindestzahl darf die Plätze nicht übersteigen“.
+     - f) Das neue Treffen überschneidet sich zeitlich mit einem eigenen, nicht abgesagten Treffen: Das Formular zeigt „Zur selben Zeit bist du schon bei „<Titel>“ dabei.“ als Fehler, nichts wird gespeichert; direkt anschließend ist erlaubt (F-53).
   4. Das System speichert das Treffen; der Organisator zählt als erster Teilnehmender.
 - **Ergebnis:** Das Treffen erscheint in Liste und Karte und unter „Meine Treffen“ mit „Organisiert von dir“.
 
@@ -1340,13 +1351,14 @@ Halle (F-50) kamen mit dem Pilot dazu. Die Hallen sind gekennzeichnete Testdaten
 
 - **Ziel:** Sicher wissen, dass man dabei ist.
 - **Akteure:** Sportinteressierte
-- **Stories:** F-22, F-25, F-27 · **Stand:** teilweise
+- **Stories:** F-22, F-25, F-27, F-53 · **Stand:** teilweise
 - **Ablauf im Entwurf:** design-06 (design, Kapitel 5)
 - **Vorbedingung:** Das Treffen ist kommend und nicht abgesagt.
 - **Schritte:**
   1. Die Person wählt in der Liste oder in den Details „Jetzt teilnehmen“.
      - a) Nicht angemeldet: Use Case 1.2, danach zurück zum Treffen.
      - b) Ausgebucht: Statt „Jetzt teilnehmen“ steht „Ausgebucht“.
+     - c) Das Treffen überschneidet sich zeitlich mit einem eigenen, nicht abgesagten Treffen: Statt „Jetzt teilnehmen“ steht in den Details „Zur selben Zeit bist du schon bei „<Titel>“ dabei.“; ein Klick in der Liste zeigt dieselbe Meldung als Fehler. Direkt anschließende Treffen (Ende = Beginn) sind erlaubt (F-53).
   2. Das System trägt die Person ein und zeigt „Du bist dabei“.
      - a) Zwei Personen wollen gleichzeitig den letzten Platz: Genau eine bekommt ihn, die andere sieht „Leider gerade ausgebucht“.
      - b) Doppelklick oder Wiederholung nach Netzfehler: Die Teilnehmerzahl bleibt gleich.
@@ -1571,11 +1583,11 @@ Tabelle: Zuordnung Use Case → Stories
 | 2.3 Treffen in der Nähe eines Ortes suchen | F-10, F-11 | geplant |
 | 3.1 Treffendetails ansehen und entscheiden | F-12, F-13, F-14, F-20, F-25 | teilweise |
 | 3.2 Treffen teilen und Route öffnen | F-15, F-16 | teilweise |
-| 4.1 Treffen erstellen | F-17, F-25 | umgesetzt |
+| 4.1 Treffen erstellen | F-17, F-25, F-53 | teilweise |
 | 4.2 Treffen bearbeiten | F-19, F-26 | geplant |
 | 4.3 Treffen absagen | F-18, F-26, F-29 | teilweise |
 | 4.4 Teilnehmende verwalten | F-20, F-21 | teilweise |
-| 5.1 Einem Treffen beitreten | F-22, F-25, F-27 | teilweise |
+| 5.1 Einem Treffen beitreten | F-22, F-25, F-27, F-53 | teilweise |
 | 5.2 Teilnahme zurückziehen | F-23, F-27 | teilweise |
 | 5.3 Eigene Treffen überblicken | F-24 | umgesetzt |
 | 6.1 Über Änderung oder Absage informiert werden | F-26, F-29 | geplant |
@@ -1678,6 +1690,7 @@ Tabelle: Stories mit Priorität und Umsetzungsstand
 | E-5 | F-23 Teilnahme zurückziehen | Must | ja | umgesetzt | AK1 E2E, AK2 Unit, AK3 Integration grün |
 | E-5 | F-24 Meine Treffen | Must | ja | umgesetzt | AK1–AK4 E2E grün |
 | E-5 | F-25 Mindestteilnehmerzahl mit Status „Sucht noch Mitspielende“ / „Findet statt“ | Should | nein | umgesetzt | AK1 E2E, AK2/AK3 Unit grün (vorgezogen, nicht Release 1) |
+| E-5 | F-53 Keine Teilnahme an zeitlich überschneidenden Treffen | Must | nein | teilweise | Demo-Modus: AK1–AK6 grün; Supabase erst nach Migration 0006, manuelle Testfälle M1 und M2 (AK7) offen |
 | E-6 Benachrichtigungen | F-26 In-App-Hinweis bei Änderung oder Absage | Should | nein | offen | – |
 | E-6 | F-29 E-Mail bei kurzfristiger Absage | Could | nein | offen | – |
 | E-6 | F-27 Hinweis an Organisator bei Zu- und Absage | Could | nein | offen | – |

@@ -4,12 +4,13 @@ Wird vom architect erstellt und bei jedem Epic geprüft. Vom Menschen freigegebe
 Status: Entwurf vom 23.11.2026 (architect), Erweiterung E-8 vom 07.12.2026 · Freigabe offen
 
 > **Besondere Vorsicht:** Abschnitte "Datenmodell", "Sicherheitskonzept" und die Dateien
-> `supabase/migrations/0001_initial_schema.sql`, `0003_venue_booking_pilot.sql`, `0004_venue_equipment.sql`, `0005_booking_without_sport.sql` und `supabase/seed.sql` betreffen Rechte und Schema.
+> `supabase/migrations/0001_initial_schema.sql`, `0003_venue_booking_pilot.sql`, `0004_venue_equipment.sql`, `0005_booking_without_sport.sql`, `0006_no_overlapping_participation.sql` und `supabase/seed.sql` betreffen Rechte und Schema.
 > Ein Mensch liest sie vor der Freigabe selbst.
 
 ## Änderungen
 | Datum | Epic | Was hat sich geändert |
 | --- | --- | --- |
+| 2026-12-08 | F-53 Keine Teilnahme an überschneidenden Treffen (Abgleich `sync`) | Neuer Baustein `time-overlap` in `src/lib/events`; `checkJoinAvailability` mit `ownEvents` und Grund `overlap`; Fehlercode `EVENT_OVERLAP`; Migration `0006` ersetzt `join_event` und `create_event` (Profilsperre vor Eventsperre, nicht angewendet). Reine Nachdokumentation, Architekturstil unverändert. |
 | 2026-12-07 | E-8 Sportstätten-Buchungspilot (architect, Teamentscheidung 07.12.2026, ADR-0011/0012) | Neue Kernlogik `src/lib/venues`, Schnittstelle `VenueRepository` (lokal + Supabase), Betreiberrolle `profiles.is_operator`, Tabellen `venues`, `venue_opening_hours`, `booking_requests`, `events.booking_id`, Exclusion-Constraint gegen Doppelbestätigung, Migration `0003`. Abschnitt „Erweiterung E-8“ mit Sequenz-, Zustands-, Klassen- und ER-Diagramm. Architekturstil unverändert. |
 | 2026-11-23 | Endstand P5 (reporter, Abgleich mit Commit `004a9fa`) | Bausteine, Klassendiagramm, Ordnerstruktur und Anforderungstabelle an den Code angepasst: `src/lib/map` (Kartenfarben, Marker-Gruppen) und `src/lib/ui` (Bottom-Sheet-Rastpunkte, Fokusfalle) existieren; `src/lib/auth` und `AuthGateway` umgesetzt; `data-services` statt `repository-factory`; Demo-Modus hält Treffen im Arbeitsspeicher (ADR-0010); Hooks unter `src/hooks`; 12-h-Regel in der Kernlogik (BUG-04); Migration `0002_cost_limit.sql`. |
 | 2026-11-23 | Projektstart | Erster Entwurf. Übernommen aus P3 (27.10.2026): Monolith, Supabase, atomare Teilnahme, abgeleitete Zustände, Organisator nimmt automatisch teil. Geändert: MapLibre statt Leaflet (ADR-0004), Datenzugriff aus dem Browser statt Route Handler (ADR-0007), Belegungszähler (ADR-0006), Repository + Demo-Modus (ADR-0003). Zurückgestellt: Hinweise/Benachrichtigungen, Treffen bearbeiten, Buchungspilot, Profile mit Sportarten. |
@@ -144,8 +145,8 @@ technische Fehler (Netz, unerwartet): `Error`.
 | `getCurrentUserId(): Promise<string \| null>` | – | Kennung der angemeldeten Person oder `null` (Gast) | Netzfehler → `Error` |
 | `listEvents(filters?: EventFilters): Promise<SportEvent[]>` | – | Treffer nach `searchEvents` (ADR-0009), aufsteigend nach Beginn; ohne `mine`: nur veröffentlichte, noch nicht begonnene | Netzfehler → `Error` |
 | `getEvent(eventId: string): Promise<SportEvent \| null>` | – | Treffen oder `null`, wenn unbekannt; auch abgesagte | Netzfehler → `Error` |
-| `createEvent(input: EventInput): Promise<SportEvent>` | angemeldet; `input` erfüllt `validateEventInput` | neues Treffen `published`, Organisator = aktuelle Person, Belegung 1 | `AUTH_REQUIRED` → "Bitte zuerst anmelden."; `PROFILE_MISSING` → "Profil fehlt. Bitte neu anmelden."; `START_IN_PAST` → "Der Termin muss in der Zukunft liegen." (field `startsAt`); `INVALID_INPUT` (detail = Constraint) → Feldmeldung aus `event-validation` |
-| `joinEvent(eventId: string): Promise<SportEvent>` | angemeldet | Person ist Teilnehmende; bereits dabei → unverändert (idempotent); Belegung ≤ Kapazität | `AUTH_REQUIRED`; `EVENT_NOT_FOUND` → "Dieses Treffen gibt es nicht."; `EVENT_CANCELLED` → "Das Treffen ist abgesagt."; `EVENT_STARTED` → "Das Treffen hat bereits begonnen."; `EVENT_FULL` → "Ausgebucht" |
+| `createEvent(input: EventInput): Promise<SportEvent>` | angemeldet; `input` erfüllt `validateEventInput` | neues Treffen `published`, Organisator = aktuelle Person, Belegung 1 | `AUTH_REQUIRED` → "Bitte zuerst anmelden."; `PROFILE_MISSING` → "Profil fehlt. Bitte neu anmelden."; `START_IN_PAST` → "Der Termin muss in der Zukunft liegen." (field `startsAt`); `INVALID_INPUT` (detail = Constraint) → Feldmeldung aus `event-validation`; `EVENT_OVERLAP` → Meldung zur Überschneidung (F-53) |
+| `joinEvent(eventId: string): Promise<SportEvent>` | angemeldet | Person ist Teilnehmende; bereits dabei → unverändert (idempotent); Belegung ≤ Kapazität | `AUTH_REQUIRED`; `EVENT_NOT_FOUND` → "Dieses Treffen gibt es nicht."; `EVENT_CANCELLED` → "Das Treffen ist abgesagt."; `EVENT_STARTED` → "Das Treffen hat bereits begonnen."; `EVENT_FULL` → "Ausgebucht"; `EVENT_OVERLAP` → "Zur selben Zeit bist du schon bei einem anderen Treffen dabei." (F-53; im lokalen Modus mit dem Titel des anderen Treffens) |
 | `leaveEvent(eventId: string): Promise<SportEvent>` | angemeldet, nicht Organisator | Person ist nicht mehr Teilnehmende; war nicht dabei → unverändert | `AUTH_REQUIRED`; `EVENT_NOT_FOUND`; `ORGANIZER_CANNOT_LEAVE` → "Als organisierende Person kannst du das gesamte Treffen absagen."; `EVENT_CANCELLED`; `EVENT_STARTED` |
 | `cancelEvent(eventId: string): Promise<SportEvent>` | angemeldet, Organisator | Status `cancelled` (endgültig); bereits abgesagt → unverändert | `AUTH_REQUIRED`; `EVENT_NOT_FOUND`; `NOT_ORGANIZER` → "Nur die organisierende Person darf das Treffen absagen."; `EVENT_STARTED` |
 
@@ -159,18 +160,19 @@ leere Liste (Supabase: RPC `list_event_participants`, `NOT_PARTICIPANT` → leer
 | --- | --- | --- | --- |
 | event-validation | `findEventInputError(input, now): EventError \| null`, `validateEventInput(input, now): void`, `describeFieldRule(field)` | erstes ungültiges Feld in Formularreihenfolge; Dauer höchstens 12 h | wirft `EventError` (nur `validate…`) |
 | event-search | `searchEvents(events, filters, now): SportEvent[]`, `toBerlinDay(moment)`, `buildCalendarWindow(now)` | Filtern/Sortieren, Kalendertag Berlin | `RangeError` bei ungültigem Datum |
-| participation | `checkJoinAvailability(event, now)`, `addParticipant`, `removeParticipant`, `cancelEvent` | Vorabprüfung für Knopf; Regeln im Demo-Modus | `EventError` |
+| participation | `checkJoinAvailability(event, now, ownEvents?)`, `addParticipant`, `removeParticipant`, `cancelEvent` | Vorabprüfung für Knopf (mit `ownEvents` auch Grund `overlap`, F-53); Regeln im Demo-Modus | `EventError` |
+| time-overlap | `findOverlappingEvent(target, ownEvents): Treffen \| null`, `describeOverlap(event): string` | erstes eigenes, nicht abgesagtes Treffen, dessen Zeitraum [Beginn, Ende) sich mit dem Ziel überschneidet; Meldung „Zur selben Zeit bist du schon bei „<Titel>“ dabei.“ (F-53) | wirft nicht |
 | event-creation | `createEvent(input, organizer, eventId, now): StoredEvent` | neues Treffen, Organisator nimmt teil | `EventError` |
 | event-presentation | `summarizePlaces`, `describeAgeGroup`, `describeEventStatus`, `describeCost`, `describeBringAlong`, `formatEventSchedule`, `describeDayLabel`, `countMissingParticipants` | Anzeigetexte („5 von 10 Plätzen frei“, „Alter: offen für alle“, „… 17:00–19:00 Uhr · 2 Std.“, „Heute“) | `RangeError` bei ungültigem Datum (Termin, Tagesangabe) |
 | viewer-events, list-order, failure-message | `splitViewerEvents`, `orderEventCards`, `describeActionFailure` | Meine Treffen/Profilzähler, „Ausgebuchte zuletzt“, Fehlertexte nie roh | wirft nicht |
 
-### Supabase-RPC (Postgres-Funktionen, `supabase/migrations/0001_initial_schema.sql`)
+### Supabase-RPC (Postgres-Funktionen, `supabase/migrations/0001_initial_schema.sql`; `join_event` und `create_event` ersetzt durch `0006_no_overlapping_participation.sql`)
 Alle `security definer`, `set search_path = ''`, nur `authenticated` darf ausführen, Identität aus `auth.uid()`.
 
 | Funktion | Rückgabe | Fehlercodes |
 | --- | --- | --- |
-| `create_event(p_sport text, p_title text, p_meeting_point text, p_latitude float8, p_longitude float8, p_starts_at timestamptz, p_ends_at timestamptz, p_capacity int, p_min_participants int = 2, p_level text = 'Alle Niveaus', p_age_group text = '', p_description text = '', p_location_name text = '', p_cost_cents int = 0, p_bring_along text = '')` | `events`-Zeile | `AUTH_REQUIRED`, `PROFILE_MISSING`, `START_IN_PAST`, `INVALID_INPUT` (detail: Constraint-Name) |
-| `join_event(p_event_id uuid)` | `events`-Zeile | `AUTH_REQUIRED`, `PROFILE_MISSING`, `EVENT_NOT_FOUND`, `EVENT_CANCELLED`, `EVENT_STARTED`, `EVENT_FULL` |
+| `create_event(p_sport text, p_title text, p_meeting_point text, p_latitude float8, p_longitude float8, p_starts_at timestamptz, p_ends_at timestamptz, p_capacity int, p_min_participants int = 2, p_level text = 'Alle Niveaus', p_age_group text = '', p_description text = '', p_location_name text = '', p_cost_cents int = 0, p_bring_along text = '')` | `events`-Zeile | `AUTH_REQUIRED`, `PROFILE_MISSING`, `START_IN_PAST`, `INVALID_INPUT` (detail: Constraint-Name); seit 0006 zusätzlich `EVENT_OVERLAP` (sperrt zuerst die Profilzeile `for no key update`, prüft bei gültigem Zeitraum gegen eigene nicht abgesagte Treffen) |
+| `join_event(p_event_id uuid)` | `events`-Zeile | `AUTH_REQUIRED`, `PROFILE_MISSING`, `EVENT_NOT_FOUND`, `EVENT_CANCELLED`, `EVENT_STARTED`, `EVENT_FULL`; seit 0006 zusätzlich `EVENT_OVERLAP` (sperrt zuerst die Profilzeile `for no key update`, dann die `events`-Zeile; erst nach den bisherigen Prüfungen) |
 | `leave_event(p_event_id uuid)` | `events`-Zeile | `AUTH_REQUIRED`, `PROFILE_MISSING`, `EVENT_NOT_FOUND`, `ORGANIZER_CANNOT_LEAVE`, `EVENT_CANCELLED`, `EVENT_STARTED` |
 | `cancel_event(p_event_id uuid)` | `events`-Zeile | `AUTH_REQUIRED`, `PROFILE_MISSING`, `EVENT_NOT_FOUND`, `NOT_ORGANIZER`, `EVENT_STARTED` |
 | `list_event_participants(p_event_id uuid)` | `table(user_id uuid, display_name text, is_organizer boolean)` | `AUTH_REQUIRED`, `PROFILE_MISSING`, `EVENT_NOT_FOUND`, `NOT_PARTICIPANT` |
@@ -343,7 +345,7 @@ classDiagram
   }
   class Participation {
     <<module>>
-    +checkJoinAvailability(event, now) JoinAvailability
+    +checkJoinAvailability(event, now, ownEvents) JoinAvailability
     +addParticipant(event, member, now) StoredEvent
     +removeParticipant(event, userId, now) StoredEvent
     +cancelEvent(event, userId, now) StoredEvent
@@ -538,7 +540,7 @@ src/
   hooks/                    use-event-list, use-event-detail, use-participation, use-dialog-focus, use-media-query
   lib/
     events/                 Kernlogik Treffen (rein): event-model, stored-event, event-validation, event-search,
-                            participation, event-creation, event-presentation, list-order, viewer-events,
+                            participation, time-overlap (F-53), event-creation, event-presentation, list-order, viewer-events,
                             failure-message, event-error, acting-user, demo-events, demo-people
     auth/                   credential-validation, auth-error, auth-user
     map/                    map-theme (Kartenfarben aus Tokens), marker-grouping (Gruppen, Auffächern, Offline-Projektion)
@@ -552,7 +554,7 @@ src/
 e2e/                        Playwright-Akzeptanztests (lokaler Modus, Offline-Karte), 59 Tests × 2 Projekte
 tests/integration/          Vitest-Integrationstests (lokal; Supabase nur mit SUPABASE_INTEGRATION=1)
 supabase/
-  migrations/0001_initial_schema.sql, 0002_cost_limit.sql, 0003_venue_booking_pilot.sql (E-8), 0004_venue_equipment.sql (F-43 Ausstattung), 0005_booking_without_sport.sql (F-33 Fassung 2)
+  migrations/0001_initial_schema.sql, 0002_cost_limit.sql, 0003_venue_booking_pilot.sql (E-8), 0004_venue_equipment.sql (F-43 Ausstattung), 0005_booking_without_sport.sql (F-33 Fassung 2), 0006_no_overlapping_participation.sql (F-53 Überschneidungsregel; ersetzt join_event und create_event; nicht angewendet)
   seed.sql
   README.md
 docs/decisions/             ADRs 0001–0012
@@ -571,7 +573,9 @@ und können dort ausgenommen werden (Vorschlag).
 - **Bewusste Abweichungen:** (1) Fachregeln für Teilnahme doppelt in TS und SQL (ADR-0003, ADR-0006),
   abgesichert durch gleiche Fehlerfälle in Vertragstests. (2) Wertelisten doppelt in TS und SQL-Check
   (ADR-0009). (3) Abhängigkeitsrichtung Datenzugriff → Kernlogik (ADR-0003, Freigabe nötig).
-  (4) Belegungszähler als gespeicherte Ableitung (ADR-0006).
+  (4) Belegungszähler als gespeicherte Ableitung (ADR-0006). (5) Die Überschneidungsregel (F-53) steht ebenfalls in TS
+  (`time-overlap`) und SQL (Migration 0006), nach demselben Muster wie die Platzregel (ADR-0003, ADR-0006); gleiche
+  Fehlerfälle, Zeiträume halb offen. Eine eigene ADR gibt es dazu nicht (siehe `docs/tech-debt.md`).
 
 ## Anforderung → Realisierung
 Story-IDs aus `docs/backlog.md`, Status nach dem Endlauf vom 23.11.2026.

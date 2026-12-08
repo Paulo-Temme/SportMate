@@ -3,10 +3,11 @@ import { requireUser } from './acting-user';
 import { EventError } from './event-error';
 import type { SportEvent } from './event-model';
 import { summarizePlaces } from './event-presentation';
+import { describeOverlap, findOverlappingEvent, overlapWithoutTitleMessage } from './time-overlap';
 import { isMember, type EventMember, type StoredEvent } from './stored-event';
 
 /** Grund, warum eine Person einem Treffen gerade nicht beitreten kann. */
-export type JoinBlockReason = 'cancelled' | 'unknown-date' | 'started' | 'already-joined' | 'full' | 'unknown-places';
+export type JoinBlockReason = 'cancelled' | 'unknown-date' | 'started' | 'already-joined' | 'full' | 'unknown-places' | 'overlap';
 
 /** Ergebnis der Vorabprüfung für den Teilnehmen-Knopf. */
 export type JoinAvailability = { canJoin: true } | { canJoin: false; reason: JoinBlockReason; message: string };
@@ -21,6 +22,7 @@ const blockMessages: Record<JoinBlockReason, string> = {
   'already-joined': 'Du bist bereits dabei.',
   full: 'Dieses Treffen ist ausgebucht.',
   'unknown-places': 'Die verfügbaren Plätze sind noch nicht bekannt.',
+  overlap: overlapWithoutTitleMessage, // nur Ersatz für den Typ; die Meldung mit Titel kommt aus `describeOverlap`
 };
 
 function hasStarted(event: { startsAt: string }, now: Date): boolean {
@@ -39,14 +41,21 @@ function findJoinBlockReason(event: SportEvent, now: Date): JoinBlockReason | nu
 
 /**
  * Prüft vorab, ob eine Person beitreten kann, ohne etwas zu ändern.
- * Eingaben: Treffen aus Sicht der betrachtenden Person (`isViewerParticipant`, `participantCount`), aktueller Zeitpunkt.
+ * Eingaben: Treffen aus Sicht der betrachtenden Person (`isViewerParticipant`, `participantCount`), aktueller Zeitpunkt,
+ * optional die eigenen Treffen für die Überschneidungsprüfung (F-53); die bisherigen Gründe haben Vorrang.
  * Rückgabe: `canJoin: true` oder Grund mit deutscher Meldung. Gäste werden hier nicht abgewiesen,
  * damit die Oberfläche zur Anmeldung führen kann.
- * Feature: F-22, F-02
+ * Feature: F-22, F-02, F-53
  */
-export function checkJoinAvailability(event: SportEvent, now = new Date()): JoinAvailability {
+export function checkJoinAvailability(
+  event: SportEvent,
+  now = new Date(),
+  ownEvents?: readonly SportEvent[],
+): JoinAvailability {
   const reason = findJoinBlockReason(event, now);
-  return reason === null ? { canJoin: true } : { canJoin: false, reason, message: blockMessages[reason] };
+  if (reason !== null) return { canJoin: false, reason, message: blockMessages[reason] };
+  const clash = ownEvents ? findOverlappingEvent(event, ownEvents) : null;
+  return clash ? { canJoin: false, reason: 'overlap', message: describeOverlap(clash) } : { canJoin: true };
 }
 
 function requireOpenEvent(event: StoredEvent, now: Date): void {
@@ -59,6 +68,7 @@ function requireOpenEvent(event: StoredEvent, now: Date): void {
  * Eingaben: gespeichertes Treffen, Person mit Kennung und Anzeigename, aktueller Zeitpunkt.
  * Rückgabe: Treffen mit der Person am Ende von `participants`.
  * Fehler: `EventError` bei Gast, Absage, begonnenem Treffen oder wenn ausgebucht ("Leider gerade ausgebucht.").
+ * Die Überschneidung mit eigenen Treffen prüft der Aufrufer mit `findOverlappingEvent` (F-53).
  * Feature: F-22
  */
 export function addParticipant(event: StoredEvent, member: EventMember, now = new Date()): StoredEvent {

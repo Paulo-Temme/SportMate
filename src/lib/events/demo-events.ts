@@ -117,7 +117,7 @@ function buildTemplates(now: Date): DemoTemplate[] {
       meetingPoint: 'Flensburg, Hafenspitze (Beispiel)',
       latitude: 54.78783,
       longitude: 9.43715,
-      startsAt: atBerlinTime(now, 1, 18),
+      startsAt: atBerlinTime(now, 1, 19),
       durationHours: 2,
       capacity: 4,
       minParticipants: 4,

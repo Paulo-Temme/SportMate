@@ -100,3 +100,12 @@ describe('F-33 AK10: Fehlercode CONTACT_MISSING der Hallenanfrage', () => {
     expect(error.message).toBe('Zu deinem Konto fehlt eine E-Mail-Adresse. Bitte melde dich mit E-Mail und Passwort an.');
   });
 });
+
+describe('F-53 AK6: Überschneidung aus join_event und create_event übersetzen', () => {
+  it('F-53 AK6: EVENT_OVERLAP ergibt die Meldung ohne Titel und ohne Feld', () => {
+    const error = translateEventError({ message: 'EVENT_OVERLAP' });
+    expect(error).toBeInstanceOf(EventError);
+    expect(error.message).toBe('Zur selben Zeit bist du schon bei einem anderen Treffen dabei.');
+    expect(error.field).toBeUndefined();
+  });
+});

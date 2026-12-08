@@ -9,6 +9,9 @@ import styles from './detail-action.module.css';
 type DetailActionProps = {
   event: SportEvent;
   now: Date;
+  ownEvents?: readonly SportEvent[];
+  /** Eigene Treffen laden noch: Beitreten ist noch nicht prüfbar (F-53). */
+  checking?: boolean;
   busy: boolean;
   onJoin: () => void;
   onLeave: () => void;
@@ -17,18 +20,26 @@ type DetailActionProps = {
 
 /**
  * Zeigt die passende Hauptaktion zum Treffen.
- * Eingaben: Treffen, Zeitpunkt, ob eine Aktion läuft, Callbacks. Rückgabe: Aktionsbereich oder nichts (abgesagt).
- * Feature: F-22
+ * Eingaben: Treffen, Zeitpunkt, eigene Treffen (Überschneidung, F-53), ob eine Aktion läuft, Callbacks. Rückgabe: Aktionsbereich oder nichts (abgesagt).
+ * Feature: F-22, F-53
  */
-export function DetailAction({ event, now, busy, onJoin, onLeave, onCancel }: DetailActionProps) {
+export function DetailAction({ event, now, ownEvents, checking = false, busy, onJoin, onLeave, onCancel }: DetailActionProps) {
   const reduceMotion = useReducedMotion();
-  const action = resolveJoinAction(event, now);
+  const action = resolveJoinAction(event, now, ownEvents);
   const press = reduceMotion ? undefined : { scale: 0.97 };
 
   switch (action.kind) {
     case 'join':
       return (
-        <motion.button type="button" className={styles.primary} onClick={onJoin} disabled={busy} whileTap={press}>
+        <motion.button
+          type="button"
+          className={styles.primary}
+          onClick={checking ? undefined : onJoin}
+          disabled={busy}
+          aria-disabled={checking || undefined}
+          data-checking={checking || undefined}
+          whileTap={checking ? undefined : press}
+        >
           Jetzt teilnehmen
         </motion.button>
       );

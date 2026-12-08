@@ -5,8 +5,9 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import Link from 'next/link';
 import { useState, type ReactNode } from 'react';
 import { useEventDetail } from '@/hooks/use-event-detail';
+import { useEventList } from '@/hooks/use-event-list';
 import { useParticipation } from '@/hooks/use-participation';
-import type { ParticipantEntry, SportEvent } from '@/lib/events/event-model';
+import { emptyFilters, type ParticipantEntry, type SportEvent } from '@/lib/events/event-model';
 import {
   countMissingParticipants,
   describeAgeGroup,
@@ -23,6 +24,9 @@ import { SportIcon } from './sport-icon';
 import styles from './event-detail.module.css';
 
 type PendingConfirm = 'leave' | 'cancel' | null;
+
+// Eigene Treffen für die Überschneidungsprüfung (F-53); stabile Referenz, damit die Liste nicht dauernd neu lädt.
+const mineFilters = { ...emptyFilters, mine: true };
 
 function Fact({ icon, label, children }: { icon: ReactNode; label: string; children: ReactNode }) {
   return (
@@ -153,6 +157,7 @@ function DetailFacts({ event }: { event: SportEvent }) {
 
 function ReadyDetail({ event, participants, now }: { event: SportEvent; participants: ParticipantEntry[]; now: Date }) {
   const participation = useParticipation();
+  const own = useEventList(mineFilters);
   const [confirm, setConfirm] = useState<PendingConfirm>(null);
   const busy = participation.pendingId === event.id;
 
@@ -180,6 +185,9 @@ function ReadyDetail({ event, participants, now }: { event: SportEvent; particip
       <DetailAction
         event={event}
         now={now}
+        ownEvents={own.events}
+        // Beim Laden der eigenen Treffen aria-disabled (Fokus bleibt); bei Ladefehler bleibt der Knopf aktiv, die Prüfung im Repository/RPC greift ohnehin.
+        checking={own.status === 'loading'}
         busy={busy}
         onJoin={() => participation.join(event)}
         onLeave={() => setConfirm('leave')}

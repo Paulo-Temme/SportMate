@@ -5,7 +5,8 @@ import { EventError } from '../events/event-error';
 import { emptyFilters, type EventFilters, type EventInput, type ParticipantEntry, type SportEvent } from '../events/event-model';
 import { searchEvents, toBerlinDay } from '../events/event-search';
 import { addParticipant, cancelEvent, removeParticipant } from '../events/participation';
-import { listVisibleParticipants, toViewerEvent, type EventMember, type StoredEvent } from '../events/stored-event';
+import { describeOverlap, findOverlappingEvent } from '../events/time-overlap';
+import { isMember, listVisibleParticipants, toViewerEvent, type EventMember, type StoredEvent } from '../events/stored-event';
 import { findBookingLinkError, isBookingLinkActive } from '../venues/booking-link';
 import type { BookingRequest } from '../venues/venue-model';
 import type { EventRepository } from './event-repository';
@@ -75,12 +76,17 @@ export class LocalEventRepository implements EventRepository {
     const viewer = this.readViewer();
     const created = buildEvent(input, viewer, this.createId(), this.now());
     this.requireBookingLink(input, viewer.id);
+    this.requireNoOverlap(created, state.events, viewer.id);
     this.writeState({ ...state, events: [...state.events, created] });
     return this.toLinkedViewerEvent(created, viewer.id);
   }
 
   async joinEvent(eventId: string): Promise<SportEvent> {
-    return this.updateEvent(eventId, (event, viewer) => addParticipant(event, viewer, this.now()));
+    return this.updateEvent(eventId, (event, viewer, events) => {
+      const joined = addParticipant(event, viewer, this.now());
+      if (joined !== event) this.requireNoOverlap(event, events, viewer.id);
+      return joined;
+    });
   }
 
   async leaveEvent(eventId: string): Promise<SportEvent> {
@@ -106,15 +112,21 @@ export class LocalEventRepository implements EventRepository {
     return this.readState().events.find((event) => event.id === eventId);
   }
 
-  private updateEvent(eventId: string, change: (event: StoredEvent, viewer: EventMember) => StoredEvent): SportEvent {
+  private updateEvent(eventId: string, change: (event: StoredEvent, viewer: EventMember, events: readonly StoredEvent[]) => StoredEvent): SportEvent {
     const state = this.readState();
     const current = state.events.find((event) => event.id === eventId);
     if (!current) throw new EventError('Dieses Treffen gibt es nicht.');
     const viewer = this.readViewer();
-    const updated = change(current, viewer);
+    const updated = change(current, viewer, state.events);
     const events = state.events.map((event) => (event.id === eventId ? updated : event));
     this.writeState({ ...state, events });
     return this.toLinkedViewerEvent(updated, viewer.id);
+  }
+
+  /** Prüft gegen die eigenen nicht abgesagten Treffen (Mitglied in `participants`). Fehler: `EventError` mit Titel (F-53). */
+  private requireNoOverlap(target: StoredEvent, events: readonly StoredEvent[], viewerId: string): void {
+    const clash = findOverlappingEvent(target, events.filter((event) => isMember(event, viewerId)));
+    if (clash) throw new EventError(describeOverlap(clash));
   }
 
   /** Prüft die Kopplung an eine Hallenbuchung (F-50). Fehler: `EventError` am Feld Beginn. */

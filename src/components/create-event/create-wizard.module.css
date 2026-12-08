@@ -152,6 +152,12 @@
   color: var(--danger);
 }
 
+.formError {
+  font-size: var(--text-s);
+  font-weight: 500;
+  color: var(--danger);
+}
+
 .row {
   display: grid;
   grid-template-columns: 1fr 1fr;

@@ -23,8 +23,13 @@
   background: var(--accent-ink);
 }
 
-.primary:disabled {
+.primary:disabled,
+.primary[aria-disabled='true'] {
   opacity: 0.7;
+}
+
+.primary[aria-disabled='true'] {
+  cursor: progress;
 }
 
 .disabled {

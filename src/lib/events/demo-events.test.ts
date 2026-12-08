@@ -85,3 +85,39 @@ describe('F-32 AK2: Demotreffen mit Kosten, Mitbringen und Ortsnamen', () => {
     expect(events.some((event) => event.title.includes('Anfänger willkommen'))).toBe(true);
   });
 });
+
+describe('F-53: Demotreffen ohne Überschneidung', () => {
+  const berlinClock = (iso: string) =>
+    new Intl.DateTimeFormat('de-DE', { timeZone: 'Europe/Berlin', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(iso));
+  const dayOffset = (iso: string, now: Date) => (Date.parse(`${toBerlinDay(iso)}T00:00:00Z`) - Date.parse(`${toBerlinDay(now)}T00:00:00Z`)) / 86_400_000;
+  const find = (events: StoredEvent[], id: string) => events.find((event) => event.id === id) as StoredEvent;
+
+  it('F-53 AK5: Volleyball an der Hafenspitze liegt morgen 19:00–21:00 (im Winter 18:00–20:00 UTC)', () => {
+    const volleyball = find(createDemoEvents(moments[0]), 'demo-volleyball-hafen');
+    expect(volleyball.startsAt).toBe('2026-10-27T18:00:00.000Z');
+    expect(volleyball.endsAt).toBe('2026-10-27T20:00:00.000Z');
+  });
+
+  it.each(moments)('F-53 AK5: die Berliner Uhrzeiten und Tage stimmen auch an der Zeitumstellung (jetzt = %s)', (now) => {
+    const events = createDemoEvents(now);
+    const expected: Array<[string, number, string, string]> = [['demo-volleyball-hafen', 1, '19:00', '21:00']];
+    for (const [id, days, from, to] of expected) {
+      const event = find(events, id);
+      expect([dayOffset(event.startsAt, now), berlinClock(event.startsAt), berlinClock(event.endsAt)]).toEqual([days, from, to]);
+    }
+  });
+
+  it.each(moments)('F-53 AK5: keine Demo-Person ist in zwei überschneidenden, nicht abgesagten Treffen (jetzt = %s)', (now) => {
+    const active = createDemoEvents(now).filter((event) => event.status !== 'cancelled');
+    const people = new Set(active.flatMap((event) => event.participants.map((person) => person.id)));
+    for (const personId of people) {
+      const mine = active.filter((event) => event.participants.some((person) => person.id === personId));
+      for (const [index, first] of mine.entries()) {
+        for (const second of mine.slice(index + 1)) {
+          const overlaps = Date.parse(first.startsAt) < Date.parse(second.endsAt) && Date.parse(second.startsAt) < Date.parse(first.endsAt);
+          expect(overlaps, `${personId}: ${first.title} und ${second.title}`).toBe(false);
+        }
+      }
+    }
+  });
+});

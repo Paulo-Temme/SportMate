@@ -100,6 +100,14 @@ Erzeugt von `make trace`. Nicht von Hand ändern.
 | F-22 | DR-4.1.1–4, SM-R10–11, NFR-5, FB-44, FB-34, FB-19 | ja | AK3 | Unit + Integration | tests/integration/local-auth-flow.int.test.ts |
 | F-22 | DR-4.1.1–4, SM-R10–11, NFR-5, FB-44, FB-34, FB-19 | ja | AK4 | Integration, offen | src/lib/data/supabase-error-translation.test.ts<br>src/lib/data/supabase-gateways.test.ts<br>src/lib/events/failure-message.test.ts |
 | F-22 | DR-4.1.1–4, SM-R10–11, NFR-5, FB-44, FB-34, FB-19 | ja | AK5 | ? | src/components/event/event-card.test.tsx<br>e2e/f-22-teilnahme.spec.ts |
+| F-53 | Annahme (Renat, 07.12.2026) | nein | AK1 | Unit | src/lib/events/time-overlap.test.ts |
+| F-53 | Annahme (Renat, 07.12.2026) | nein | AK2 | Unit | src/lib/events/participation.test.ts<br>src/lib/events/time-overlap.test.ts |
+| F-53 | Annahme (Renat, 07.12.2026) | nein | AK3 | Unit + Integration lokal | src/lib/data/local-event-repository.test.ts |
+| F-53 | Annahme (Renat, 07.12.2026) | nein | AK4 | Unit + Integration lokal | src/components/create-event/create-wizard.test.tsx<br>src/lib/data/local-event-repository.test.ts<br>e2e/f-53-ueberschneidung.spec.ts |
+| F-53 | Annahme (Renat, 07.12.2026) | nein | AK5 | E2E, Nachtrag 08.12.2026 nach Hinweis des testers: „Beachvolleyball am Ostseebad“ ist in den Demo-Daten
+  abgesagt und taugt nicht als Beispiel | src/lib/events/demo-events.test.ts<br>e2e/f-53-ueberschneidung.spec.ts |
+| F-53 | Annahme (Renat, 07.12.2026) | nein | AK6 | Unit, Supabase-Ersatz | src/lib/data/supabase-error-translation.test.ts |
+| F-53 | Annahme (Renat, 07.12.2026) | nein | AK7 | manuell, Migration | manueller Testfall in der Spec |
 | F-23 | DR-4.2.1, SM-R12, FB-34, FB-16 | ja | – | – | – |
 | F-24 | DR-4.1.2, FB-57, FB-37 | ja | – | – | – |
 | F-25 | DR-3.2.1–2, FB-06, FB-41 | nein | – | – | – |
