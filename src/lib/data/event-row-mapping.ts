@@ -1,5 +1,6 @@
 // Übersetzt zwischen Tabellenzeilen von Supabase (snake_case) und dem Modell der App. Reine Funktionen (F-01, F-17, F-50).
-import type { AgeGroup, EventInput, EventStatus, Level, Sport, SportEvent } from '../events/event-model';
+import { normalizeSport } from '../events/sport-name';
+import type { AgeGroup, EventInput, EventSport, EventStatus, Level, SportEvent } from '../events/event-model';
 
 /** Zeile aus `events` mit dem eingebetteten Anzeigenamen des Organisators aus `profiles`. */
 export type EventRow = {
@@ -7,7 +8,7 @@ export type EventRow = {
   organizer_id: string | null;
   organizer_name: string | null;
   is_demo: boolean;
-  sport: Sport;
+  sport: EventSport;
   title: string;
   description: string;
   meeting_point: string;
@@ -76,11 +77,12 @@ export function mapEventRow(row: EventRow, viewer: EventViewer): SportEvent {
 /**
  * Baut die Parameter für die Datenbankfunktion `create_event`.
  * Eingaben: Formularwerte. Rückgabe: Objekt mit `p_`-Schlüsseln, Zeiten als ISO-Text in UTC; `p_booking_id` nur mit Buchung.
- * Feature: F-17, F-50
+ * Die Sportart wird normalisiert übergeben (F-51).
+ * Feature: F-17, F-50, F-51
  */
 export function toCreateEventParams(input: EventInput): Record<string, string | number> {
   return {
-    p_sport: input.sport,
+    p_sport: normalizeSport(input.sport),
     p_title: input.title,
     p_meeting_point: input.meetingPoint,
     p_latitude: input.latitude,

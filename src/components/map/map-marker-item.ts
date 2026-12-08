@@ -11,7 +11,6 @@ export type MarkerKind = 'event' | 'venue';
 export type MapMarkerItem = {
   id: string;
   kind?: MarkerKind;
-  // F-51: vorläufig, Umsetzung folgt (Typ für eigene Sportarten geöffnet).
   sport: EventSport;
   timeLabel: string;
   accessibleLabel: string;

@@ -31,7 +31,7 @@ const eventMessages: Record<string, string> = {
   NOT_PARTICIPANT: 'Nur Teilnehmende sehen die Liste.',
 };
 
-// Constraint-Namen aus supabase/migrations/0001_initial_schema.sql → Formularfeld.
+// Constraint-Namen aus supabase/migrations/0001_initial_schema.sql → Formularfeld (events_sport_allowed seit 0007: Länge 2–30, F-51).
 const constraintFields: Record<string, keyof EventInput> = {
   events_title_length: 'title',
   events_sport_allowed: 'sport',

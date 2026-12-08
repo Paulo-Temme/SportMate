@@ -11,9 +11,9 @@ import styles from './marker-pill.module.css';
  * Inhalt einer Marker-Pille (Pille mit Sport-Icon und Uhrzeit, darunter die Spitze), ohne Bedienelement drumherum.
  * Den Zustand (ausgewählt, ausgebucht) setzt das umgebende Element mit `styles.marker` und `data-state`.
  * Eingaben: Sportart, Uhrzeit bzw. Kurztext, ob Halle. Rückgabe: Pille und Spitze.
- * Feature: F-08, F-31, F-37
+ * Die Sportart kann eine eigene sein (neutrales Symbol, F-51).
+ * Feature: F-08, F-31, F-37, F-51
  */
-// F-51: vorläufig, Umsetzung folgt (Typ für eigene Sportarten geöffnet).
 export function MarkerPillFace({ sport, timeLabel, venue = false }: { sport: EventSport; timeLabel: string; venue?: boolean }) {
   return (
     <>

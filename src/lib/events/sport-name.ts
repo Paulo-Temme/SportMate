@@ -8,10 +8,12 @@ import { sports, type Sport } from './event-model';
  * Kleinschreibung) auf die feste Schreibweise abbilden, damit Filter und Symbol stimmen.
  * Eingabe: `value`, die Eingabe aus dem Formular. Rückgabe: bereinigter Name, z. B. "Volleyball" für " volleyball ".
  * Fehlerfälle: keine, auch ein leerer Text wird zurückgegeben (die Längenprüfung gehört zur Validierung).
- * Feature: F-51 (AK2, AK4). Noch nicht umgesetzt (Stub).
+ * Feature: F-51 (AK2, AK4).
  */
 export function normalizeSport(value: string): string {
-  throw new Error(`noch nicht umgesetzt: normalizeSport(${JSON.stringify(value)})`);
+  const trimmed = value.trim();
+  const lowered = trimmed.toLocaleLowerCase('de');
+  return sports.find((sport) => sport.toLocaleLowerCase('de') === lowered) ?? trimmed;
 }
 
 /**

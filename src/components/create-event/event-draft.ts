@@ -1,6 +1,6 @@
 // Formularwerte des Erstellen-Assistenten, Umwandlung in die Eingabe der Kernlogik, Prüfung je Schritt, Übernahme einer Hallenbuchung (F-17, F-50).
 import { EventError } from '@/lib/events/event-error';
-import type { AgeGroup, EventInput, Level, Sport } from '@/lib/events/event-model';
+import type { AgeGroup, EventInput, EventSport, Level } from '@/lib/events/event-model';
 import { findEventInputError } from '@/lib/events/event-validation';
 import type { EventLocationFromBooking } from '@/lib/venues/booking-link';
 
@@ -10,7 +10,8 @@ export type WizardStep = 1 | 2 | 3;
 /** Rohwerte der Eingabefelder (Texte, wie sie im Formular stehen). */
 export type EventDraft = {
   title: string;
-  sport: Sport;
+  /** Feste Sportart oder frei eingegebener Name (F-51). */
+  sport: EventSport;
   locationName: string;
   latitude: number;
   longitude: number;
