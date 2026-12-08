@@ -59,7 +59,7 @@ function findTimeError(input: BookingRequestInput, venue: Venue, now: Date): Ven
 }
 
 function findDetailError(input: BookingRequestInput, venue: Venue): VenueError | null {
-  if (!venue.sports.includes(input.sport)) return new VenueError(bookingInputMessages.sportNotOffered, 'sport');
+  if (input.sport !== null && !venue.sports.includes(input.sport)) return new VenueError(bookingInputMessages.sportNotOffered, 'sport');
   const sizeOk = Number.isInteger(input.groupSize) && input.groupSize >= venueLimits.groupSizeMin && input.groupSize <= venue.capacity;
   if (!sizeOk) return new VenueError(describeGroupSizeRule(venue.capacity), 'groupSize');
   const nameLength = input.responsibleName.trim().length;

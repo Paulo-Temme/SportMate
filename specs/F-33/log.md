@@ -46,3 +46,10 @@ Freigaben in diesem Epic: Freigabe durch Orchestrator im Auftrag am 07.12.2026, 
 - Ausgeführte Befehle und Ergebnis: keine (nur Spec). Wortlaut im Auftrag festgelegt (Renat arbeitet vom Handy).
 - Versuche: 1
 - Auffälligkeiten / Mensch muss selbst lesen: **Besondere Vorsicht: Datenbankschema und Personendaten – menschliches Review nötig** (Migration 0005).
+
+## 2026-12-08 · coder (Fassung 2, Schnittstelle ohne Logik)
+- Geänderte Dateien: `src/lib/venues/venue-model.ts` (`BookingRequestInput.sport: Sport | null`), `src/lib/venues/booking-validation.ts` (einzige Folgeänderung des Compilers: `findDetailError` prüft das Angebot der Halle nur noch bei `sport !== null`; für Sportarten ungleich `null` unverändert; `null` wird angenommen, wie AK8 es verlangt), neu `src/lib/venues/responsible-person.ts` (`demoContactText`, `resolveResponsiblePerson`, Rumpf wirft „noch nicht umgesetzt“), `specs/F-33/log.md`.
+- Keine Änderungen an Oberfläche, Repository-Verhalten, Migration. Das Sportart-Feld im Formular bleibt.
+- Ausgeführte Befehle und Ergebnis: `tsc --noEmit` ohne Fehler, `eslint .` ohne Meldungen, `npx vitest run` 566 bestanden/2 übersprungen.
+- Versuche: 1 (erster Compilerlauf zeigte genau einen Fehler in `booking-validation.ts`)
+- Auffälligkeiten / Mensch muss selbst lesen: keine Schema- oder Rechteänderung.

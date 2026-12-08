@@ -52,7 +52,8 @@ export type BookingDecision = 'confirm' | 'decline';
 /** Eingaben einer Hallenanfrage (F-33, F-34). Personendaten nur der verantwortlichen Person (NFR-7). */
 export type BookingRequestInput = {
   venueId: string;
-  sport: Sport;
+  /** Freiwillig seit F-33 Fassung 2: `null` = Anfrage ohne Sportart. */
+  sport: Sport | null;
   startsAt: string;
   endsAt: string;
   groupSize: number;
