@@ -85,5 +85,13 @@ Festlegungen des testers (Spec lässt sie offen):
 - Der alte Testfall `{ sport: 'Hockey' }` ist ungültig in `event-creation.test.ts` widerspricht der Story (jede Sportart mit 2–30 Zeichen ist gültig) und wurde auf `{ sport: '' }` umgestellt.
 
 ## Änderungen
+- 08.12.2026 (Orchestrator, nach Review und Sicherheitsprüfung):
+  - AK3 präzisiert: Gezählt werden Zeichen (Unicode-Codepoints) wie in der Datenbank (`char_length`), nicht UTF-16-Einheiten;
+    „🏓“ allein ist zu kurz, „🏓🏓“ gültig (REV-03).
+  - AK4 erweitert: „ss“ gilt beim Abgleich mit festen Sportarten wie „ß“ („Fussball“, „FUSSBALL“ → „Fußball“) (REV-02).
+  - Oberfläche: Das Feld „Deine Sportart“ zeigt den Hinweis „2–30 Zeichen“ (REV-05); ein eingetippter Name bleibt erhalten,
+    wenn kurz eine feste Sportart gewählt und zurück zu „Andere Sportart“ gewechselt wird (REV-04); zurück zu Schritt 1
+    behält die eigene Sportart (REV-06, Test).
+  - AK7 präzisiert: Die Datenbank nimmt nur getrimmte Werte an (`sport = btrim(sport)` und 2–30 Zeichen, SEC-01).
 - 08.12.2026 (Orchestrator): Der bestehende Test in `event-creation.test.ts`, der „Hockey“ als ungültige Sportart erwartete, widerspricht
   dieser Story; er prüft jetzt eine leere Sportart (Absicht „ungültige Sportart wird abgelehnt“ bleibt). Bestätigt vom Orchestrator.
