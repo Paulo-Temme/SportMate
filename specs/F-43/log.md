@@ -55,3 +55,9 @@ Freigaben in diesem Epic: Freigabe durch Orchestrator im Auftrag am 07.12.2026, 
 - Ausgeführte Befehle und Ergebnis: keine (nur Spec). Wortlaut im Auftrag festgelegt (Renat arbeitet vom Handy).
 - Versuche: 1
 - Auffälligkeiten / Mensch muss selbst lesen: **Besondere Vorsicht: Datenbankschema – menschliches Review nötig** (Migration 0004).
+
+## 2026-12-08 · coder (Schnittstelle Ausstattung, ohne Logik)
+- Geänderte Dateien: `src/lib/venues/venue-model.ts` (`VenueInput.equipment: string[]`, `venueEquipmentOptions`, `venueLimits.equipmentItemMin/Max/equipmentMax`, `toVenueInput` kopiert die Liste), `src/lib/venues/demo-venues.ts`, `src/components/venues/venue-draft.ts` (`buildVenueInput`), `src/lib/data/venue-row-mapping.ts` (`mapVenueRow`): jeweils `equipment: []`. Nur damit es übersetzt: `tests/fixtures/sample-venues.ts` und `src/components/venues/occupancy-calendar.test.tsx` um `equipment: []` ergänzt, sonst unverändert.
+- Ausgeführte Befehle und Ergebnis: ESLint und `tsc` ohne Befund; `npx vitest run`: 1 Test rot (`venue-row-mapping.test.ts` AK7 „bildet eine Zeile …“, `toEqual` ohne `equipment`; wird mit AK11 grün, Erwartung braucht dann `equipment: []`), 542 grün.
+- Versuche: 1
+- Auffälligkeiten / Mensch muss selbst lesen: keine Validierung, Oberfläche, Migration oder Abbildung umgesetzt (nur Schnittstelle).

@@ -53,6 +53,7 @@ export function mapVenueRow(row: VenueRow, viewerId: string | null): Venue {
     latitude: row.latitude,
     longitude: row.longitude,
     sports: row.sports,
+    equipment: [],
     capacity: row.capacity,
     pricePerHourCents: row.price_per_hour_cents,
     cancellationTerms: row.cancellation_terms,

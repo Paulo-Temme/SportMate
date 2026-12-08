@@ -27,6 +27,7 @@ function buildVenue(openingHours: Venue['openingHours']): Venue {
     latitude: 52.5,
     longitude: 13.4,
     sports: ['Volleyball'],
+    equipment: [],
     capacity: 12,
     pricePerHourCents: 0,
     cancellationTerms: '',

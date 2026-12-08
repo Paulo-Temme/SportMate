@@ -72,6 +72,7 @@ export function buildVenueInput(draft: VenueDraft): VenueInput {
     latitude: draft.latitude,
     longitude: draft.longitude,
     sports: draft.sports,
+    equipment: [],
     capacity: toInteger(draft.capacity),
     pricePerHourCents: toCents(draft.price),
     cancellationTerms: draft.cancellationTerms,
