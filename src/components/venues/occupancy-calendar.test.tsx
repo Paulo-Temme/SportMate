@@ -1,5 +1,8 @@
 // @vitest-environment jsdom
-// Komponententest des Belegungsrasters: Halle ohne Öffnungszeiten zeigt den Hinweistext statt der Tabelle (F-49 AK8/AK9, REV-08).
+// Komponententest des Belegungsrasters: Halle ohne Öffnungszeiten zeigt den Hinweistext statt der Tabelle (F-49 AK8/AK9, REV-08);
+// Layout der Kopfzeile, des Rahmens und des Hinweises (F-39 Änderung, Issue #42).
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { VenueRepository } from '@/lib/data/venue-repository';
@@ -48,5 +51,61 @@ describe('OccupancyCalendar', () => {
     expect(await screen.findByRole('table')).toBeTruthy();
     expect(screen.getAllByRole('rowheader')).toHaveLength(7);
     expect(screen.queryByText('Keine Öffnungszeiten in diesen 7 Tagen')).toBeNull();
+  });
+});
+
+// F-39 Änderung (Issue #42): Kalender ohne inneres Scrollen, Hinweis bündig links, Legende rechts in der Kopfzeile.
+// Die Gestaltung steht im CSS-Modul; jsdom berechnet kein Layout, deshalb prüft der Test die Regeln im Modul selbst.
+const calendarCss = readFileSync(join(process.cwd(), 'src/components/venues/occupancy-calendar.module.css'), 'utf8');
+
+function cssRule(selector: string): string {
+  const match = new RegExp(`(^|\\n)${selector.replace('.', '\\.')}\\s*\\{([^}]*)\\}`).exec(calendarCss);
+  return match ? match[2] : '';
+}
+
+const openVenue = buildVenue(weekdays.map((weekday) => ({ weekday, opensAt: '08:00', closesAt: '22:00' })));
+
+describe('OccupancyCalendar Layout (F-39 Änderung)', () => {
+  it('F-39 AK1: das Raster steht in einem Rahmen ohne eigenes Scrollen (kein Fokus, kein „seitlich scrollbar“)', async () => {
+    render(<OccupancyCalendar venue={openVenue} />);
+    const table = await screen.findByRole('table');
+    const frame = screen.getByTestId('occupancy-frame');
+    expect(frame.contains(table)).toBe(true);
+    expect(frame.hasAttribute('tabindex')).toBe(false);
+    expect(screen.queryByRole('group', { name: /scrollbar/ })).toBeNull();
+    expect(screen.queryByTestId('occupancy-scroll')).toBeNull();
+  });
+
+  it('F-39 AK1: Rahmen und Panel haben weder feste Höhe noch overflow, die Tabelle füllt die Breite mit festem Spaltenraster', () => {
+    for (const selector of ['.frame', '.panel', '.calendar']) {
+      const rule = cssRule(selector);
+      expect(rule, selector).not.toMatch(/overflow/);
+      expect(rule, selector).not.toMatch(/(^|[^-])height\s*:/);
+    }
+    expect(cssRule('.table')).toMatch(/width:\s*100%/);
+    expect(cssRule('.table')).toMatch(/table-layout:\s*fixed/);
+    expect(cssRule('.hourHeader')).not.toMatch(/min-width/);
+    expect(cssRule('.cell')).not.toMatch(/min-width/);
+  });
+
+  it('F-39 AK2: der Hinweis zur Verfügbarkeit ist schlichter Text ohne Rahmen und Innenabstand (bündig links)', () => {
+    render(<OccupancyCalendar venue={openVenue} />);
+    const notice = screen.getByText('Verfügbarkeit nicht garantiert – der Betreiber bestätigt');
+    expect(notice.parentElement).toBe(screen.getByRole('region', { name: 'Belegung' }));
+    expect(cssRule('.notice')).not.toMatch(/padding|border|margin/);
+    expect(cssRule('.title')).not.toMatch(/padding|margin|text-align/);
+  });
+
+  it('F-39 AK3: die Legende steht in derselben Kopfzeile wie „Belegung“, danach; das Blättern steht nicht in der Kopfzeile', () => {
+    render(<OccupancyCalendar venue={openVenue} />);
+    const heading = screen.getByRole('heading', { name: 'Belegung', level: 2 });
+    const legend = screen.getByTestId('occupancy-legend');
+    const headerRow = heading.parentElement;
+    expect(headerRow).not.toBeNull();
+    expect(legend.parentElement).toBe(headerRow);
+    expect(heading.compareDocumentPosition(legend) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(headerRow?.contains(screen.getByRole('button', { name: 'Nächste 7 Tage' }))).toBe(false);
+    expect(cssRule('.header')).toMatch(/justify-content:\s*space-between/);
+    expect(cssRule('.legend')).toMatch(/justify-content:\s*flex-end/);
   });
 });
