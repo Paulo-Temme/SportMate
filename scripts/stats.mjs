@@ -31,17 +31,18 @@ function toTable(header, rows) {
   return [`| ${header.join(' | ')} |`, `| ${header.map(() => '---').join(' | ')} |`, ...rows.map((row) => `| ${row.join(' | ')} |`)].join('\n');
 }
 
-/** Liest das Git-Protokoll: je Commit Person, Datum und geänderte Zeilen je Datei (Mailmap wird beachtet). */
+/** Liest das Git-Protokoll: je Commit Person, Datum und geänderte Zeilen je Datei (Mailmap wird beachtet). Trennzeichen sind die Steuerzeichen 0x1e (Commit), 0x1f (Feld), 0x1d (Ende des Kopfes),
+    damit Zeilenumbrüche und "|" in Name oder Rumpf nichts zerbrechen. */
 function readCommits() {
-  const output = runGit(['log', '--no-merges', '--numstat', '--date=short', '--pretty=format:@@%aN|%ad|%b@@END']);
+  const output = runGit(['log', '--no-merges', '--numstat', '--date=short', '--pretty=format:%x1e%aN%x1f%ad%x1f%b%x1d']);
   const commits = [];
-  for (const block of output.split(/^@@/m).filter(Boolean)) {
-    const [head, rest = ''] = block.split('@@END');
-    const [author, date, ...body] = head.split('|');
+  for (const block of output.split('\x1e').filter(Boolean)) {
+    const [head, rest = ''] = block.split('\x1d');
+    const [author, date, ...body] = head.split('\x1f');
     const files = rest.split(/\r?\n/).filter(Boolean).map((line) => line.split('\t'))
       .filter(([added, , file]) => added !== '-' && file && !EXCLUDED_FILES.test(file))
       .map(([added, removed, file]) => ({ file, added: Number(added), removed: Number(removed) }));
-    commits.push({ author, date, withAi: /co-authored-by:.*(claude|copilot|gpt|codex|gemini)/i.test(body.join('|')), files });
+    commits.push({ author, date, withAi: /co-authored-by:.*(claude|copilot|gpt|codex|gemini)/i.test(body.join('\x1f')), files });
   }
   return commits.reverse();
 }
