@@ -679,7 +679,7 @@ Teilziele:
 ##### F-39 Hallendetails mit Ausstattung, Richtpreis und Mindestpreis
 - **User Story:** Als Gruppenverantwortliche möchte ich Ausstattung, Öffnungszeiten, Richtpreis und Mindestpreis einer Halle sehen, damit ich die Kosten kenne, bevor ich anfrage.
 - **Quelle:** DR-5.4.1 (Richtpreis mit Angebotsvorbehalt), SM-R15; FB-27 (Preis vor dem Absenden), FB-39 (Kosten vorher sehen).
-- **Priorität / Größe / Release 1:** Should / S / nein · **Status:** teilweise (Hallenseite `/hallen/[id]` aus dem Hallenpilot, ohne eigene Spec). Vorhanden: Adresse, Sportarten, buchbare Zeitfenster je Wochentag, „Richtpreis 25 € pro Stunde“, Schild „Testdaten“ (AK3 teilweise, AK5 teilweise). Ausstattung (AK2) seit F-43 Fassung 2 (08.12.2026) als Abschnitt „Ausstattung“. Fehlt: Mindestdauer und Mindestpreis (AK1), „Preis auf Anfrage“ (AK4, ein Preis ist Pflicht). Kein Test nennt F-39.
+- **Priorität / Größe / Release 1:** Should / S / nein · **Status:** teilweise (Hallenseite `/hallen/[id]` aus dem Hallenpilot; Fassung 2 vom 08.12.2026 mit eigener Spec umgesetzt, AK1 und AK4 offen). Vorhanden: Adresse, Sportarten, buchbare Zeitfenster je Wochentag, „Richtpreis 25 € pro Stunde“, Schild „Testdaten“ (AK3 teilweise, AK5 teilweise). Ausstattung (AK2) seit F-43 Fassung 2 (08.12.2026), jetzt als Liste unter „Auf einen Blick“. Fassung 2 (Issue #9, Annahme: Teamwunsch vom 07.12.2026) ergänzt die kompakte Seite „Halle anfragen“ mit Ausstattung und Hallenregeln als Listen (AK6–AK8) und einen Kartenausschnitt „Lage der Halle“, am Rechner rechts mitwandernd, auf dem Handy als Streifen oben (AK9–AK11); die Tests nennen F-39. Fehlt: Mindestdauer und Mindestpreis (AK1), „Preis auf Anfrage“ (AK4, ein Preis ist Pflicht).
 - **Akzeptanzkriterien:**
   - AK1: Gegeben „Halle Demo Nord“ mit 25 € pro Stunde und Mindestdauer 1 Stunde. Wenn die Details geöffnet werden, dann steht dort „Richtpreis 25 € pro Stunde · Mindestbuchung 1 Stunde (ab 25 €)“.
   - AK2: Gegeben die Ausstattung „Umkleide, Duschen, 2 Volleyballnetze“. Wenn die Details geöffnet werden, dann sind alle drei Punkte aufgeführt.
@@ -1442,16 +1442,16 @@ Im Pilot sind alle Hallen gekennzeichnete Testdaten („Testdaten – keine echt
 
 - **Ziel:** Für die Gruppe eine Halle anfragen und wissen, dass die Anfrage noch nicht verbindlich ist.
 - **Akteure:** Gruppenverantwortliche; beteiligt: Hallenbetreiber
-- **Stories:** F-33, F-34 · **Stand:** teilweise (Hallenpilot im Demo-Modus; Supabase-Modus offen)
+- **Stories:** F-33, F-34, F-39 · **Stand:** teilweise (Hallenpilot im Demo-Modus; Supabase-Modus offen)
 - **Ablauf im Entwurf:** design-30 (design, Kapitel 5)
 - **Vorbedingung:** Eine Halle ist gewählt (Use Case 7.1).
 - **Schritte:**
-  1. Die Person wählt „Anfrage stellen“.
+  1. Die Person wählt „Anfrage stellen“. Die Hallenseite zeigt dabei Ausstattung und Hallenregeln unter „Auf einen Blick“ und in einem Kartenausschnitt „Lage der Halle“, wo die Halle liegt (F-39 Fassung 2, 08.12.2026).
      - a) Nicht angemeldet: Use Case 1.2, danach zurück zum Formular.
   2. Sie gibt Datum, Beginn, Ende und Gruppengröße ein; Name und Kontakt der verantwortlichen Person kommen fest aus ihrem Konto (F-33 Fassung 2, 08.12.2026; die Sportart wird nicht mehr abgefragt).
      - a) Ende vor Beginn: „Das Ende muss nach dem Beginn liegen“, nichts wird gespeichert.
   3. Das System zeigt den Richtpreis für die gewählte Dauer, zum Beispiel „Richtpreis 50 € – endgültiger Preis laut
-     Angebot des Betreibers“, und die Stornobedingungen.
+     Angebot des Betreibers“, und die Stornobedingungen; für die Hallenregeln verweist der Kasten auf „Auf einen Blick“ (F-39).
   4. Sie bestätigt „Hallenregeln und Stornobedingungen gelesen“ und sendet ab.
      - a) Häkchen fehlt: Es wird nicht gesendet.
   5. Das System speichert die Anfrage mit „Angefragt – noch keine verbindliche Buchung“ und dem Preis zum Zeitpunkt des Absendens.
@@ -1581,7 +1581,7 @@ Tabelle: Zuordnung Use Case → Stories
 | 6.1 Über Änderung oder Absage informiert werden | F-26, F-29 | geplant |
 | 6.2 Organisator über Zusagen, Absagen und fehlende Mindestzahl informieren | F-27, F-28 | geplant |
 | 7.1 Passende Halle finden | F-37, F-38, F-39 | teilweise |
-| 7.2 Halle anfragen | F-33, F-34 | teilweise |
+| 7.2 Halle anfragen | F-33, F-34, F-39 | teilweise |
 | 7.3 Anfrage verfolgen und zurückziehen | F-40, F-41 | teilweise |
 | 8.1 Halle pflegen | F-42, F-43 | teilweise |
 | 8.2 Anfrage entscheiden | F-35, F-41, F-42 | teilweise |
@@ -1685,7 +1685,7 @@ Tabelle: Stories mit Priorität und Umsetzungsstand
 | E-6 | F-30 Nachricht an alle Teilnehmenden | Won't | nein | offen | – |
 | E-7 Hallen finden und anfragen | F-37 Hallen mit Standort auf Karte und Liste | Should | nein | teilweise | Bereich „Hallen“ in Entdecken (Liste und Hallen-Marker); zwei statt drei Testhallen, Kennzeichnung anders formuliert |
 | E-7 | F-38 Hallen nach Sportart, Datum und Uhrzeit filtern | Should | nein | offen | im Hallenpilot nicht gebaut |
-| E-7 | F-39 Hallendetails mit Ausstattung, Richtpreis und Mindestpreis | Should | nein | teilweise | Hallenseite mit Adresse, Sportarten, Zeitfenstern, Richtpreis, Ausstattung (seit 08.12.2026); Mindestpreis fehlt |
+| E-7 | F-39 Hallendetails mit Ausstattung, Richtpreis und Mindestpreis | Should | nein | teilweise | Hallenseite mit Adresse, Sportarten, Zeitfenstern, Richtpreis, „Auf einen Blick“ (Ausstattung, Hallenregeln) und Kartenausschnitt (Fassung 2, 08.12.2026); Mindestpreis und „Preis auf Anfrage“ fehlen |
 | E-7 | F-34 Preis und Stornobedingungen vor dem Absenden | Should | nein | teilweise | AK1–AK4 grün im Demo-Modus; serverseitige Prüfung offen (Migration `0003`) |
 | E-7 | F-33 Hallenanfrage mit Status „Angefragt“ | Should | nein | teilweise | AK1–AK6 grün im Demo-Modus (Test mit 2026-12-10); Supabase-Testfälle offen |
 | E-7 | F-40 Meine Anfragen mit Status und Zurückziehen | Should | nein | teilweise | „Stornieren“ statt „Zurückziehen“, auch bestätigte Buchungen; kein Ablehnungsgrund |

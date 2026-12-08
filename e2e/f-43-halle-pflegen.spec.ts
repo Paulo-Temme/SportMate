@@ -99,7 +99,7 @@ test.describe('F-42/F-43 Betreiberzugang und Halle pflegen', () => {
     await expect(page).toHaveURL(/\/betreiber$/);
     await page.getByRole('region', { name: 'Deine Hallen' }).getByRole('link', { name: 'Testhalle Sam (Testdaten)', exact: true }).click();
     await expect(page).toHaveURL(/\/hallen\//);
-    const equipment = page.getByRole('region', { name: 'Ausstattung' });
+    const equipment = page.getByRole('list', { name: 'Ausstattung' });
     await expect(equipment).toBeVisible();
     await expect(equipment.getByRole('listitem')).toHaveText(['Fußballtore', 'Umkleiden', 'Kletterwand']);
   });

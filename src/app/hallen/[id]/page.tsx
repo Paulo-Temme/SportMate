@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: 'Halle' };
 
 export default function VenuePage() {
   return (
-    <PageFrame narrow>
+    <PageFrame wide>
       <VenueDetailRoute />
     </PageFrame>
   );

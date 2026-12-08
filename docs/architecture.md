@@ -609,7 +609,7 @@ Zusätzliche Architekturtreiber für E-8:
 ```mermaid
 flowchart TD
   subgraph UI["Oberfläche"]
-    VenuePages["Seiten /hallen/[id], /meine-anfragen, /betreiber, /betreiber/halle"]
+    VenuePages["Seiten /hallen/[id] (mit Kartenausschnitt), /meine-anfragen, /betreiber, /betreiber/halle"]
     DiscoverVenues["Entdecken: Bereich „Hallen“ (aufklappbare Liste mit Belegung + Hallen-Marker)"]
     WizardLink["Erstellen-Assistent: „Gebuchte Halle verwenden“"]
     ProfileRole["Profil: Rolle „Betreiber“"]
@@ -977,6 +977,7 @@ einer Testhalle ein Betreiberkonto zuordnet (Anleitung im Seed-Kommentar).
 | F-34 Preis und Storno vorab | Hallen-Seite (Anfrageformular), `booking-price` | `calculateGuidePriceCents`, `describeGuidePrice` | venues.price_per_hour_cents, booking_requests.guide_price_cents, rules_accepted_at |
 | F-35 Betreiberentscheidung | Betreiberbereich, `booking-status`, `booking-conflict` | `decideRequest` → `decide_booking_request`, `cancelRequest` → `cancel_booking_request` | booking_requests.status, Exclusion-Constraint |
 | F-42/F-43 Halle anbieten und pflegen | Profil (Rolle), Betreiberbereich, Hallenformular mit Ausstattung (`equipment-choice`, Fassung 2 vom 08.12.2026), Hallenseite „Ausstattung“, Entdecken „Hallen“, `venue-validation` | `isOperator`, `saveVenue` → `save_venue(p_equipment)`, `listVenues` | profiles.is_operator, venues (equipment), venue_opening_hours |
+| F-39 Hallenseite kompakt (Fassung 2 vom 08.12.2026, keine Schemaänderung) | Hallen-Seite mit Seitenspalte: „Auf einen Blick“ (Ausstattung, Hallenregeln), `venue-location-map` (Bereich „Lage der Halle“, wählt Karte oder Ersatzfläche über `useCanRenderMap`), `venue-location-canvas` (MapLibre nur im Browser, `interactive: false`), `venue-location-pin` (Nadel über `MarkerPillFace`), `PageFrame` mit Option `wide`, `venue-presentation`; `createThemedMap` mit Option `attribution` | `listHouseRules`, `VenueLocationMap({ venue })`, `PageFrame({ wide })` | venues (nur lesen) |
 | F-37 Hallen aufklappen (07.12.2026) | Entdecken: `venue-result-list` (Zeilen mit `aria-expanded`), `venue-list-expansion` (`toggleVenueRow`), Kalender aus F-49 in der Zeile | `listVenues`, `listOccupancy` | venues, booking_requests |
 | F-49 Belegungskalender (Fassung 2: Raster Tage × Stunden, 07.12.2026) | Hallen-Seite und aufklappbare Zeile in Entdecken, `occupancy-calendar` (Tage und Abschnitte), `occupancy-grid` (Raster, Zellbeschriftung, Anfragenliste der Betreiberin), `berlin-clock` | `listOccupancy` → `list_venue_occupancy` / RLS | booking_requests |
 | F-50 Treffen mit Halle | Erstellen-Assistent, Detail („Halle gebucht“), `booking-link` | `createEvent({ bookingId })` → `create_event(p_booking_id)` | events.booking_id |

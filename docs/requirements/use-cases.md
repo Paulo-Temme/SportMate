@@ -364,16 +364,16 @@ Im Pilot sind alle Hallen gekennzeichnete Testdaten („Testdaten – keine echt
 
 - **Ziel:** Für die Gruppe eine Halle anfragen und wissen, dass die Anfrage noch nicht verbindlich ist.
 - **Akteure:** Gruppenverantwortliche; beteiligt: Hallenbetreiber
-- **Stories:** F-33, F-34 · **Stand:** teilweise (Hallenpilot im Demo-Modus; Supabase-Modus offen)
+- **Stories:** F-33, F-34, F-39 · **Stand:** teilweise (Hallenpilot im Demo-Modus; Supabase-Modus offen)
 - **Ablauf im Entwurf:** [design-30](../diagramme/design-30-halle-anfragen.md)
 - **Vorbedingung:** Eine Halle ist gewählt (Use Case 7.1).
 - **Schritte:**
-  1. Die Person wählt „Anfrage stellen“.
+  1. Die Person wählt „Anfrage stellen“. Die Hallenseite zeigt dabei Ausstattung und Hallenregeln unter „Auf einen Blick“ und in einem Kartenausschnitt „Lage der Halle“, wo die Halle liegt (F-39 Fassung 2, 08.12.2026).
      - a) Nicht angemeldet: Use Case 1.2, danach zurück zum Formular.
   2. Sie gibt Datum, Beginn, Ende und Gruppengröße ein; Name und Kontakt der verantwortlichen Person kommen fest aus ihrem Konto (F-33 Fassung 2, 08.12.2026; die Sportart wird nicht mehr abgefragt).
      - a) Ende vor Beginn: „Das Ende muss nach dem Beginn liegen“, nichts wird gespeichert.
   3. Das System zeigt den Richtpreis für die gewählte Dauer, zum Beispiel „Richtpreis 50 € – endgültiger Preis laut
-     Angebot des Betreibers“, und die Stornobedingungen.
+     Angebot des Betreibers“, und die Stornobedingungen; für die Hallenregeln verweist der Kasten auf „Auf einen Blick“ (F-39).
   4. Sie bestätigt „Hallenregeln und Stornobedingungen gelesen“ und sendet ab.
      - a) Häkchen fehlt: Es wird nicht gesendet.
   5. Das System speichert die Anfrage mit „Angefragt – noch keine verbindliche Buchung“ und dem Preis zum Zeitpunkt des Absendens.
@@ -501,7 +501,7 @@ Im Pilot sind alle Hallen gekennzeichnete Testdaten („Testdaten – keine echt
 | 6.1 Über Änderung oder Absage informiert werden | F-26, F-29 | geplant |
 | 6.2 Organisator über Zusagen, Absagen und fehlende Mindestzahl informieren | F-27, F-28 | geplant |
 | 7.1 Passende Halle finden | F-37, F-38, F-39 | teilweise |
-| 7.2 Halle anfragen | F-33, F-34 | teilweise |
+| 7.2 Halle anfragen | F-33, F-34, F-39 | teilweise |
 | 7.3 Anfrage verfolgen und zurückziehen | F-40, F-41 | teilweise |
 | 8.1 Halle pflegen | F-42, F-43 | teilweise |
 | 8.2 Anfrage entscheiden | F-35, F-41, F-42 | teilweise |

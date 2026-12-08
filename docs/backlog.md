@@ -63,7 +63,7 @@ Gemeinsame Begriffe für alle Akzeptanzkriterien:
 | E-6 | F-30 | Nachricht an alle Teilnehmenden | FB-56 (Widerspruch FB-40, FB-21) | M | Won't | nein | offen |  |  |
 | E-7 Hallen finden und anfragen | F-37 | Hallen mit Standort auf Karte und Liste, Details aufklappen | FB-39, SM-R15, Teamentscheidung 06.12.2026; Änderung 07.12.2026: Annahme (Renat) | M | Should | nein | teilweise | Renat Schentler | #2 |
 | E-7 | F-38 | Hallen nach Sportart, Datum und Uhrzeit filtern | FB-39, FB-25 | M | Should | nein | offen |  |  |
-| E-7 | F-39 | Hallendetails mit Ausstattung, Richtpreis und Mindestpreis | DR-5.4.1, SM-R15, FB-27, FB-39 | S | Should | nein | teilweise |  |  |
+| E-7 | F-39 | Hallendetails mit Ausstattung, Richtpreis und Mindestpreis | DR-5.4.1, SM-R15, FB-27, FB-39 | M | Should | nein | teilweise | Renat Schentler | #9 |
 | E-7 | F-34 | Preis und Stornobedingungen vor dem Absenden | DR-5.4.1–2, SM-R15, FB-27, FB-39 | S | Should | nein | teilweise |  |  |
 | E-7 | F-33 | Hallenanfrage mit Status „Angefragt“ (Fassung 2: ohne Sportart, Person aus dem Konto) | DR-5.1.1–2, DR-5.2.1, SM-R16, FB-24, FB-26, FB-39; Änderung 07.12.2026: Annahme (Renat) | L | Should | nein | in Arbeit | Renat Schentler | #8 |
 | E-7 | F-40 | Meine Anfragen mit Status und Zurückziehen | SM-R19, DR-5.2.1, FB-24, FB-39 | S | Should | nein | teilweise |  |  |
@@ -523,7 +523,7 @@ Teilziele:
 #### F-39 Hallendetails mit Ausstattung, Richtpreis und Mindestpreis
 - **User Story:** Als Gruppenverantwortliche möchte ich Ausstattung, Öffnungszeiten, Richtpreis und Mindestpreis einer Halle sehen, damit ich die Kosten kenne, bevor ich anfrage.
 - **Quelle:** DR-5.4.1 (Richtpreis mit Angebotsvorbehalt), SM-R15; FB-27 (Preis vor dem Absenden), FB-39 (Kosten vorher sehen).
-- **Priorität / Größe / Release 1:** Should / S / nein · **Status:** teilweise (Hallenseite `/hallen/[id]` aus dem Hallenpilot, ohne eigene Spec). Vorhanden: Adresse, Sportarten, buchbare Zeitfenster je Wochentag, „Richtpreis 25 € pro Stunde“, Schild „Testdaten“ (AK3 teilweise, AK5 teilweise). Fehlt: Mindestdauer und Mindestpreis (AK1), Ausstattung (AK2), „Preis auf Anfrage“ (AK4, ein Preis ist Pflicht). Kein Test nennt F-39.
+- **Priorität / Größe / Release 1:** Should / S / nein · **Status:** teilweise (Hallenseite `/hallen/[id]` aus dem Hallenpilot; Fassung 2 mit eigener Spec `specs/F-39/spec.md` umgesetzt, AK1 und AK4 offen). Vorhanden: Adresse, Sportarten, buchbare Zeitfenster je Wochentag, „Richtpreis 25 € pro Stunde“, Schild „Testdaten“ (AK3 teilweise, AK5 teilweise). Fehlt: Mindestdauer und Mindestpreis (AK1), „Preis auf Anfrage“ (AK4, ein Preis ist Pflicht); Ausstattung (AK2) seit F-43 Fassung 2. **Fassung 2 umgesetzt** (08.12.2026, Issue #9, `specs/F-39/spec.md`, Review `specs/F-39/review.md`; Tests nennen F-39): kompakte Seite „Halle anfragen“ mit „Auf einen Blick“ (Ausstattung und Hallenregeln als Liste, AK6–AK8) und Kartenausschnitt „Lage der Halle“ (am Rechner rechts mitwandernd, auf dem Handy klein oben, AK9–AK11). Quelle Fassung 2: Annahme (Teamwunsch 07.12.2026).
 - **Akzeptanzkriterien:**
   - AK1: Gegeben „Halle Demo Nord“ mit 25 € pro Stunde und Mindestdauer 1 Stunde. Wenn die Details geöffnet werden, dann steht dort „Richtpreis 25 € pro Stunde · Mindestbuchung 1 Stunde (ab 25 €)“.
   - AK2: Gegeben die Ausstattung „Umkleide, Duschen, 2 Volleyballnetze“. Wenn die Details geöffnet werden, dann sind alle drei Punkte aufgeführt.

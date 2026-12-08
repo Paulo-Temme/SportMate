@@ -33,13 +33,13 @@ Die Ordner folgen den Bausteinen der Architektur (`docs/architecture.md`, Ordner
 
 | Ordner | Baustein | Inhalt |
 | --- | --- | --- |
-| `src/app/` | Seiten/Routen | Entdecken (`(entdecken)/page.tsx`), Detail (`(entdecken)/treffen/[id]`), `meine-treffen`, `erstellen`, `profil`, `anmelden`; E-8: `hallen/[id]` (Halle mit Belegung und Anfrageformular), `meine-anfragen`, `betreiber`, `betreiber/halle` (Halle anlegen/bearbeiten); `globals.css` mit Design-Tokens |
+| `src/app/` | Seiten/Routen | Entdecken (`(entdecken)/page.tsx`), Detail (`(entdecken)/treffen/[id]`), `meine-treffen`, `erstellen`, `profil`, `anmelden`; E-8: `hallen/[id]` (Halle mit „Auf einen Blick“, Kartenausschnitt, Belegung und Anfrageformular), `meine-anfragen`, `betreiber`, `betreiber/halle` (Halle anlegen/bearbeiten); `globals.css` mit Design-Tokens |
 | `src/components/map/` | Kartenbühne | MapLibre-Karte, Marker, Ortswahl, Offline-Karte |
 | `src/components/sheet/` | Bottom Sheet | Rastpunkte, Gesten, Tastatur |
 | `src/components/discover/` | Entdecken | Suchleiste, Sportarten-Chips, Filterdialog, Trefferliste, Erstbesuch-Hinweis |
 | `src/components/event/` | Treffen | Trefferkarte, Detailansicht, Teilnehmen-Knopf, Bestätigungsdialog, Belegungsbalken |
 | `src/components/create-event/` | Erstellen-Assistent | drei Schritte, Feldfehler; E-8: Auswahl „Gebuchte Halle verwenden“ (`booking-choice.tsx`) |
-| `src/components/venues/` (E-8) | Hallen-Bereich | Anfrageformular mit Richtpreis und Häkchen (`booking-request-form`), Belegungskalender, Meine Anfragen, Betreiberbereich mit Anfragen (`operator-dashboard`, `operator-requests`), Hallenformular mit Zeitfenster-Editor, Hallenliste in Entdecken, Rolle im Profil (`operator-role-section`) |
+| `src/components/venues/` (E-8) | Hallen-Bereich | Hallenseite mit „Auf einen Blick“ und Kartenausschnitt (`venue-detail-view`, `venue-location-map`, `venue-location-canvas`, `venue-location-pin`; F-39), Anfrageformular mit Richtpreis und Häkchen (`booking-request-form`), Belegungskalender, Meine Anfragen, Betreiberbereich mit Anfragen (`operator-dashboard`, `operator-requests`), Hallenformular mit Zeitfenster-Editor, Hallenliste in Entdecken, Rolle im Profil (`operator-role-section`) |
 | `src/components/auth/`, `profile/`, `my-events/`, `navigation/`, `app/` | weitere Oberfläche | Anmelden/Registrieren, Profil, Meine Treffen, Tab-Leiste, App-Rahmen, Toasts, Verdrahtung der Dienste |
 | `src/lib/events/` | Kernlogik (rein, ohne I/O) | Modell, Validierung, Erstellen, Suche/Filter, Teilnahmeregeln, Anzeige, Listenreihenfolge, Demodaten |
 | `src/lib/auth/` | Kernlogik Anmeldung | Prüfung der Anmeldedaten, Fehler- und Nutzertypen |

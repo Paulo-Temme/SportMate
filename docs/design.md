@@ -47,7 +47,7 @@ zurückhaltenden Animationen. Kein "KI-Look". Die Karte ist kein eingebettetes F
 | `--ok-on-dark` | `#7FD3AD` | Erfolgssymbol auf dunklem Toast (10:1 zu `--ink`) |
 | Radius | 12 px (Elemente), 24 px (Sheets), 999 px (Chips, Suchleiste) | |
 | Schatten | nur `0 1px 2px rgba(21,23,26,.06), 0 8px 24px rgba(21,23,26,.08)` für schwebende Elemente | |
-| Abstand | 4er-Raster (4, 8, 12, 16, 24, 32) | |
+| Abstand | 4er-Raster (4, 8, 12, 16, 20, 24, 32) | `--space-5` (20 px) neu mit F-39 |
 
 **Warum drei zusätzliche Farbtöne (eingeführt vom UI-Agenten, 23.11.2026):** Der Akzent `#E8552B` erreicht mit
 weißer Schrift nur 3,6:1 und verfehlt damit WCAG AA (4,5:1 für normalen Text). `--accent-strong` ist derselbe
@@ -63,6 +63,19 @@ ausgewählte Marker nutzt den Akzent.
 - Schrift: **Schibsted Grotesk** (über `next/font/google`, selbst gehostet), Fallback system-ui.
 - Größen: 28/22/17/15/13 px. Ausnahme Landing Page (`/`): Hero bis 80 px, Abschnittsüberschriften bis 44 px, Abschluss bis 56 px (Entscheidung 23.11.2026, F-31). Auf der Landing ist das Sport-Icon der wechselnden Sportzeile der einzige dekorative Akzent. Überschriften 600, Fließtext 400, Zahlen tabellarisch (`font-variant-numeric: tabular-nums`).
 - Keine Großbuchstaben-Überschriften mit Sperrung, außer kleinen Labels (12 px, 500).
+
+## Hallenseite (F-39, Fassung 2 vom 08.12.2026)
+Die Seite „Halle anfragen“ (`/hallen/[id]`) ist kompakt: Abstände zwischen Abschnitten `--space-5` statt `--space-6`, Fakten ab
+600 px in zwei Spalten, Seitenrahmen mit `wide` (Inhalt bis 1040 px). Reihenfolge: Kopf (Sportarten, Name, Adresse, Richtpreis),
+„Auf einen Blick“, „Belegung“, „Halle anfragen“. „Auf einen Blick“ (h2) enthält die Listen „Ausstattung“ und „Hallenregeln“ (je h3,
+Punkte aus `listHouseRules`); ist eine Liste leer, steht „Keine Angabe“. Der Kasten über „Anfrage senden“ zeigt die
+Stornobedingungen und verweist für die Regeln nach oben.
+Der Kartenausschnitt „Lage der Halle“ zeigt die Halle mit einer Nadel (dieselbe Pille wie in Entdecken). Am Rechner (ab 1024 px)
+steht er rechts in einer Spalte von 320 px, Format 4:3, mit der Adresse darunter, und bleibt beim Scrollen auf Höhe des
+Seiteninhalts stehen. Auf Handy und Tablet ist er ein Streifen von 160 px über dem Namen; die Adresse steht dort nur in den Fakten.
+Der Ausschnitt ist nicht bedienbar (kein Verschieben, kein Zoomen, kein Tastaturfokus, die Kartenfläche ist `aria-hidden`),
+die Kartenquelle steht als Text („Karte: © OpenFreeMap, © OpenStreetMap“) statt als aufklappbarer Knopf. Ohne Karte
+(offline, kein WebGL, Fehler) erscheint die Ersatzfläche „Karte offline“ mit derselben Nadel. Prüfung mit echter Karte: manuell (M1 in `specs/F-39/spec.md`).
 
 ## Karte
 - **MapLibre GL JS** mit dem hellen Vektorstil *OpenFreeMap Positron* (`https://tiles.openfreemap.org/styles/positron`), kein API-Key.

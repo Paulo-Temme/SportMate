@@ -306,3 +306,70 @@
 .accountValue dd {
   font-weight: 700;
 }
+
+/* Hallenseite (F-39): Inhaltsspalte und Seitenspalte mit dem Kartenausschnitt. */
+.venueView {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.venueLayout {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.venueMain {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+.overviewLists {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.overviewTitle {
+  font-size: var(--text-s);
+  font-weight: 600;
+}
+
+.ruleList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding-left: var(--space-4);
+  font-size: var(--text-s);
+}
+
+@media (min-width: 600px) {
+  .facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-4);
+  }
+}
+
+@media (min-width: 1024px) {
+  .venueLayout {
+    grid-template-columns: minmax(0, 640px) 320px;
+    justify-content: center;
+    column-gap: var(--space-6);
+  }
+
+  .venueMain {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  /* Die Karte steht im DOM zuerst (Handy: über dem Namen), am Rechner rechts und klebt beim Scrollen. */
+  .sideColumn {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: start;
+    position: sticky;
+    /* gleicher Abstand oben wie der Seitenrahmen (page-frame.module.css) */
+    top: calc(var(--banner-height) + 64px);
+  }
+}

@@ -1,5 +1,5 @@
 'use client';
-// Seite einer Halle: Name, Adresse, Sportarten, Kapazität, Richtpreis, Zeitfenster, Ausstattung, Belegungskalender und Anfrage (F-39, F-33, F-34, F-49).
+// Seite einer Halle: Kartenausschnitt, Kopf mit Fakten, „Auf einen Blick“ (Ausstattung, Hallenregeln), Belegungskalender und Anfrage (F-39, F-33, F-34, F-49).
 import { ArrowLeft, Clock, Euro, MapPin, UserRound, Users } from 'lucide-react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
@@ -7,9 +7,10 @@ import type { ReactNode } from 'react';
 import { SportIcon } from '@/components/event/sport-icon';
 import { useVenueQuery } from '@/hooks/use-venue-query';
 import type { Venue } from '@/lib/venues/venue-model';
-import { describeHourlyPrice, describeOpeningHours } from '@/lib/venues/venue-presentation';
+import { describeHourlyPrice, describeOpeningHours, listHouseRules } from '@/lib/venues/venue-presentation';
 import { BookingRequestSection } from './booking-request-form';
 import { OccupancyCalendar } from './occupancy-calendar';
+import { VenueLocationMap } from './venue-location-map';
 import styles from './venues.module.css';
 
 function Fact({ icon, label, children }: { icon: ReactNode; label: string; children: ReactNode }) {
@@ -50,20 +51,43 @@ function VenueFacts({ venue }: { venue: Venue }) {
   );
 }
 
-function EquipmentSection({ equipment }: { equipment: readonly string[] }) {
-  if (equipment.length === 0) return null;
+type OverviewListProps = { id: string; title: string; items: readonly string[]; listClassName: string; itemClassName?: string };
+
+function OverviewList({ id, title, items, listClassName, itemClassName }: OverviewListProps) {
   return (
-    <section className={styles.section} aria-labelledby="ausstattung-titel">
-      <h2 id="ausstattung-titel" className={styles.sectionTitle}>
-        Ausstattung
+    <div className={styles.section}>
+      <h3 id={id} className={styles.overviewTitle}>
+        {title}
+      </h3>
+      {items.length === 0 ? (
+        <p className={styles.meta}>Keine Angabe</p>
+      ) : (
+        <ul aria-labelledby={id} className={listClassName}>
+          {items.map((item, index) => (
+            <li key={`${index}-${item}`} className={itemClassName}>
+              {item}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+/**
+ * Abschnitt „Auf einen Blick“ mit den Listen Ausstattung und Hallenregeln; leere Listen zeigen „Keine Angabe“.
+ * Eingaben: Halle. Rückgabe: Abschnitt (h2) mit zwei Unterabschnitten (h3). Feature: F-39
+ */
+export function VenueOverview({ venue }: { venue: Venue }) {
+  return (
+    <section className={styles.section} aria-labelledby="auf-einen-blick-titel">
+      <h2 id="auf-einen-blick-titel" className={styles.sectionTitle}>
+        Auf einen Blick
       </h2>
-      <ul className={styles.equipmentList}>
-        {equipment.map((item) => (
-          <li key={item} className={styles.tag}>
-            {item}
-          </li>
-        ))}
-      </ul>
+      <div className={styles.overviewLists}>
+        <OverviewList id="ausstattung-titel" title="Ausstattung" items={venue.equipment} listClassName={styles.equipmentList} itemClassName={styles.tag} />
+        <OverviewList id="hallenregeln-titel" title="Hallenregeln" items={listHouseRules(venue.houseRules)} listClassName={styles.ruleList} />
+      </div>
     </section>
   );
 }
@@ -97,7 +121,7 @@ export function VenueHeader({ venue }: { venue: Venue }) {
 }
 
 /**
- * Seite `/hallen/[id]`. Lädt die Halle und zeigt Kopf und Fakten.
+ * Seite `/hallen/[id]`. Lädt die Halle und zeigt Kartenausschnitt, Kopf, „Auf einen Blick“, Belegung und Anfrage.
  * Eingaben: Kennung. Rückgabe: Ansicht mit Lade-, Fehler- und „nicht gefunden“-Zustand.
  * Feature: F-39
  */
@@ -119,12 +143,17 @@ export function VenueDetailView({ venueId }: { venueId: string }) {
     );
   }
   return (
-    <div className={styles.view}>
+    <div className={styles.venueView}>
       {back}
-      <VenueHeader venue={state.value} />
-      <EquipmentSection equipment={state.value.equipment} />
-      <OccupancyCalendar venue={state.value} />
-      <BookingRequestSection venue={state.value} />
+      <div className={styles.venueLayout}>
+        <VenueLocationMap venue={state.value} className={styles.sideColumn} />
+        <div className={styles.venueMain}>
+          <VenueHeader venue={state.value} />
+          <VenueOverview venue={state.value} />
+          <OccupancyCalendar venue={state.value} />
+          <BookingRequestSection venue={state.value} />
+        </div>
+      </div>
     </div>
   );
 }

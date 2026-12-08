@@ -115,7 +115,12 @@ Erzeugt von `make trace`. Nicht von Hand ändern.
 | F-37 | FB-39, SM-R15, Teamentscheidung 06.12.2026; Änderung 07.12.2026: Annahme (Renat) | nein | AK5 | offen | – |
 | F-37 | FB-39, SM-R15, Teamentscheidung 06.12.2026; Änderung 07.12.2026: Annahme (Renat) | nein | AK6 | offen | – |
 | F-38 | FB-39, FB-25 | nein | – | – | – |
-| F-39 | DR-5.4.1, SM-R15, FB-27, FB-39 | nein | – | – | – |
+| F-39 | DR-5.4.1, SM-R15, FB-27, FB-39 | nein | AK6 | Unit | src/lib/venues/venue-presentation.test.ts |
+| F-39 | DR-5.4.1, SM-R15, FB-27, FB-39 | nein | AK7 | Komponente + E2E | src/components/venues/venue-detail-view.test.tsx<br>e2e/f-39-anfrageseite.spec.ts |
+| F-39 | DR-5.4.1, SM-R15, FB-27, FB-39 | nein | AK8 | Komponente + E2E | src/components/venues/booking-request-form.test.tsx<br>e2e/f-39-anfrageseite.spec.ts |
+| F-39 | DR-5.4.1, SM-R15, FB-27, FB-39 | nein | AK9 | E2E | src/components/venues/venue-location-map.test.tsx<br>e2e/f-39-anfrageseite.spec.ts |
+| F-39 | DR-5.4.1, SM-R15, FB-27, FB-39 | nein | AK10 | E2E, Rechner | e2e/f-39-anfrageseite.spec.ts |
+| F-39 | DR-5.4.1, SM-R15, FB-27, FB-39 | nein | AK11 | E2E, Handy | e2e/f-39-anfrageseite.spec.ts |
 | F-34 | DR-5.4.1–2, SM-R15, FB-27, FB-39 | nein | AK1 | Unit + E2E | src/lib/venues/booking-price.test.ts<br>e2e/f-33-hallenanfrage.spec.ts |
 | F-34 | DR-5.4.1–2, SM-R15, FB-27, FB-39 | nein | AK2 | Unit + E2E | src/lib/data/booking-row-mapping.test.ts<br>src/lib/data/local-booking-requests.test.ts<br>src/lib/venues/booking-validation.test.ts<br>e2e/f-33-hallenanfrage.spec.ts |
 | F-34 | DR-5.4.1–2, SM-R15, FB-27, FB-39 | nein | AK3 | E2E | e2e/f-33-hallenanfrage.spec.ts |
