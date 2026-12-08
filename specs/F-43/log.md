@@ -109,3 +109,6 @@ Freigaben in diesem Epic: Freigabe durch Orchestrator im Auftrag am 07.12.2026, 
 - Ausgeführte Befehle und Ergebnis: `npm run lint` 0 Befunde; `npm run typecheck` 0 Fehler; `npx vitest run` 566 bestanden, 2 übersprungen (56 Dateien, 1 übersprungen); Playwright komplett in der Scratch-Kopie (Port 3071) 226 bestanden, 2 übersprungen.
 - Versuche: 1
 - Auffälligkeiten / Mensch muss selbst lesen: Migration 0004 (`revoke`) und Seed; AK12 weiter nur manuell (M3).
+
+## Nachtrag 08.12.2026 (planner, Abgleich A-01, KON-26)
+Die Verweise auf `specs/F-36` (Ordner heute `specs/F-43`) und `specs/F-38` (heute `specs/F-50`) sowie die RPC `set_operator_role` (entfallen, siehe `specs/F-42/spec.md`) bleiben als Stand der damaligen Einträge stehen. Das Protokoll wurde nicht geändert.

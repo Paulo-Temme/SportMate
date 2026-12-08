@@ -40,3 +40,6 @@ Keine Verhaltensfehler gefunden.
 Mensch muss diesen Code selbst lesen. `supabase/migrations/0003_venue_booking_pilot.sql` (Tabellen, RLS-Policy `booking_requests_select_involved`, RPCs `set_operator_role`, `save_venue`, `request_booking`, `decide_booking_request`, `cancel_booking_request`, `list_venue_occupancy` (auch `anon`), neues `create_event`, Exclusion-Constraint), `supabase/seed.sql` (Testhallen). Migration ist nicht angewendet und nicht gegen eine Datenbank getestet.
 
 Freigabe
+
+### Nachtrag 08.12.2026 (planner, Abgleich A-01, KON-26)
+Die RPC `set_operator_role` ist entfallen (Selbstvergabe der Betreiberrolle, siehe `specs/F-42/spec.md` und ADR-0012). Der Review bleibt als Stand der Prüfung unverändert.

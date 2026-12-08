@@ -10,6 +10,7 @@ Status: Entwurf vom 23.11.2026 (architect), Erweiterung E-8 vom 07.12.2026 · Fr
 ## Änderungen
 | Datum | Epic | Was hat sich geändert |
 | --- | --- | --- |
+| 2026-12-08 | Abgleich mit dem Code (A-01: KON-02, KON-07, KON-22) | Ordnerstruktur an den Baum angeglichen (Hallen, Landing, Betreiberrouten, e2e: 141 Tests × 2 Projekte). Abhängigkeitsrichtung `events` → `venues` an genau einer Stelle (`failure-message.ts`, `VenueError`) benannt. Abhängigkeit `lucide-react` genannt, `@supabase/ssr` als ungenutzt vermerkt. Keine neue Entscheidung. |
 | 2026-12-08 | F-52 Ortssuche (Abgleich `sync`, ADR-0014) | Neuer Baustein `src/lib/geocoding` im Datenzugriff: Schnittstelle `PlaceSearch` mit Umsetzungen `NominatimPlaceSearch` (Betrieb), `DemoPlaceSearch` (Demo-Modus, Tests) und `PlaceSearchUnavailable`-Umsetzung (abgeschaltet); Drossel und Zwischenspeicher in `createThrottledPlaceSearch`. `DataServices` trägt `placeSearch`; neuer externer Dienst Nominatim (OpenStreetMap Foundation, Konnektor K5) in Bausteinsicht und Verteilungssicht. Kein Datenbankschema, keine Migration. Reine Nachdokumentation von bereits freigegebenem Code (ADR-0014 angenommen am 07.12.2026), Architekturstil unverändert. |
 | 2026-12-08 | F-51 Eigene Sportart (Abgleich `sync`) | Neuer Baustein `sport-name` in `src/lib/events` (`normalizeSport`, `isFixedSport`); Typ `EventSport`, Konstanten `customSportLimits` und Filterwert `otherSportsFilter` („Weitere“) im Modell; `events.sport` ist freier Text mit 2–30 Zeichen, Migration `0007` ersetzt den Check `events_sport_allowed` (nicht angewendet). Hallen und Hallenanfragen behalten die 6 festen Sportarten. Reine Nachdokumentation, Architekturstil unverändert. |
 | 2026-12-08 | F-53 Keine Teilnahme an überschneidenden Treffen (Abgleich `sync`) | Neuer Baustein `time-overlap` in `src/lib/events`; `checkJoinAvailability` mit `ownEvents` und Grund `overlap`; Fehlercode `EVENT_OVERLAP`; Migration `0006` ersetzt `join_event` und `create_event` (Profilsperre vor Eventsperre, nicht angewendet). Reine Nachdokumentation, Architekturstil unverändert. |
@@ -46,7 +47,7 @@ Quelle für Qualitätsmerkmale als Architekturtreiber: Len Bass, Paul Clements, 
 
 ### Randbedingungen
 - Technik: Next.js (App Router) + TypeScript, Vitest, Playwright; SE-Eval misst ohne Umbau (CLAUDE.md).
-- Backend Supabase (Auth, Postgres, RLS), Hosting Vercel, Karte MapLibre GL + OpenFreeMap, Animation `motion`.
+- Backend Supabase (Auth, Postgres, RLS), Hosting Vercel, Karte MapLibre GL + OpenFreeMap, Animation `motion`, Symbole `lucide-react`. `@supabase/ssr` steht in `package.json`, wird aber nicht verwendet (Datenzugriff aus dem Browser, ADR-0007); es ist als technische Schuld zu führen.
 - Budget: kostenlose Tarife; kein kostenpflichtiger Kartendienst, kein API-Key für die Karte.
 - Zeit: Semesterprojekt, kleines Team; Agentenprozess mit Freigabepunkten (`docs/prozess.md`).
 - Recht: DSGVO – Datensparsamkeit, keine Standortspeicherung, Hinweis auf externe Kartenkacheln (offen).
@@ -561,7 +562,8 @@ direkt vom Browser an Nominatim, nicht über Vercel oder Supabase; Entscheidung 
 ```
 src/
   app/                      Routen (App Router): page.tsx = Landing (F-31, `components/landing`), (entdecken)/entdecken/page.tsx = Entdecken, (entdecken)/treffen/[id]/ = Detail,
-                            meine-treffen/, erstellen/, profil/, anmelden/
+                            meine-treffen/, erstellen/, profil/, anmelden/,
+                            hallen/[id]/ (Halle), betreiber/ und betreiber/halle/ (Betreiberbereich), meine-anfragen/
   components/
     app/                    App-Rahmen, Seitenrahmen, Toasts, app-services (DataServices für die Oberfläche)
     auth/                   Anmelde-/Registrierformular, Rücksprungziel
@@ -573,23 +575,29 @@ src/
     navigation/             Tab-Leiste (mobil), Seitenleiste (Desktop)
     profile/                Profil mit Zählern „dabei“ / „organisiert“
     sheet/                  Bottom Sheet mit Rastpunkten
-  hooks/                    use-event-list, use-event-detail, use-participation, use-dialog-focus, use-media-query
+    venues/                 Hallen (E-8): Trefferliste, Detail, Anfrageformular, Betreiberbereich, Halle pflegen, Belegungskalender, Meine Anfragen, Entwürfe
+    landing/                Landing (F-31): Kopf, Schritte, Sportarten, Vorschaukarte
+    test-support/           Hilfsdaten für Komponententests (kein Produktivcode)
+  hooks/                    use-event-list, use-event-detail, use-participation, use-dialog-focus, use-media-query, use-venue-query
   lib/
     events/                 Kernlogik Treffen (rein): event-model, stored-event, event-validation, event-search,
                             participation, time-overlap (F-53), sport-name (F-51), event-creation, event-presentation, list-order, viewer-events,
-                            failure-message, event-error, acting-user, demo-events, demo-people
+                            failure-message, event-error, acting-user, discover-link, demo-events, demo-people
     auth/                   credential-validation, auth-error, auth-user
-    map/                    map-theme (Kartenfarben aus Tokens), marker-grouping (Gruppen, Auffächern, Offline-Projektion)
+    map/                    map-theme (Kartenfarben aus Tokens), marker-grouping (Gruppen, Auffächern, Offline-Projektion), preview-frame (Vorschaukarte der Landing)
     ui/                     sheet-snap (Rastpunkte), focus-trap (Fokusfalle der Dialoge)
     geocoding/              Ortssuche (F-52): place-search (Schnittstelle, Prüfung, Drossel), nominatim-place-search,
                             demo-place-search, unavailable-place-search
     venues/                 Kernlogik Hallen und Anfragen (E-8, rein): venue-model, venue-error, venue-validation,
                             booking-validation, booking-price, booking-status, booking-conflict, occupancy-calendar, occupancy-grid (F-49 Raster),
-                            berlin-clock, booking-link, operator-view, demo-venues, venue-list-expansion (F-37)
+                            berlin-clock, booking-link, booking-creation, operator-view, responsible-person, venue-presentation,
+                            demo-venues, demo-bookings, venue-list-expansion (F-37)
     data/                   Datenzugriff: event-repository und auth-gateway (Schnittstellen), local-event-repository,
                             local-auth-gateway, local-session, key-value-storage, supabase-event-repository,
-                            supabase-auth-gateway, supabase-client, event-row-mapping, supabase-error-translation, data-services
-e2e/                        Playwright-Akzeptanztests (lokaler Modus, Offline-Karte), 59 Tests × 2 Projekte
+                            supabase-auth-gateway, supabase-client, event-row-mapping, supabase-error-translation, data-services;
+                            Hallen: venue-repository (Schnittstelle), local-venue-repository, supabase-venue-repository,
+                            venue-row-mapping, booking-row-mapping
+e2e/                        Playwright-Akzeptanztests (lokaler Modus, Offline-Karte), 141 Tests × 2 Projekte (Stand 08.12.2026)
 tests/integration/          Vitest-Integrationstests (lokal; Supabase nur mit SUPABASE_INTEGRATION=1)
 supabase/
   migrations/0001_initial_schema.sql, 0002_cost_limit.sql, 0003_venue_booking_pilot.sql (E-8), 0004_venue_equipment.sql (F-43 Ausstattung), 0005_booking_without_sport.sql (F-33 Fassung 2), 0006_no_overlapping_participation.sql (F-53 Überschneidungsregel; ersetzt join_event und create_event; nicht angewendet), 0007_custom_sport.sql (F-51 eigene Sportart; ersetzt den Check events_sport_allowed; nicht angewendet)
@@ -687,7 +695,7 @@ flowchart TD
   VState --> VConflict
   VValid & VPrice & VState & VCal & VLink --> VModel
 ```
-`src/lib/venues` darf `src/lib/events` (Sportarten, Berliner Kalendertag, Terminformat) nutzen, nicht umgekehrt. Der lokale
+`src/lib/venues` darf `src/lib/events` (Sportarten, Berliner Kalendertag, Terminformat) nutzen. Die Gegenrichtung gibt es an genau einer Stelle: `src/lib/events/failure-message.ts` importiert `VenueError` aus `src/lib/venues/venue-error.ts`, damit `describeActionFailure` auch Hallenfehler wörtlich anzeigt (F-22, F-43). Sonst nutzt `src/lib/events` nichts aus `src/lib/venues`. Der lokale
 Treffen-Speicher fragt Buchungen über eine übergebene Funktion `findBooking` ab (lose Kopplung, keine gegenseitige Abhängigkeit
 der Repositories).
 

@@ -11,7 +11,7 @@ Fremden braucht (Niveau, Alter, Kosten, Mitbringen, Treffpunkt, Organisator, fre
 bei. Wer Mitspieler sucht, stellt ein Treffen in wenigen Schritten ein und sieht automatisch, wer kommt
 (`docs/vision.md`, Abschnitt Wertversprechen).
 
-**Umfang.** Die Anforderungen sind in 9 Epics mit 48 Stories (F-01 bis F-48) gegliedert; 26 Use Cases beschreiben die
+**Umfang.** Die Anforderungen sind in 9 Epics mit 53 Stories (F-01 bis F-53) gegliedert; 26 Use Cases beschreiben die
 Abläufe dazu (Kapitel 6). Release 1 (Präsentation 5, 25.11.2026) umfasste 14 Stories (13 Must, 1 Should). Am 06.12.2026
 wurden die Epics neu gegliedert und um Hallenanfrage, Betreiberbereich, Passwort-Rücksetzung, rechtliche Angaben und
 robuste Fehlerzustände ergänzt (Kapitel 10; `docs/backlog.md`).
@@ -1761,7 +1761,7 @@ die Zuordnung Kriterium → Test steht im Testfallkatalog `docs/testing/testfael
 
 Hinweis zu E-8: Die Konsequenzen zu FB-07, FB-17, FB-28 und FB-39 lauten im Register noch „Buchungspilot nur Could“ bzw.
 „bleibt Could/Won't“. Das Team hat am 07.12.2026 bewusst anders entschieden (ADR-0011); die Register-Konsequenzen sind dadurch
-überholt, aber im Register (`docs/feedback.md`) noch nicht nachgezogen (offen). Die Spalte „Umsetzung“ der E-8-Zeilen zeigt den
+überholt; das Register (`docs/feedback.md`) nennt für diese Einträge noch den früheren Stand. Die Spalte „Umsetzung“ der E-8-Zeilen zeigt den
 Stand nach dem Merge `7685d8a` vom 07.12.2026.
 
 | ID | Konsequenz (Vorschlag, Freigabe offen) | Stories | Umsetzung (Stand 23.11.2026; E-8: 07.12.2026) |
@@ -1938,7 +1938,7 @@ Vollständig aus `docs/requirements/traceability.md` (Quelle der Altanforderunge
 | SM-R27 | Eventlink teilen | F-15, F-02 | Link teilen Should; Rücksprung nach Anmeldung in F-02 |
 | SM-R28 | Keine Treffer | F-06 | übernommen (AK4) |
 | SM-R29 | Bestätigte Buchung stornieren | F-40 | Won't laut Gliederung vom 06.12.2026 (F-40 AK3); der Pilot erlaubt es trotzdem (Abweichung) |
-| SM-R30 | Reproduzierbarer Start | F-32 | Startanleitung und Demodaten; Abgabe-Anleitung beim reporter |
+| SM-R30 | Reproduzierbarer Start | F-32 | Startanleitung und Demodaten; Anleitung im Dokument „Installation“ |
 
 ### Stories ohne Altanforderung
 

@@ -129,3 +129,6 @@ Freigabe
 
 ### Nachtrag 08.12.2026 (Orchestrator)
 REV-04/W1, REV-05, REV-08, REV-11 und P1 sind behoben (Tests `fe1fba4`, Umsetzung `ea0a0aa`); REV-06 durch Test abgesichert; REV-09 und REV-12 in der Spec geklärt (`1d93639`). Prüfläufe: Vitest 584 bestanden, 2 übersprungen; Playwright gesamt 228 bestanden, 2 übersprungen (zweiter Lauf des coder; im ersten Lauf eine Zeitüberschreitung in `smoke F-05 AK5` beim ersten Kompilieren von `/erstellen`, nicht berührt). Offen: REV-07 (`docs/tech-debt.md`), REV-10 akzeptiert, manueller Test M3. Keine erneute Prüfung durch den reviewer, weil kein Befund blockierend war.
+
+### Nachtrag 08.12.2026 (planner, Abgleich A-01, KON-26)
+Die RPC `set_operator_role` ist entfallen (Selbstvergabe der Betreiberrolle, siehe `specs/F-42/spec.md` und ADR-0012). Der Review bleibt als Stand der Prüfung unverändert.

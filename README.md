@@ -77,7 +77,8 @@ Arbeitsspeicher des Browsers; Neuladen stellt den Ausgangszustand wieder her. Ke
 ### Supabase-Modus (mit echtem Konto)
 
 1. Supabase-Projekt anlegen und Schema einspielen: Anleitung in `supabase/README.md`
-   (erst `supabase/migrations/0001_initial_schema.sql`, dann `supabase/seed.sql`).
+   (erst die Migrationen `supabase/migrations/0001` bis `0007` in Nummernfolge, dann `supabase/seed.sql`;
+   0003–0007 sind noch nicht gegen eine echte Datenbank geprüft und müssen vorher von einem Menschen gelesen werden).
 2. `.env.example` nach `.env.local` kopieren und die beiden Werte eintragen:
    ```
    NEXT_PUBLIC_SUPABASE_URL=<Project URL>
@@ -102,7 +103,10 @@ Playwright startet selbst einen Dev-Server auf Port 3010 im Demo-Modus mit Offli
 Dev-Server je Projektordner; läuft bereits `npm run dev`, diesen vorher beenden.
 Die Supabase-Integrationstests werden ohne `SUPABASE_INTEGRATION=1` übersprungen und laufen nicht in der CI.
 
-Endlauf (`docs/testing/testbericht.md`, 23.11.2026, Commit `004a9fa`): Vitest 283 bestanden / 2 übersprungen (29 Dateien),
+Stand 08.12.2026: Vitest 817 bestanden / 2 übersprungen (72 Dateien); Playwright 280 bestanden / 2 übersprungen
+(141 Tests × 2 Geräteprofile).
+
+Früherer Endlauf (`docs/testing/testbericht.md`, 23.11.2026, Commit `004a9fa`): Vitest 283 bestanden / 2 übersprungen (29 Dateien),
 mit echter Supabase-DB 285/285; Playwright 117 bestanden / 1 gewollt übersprungen (59 Tests × 2 Geräteprofile, 48,1 s);
 `tsc` 0 Fehler, ESLint 0 Befunde; Coverage `src/lib` 90,66 % Zeilen / 85,31 % Zweige. Gefundene Fehler: 4, alle behoben.
 Review: 15 Befunde, 10 behoben, 5 offen.

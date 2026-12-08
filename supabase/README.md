@@ -3,16 +3,23 @@
 Schema, Rechte und Demodaten für den Betrieb mit Supabase. Ohne Supabase läuft die App im
 lokalen Demo-Modus (localStorage), siehe `docs/architecture.md` und ADR-0003.
 
-> **Besondere Vorsicht:** Migration und Seed betreffen Rechte und Datenbankschema.
-> Vor dem ersten Anwenden liest ein Mensch beide Dateien (CLAUDE.md, "Besondere Vorsicht").
-> Stand 23.11.2026: Die SQL-Dateien sind ein Entwurf und wurden noch **nicht** gegen eine
-> Datenbank ausgeführt.
+> **Besondere Vorsicht:** Migrationen und Seed betreffen Rechte und Datenbankschema.
+> Vor dem ersten Anwenden liest ein Mensch alle Dateien (CLAUDE.md, "Besondere Vorsicht").
+> Die Migrationen 0003 bis 0007 sind noch **nicht** gegen eine echte Datenbank geprüft
+> (ihre Kopfkommentare sagen "NICHT gegen eine Datenbank ausgeführt"). Ein Mensch muss sie
+> vor dem Anwenden lesen. Auch 0001 war bei Erstellung ein Entwurf ohne Datenbanklauf.
 
 ## Dateien
 
 | Datei | Inhalt |
 | --- | --- |
 | `migrations/0001_initial_schema.sql` | Tabellen `profiles`, `events`, `participations`, Constraints, Indizes, Trigger, RLS, RPC-Funktionen |
+| `migrations/0002_cost_limit.sql` | Kostenobergrenze von `events` auf 0–5000 Cent angeglichen |
+| `migrations/0003_venue_booking_pilot.sql` | Sportstätten-Buchungspilot (Hallen, Buchungsanfragen, Betreiberrolle) |
+| `migrations/0004_venue_equipment.sql` | Spalte `venues.equipment` (Ausstattung der Halle) und `save_venue` mit `p_equipment` |
+| `migrations/0005_booking_without_sport.sql` | Buchungsanfrage ohne Pflicht-Sportart; Name und Kontakt kommen aus dem Konto |
+| `migrations/0006_no_overlapping_participation.sql` | `join_event` und `create_event` verhindern Teilnahme an zeitlich überschneidenden Treffen (`EVENT_OVERLAP`) |
+| `migrations/0007_custom_sport.sql` | Constraint `events_sport_allowed` ersetzt: eigene Sportart (2–30 Zeichen) erlaubt |
 | `seed.sql` | Fiktive Demotreffen in Flensburg (Organisatoren ohne Konto, `is_demo = true`), Zeiten relativ zu `now()` |
 
 ## Einmalig: Projekt anlegen und Auth einstellen
@@ -31,11 +38,12 @@ lokalen Demo-Modus (localStorage), siehe `docs/architecture.md` und ADR-0003.
 
 ## Schema und Seed anwenden
 
-Reihenfolge immer: erst Migration, dann Seed.
+Reihenfolge immer: erst die Migrationen 0001 bis 0007 in Nummernfolge, dann der Seed (der Seed braucht `equipment` aus 0004).
 
 ### Variante A: SQL-Editor im Supabase-Dashboard (am einfachsten)
 
-1. **SQL Editor → New query**, Inhalt von `migrations/0001_initial_schema.sql` einfügen, **Run**.
+1. **SQL Editor → New query**, nacheinander den Inhalt von `migrations/0001_initial_schema.sql` bis
+   `migrations/0007_custom_sport.sql` einfügen, je Datei **Run** (Nummernfolge einhalten).
 2. Neue Abfrage, Inhalt von `seed.sql` einfügen, **Run**.
 3. Der Seed ist wiederholbar: er löscht vorher alle Treffen mit `is_demo = true`.
    Vor einer Präsentation erneut ausführen, damit die Zeiten wieder in der Zukunft liegen.
@@ -46,7 +54,9 @@ Verbindungszeichenkette aus **Project Settings → Database → Connection strin
 in eine Umgebungsvariable der eigenen Shell legen, nicht ins Repo:
 
 ```sh
-psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/0001_initial_schema.sql
+for f in supabase/migrations/000[1-7]_*.sql; do
+  psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -f "$f" || break
+done
 psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -f supabase/seed.sql
 ```
 

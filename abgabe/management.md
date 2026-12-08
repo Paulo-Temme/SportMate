@@ -57,7 +57,7 @@ Abbildung: Prozessdiagramm – Agentenrollen und Freigabepunkte
 Wie oft die Freigabepunkte im Projekt tatsächlich durchlaufen wurden, ist nicht belegt: Vision, Architektur, Backlog und
 Specs tragen noch „Freigabe offen“, und die Commits für Release 1 liegen direkt auf `develop` statt auf einem Branch je
 Story (Abschnitte 3.4 und 4). Der Hallenpilot E-8 lief am 07.12.2026 auf einem Branch für das ganze Epic
-(`feature/E-8-hallenpilot`) mit Merge-Commit `7685d8a`, aber ohne Pull Request. Das Diagramm beschreibt daher den
+(`feature/E-8-hallenpilot`) mit Merge-Commit `7685d8a`, aber ohne Pull Request. Danach liefen die Stories auf eigenen Branches mit Pull Requests (12 Pull Requests, 4 gemergt, Stand 08.12.2026; Abschnitt 10.5). Das Diagramm beschreibt daher den
 vereinbarten Prozess, nicht einen nachgewiesenen Verlauf.
 
 Bezug zu Scrum/XP: Iterationen im Takt der Präsentationen, Backlog mit MoSCoW-Priorität, User Stories mit
@@ -66,8 +66,7 @@ Akzeptanzkriterien, TDD, CI, Retrospektive je Sprint (`docs/management/praktiken
 ### 1.3 Vergleich mit Alternativen
 
 Verglichen wird das umgesetzte Vorgehen mit dem in Präsentation 1 geplanten Scrum-nahen Vorgehen und mit dem
-Wasserfallmodell. Die Bewertung ist eine Einordnung der Rolle reporter auf Grundlage der Projektdokumente; das Team muss
-sie bestätigen oder korrigieren.
+Wasserfallmodell. Die Einordnung beruht auf den Projektdokumenten; das Team hat sie noch nicht besprochen (offen).
 
 | Kriterium | Umgesetzt: iterativ, agentengestützt mit Freigabepunkten | Alternative 1: Scrum (geplant in P1) | Alternative 2: Wasserfall |
 | --- | --- | --- | --- |
@@ -77,7 +76,7 @@ sie bestätigen oder korrigieren.
 | Rollen und Meetings | Agentenrollen fest, Menschen entscheiden an sechs Punkten; keine festen Meetings vorgegeben | Product Owner, Scrum Master, Entwicklungsteam; Planning, Daily, Review, Retro | Phasenverantwortliche; Abnahme je Phase |
 | Qualitätssicherung | Tests zuerst (TDD), zweistufiges Review, CI, SE-Eval je Epic | nicht vorgegeben, meist mit XP-Praktiken kombiniert | Testphase nach der Implementierung |
 | Eignung für KI-Agenten | gut: klare Eingaben (Spec) und prüfbare Ausgaben (Tests, `make check`) je Schritt | mittel: Rollen und Rituale sind auf Menschen zugeschnitten | mittel: große Phasen ohne frühe Rückmeldung |
-| Risiken | Arbeit konzentriert sich auf wenige Sitzungen und ein Git-Konto; Beiträge der Personen schwer sichtbar; Freigaben können übersprungen werden | Ritualaufwand für ein kleines Team im Semester | Fehler in den Anforderungen fallen erst in der Testphase auf |
+| Risiken | Arbeit konzentriert sich auf wenige Sitzungen und zwei Git-Konten; Beiträge der Personen schwer sichtbar; Freigaben können übersprungen werden | Ritualaufwand für ein kleines Team im Semester | Fehler in den Anforderungen fallen erst in der Testphase auf |
 
 **Begründung der Wahl.** Bedarf, Zielgruppe und Buchungsablauf waren zu Beginn unsicher (Hypothesen H-1 bis H-5); das
 spricht gegen ein Wasserfallmodell und für kurze Iterationen mit Feedback (so schon in Präsentation 1, Folie 6). Gegenüber
@@ -189,16 +188,17 @@ Beobachtbare Einhaltung (geprüft am 23.11.2026):
   (Akzeptanztests F-22) vor `90cf99b` (Umsetzung F-22), `787d9f8` vor `08cd177` (F-06).
 - **CI:** `.github/workflows/ci.yml` mit `make trace`, `setup`, `lint`, `typecheck`, `coverage`, `build` bei jedem PR und
   Push auf `main`/`develop`.
-- **Entscheidungsnotizen:** 10 ADRs in `docs/decisions/`.
+- **Entscheidungsnotizen:** 14 ADRs in `docs/decisions/` (0001 bis 0014).
 - **Protokolle der Agenten:** `specs/F-00`, `F-01`, `F-05`, `F-06`, `F-07`, `F-08`, `F-12`, `F-13`, `F-17`, `F-18`, `F-22`, `F-23`, `F-24`, `F-32` (`log.md`).
 - **Ausnahme Tests vor Code:** `ded1894` (BUG-04) enthält Test und Umsetzung in einem Commit.
 - **Hallenpilot E-8 (geprüft am 07.12.2026 aus `git log`):** 18 Commits auf `feature/E-8-hallenpilot`, alle mit Feature-ID
   (F-33 bis F-38, alte Pilot-IDs; heute F-4x usw. laut ADR-0013); je Story erst ein Test-Commit, dann die Umsetzung (z. B. `5569524` vor `068f881` für F-36 (heute F-42/F-43), `1e1be58` vor
-  `1c978e0` für F-35); drei „Tests korrigiert“-Commits vor der jeweiligen Umsetzung; zwei neue ADRs (0011, 0012, jetzt 12 in
+  `1c978e0` für F-35); drei „Tests korrigiert“-Commits vor der jeweiligen Umsetzung; zwei neue ADRs (0011, 0012, jetzt 14 in
   `docs/decisions/`); Spec, Protokoll und Review je Story (damals `specs/F-33` … `specs/F-38`, heute `specs/F-43`, `F-49`, `F-50` statt `F-36` – `F-38`); Merge in `develop` als eigener
   Merge-Commit `7685d8a`. Nicht belegt: Pull Request, menschliches Review.
-- **Nicht eingehalten bzw. nicht belegt:** ein Branch und PR je Story (alle 55 Agenten-Commits liegen direkt auf `develop`,
-  Branches im Repository nur `main` und `develop`); Retrospektiven (nur Vorlage); Zeiterfassung (leer).
+- **Branch und Pull Request je Story:** seit dem Hallenpilot eingehalten (9 Feature-Branches und 1 Fehlerbehebungs-Branch,
+  12 Pull Requests, davon 4 gemergt; Stand 08.12.2026, `docs/management/board.md`). Die 55 Commits bis `004a9fa` liegen direkt auf `develop`.
+- **Nicht belegt:** Reviews im Pull Request (keine Daten in `docs/management/board.md`); Retrospektiven (nur Vorlage); Zeiterfassung (leer).
 
 ## 5. Werkzeuge
 
@@ -208,7 +208,7 @@ Beobachtbare Einhaltung (geprüft am 23.11.2026):
 | Entwurf | Claude Design o. ä. (Klickprototyp), diagrams.net | Mermaid-Diagramme in `docs/architecture.md`; Designleitlinien `docs/design.md` |
 | Implementierung | VS Code, Git/GitHub, Codex und Claude Code; TypeScript, React, Supabase | Git/GitHub, Claude Code mit Agentenrollen (`.claude/`), Next.js/React/TypeScript, Supabase |
 | Test | Vitest, Playwright | Vitest, Testing Library, Playwright; SE-Eval |
-| Management | GitHub Projects und Actions; Markdown für Doku und Aufwand | GitHub Actions (CI); Board: Link offen; Zeiterfassung `docs/management/zeiterfassung.csv` (leer); Statistik `scripts/stats.mjs` |
+| Management | GitHub Projects und Actions; Markdown für Doku und Aufwand | GitHub Actions (CI); GitHub Issues und Pull Requests (11 Issues, 12 Pull Requests, `docs/management/board.md`); Link zum Projekt-Board: offen; Zeiterfassung `docs/management/zeiterfassung.csv` (leer); Statistik `scripts/stats.mjs` |
 | Hosting | – | Vercel (<https://sportmate-gamma.vercel.app>), Supabase |
 
 ## 6. Zeitplan und Verlauf (P1–P7)
@@ -260,8 +260,8 @@ gantt
 Abbildung: Gantt-Zeitplan der Präsentationen und belegten Projektabschnitte
 
 
-Sprints/Iterationen mit geplantem und erreichtem Umfang sind im Repository nicht dokumentiert (keine Retros, Board-Link
-fehlt). Für Release 1 waren 14 Stories geplant (`docs/backlog.md`); Akzeptanztests liegen für alle 14 vor, zusätzlich
+Sprints/Iterationen mit geplantem und erreichtem Umfang sind im Repository nicht dokumentiert (keine Retros; Issues und Burndown
+für P7 in `docs/management/board.md`). Für Release 1 waren 14 Stories geplant (`docs/backlog.md`); Akzeptanztests liegen für alle 14 vor, zusätzlich
 für Teile von F-09, F-14, F-15, F-25 und F-31 (siehe Dokument „Anforderungen“, Abschnitt 7.2). Für den Hallenpilot E-8 hat
 das Team am 07.12.2026 sechs Stories beschlossen (damals F-33 … F-38, ADR-0011); erreicht: alle sechs „teilweise“ (Demo-Modus grün,
 Supabase-Modus offen). Nach dem ID-Abgleich mit der Backlog-Gliederung (ADR-0013) verteilt sich die Umsetzung auf
@@ -270,7 +270,7 @@ F-33 bis F-35, F-37, F-39, F-40, F-42, F-43, F-49 und F-50; F-38 und F-41 sind o
 ## 7. Was lief gut, was lief schlecht (Reflexion)
 
 `docs/management/retros/` enthält nur die Vorlage; es gibt keine durchgeführte Retrospektive. Eine Bewertung des Teams
-wird hier deshalb nicht wiedergegeben (Regel der Rolle reporter). Die folgende Gliederung mit Leitfragen ist für die
+wird hier deshalb nicht wiedergegeben. Die folgende Gliederung mit Leitfragen ist für die
 Reflexion zu P7 (16.12.2026) vorbereitet; alle Antworten sind **offen**, bis das Team sie schreibt. Belegbare Fakten aus
 dem Repository stehen jeweils als Anstoß dabei, sie ersetzen keine Bewertung.
 
@@ -279,7 +279,7 @@ dem Repository stehen jeweils als Anstoß dabei, sie ersetzen keine Bewertung.
 Leitfragen: Welche Praktik hat uns spürbar geholfen (z. B. Tests zuerst, Review, Freigabepunkte)? Wo hat das Feedback
 echter Personen das Produkt verbessert? Was hat in der Zusammenarbeit funktioniert?
 
-Anstoß aus dem Repository: 5 von 6 gefundenen Fehlern behoben, BUG-06 offen (`docs/testing/fehlerprotokoll.md`, Stand 08.12.2026); getrennte Commits
+Anstoß aus dem Repository: 6 Fehler gefunden, 4 behoben und gemergt, BUG-05 behoben auf einem Branch (Pull Request #20 noch nicht gemergt), BUG-06 offen (`docs/testing/fehlerprotokoll.md`, Stand 08.12.2026); getrennte Commits
 „Tests vor Code“ (Abschnitt 4); Feedback-Konsequenzen mit Story-Bezug (Dokument „Feedback“).
 
 Antwort des Teams: offen.
@@ -289,7 +289,7 @@ Antwort des Teams: offen.
 Leitfragen: Wo haben wir Zeit verloren? Welche Regel aus dem Prozess haben wir nicht eingehalten, und warum? Was hat
 die Zusammenarbeit im Team erschwert?
 
-Anstoß aus dem Repository: kein Branch und Pull Request je Story; Arbeit an zwei Tagen über ein Git-Konto; Zeiterfassung
+Anstoß aus dem Repository: Branch und Pull Request je Story erst seit dem 07.12.2026; alle 12 Pull Requests stammen vom Konto renatuni, Reviews: keine Daten; Zeiterfassung
 leer; Freigaben offen (Abschnitte 3.4, 4, 10).
 
 Antwort des Teams: offen.
@@ -343,35 +343,53 @@ Antwort des Teams: offen (Nutzertest P6 läuft, Ergebnisse folgen).
 | Wenige reale Befragte, kein Nutzertest | Anforderungen nicht validiert (H-2, H-5) | Nutzertest P6, Rekrutierung offen | `docs/vision.md`, FB-11 |
 | Kritische Masse: leere Plattform | Gruppen bleiben bei WhatsApp (FB-21) | Link teilen (F-15), Seed-Treffen für Demo | `docs/vision.md` H-5 |
 | Code-Review nur durch Agenten | Sicherheitsfehler in Auth/RLS unentdeckt | menschliches Review der markierten Dateien (Freigabepunkt 6) | `docs/testing/review-protokoll.md` |
-| Arbeit konzentriert auf ein Git-Konto und wenige Tage | Beiträge der Teammitglieder aus `git log` nicht ablesbar, Risiko für Bewertung „stetiger Fortschritt“ | Zeiterfassung und Board nachpflegen, künftig Commits/PRs je Person | Statistik unten |
+| Arbeit konzentriert auf zwei Git-Konten und wenige Tage | Beiträge der Teammitglieder aus `git log` nicht vollständig ablesbar, Risiko für Bewertung „stetiger Fortschritt“ | Zeiterfassung und Board nachpflegen, Commits und Pull Requests je Person | Statistik (Kapitel 10) |
 | Hallenpilot auf Annahmebasis (ADR-0011) | Aufwand in eine Funktion, die reale Betreiber evtl. nicht nutzen (FB-28); Migration `0003` ungeprüft in der echten DB; falsche Reihenfolge beim Bereitstellen bricht das Laden der Treffen | Prüfung im Nutzertest P6/P7; erst menschliches Review und Migration, dann Code bereitstellen | ADR-0011, Review F-38 |
 
 ## 10. Statistik
 
-Neu gezählt am 07.12.2026 aus `git log` des Branches `develop`, Stand Merge-Commit `7685d8a` (Hallenpilot gemergt):
-**94 Commits**, davon 93 ohne Merge und 1 Merge-Commit. Bis zum Endlauf-Commit `004a9fa` (23.11.2026) waren es 56; danach
-17 weitere Commits am 23.11.2026 (Dokumentation, Startseite F-31) und 20 am 07.12.2026 (2 auf `develop`, 18 auf
-`feature/E-8-hallenpilot`) plus der Merge. 93 der 94 Commit-Nachrichten enthalten „Co-Authored-By: Claude“ (alle außer dem
-„Initial commit“). `make stats` (`docs/management/statistik.md`) wurde nicht ausgeführt; die Zahlen stammen direkt aus
-`git log`. SE-Eval (letzte Messung auf `004a9fa`): 55 Commits ohne Merges (ohne „Initial commit“ im Sprint), Commit-Größe
-Median 121 Zeilen, P90 1.028 Zeilen, 100 % mit KI-Co-Autor; eine SE-Eval-Messung nach E-8 liegt nicht vor (offen).
+Die Zahlen stammen aus `make stats` und `make board` vom 08.12.2026 (`docs/management/statistik.md`, `docs/management/board.md`). Sie
+zeigen Aktivität, keine Leistung. Das Repository hat **227 Commits**; 94 davon tragen einen KI-Co-Autor. Das Team hat bis zum
+Endlauf-Commit `004a9fa` (23.11.2026) 56 Commits erzeugt. SE-Eval (letzte Messung auf `004a9fa`): 55 Commits ohne Merges,
+Commit-Größe Median 121 Zeilen, P90 1.028 Zeilen. Eine SE-Eval-Messung nach E-8 liegt nicht vor (offen).
 
 ### 10.1 Commits je Person und Woche
 
-| Git-Konto | Person (laut Git-Konto) | KW 46 (10.11.2026) | KW 48 (23.11.2026) | KW 50 (07.12.2026) | Summe |
-| --- | --- | ---: | ---: | ---: | ---: |
-| `Paulo-Temme` | Paulo | 1 | 0 | 0 | 1 |
-| `nife1060` | Niklas | 0 | 72 | 20 (+1 Merge) | 92 (+1 Merge) |
-| Julien, Renat | – | 0 | 0 | 0 | 0 |
+Tabelle: Commits, aktive Tage und Zeilen je Git-Konto
 
-Alle Commits von `nife1060` stammen vom 23.11.2026 bzw. 07.12.2026 und wurden im Agentenprozess erzeugt; auch der
-Merge-Commit `7685d8a` liegt auf diesem Konto. Die Commits zeigen daher, **über welches Konto** eingecheckt wurde, nicht,
-wer wie viel beigetragen hat. Arbeit vor dem 23.11.2026 (Erhebung, Präsentationen P1–P4, Prototyp aus P3) liegt außerhalb
-dieses Repositorys.
+| Git-Konto | Commits | Aktive Tage | Zeilen + | Zeilen − | davon mit KI-Co-Autor |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Renat Schentler | 126 | 3 | 16.093 | 1.988 | 0 |
+| nife1060 | 100 | 2 | 39.690 | 3.923 | 94 |
+| Paulo-Temme | 1 | 1 | 1 | 0 | 0 |
+
+Tabelle: Commits je Woche und Git-Konto
+
+| Woche ab | Renat Schentler | nife1060 | Paulo-Temme | Summe |
+| --- | ---: | ---: | ---: | ---: |
+| 09.11.2026 | 0 | 0 | 1 | 1 |
+| 23.11.2026 | 0 | 72 | 0 | 72 |
+| 30.11.2026 | 1 | 0 | 0 | 1 |
+| 07.12.2026 | 125 | 28 | 0 | 153 |
+
+```mermaid
+xychart-beta
+  title "Commits je Woche (alle Personen)"
+  x-axis ["09.11.", "23.11.", "30.11.", "07.12."]
+  y-axis "Commits" 0 --> 160
+  bar [1, 72, 1, 153]
+```
+
+Abbildung: Commits je Woche
+
+Jeder Balken zeigt die Commits einer Woche, die am genannten Montag beginnt (2026). Wochen ohne Commits fehlen in der Statistik und damit im Diagramm. Die Zahlen zeigen Aktivität, keine Leistung; der größte Teil der Arbeit liegt in der Woche ab 07.12.2026.
+
+Die Commits zeigen, **über welches Konto** eingecheckt wurde, nicht, wer wie viel beigetragen hat. Arbeit vor dem 23.11.2026 (Erhebung,
+Präsentationen P1–P4, Prototyp aus P3) liegt außerhalb dieses Repositorys.
 
 ### 10.2 Commits je Story
 
-Stand `7685d8a`, ohne Merge-Commit, gezählt nach dem Präfix der Commit-Nachricht (`F-00` steht für projektweite Arbeit wie
+Stand `7685d8a` (07.12.2026), ohne Merge-Commit, gezählt nach dem Präfix der Commit-Nachricht (`F-00` steht für projektweite Arbeit wie
 Grundgerüst, Testberichte und Dokumentation):
 
 | Feature-ID | F-00 | F-01 | F-02 | F-05 | F-06 | F-08 | F-12 | F-13 | F-17 | F-18 | F-22 | F-24 | F-31 | F-32 |
@@ -386,23 +404,40 @@ Dazu 1 „Initial commit“ ohne Feature-ID. Zum Vergleich auf `004a9fa`: F-00 9
 
 ### 10.3 Codezuwachs
 
-| | hinzugefügt | entfernt |
-| --- | ---: | ---: |
-| alle Textdateien (Binärdateien nicht gezählt), Stand `7685d8a` | 45.363 | 2.987 |
-| ohne `package-lock.json`, Stand `7685d8a` | 37.027 | 2.987 |
-| davon Merge des Hallenpilots (`git diff --shortstat 7685d8a^1 7685d8a`) | 8.046 | 67 |
-| zum Vergleich: alle Textdateien, Stand `004a9fa` | 31.497 | 808 |
+Tabelle: Codezuwachs je Woche (Zeilen ohne Lockfiles und erzeugte Dateien)
 
-Stand Commit `7685d8a`: 429 versionierte Dateien, davon 227 unter `src/`; 13.742 Zeilen in `src/**/*.ts(x)` (einschließlich
-Tests). Stand `004a9fa`: 299 Dateien, 146 unter `src/`, 8.012 Zeilen. SE-Eval misst für `004a9fa` 4.990 Codezeilen App (SLOC,
-ohne Tests) und 34,13 % Anteil Testcode; für `7685d8a` gibt es keine SE-Eval-Messung (offen).
+| Woche ab | Zeilen + | Zeilen − | Netto | Stand (Zeilen) |
+| --- | ---: | ---: | ---: | ---: |
+| 09.11.2026 | 1 | 0 | 1 | 1 |
+| 23.11.2026 | 27.829 | 2.726 | 25.103 | 25.104 |
+| 30.11.2026 | 6.517 | 937 | 5.580 | 30.684 |
+| 07.12.2026 | 21.437 | 2.248 | 19.189 | 49.873 |
+
+```mermaid
+xychart-beta
+  title "Zeilen im Repository (kumuliert, Ende der Woche)"
+  x-axis ["09.11.", "23.11.", "30.11.", "07.12."]
+  y-axis "Zeilen" 0 --> 55000
+  line [1, 25104, 30684, 49873]
+```
+
+Abbildung: Codezuwachs über die Zeit
+
+Die Linie zeigt den Stand der Zeilen am Ende der Woche, die am genannten Montag beginnt (2026). Wochen ohne Commits fehlen in der Statistik und damit im Diagramm. Zeilen sind ein grobes Maß für Umfang, nicht für Leistung; auch Doku und Tests zählen mit.
+
+Zum Vergleich: Am 07.12.2026 (Commit `7685d8a`) hatte das Repository 429 versionierte Dateien, davon 227 unter `src/`, und 13.742 Zeilen in
+`src/**/*.ts(x)` einschließlich Tests. SE-Eval misst für `004a9fa` 4.990 Codezeilen App (SLOC, ohne Tests) und 34,13 % Anteil Testcode.
 
 ### 10.4 Hauptbeitragende je Datei
 
-Bis auf die ursprüngliche `README.md` (Initial commit von `Paulo-Temme`) wurden alle versionierten Dateien über das
-Konto `nife1060` angelegt.
+Von 584 versionierten Dateien (ohne Lockfiles und erzeugte Dateien) hat nife1060 bei 409 die meisten hinzugefügten Zeilen, Renat Schentler
+bei 175 (Stand 08.12.2026; die Liste je Datei steht in `docs/management/statistik.md`).
 
-### 10.5 Aufwand je Person und Tätigkeit
+### 10.5 Board, Issues und Pull Requests
+
+Stand 08.12.2026 (`docs/management/board.md`, aus GitHub): 11 Issues, davon 9 offen und 2 geschlossen (8 Stories, 2 Fehler, 1 ohne Art); 12 Pull Requests, davon 4 gemergt; Reviews: keine Daten. Zuweisung: 9 Issues nicht zugewiesen, 2 dem Konto renatuni. Die Pull Requests stammen alle vom Konto renatuni. Der Burndown für P7 (fällig 16.12.2026) zeigt 8 offene Issues am 07.12.2026 und 7 am 08.12.2026.
+
+### 10.6 Aufwand je Person und Tätigkeit
 
 **Offen.** `docs/management/zeiterfassung.csv` enthält nur die Kopfzeile (Format: `datum;person;stunden;feature;taetigkeit`,
 Tätigkeiten Anforderungen | Architektur | Implementierung | QA | Management). Es liegen keine echten Zeitdaten vor.

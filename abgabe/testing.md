@@ -21,7 +21,7 @@ hätte BUG-01 nicht gefunden.
 
 Von unten nach oben werden die Tests
 weniger, langsamer und näher an der echten Nutzung. Die Zahlen sind die automatisch gezählten Testfälle aus Abschnitt 2
-bzw. 4.2 (JSON-Auswertung des Vitest-Laufs); die Spitze (Nutzertest mit echten Personen) ist für P6 geplant und noch ohne
+bzw. 4.2a (JSON-Auswertung des Vitest-Laufs vom 07.12.2026); die Spitze (Nutzertest mit echten Personen) ist für P6 geplant und noch ohne
 Ergebnis. Die zweite Zeile jeder Ebene sagt, wo sie läuft.
 
 ```mermaid
@@ -41,7 +41,7 @@ flowchart TB
   class KOMP,UNIT many
 ```
 
-Abbildung: Testpyramide von SportMate (Stand Endlauf `7685d8a`, 07.12.2026)
+Abbildung: Testpyramide von SportMate (Aufteilung nach Ebenen: Stand `7685d8a`, 07.12.2026; aktuelle Gesamtzahlen in Abschnitt 4.2)
 
 
 Mermaid kennt keine Pyramidenform; die Ebenen sind deshalb als Stapel dargestellt, die Farbe zeigt die Menge
@@ -494,7 +494,24 @@ Folge: Ein Fehler, der nur im Browser (E2E) oder nur gegen die echte Datenbank a
 (vgl. BUG-01, REV-02). Ob die CI auf GitHub für jeden Commit tatsächlich grün gelaufen ist, ist in diesem Dokument nicht
 belegt; die Läufe sind auf GitHub unter „Actions“ einsehbar (Nachweis offen).
 
-### 4.2 Letzter Lauf: Endlauf 07.12.2026 auf `7685d8a` (Hallenpilot gemergt)
+### 4.2 Letzter Lauf: 08.12.2026
+
+Am 08.12.2026 haben wir auf dem Stand mit F-51 bis F-53 gemessen. Alle Zahlen in diesem Dokument beziehen sich auf diesen Lauf,
+sofern kein früherer Lauf mit Datum genannt ist (Abschnitte 4.2a und 4.2b).
+
+| Ebene | Befehl | bestanden | fehlgeschlagen | übersprungen | Bemerkung (Ausgabe) |
+| --- | --- | ---: | ---: | ---: | --- |
+| Lint | `make check` (Teil `eslint .`) | – | 0 Befunde | – | Exit 0 |
+| Typprüfung | `make check` (Teil `tsc --noEmit`) | – | 0 Fehler | – | Exit 0 |
+| Unit + Komponente + Integration (lokal) | `make check` (Teil `vitest run`) | 817 | 0 | 2 | „Test Files 72 passed \| 1 skipped (73) · Tests 817 passed \| 2 skipped (819)“; übersprungen: 2 Supabase-Fälle ohne `SUPABASE_INTEGRATION=1` |
+| Akzeptanz / E2E | `npx playwright test` | 280 | 0 | 2 | 141 Tests × 2 Projekte = 282 Läufe; übersprungen gewollt: je ein Test, der nur mobil oder nur auf dem Desktop gilt |
+| Integration gegen echte Supabase-DB | `SUPABASE_INTEGRATION=1 npx vitest run` | – | – | – | nicht gelaufen (keine Zugangsdaten; Migrationen `0003` bis `0007` nicht angewendet) |
+
+Die Coverage haben wir nach F-37 nicht neu gemessen (offen); die letzten Werte stehen in Abschnitt 4.3 mit Datum. Der
+Playwright-Lauf stammt vom Entwicklungsstand mit F-52; bei der Konsistenzprüfung am selben Tag war der Testport belegt, die Zahl ist
+dort nicht wiederholt worden (offen).
+
+### 4.2a Früherer Lauf: Endlauf 07.12.2026 auf `7685d8a` (Hallenpilot gemergt)
 
 Durchgeführt am 07.12.2026 im Projektordner auf Branch `develop`, Commit `7685d8a`
 (Arbeitsbaum ohne Codeänderungen). Umgebung: Windows 11 Pro, Node.js 22.22.3, Vitest 5.1.1, Playwright 1.65.1 mit Chromium,
@@ -519,7 +536,7 @@ statische Prüfungen zu F-42 AK4 in `tests/integration/migration-operator-role.i
 `npx playwright test` „2 skipped, 186 passed (1.4m)“. Coverage wurde nicht neu gemessen.
 
 **Lauf nach F-39 Fassung 2 (kompakte Hallenseite, 08.12.2026, Branch `feature/F-39-anfrageseite-kompakt`):** `make check` grün
-(Vitest 603 bestanden, 2 übersprungen), Playwright komplett 244 bestanden, 2 übersprungen (Lauf des Orchestrators, siehe
+(Vitest 603 bestanden, 2 übersprungen), Playwright komplett 244 bestanden, 2 übersprungen (siehe
 `specs/F-39/review.md`, Nachtrag). Neu sind acht Akzeptanztests in `e2e/f-39-anfrageseite.spec.ts`. Den Kartenausschnitt mit echter
 Karte haben wir nur von Hand geprüft (Tastaturfokus, Quelle als Text, Abstand beim Scrollen); das Mausrad über dem Ausschnitt ist
 noch von keinem Menschen geprüft, und `venue-location-canvas.tsx` hat keinen automatischen Test (siehe `docs/tech-debt.md`).
@@ -536,7 +553,7 @@ noch von keinem Menschen geprüft, und `venue-location-canvas.tsx` hat keinen au
 | tsc / ESLint | 0 / 0 | 0 / 0 |
 | Vitest mit echter DB | 285/285 | nicht gemessen |
 
-### 4.2a Vorheriger dokumentierter Lauf (Endlauf 23.11.2026)
+### 4.2b Früherer Lauf: Endlauf 23.11.2026
 
 Quelle: `docs/testing/testbericht.md`, Abschnitt „Endlauf 23.11.2026“. Umgebung: Windows 11 Pro, Node.js 22.22.3, Vitest 5,
 Playwright 1.65.1 mit Chromium, Next.js 16 Dev-Server Port 3010.
@@ -726,10 +743,10 @@ Quelle: `docs/testing/fehlerprotokoll.md` (Stand 08.12.2026). Bug-Tickets im Pro
 | BUG-02 | 23.11.2026 | Manueller explorativer Test im Supabase-Modus (TC-M-03, Orchestrator, Browser mobil 375×812) | Nach dem Beitritt zu „Spontanes Kicken an der Hafenspitze“ lautet der Toast „Du bist angemeldet“. Erwartet: eindeutige Bestätigung der Teilnahme; tatsächlich klingt der Text nach Login. Beitritt selbst korrekt (DB: `participant_count` 1). Schweregrad: Hinweis (Fehler-Grad niedrig, Text). | Meldungstext mehrdeutig gewählt; die Akzeptanztests prüfen denselben Text (`e2e/f-22-teilnahme.spec.ts`, `e2e/f-02-gast.spec.ts`, siehe REV-15). | Akzeptanztests zuerst auf „Du bist dabei“ / „Du bist nicht mehr dabei“ umgestellt (`49eb701`, rot), dann Toast-Text in `src/hooks/use-participation.ts` geändert (`6b9a4d9`). | behoben; Nachweis: TC-A-08, TC-A-45, TC-A-46, TC-A-48 grün im Endlauf 23.11.2026 (Playwright 117/117 ausgeführte bestanden) |
 | BUG-03 | 23.11.2026 | Manueller explorativer Test im Supabase-Modus (TC-M-01, Orchestrator) | Veröffentlichte Treffen „Integrationstest Treffen“ aus den Supabase-Integrationstests waren in der App für alle sichtbar. Erwartet: Testläufe hinterlassen keine sichtbaren Daten. Schweregrad: wichtig (Fehler-Grad mittel, Testdaten in Produktivdaten). | `tests/integration/supabase-event-repository.int.test.ts` legt Treffen in der echten DB an und sagt sie nicht in jedem Fall ab (Kopfkommentar Z. 2; Fall „EVENT_FULL“). Siehe REV-03. | Altdaten vom Orchestrator gelöscht; Test sagt jedes erstellte Treffen in `afterEach` ab (auch bei Fehlschlag), Titel mit Präfix „[Test]“ (`d5d8a62`). | behoben; Nachweis: Integrationslauf mit echter DB (Orchestrator, 23.11.2026, 285/285 bestanden) – alle 4 neu angelegten „[Test] …“-Treffen in der DB `cancelled`, keine sichtbaren Testtreffen |
 | BUG-04 | 23.11.2026 | Code-Review (REV-01, reviewer) – durch Lesen gefunden, noch nicht durch Test belegt | Treffen länger als 12 Stunden: Schritte: im Supabase-Modus Treffen anlegen mit Beginn 06:00 und Ende 19:00 am selben Tag, sonst gültig. Erwartet: verständliche Meldung „höchstens 12 Stunden“ bereits im Formular (wie im lokalen Modus jede andere Regel). Tatsächlich (aus dem Code abgeleitet): Kernlogik nimmt an, die DB lehnt mit `INVALID_INPUT`/`events_max_duration` ab, angezeigt wird „Das Ende muss nach dem Beginn liegen.“ Im lokalen Modus wird das Treffen gespeichert (unterschiedliches Verhalten der Modi). Schweregrad: mittel. | Regel „Dauer ≤ 12 h“ steht nur in der Migration (Z. 115) und `docs/architecture.md`, nicht in `src/lib/events/event-validation.ts`; `supabase-error-translation.ts:35` bildet den Constraint auf das Feld `endsAt` ab und nimmt dessen erste Meldung. | Regel „höchstens 12 Stunden“ mit eigener Meldung in `src/lib/events/event-validation.ts`, `events_max_duration` in `supabase-error-translation.ts` darauf abgebildet (`ded1894`; Test und Umsetzung in einem Commit). | behoben; Nachweis: `event-creation.test.ts › F-17 AK4 (BUG-04): 12 Stunden sind erlaubt, 12 Stunden und 1 Minute nicht`, `supabase-error-translation.test.ts › F-17 AK4 (BUG-04): events_max_duration ergibt die Meldung zur Höchstdauer` grün im Endlauf |
-| BUG-05 | 07.12.2026 | Code-Review F-37 (REV-01, reviewer), bestätigt durch Probe auf Mobile und Desktop | Hallenliste in Entdecken: Ist der Fokus in den Details einer offenen Zeile (z. B. „Halle anfragen“) und wird Escape gedrückt, schließt die Zeile und der Fokus fällt auf `body` statt auf die Zeilen-Schaltfläche (Issue #5) | Beim Schließen werden die Details ausgehängt, ohne den Fokus zurückzusetzen (`venue-result-list.tsx:86`) | Beim Escape wird der Fokus vor dem Schließen auf die Zeilen-Schaltfläche gesetzt, wenn er in der offenen Zeile liegt (`useCloseOnOutside` in `venue-result-list.tsx`); Fokus außerhalb der Zeile bleibt. Tests: E2E `F-37 AK2h (BUG-05)` und Komponententest `venue-result-list.test.tsx`, rot in Commit 79a7e37, Fix 56e2c0b | behoben; Nachweis: `make check` 664 bestanden, E2E `f-37-hallen-aufklappen` 24/24 grün, Review Freigabe (`specs/F-37/review.md`, Abschnitt BUG-05) |
+| BUG-05 | 07.12.2026 | Code-Review F-37 (REV-01, reviewer), bestätigt durch Probe auf Mobile und Desktop | Hallenliste in Entdecken: Ist der Fokus in den Details einer offenen Zeile (z. B. „Halle anfragen“) und wird Escape gedrückt, schließt die Zeile und der Fokus fällt auf `body` statt auf die Zeilen-Schaltfläche (Issue #5) | Beim Schließen werden die Details ausgehängt, ohne den Fokus zurückzusetzen (`venue-result-list.tsx:86`) | Beim Escape wird der Fokus vor dem Schließen auf die Zeilen-Schaltfläche gesetzt, wenn er in der offenen Zeile liegt (`useCloseOnOutside` in `venue-result-list.tsx`); Fokus außerhalb der Zeile bleibt. Tests: E2E `F-37 AK2h (BUG-05)` und Komponententest `venue-result-list.test.tsx`, rot in Commit 79a7e37, Fix 56e2c0b | behoben auf Branch `fix/F-37-BUG-05-fokus-escape`, Pull Request #20 noch nicht gemergt (Issue #5 offen); Nachweis: `make check` 664 bestanden, E2E `f-37-hallen-aufklappen` 24/24 grün, Review Freigabe (`specs/F-37/review.md`, Abschnitt BUG-05) |
 | BUG-06 | 08.12.2026 | Review BUG-05 (REV-15, reviewer), Probe auf Mobile und Desktop | Belegungsraster: Wird „Vorherige 7 Tage“ gewählt und dadurch die erste Woche erreicht, wird der Knopf deaktiviert, während er den Fokus hat; der Fokus fällt auf `body` (Issue #19) | Knopf wird `disabled`, ohne den Fokus vorher zu versetzen (`occupancy-calendar.tsx:142`) | offen | offen |
 
-6 Fehler gefunden, 5 behoben (BUG-01 … BUG-05), BUG-06 offen (Issue #19). Die ersten vier fand der Endlauf vom 23.11.2026: Integrationstest gegen echte DB (1), manuelle explorative Tests (2), Code-Review (1); BUG-05 und BUG-06 fanden Code-Reviews mit Probe im Browser (Barrierefreiheit). Keiner der ersten vier wäre durch die Unit-Tests mit gemocktem Client allein aufgefallen.
+6 Fehler gefunden, 4 behoben und gemergt (BUG-01 … BUG-04), BUG-05 behoben auf dem Branch `fix/F-37-BUG-05-fokus-escape` (Pull Request #20 noch nicht gemergt, Issue #5 offen), BUG-06 offen (Issue #19). Die ersten vier fand der Endlauf vom 23.11.2026: Integrationstest gegen echte DB (1), manuelle explorative Tests (2), Code-Review (1); BUG-05 und BUG-06 fanden Code-Reviews mit Probe im Browser (Barrierefreiheit). Keiner der ersten vier wäre durch die Unit-Tests mit gemocktem Client allein aufgefallen.
 
 ## 8. Nutzertests mit echten Personen
 
