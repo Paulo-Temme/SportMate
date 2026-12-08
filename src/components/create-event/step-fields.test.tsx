@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
 // Komponententests der Assistenten-Schritte: Fehlermeldungen erscheinen direkt am Feld und sind verknüpft (F-17),
-// Altersgruppe als Empfehlung mit verknüpftem Hinweis (F-58).
+// Altersgruppe als Empfehlung mit verknüpftem Hinweis (F-58), Hinweis am Treffpunkt und verknüpfte Gruppenfehler (F-57).
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { LocationPicker } from '@/components/map/location-picker';
 import { createEmptyDraft, findStepErrors } from './event-draft';
 import { StepBasics } from './step-basics';
 import { StepDetails } from './step-details';
@@ -96,5 +97,39 @@ describe('Erstellen-Assistent, Schritt 3: Altersgruppe als Empfehlung (F-58)', (
     const group = screen.getByRole('group', { name: 'Altersgruppe (Empfehlung)' });
     fireEvent.click(within(group).getByRole('radio', { name: '20–25' }));
     expect(onChange).toHaveBeenCalledWith({ ageGroup: '20–25' });
+  });
+});
+
+function describedTexts(element: HTMLElement): Array<string | null | undefined> {
+  return (element.getAttribute('aria-describedby') ?? '').split(' ').map((id) => document.getElementById(id)?.textContent);
+}
+
+describe('Erstellen-Assistent, Treffpunkt und Gruppenfehler (F-57)', () => {
+  it('F-57 AK6: das Feld heißt „Treffpunkt“ und hat den verknüpften Hinweis „Wo genau trefft ihr euch? …“', () => {
+    render(<StepDetails draft={createEmptyDraft(now)} errors={{}} onChange={vi.fn()} />);
+    const field = screen.getByLabelText('Treffpunkt');
+    expect(describedTexts(field)).toContain('Wo genau trefft ihr euch? z. B. „Eingang Nord, am Netz 2“');
+  });
+
+  it('F-57 AK6: Treffpunkt mit 4 Zeichen bleibt ein Fehler mit unveränderter Meldung', () => {
+    const draft = { ...createEmptyDraft(now), title: 'Volleyball am Abend', meetingPoint: 'Hall' };
+    render(<StepDetails draft={draft} errors={findStepErrors(draft, 3, now)} onChange={vi.fn()} />);
+    const field = screen.getByLabelText('Treffpunkt');
+    expect(field.getAttribute('aria-invalid')).toBe('true');
+    expect(describedTexts(field)).toContain('Bitte den Treffpunkt mit 5–200 Zeichen beschreiben.');
+  });
+
+  it('F-57 AK8: ein Fehler am Niveau ist mit der Gruppe „Niveau“ verknüpft und steht als role="alert"', () => {
+    render(<StepDetails draft={createEmptyDraft(now)} errors={{ level: 'Bitte ein Niveau wählen.' }} onChange={vi.fn()} />);
+    const group = screen.getByRole('group', { name: 'Niveau' });
+    expect(describedTexts(group)).toContain('Bitte ein Niveau wählen.');
+    expect(within(group).getByRole('alert').textContent).toBe('Bitte ein Niveau wählen.');
+  });
+
+  it('F-57 AK8: ein Fehler am Kartenpunkt ist mit „Treffpunkt auf der Karte“ verknüpft und steht als role="alert"', () => {
+    render(<LocationPicker value={{ latitude: 54.7856, longitude: 9.4366 }} onChange={vi.fn()} error="Bitte einen Treffpunkt auf der Karte wählen." />);
+    const group = screen.getByRole('group', { name: 'Treffpunkt auf der Karte' });
+    expect(describedTexts(group)).toContain('Bitte einen Treffpunkt auf der Karte wählen.');
+    expect(within(group).getByRole('alert').textContent).toBe('Bitte einen Treffpunkt auf der Karte wählen.');
   });
 });
