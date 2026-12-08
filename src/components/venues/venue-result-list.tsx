@@ -83,7 +83,12 @@ function useCloseOnOutside(listRef: React.RefObject<HTMLUListElement | null>, ac
       onClose();
     };
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose();
+      if (event.key !== 'Escape') return;
+      // BUG-05 / F-37 AK2h: Liegt der Fokus in der offenen Zeile, würde er mit den ausgehängten Details auf `body` fallen;
+      // er geht vorher auf die Zeilen-Schaltfläche. Fokus außerhalb der Zeile bleibt unverändert.
+      const row = listRef.current?.querySelector<HTMLElement>('button[aria-expanded="true"]');
+      if (row?.closest('li')?.contains(document.activeElement)) row.focus();
+      onClose();
     };
     document.addEventListener('pointerdown', onPointerDown);
     document.addEventListener('keydown', onKeyDown);
