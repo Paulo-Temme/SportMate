@@ -31,6 +31,11 @@ async function readPoint(page: Page) {
   return { latitude: Number(await area.getAttribute('data-latitude')), longitude: Number(await area.getAttribute('data-longitude')) };
 }
 
+/** Meldungen der Ortssuche; der Routenansager von Next.js (role="alert") zählt nicht. */
+function searchAlerts(page: Page) {
+  return page.getByRole('alert').filter({ hasText: /Bitte PLZ \(5 Ziffern\) oder Ort angeben\.|Ort nicht gefunden|Suche gerade nicht möglich/ });
+}
+
 async function search(page: Page, postalCode: string, city: string) {
   await page.getByLabel('PLZ').fill(postalCode);
   await page.getByLabel('Ort', { exact: true }).fill(city);
@@ -47,7 +52,7 @@ test.describe('F-52 Ortssuche in Schritt 2', () => {
     await search(page, '24103', 'Kiel');
     await expect.poll(async () => (await readPoint(page)).latitude).toBeCloseTo(54.32, 1);
     expect((await readPoint(page)).longitude).toBeCloseTo(10.13, 1);
-    await expect(page.getByRole('alert')).toHaveCount(0);
+    await expect(searchAlerts(page)).toHaveCount(0);
     expect(blocked).toEqual([]);
   });
 
@@ -103,7 +108,7 @@ test.describe('F-52 Ortssuche in Schritt 2', () => {
     await search(page, '24937', 'Flensburg');
     await expect.poll(async () => (await readPoint(page)).latitude).toBeCloseTo(54.78, 1);
     expect((await readPoint(page)).longitude).toBeCloseTo(9.43, 1);
-    await expect(page.getByRole('alert')).toHaveCount(0);
+    await expect(searchAlerts(page)).toHaveCount(0);
     expect(blocked).toEqual([]);
   });
 
