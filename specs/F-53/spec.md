@@ -105,4 +105,32 @@ Neue oder geänderte Dateien:
 | M2 | AK7 | wie M1, P in A | `join_event(C)` mit C 19–21; `create_event` 18:30–19:30 | C angenommen; Erstellen `EVENT_OVERLAP` | offen |
 
 ## Zuordnung Kriterium → Ebene → Test → Datei
-offen (tester)
+| Kriterium | Ebene | Test | Datei |
+| --- | --- | --- | --- |
+| AK1 | Unit | `F-53 AK1: …` (7 Zeitraum-Fälle: gleich, Teil, innen, Ziel innen, anschließend, davor, Folgetag; erstes Treffen; leere Liste; abgesagt; gleiche Kennung; ungültige Zeiten; Eingabe unverändert) | `src/lib/events/time-overlap.test.ts` |
+| AK2 | Unit | `F-53 AK2: sperrt bei Überschneidung …`, anschließend erlaubt, abgesagt/selbst sperrt nicht, ohne `ownEvents` wie bisher, Vorrang der 6 bisherigen Gründe; Meldungstext in `describeOverlap` | `src/lib/events/participation.test.ts`, `src/lib/events/time-overlap.test.ts` |
+| AK3 | Unit + Integration lokal | `F-53 AK3: …` (Organisatorin, beigetreten, 19–21 möglich, abgesagt sperrt nicht, Demo-Treffen) | `src/lib/data/local-event-repository.test.ts` |
+| AK4 | Unit + Integration lokal | `F-53 AK4: createEvent …` (18–20 abgelehnt und nichts gespeichert, gegen beigetretenes Treffen, 19–21 gespeichert) | `src/lib/data/local-event-repository.test.ts` |
+| AK4 (Oberfläche) | Komponente | `F-53 AK4: die Meldung zur Überschneidung steht beim Absenden als role="alert" …` | `src/components/create-event/create-wizard.test.tsx` |
+| AK4 (Oberfläche) | E2E | `F-53 AK4: ein zweites Treffen zur selben Zeit wird beim Absenden mit role="alert" abgelehnt` | `e2e/f-53-ueberschneidung.spec.ts` |
+| AK5 (Demo-Daten) | Unit | `F-53 AK5:` Zeiten der drei Demotreffen (fest und zu 6 Zeitpunkten inkl. Zeitumstellung), keine Demo-Person in zwei überschneidenden, nicht abgesagten Treffen | `src/lib/events/demo-events.test.ts` |
+| AK5 | E2E | `F-53 AK5:` Badminton beitreten; Tischtennis beitrittsfähig; Meldung beim Fußball nach eigenem Treffen 18–20; Klick in der Liste zeigt Fehler | `e2e/f-53-ueberschneidung.spec.ts` |
+| AK6 | Unit | `F-53 AK6: EVENT_OVERLAP ergibt die Meldung ohne Titel und ohne Feld` | `src/lib/data/supabase-error-translation.test.ts` |
+| AK7, Q2 | manuell | M1, M2 oben | – |
+| Q1 | E2E | Meldung als Text an der Stelle des Knopfs (`getByText` im Detail, Knopf fehlt) | `e2e/f-53-ueberschneidung.spec.ts` |
+
+**Abweichung zur Spec in AK5 (Entscheidung nötig, Orchestrator/Mensch):** Die Spec verlangt, dass Lea bei „Tischtennis in der Duburg“
+(übermorgen 19:00–21:00) die Meldung mit „Beachvolleyball am Ostseebad“ sieht. Dieses Treffen ist aber abgesagt
+(`status: cancelled`) und zählt nach AK1 nicht; ändern lässt es sich nicht, weil F-05 AK1 und F-12 AK5 die Absage verlangen.
+Mit den Demo-Zeiten aus den Randbedingungen gibt es daher kein überschneidendes Demo-Paar für eine Person. Der E2E-Test prüft
+deshalb (a) Tischtennis bleibt für Lea beitrittsfähig (abgesagt blockiert nicht) und (b) die Meldung über ein von Lea
+erstelltes Treffen morgen 18:00–20:00 beim Demo-Treffen „Fußball am Campus“ 17:00–19:00. AK5 der Spec sollte entsprechend
+umformuliert werden.
+
+**Anpassungen bestehender Tests wegen der neuen Demo-Zeiten:** keine nötig. Geprüft wurden `e2e/f-06-filter.spec.ts`
+(Tischtennis nur mit „Heute“ leer, „20–25“ schließt es aus, „duburg“-Suche: unabhängig vom Tag), `e2e/f-08-karte.spec.ts`
+(Marker per Kennung), `e2e/f-05-liste.spec.ts` (ausgebucht zuletzt), `e2e/f-12-details.spec.ts` (Fußball 17–19 unverändert),
+`e2e/f-02-gast.spec.ts`, `e2e/f-22-teilnahme.spec.ts` (Lea hat zu den Beitrittszeiten keine Überschneidung; ihr
+Beachvolleyball ist abgesagt), `src/components/landing/landing-view.test.tsx` (eigene Testdaten „Morgen 18:00“, nicht die
+Demo-Daten), `tests/integration/*` und `src/lib/data/data-services.test.ts` (Beitritte zu Badminton und Volkspark ohne
+Überschneidung). E2E-Läufe stehen bis zur Umsetzung aus (nur `--list`).

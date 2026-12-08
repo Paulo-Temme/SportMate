@@ -14,3 +14,9 @@ Detailentscheidungen übertragen; Wunsch „muss unbedingt“ vom 07.12.2026).
 - Ausgeführte Befehle und Ergebnis: `make check` (siehe Commit; grün).
 - Versuche: 1
 - Auffälligkeiten / Mensch muss selbst lesen: Nur Schnittstellen-Stubs für den tester; Rümpfe werfen „noch nicht umgesetzt“, Meldung für `overlap` ist Platzhalter. Umsetzung folgt nach den Tests.
+
+## 2026-12-08 · tester
+- Geänderte Dateien: neu `src/lib/events/time-overlap.test.ts`, `src/components/create-event/create-wizard.test.tsx`, `e2e/f-53-ueberschneidung.spec.ts`; ergänzt `src/lib/events/participation.test.ts`, `src/lib/events/demo-events.test.ts`, `src/lib/data/local-event-repository.test.ts`, `src/lib/data/supabase-error-translation.test.ts`; `specs/F-53/spec.md` (Zuordnung), `specs/F-53/log.md`.
+- Ausgeführte Befehle und Ergebnis: `npx eslint .` und `npx tsc --noEmit` grün; `npx vitest run` vorher (ohne meine Änderungen) 603 bestanden, 2 übersprungen; jetzt 52 neue Tests: 40 rot (aus dem richtigen Grund: Stub wirft, Demo-Zeiten alt, keine Prüfung, kein `role="alert"`, `EVENT_OVERLAP` unbekannt), 12 grün (Schutz: anschließend erlaubt, bisherige Gründe haben Vorrang, ohne `ownEvents` wie bisher); alle 603 alten bleiben grün. `npx playwright test --list`: 10 neue Fälle (5 Tests × 2 Projekte), nicht ausgeführt.
+- Versuche: 1
+- Auffälligkeiten / Mensch muss selbst lesen: **AK5 der Spec widerspricht AK1** (Beachvolleyball ist abgesagt, kann also Tischtennis nicht sperren); E2E weicht deshalb ab, Begründung in der Zuordnung der Spec. Keine bestehenden Tests mussten wegen der Demo-Zeiten angepasst werden (Begründung in der Zuordnung). Für den Erstell-Assistenten muss der Coder die Meldung ohne Feld als `role="alert"` im Formular zeigen (bisher Toast). Datenbank-Migration (AK7) nur manuell prüfbar (M1, M2).

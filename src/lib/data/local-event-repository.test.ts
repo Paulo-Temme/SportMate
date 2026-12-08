@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { validInput } from '../../../tests/fixtures/sample-events';
+import { EventError } from '../events/event-error';
 import { emptyFilters } from '../events/event-model';
 import { createMemoryStorage, type KeyValueStorage } from './key-value-storage';
 import { LocalEventRepository } from './local-event-repository';
@@ -105,5 +106,103 @@ describe('F-32: lokaler Datenzugriff', () => {
   it('F-20 AK2: Nicht-Teilnehmende und Gäste sehen keine Namen', async () => {
     expect(await signedIn(now).repository.listParticipants('demo-fussball-campus')).toEqual([]);
     expect(await createRepository(now).repository.listParticipants('demo-fussball-campus')).toEqual([]);
+  });
+});
+
+describe('F-53: keine Teilnahme an zeitlich überschneidenden Treffen (lokaler Modus)', () => {
+  const now = new Date('2026-10-26T11:00:00Z');
+  const overlapMessage = (title: string) => `Zur selben Zeit bist du schon bei „${title}“ dabei.`;
+  // Berliner Zeit am Dienstag, 27.10.2026 (Winterzeit).
+  const at = (hour: number) => `2026-10-27T${String(hour).padStart(2, '0')}:00:00+01:00`;
+  const meeting = (title: string, from: number, to: number) => ({ ...validInput, title, startsAt: at(from), endsAt: at(to) });
+
+  /** Ein Repository je Person über demselben Speicher; Kennungen der neuen Treffen nennt der Test. */
+  function setup() {
+    const storage = createMemoryStorage();
+    const forUser = (user: typeof lea, ...ids: string[]) => {
+      const session = new LocalSession();
+      session.setUser(user);
+      const queue = [...ids];
+      return new LocalEventRepository({ storage, session, now: () => now, createId: () => queue.shift() ?? 'zu-viele-ids' });
+    };
+    return { forUser };
+  }
+
+  it('F-53 AK3: Organisatorin eines Treffens 17–19 kann keinem Treffen 18–20 beitreten, die Zahl bleibt gleich', async () => {
+    const { forUser } = setup();
+    await forUser(tom, 'tom-18-20').createEvent(meeting('Tom Abendrunde', 18, 20));
+    const leaRepository = forUser(lea, 'lea-17-19');
+    await leaRepository.createEvent(meeting('Leas Training', 17, 19));
+    await expect(leaRepository.joinEvent('tom-18-20')).rejects.toThrow(overlapMessage('Leas Training'));
+    await expect(leaRepository.joinEvent('tom-18-20')).rejects.toBeInstanceOf(EventError);
+    const after = await leaRepository.getEvent('tom-18-20');
+    expect(after).toMatchObject({ participantCount: 1, isViewerParticipant: false });
+    expect(await leaRepository.listParticipants('tom-18-20')).toEqual([]);
+  });
+
+  it('F-53 AK3: auch wer einem Treffen 17–19 beigetreten ist, kann keinem Treffen 18–20 beitreten', async () => {
+    const { forUser } = setup();
+    const tomRepository = forUser(tom, 'tom-17-19', 'tom-18-20');
+    await tomRepository.createEvent(meeting('Tom Nachmittag', 17, 19));
+    await tomRepository.createEvent(meeting('Tom Abendrunde', 18, 20));
+    const leaRepository = forUser(lea);
+    await leaRepository.joinEvent('tom-17-19');
+    await expect(leaRepository.joinEvent('tom-18-20')).rejects.toThrow(overlapMessage('Tom Nachmittag'));
+    expect((await leaRepository.getEvent('tom-18-20'))?.participantCount).toBe(1);
+  });
+
+  it('F-53 AK3: einem direkt anschließenden Treffen 19–21 kann sie beitreten', async () => {
+    const { forUser } = setup();
+    await forUser(tom, 'tom-19-21').createEvent(meeting('Tom Spätrunde', 19, 21));
+    const leaRepository = forUser(lea, 'lea-17-19');
+    await leaRepository.createEvent(meeting('Leas Training', 17, 19));
+    expect(await leaRepository.joinEvent('tom-19-21')).toMatchObject({ participantCount: 2, isViewerParticipant: true });
+  });
+
+  it('F-53 AK3: ein abgesagtes eigenes Treffen sperrt den Beitritt nicht', async () => {
+    const { forUser } = setup();
+    await forUser(tom, 'tom-18-20').createEvent(meeting('Tom Abendrunde', 18, 20));
+    const leaRepository = forUser(lea, 'lea-17-19');
+    await leaRepository.createEvent(meeting('Leas Training', 17, 19));
+    await leaRepository.cancelEvent('lea-17-19');
+    expect(await leaRepository.joinEvent('tom-18-20')).toMatchObject({ participantCount: 2, isViewerParticipant: true });
+  });
+
+  it('F-53 AK3: Beitritt zu Demo-Treffen wird gegen eigene Treffen geprüft (Fußball 17–19 gesperrt, Volkspark heute möglich)', async () => {
+    const { forUser } = setup();
+    const leaRepository = forUser(lea, 'lea-18-20');
+    await leaRepository.createEvent(meeting('Leas Abendrunde', 18, 20));
+    await expect(leaRepository.joinEvent('demo-fussball-campus')).rejects.toThrow(overlapMessage('Leas Abendrunde'));
+    expect((await leaRepository.getEvent('demo-fussball-campus'))?.participantCount).toBe(5);
+    expect((await leaRepository.joinEvent('demo-laufen-volkspark')).isViewerParticipant).toBe(true);
+  });
+
+  it('F-53 AK4: createEvent 18–20 wirft bei eigenem Treffen 17–19 den Fehler und speichert nichts', async () => {
+    const { forUser } = setup();
+    const leaRepository = forUser(lea, 'lea-17-19', 'lea-18-20');
+    await leaRepository.createEvent(meeting('Leas Training', 17, 19));
+    const before = await leaRepository.listEvents({ ...emptyFilters, mine: true });
+    const rejected = leaRepository.createEvent(meeting('Leas Abendrunde', 18, 20));
+    await expect(rejected).rejects.toBeInstanceOf(EventError);
+    await expect(rejected).rejects.toThrow(overlapMessage('Leas Training'));
+    expect(await leaRepository.getEvent('lea-18-20')).toBeNull();
+    expect(await leaRepository.listEvents({ ...emptyFilters, mine: true })).toEqual(before);
+  });
+
+  it('F-53 AK4: createEvent prüft auch gegen ein Treffen, dem Lea nur beigetreten ist', async () => {
+    const { forUser } = setup();
+    await forUser(tom, 'tom-17-19').createEvent(meeting('Tom Nachmittag', 17, 19));
+    const leaRepository = forUser(lea, 'lea-18-20');
+    await leaRepository.joinEvent('tom-17-19');
+    await expect(leaRepository.createEvent(meeting('Leas Abendrunde', 18, 20))).rejects.toThrow(overlapMessage('Tom Nachmittag'));
+    expect(await leaRepository.getEvent('lea-18-20')).toBeNull();
+  });
+
+  it('F-53 AK4: createEvent 19–21 wird nach eigenem Treffen 17–19 gespeichert', async () => {
+    const { forUser } = setup();
+    const leaRepository = forUser(lea, 'lea-17-19', 'lea-19-21');
+    await leaRepository.createEvent(meeting('Leas Training', 17, 19));
+    expect(await leaRepository.createEvent(meeting('Leas Spätrunde', 19, 21))).toMatchObject({ id: 'lea-19-21', participantCount: 1 });
+    expect(await leaRepository.getEvent('lea-19-21')).not.toBeNull();
   });
 });

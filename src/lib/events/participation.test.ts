@@ -71,3 +71,51 @@ describe('F-00 AK2: Vorabprüfung für den Teilnehmen-Knopf', () => {
     expect(event).toEqual(before);
   });
 });
+
+describe('F-53 AK2: Vorabprüfung mit Überschneidung', () => {
+  const [footballView, volleyballView] = createSampleEvents();
+  // Fußball: 27.10.2026 16:00–18:00 UTC (17:00–19:00 Berlin); eigene Treffen stehen mit eigener Kennung daneben.
+  const own = (startsAt: string, endsAt: string, overrides = {}) => ({
+    ...footballView,
+    id: 'eigen',
+    title: 'Eigenes Treffen',
+    startsAt,
+    endsAt,
+    isViewerParticipant: true,
+    ...overrides,
+  });
+  const overlapping = own('2026-10-27T17:00:00.000Z', '2026-10-27T19:00:00.000Z');
+  const message = 'Zur selben Zeit bist du schon bei „Eigenes Treffen“ dabei.';
+
+  it('F-53 AK2: sperrt bei Überschneidung mit Grund overlap und Meldung mit Titel', () => {
+    expect(checkJoinAvailability(footballView, fixedNow, [overlapping])).toEqual({ canJoin: false, reason: 'overlap', message });
+  });
+
+  it('F-53 AK2: erlaubt Beitritt zu einem direkt anschließenden Treffen', () => {
+    const adjacent = own('2026-10-27T18:00:00.000Z', '2026-10-27T20:00:00.000Z');
+    expect(checkJoinAvailability(footballView, fixedNow, [adjacent])).toEqual({ canJoin: true });
+  });
+
+  it('F-53 AK2: abgesagte eigene Treffen und das Treffen selbst sperren nicht', () => {
+    expect(checkJoinAvailability(footballView, fixedNow, [{ ...overlapping, status: 'cancelled' as const }])).toEqual({ canJoin: true });
+    expect(checkJoinAvailability(footballView, fixedNow, [{ ...footballView, isViewerParticipant: true }])).toEqual({ canJoin: true });
+  });
+
+  it('F-53 AK2: ohne eigene Treffen verhält sie sich wie bisher', () => {
+    expect(checkJoinAvailability(footballView, fixedNow)).toEqual({ canJoin: true });
+    expect(checkJoinAvailability(footballView, fixedNow, [])).toEqual({ canJoin: true });
+    expect(checkJoinAvailability(volleyballView, fixedNow, [])).toMatchObject({ canJoin: false, reason: 'full' });
+  });
+
+  it.each([
+    ['cancelled', { ...footballView, status: 'cancelled' as const }, 'Dieses Treffen wurde abgesagt.'],
+    ['unknown-date', { ...footballView, startsAt: '' }, 'Der Termin ist noch nicht bekannt.'],
+    ['started', { ...footballView, startsAt: '2026-10-26T11:00:00.000Z', endsAt: '2026-10-26T13:00:00.000Z' }, 'Dieses Treffen hat bereits begonnen.'],
+    ['already-joined', createSampleEvents('kim')[0], 'Du bist bereits dabei.'],
+    ['full', volleyballView, 'Dieses Treffen ist ausgebucht.'],
+    ['unknown-places', { ...footballView, capacity: NaN }, 'Die verfügbaren Plätze sind noch nicht bekannt.'],
+  ])('F-53 AK2: der bisherige Grund %s hat Vorrang vor der Überschneidung', (reason, target, blockMessage) => {
+    const clash = own(target.startsAt, target.endsAt); // gleicher Zeitraum wie das Ziel
+    expect(checkJoinAvailability(target, fixedNow, [clash])).toEqual({ canJoin: false, reason, message: blockMessage });
+  });
+});
