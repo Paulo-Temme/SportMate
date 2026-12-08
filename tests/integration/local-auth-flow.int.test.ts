@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { buildLocalServices } from '../../src/lib/data/data-services';
 import { createMemoryStorage } from '../../src/lib/data/key-value-storage';
 import { validInput } from '../fixtures/sample-events';
@@ -32,7 +32,14 @@ describe('F-01, F-02, F-22: Anmeldung und Teilnahme im lokalen Modus', () => {
     expect((await events.joinEvent('demo-laufen-volkspark')).participantCount).toBe(3);
   });
 
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   it('F-23 AK3: Rückzug von lea lässt tom als Teilnehmer', async () => {
+    // Feste Uhrzeit am Vormittag: abends rücken die Demotreffen von heute zusammen und Tom wäre schon beim Basketball.
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-08T10:00:00Z'));
     const { events, auth } = buildLocalServices({ events: createMemoryStorage(), persistent: createMemoryStorage() });
     await auth.signInAsDemo('tom');
     await events.joinEvent('demo-laufen-volkspark');
