@@ -116,3 +116,8 @@ insbesondere Zeilen 38–39, 52–73, 115–116, 138–149 und die Rechte 181–
 `src/lib/events/time-overlap.ts`.
 
 Freigabe
+
+## Nachtrag (Orchestrator, 08.12.2026)
+- SEC-01 bis SEC-04 in Migration 0006 umgesetzt (56ba17a): `for no key update`, `PROFILE_MISSING` bei fehlender Profilzeile, Annahme READ COMMITTED im Kopfkommentar, Überschneidungsprüfung in `create_event` nur bei gültigem Zeitraum.
+- SEC-05 im Doku-Abgleich, SEC-06 als technische Schuld (künftiges „Treffen bearbeiten“ / Wiederaufnahme muss die Regel prüfen).
+- Migration weiter nicht gegen eine Datenbank ausgeführt; M1, M2 und N1–N10 offen. **Ein Mensch muss 0006 selbst lesen.**

@@ -90,3 +90,10 @@ Mensch muss diesen Code selbst lesen: `supabase/migrations/0006_no_overlapping_p
 Freigabe mit Auflagen
 
 Freigabe
+
+## Nachtrag (Orchestrator, 08.12.2026)
+- REV-01: zwei Schutztests ergänzt (b46fed7), Verhalten war richtig. REV-05: Vorrangtest mit gültigem Zeitraum und Test für ungültiges Ziel ergänzt.
+- REV-02, REV-04, REV-06, REV-09 behoben (56ba17a); REV-06 durch Test belegt; REV-02 ohne Komponententest (Begründung im Log des testers), Verhalten per E2E-Lauf ohne Regression.
+- REV-07: Spec an die bessere Lösung angepasst (9a3bcfd). REV-03 als technische Schuld, REV-08 im Doku-Abgleich.
+- Prüfläufe nach den Korrekturen: `make check` grün (Vitest 662 bestanden, 2 übersprungen); Playwright komplett 252 bestanden, 2 übersprungen.
+- Kein erneutes Review: nur ein „wichtig“-Befund, mit Tests belegt (Vorgehen wie F-39/F-43).
