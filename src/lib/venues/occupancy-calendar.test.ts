@@ -57,6 +57,12 @@ describe('F-49: Belegung der nächsten 7 Tage', () => {
     expect(describeBlockDetail(buildBooking({ responsibleName: 'Lea', groupSize: 10, sport: 'Volleyball' }))).toBe('Lea · 10 Personen · Volleyball');
   });
 
+  it('F-33 AK7: Kurzangabe einer Anfrage ohne Sportart (sport: null) ohne Trennzeichen am Ende und ohne "null"', () => {
+    const detail = describeBlockDetail(buildBooking({ responsibleName: 'Lea', groupSize: 10, sport: null }));
+    expect(detail).toBe('Lea · 10 Personen');
+    expect(detail).not.toContain('null');
+  });
+
   it('F-49 AK3: genau 7 Tage mit Beschriftung, Sonntag geschlossen, Samstag mit eigenem Zeitfenster', () => {
     const days = buildOccupancyDays(venue, [], '2026-12-07', 'public');
     expect(days.map((day) => [day.day, day.label, day.closed])).toEqual([

@@ -57,7 +57,7 @@ test.describe('F-33/F-34 Hallenanfrage', () => {
     await expect(form.getByText('Kontakt', { exact: true }).locator('xpath=..')).toContainText('Demo-Konto ohne E-Mail');
     await expect(form.getByRole('textbox', { name: 'Verantwortliche Person' })).toHaveCount(0);
     await expect(form.getByRole('textbox', { name: 'Kontakt' })).toHaveCount(0);
-    await expect(form.getByText('Kommt aus deinem Konto').first()).toBeVisible();
+    await expect(form.getByText('Kommt aus deinem Konto. Der Betreiber dieser Halle sieht deinen Namen und deine E-Mail-Adresse.', { exact: true })).toBeVisible();
 
     await page.getByLabel('Datum').fill(berlinDayInDays(3));
     await page.getByLabel('Beginn').fill('18:00');

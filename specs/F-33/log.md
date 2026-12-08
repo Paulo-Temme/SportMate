@@ -91,3 +91,9 @@ Freigaben in diesem Epic: Freigabe durch Orchestrator im Auftrag am 07.12.2026, 
 ## 2026-12-08 · planner (nach Review Fassung 2)
 - Geänderte Dateien: `specs/F-33/spec.md` (AK10 ergänzt, Oberfläche Fassung 2, Abwägung FB-26).
 - Versuche: 1
+
+## 2026-12-08 · tester (nach Review und Sicherheitsprüfung, Fassung 2)
+- Geänderte Dateien: `src/lib/data/supabase-error-translation.test.ts` (CONTACT_MISSING, REV-04/W1), neu `src/components/venues/booking-request-form.test.tsx` (REV-05: E-Mail mit 122 Zeichen, erwartet Meldung mit `role="alert"`, `requestBooking` nicht aufgerufen), `e2e/f-33-hallenanfrage.spec.ts` (AK7: Hinweistext genau, P1), `src/lib/venues/occupancy-calendar.test.ts` (REV-06, `describeBlockDetail` mit `sport: null`), `specs/F-33/spec.md` (Zuordnungstabelle).
+- Ausgeführte Befehle und Ergebnis: lint und typecheck ohne Meldungen; vitest der drei Dateien: 2 rot (CONTACT_MISSING liefert die allgemeine Meldung; kein Element mit `role="alert"` im Formular), REV-06 grün (Zweig war korrekt, Test schließt nur die Lücke); Playwright `F-33 AK7` im Scratch-Ordner (Port 3071): 2 rot (Mobile, Desktop), Hinweistext nicht gefunden.
+- Versuche: 1
+- Auffälligkeiten: Komponententest für „Meine Anfragen“ gibt es nicht, deshalb kein Test dazu.
