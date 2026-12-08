@@ -106,3 +106,9 @@ Mensch muss diesen Code selbst lesen: `src/lib/geocoding/nominatim-place-search.
 (Zeilen 60–107, Auswahl und Abschalten) und `src/components/create-event/place-search-fields.tsx`.
 
 Freigabe
+
+## Nachtrag (Orchestrator, 08.12.2026)
+- SEC-02 (Wertebereich lat/lon), SEC-03 (`credentials: 'omit'`, feste `referrerPolicy`), SEC-04 (`maxLength`), SEC-05 (Abschalten unabhängig von Schreibweise), SEC-06 (leere Parameter entfallen) umgesetzt in 21bdcbb, Tests 717ff4b.
+- SEC-01 (Auflage) als technische Schuld bis F-45 (Doku-Abgleich); im Betrieb mit echten Personen vorher Datenschutzerklärung ergänzen oder `NEXT_PUBLIC_PLACE_SEARCH=off`.
+- SEC-07, SEC-08 bewusst offen (ADR-0014). Die Einstellung in `.env.example` nachzutragen bleibt einem Menschen überlassen (Agenten schreiben keine `.env`-Dateien).
+- **Ein Mensch muss die Datenweitergabe an die OSMF (`nominatim-place-search.ts`, ADR-0014) selbst lesen.**

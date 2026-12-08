@@ -113,3 +113,10 @@ Coverage: nicht selbst gelaufen (Auftrag: nur `make check`). Playwright: nicht s
 - `docs/traceability.md` per `make trace`, `docs/backlog.md` Status nach Merge; Datenschutzerklärung bei F-45.
 
 Freigabe mit Auflagen
+
+## Nachtrag (Orchestrator, 08.12.2026)
+- Festlegungen in der Spec unter „Änderungen“ (8cc8387), Tests 717ff4b, Umsetzung 21bdcbb.
+- REV-01 (wichtig): Ergebnis nach Verlassen von Schritt 2 wird verworfen, Komponententest ergänzt, grün.
+- REV-04, REV-05, REV-07, REV-09 behoben. REV-02 bewusst belassen und in der Spec festgehalten. REV-03, REV-06, REV-08 nicht in dieser Story.
+- Prüfläufe nach den Korrekturen: `make check` grün (Vitest 817 bestanden, 2 übersprungen); Playwright komplett 280 bestanden, 2 übersprungen.
+- Kein erneutes Review: ein „wichtig“-Befund, mit Test belegt.
