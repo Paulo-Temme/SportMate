@@ -6,15 +6,16 @@ import styles from './page-frame.module.css';
 
 /**
  * Inhaltsbereich einer Seite.
- * Eingaben: Inhalt, optional schmale Breite. Rückgabe: `<main>`.
- * Feature: F-05
+ * Eingaben: Inhalt, optional schmale Breite, optional `wide` für breiteren Inhalt (setzt `data-wide`). Rückgabe: `<main>`.
+ * Feature: F-05, F-39
  */
-export function PageFrame({ children, narrow = false }: { children: ReactNode; narrow?: boolean }) {
+export function PageFrame({ children, narrow = false, wide = false }: { children: ReactNode; narrow?: boolean; wide?: boolean }) {
   const reduceMotion = useReducedMotion();
   return (
     <motion.main
       className={styles.frame}
       data-narrow={narrow}
+      data-wide={wide}
       initial={reduceMotion ? false : { opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}

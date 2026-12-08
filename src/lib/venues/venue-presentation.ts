@@ -48,3 +48,14 @@ export function describeOpeningHours(slots: readonly OpeningSlot[]): string[] {
     })
     .filter(Boolean);
 }
+
+/**
+ * Zerlegt den Text der Hallenregeln in Listenpunkte (Schnittstelle, noch nicht umgesetzt).
+ * Eingaben: Regeltext. Getrennt wird an Zeilenumbrüchen und nach ".", "!" oder "?", wenn Leerraum und ein Großbuchstabe
+ * oder eine Ziffer folgen. Rückgabe: getrimmte, nicht leere Punkte; bei leerem oder nur aus Leerraum bestehendem Text
+ * eine leere Liste. Fehlerfälle: keine vorgesehen; der Stub wirft bis zur Umsetzung einen Fehler.
+ * Feature: F-39
+ */
+export function listHouseRules(text: string): string[] {
+  throw new Error(`noch nicht umgesetzt (Text mit ${text.length} Zeichen)`);
+}
