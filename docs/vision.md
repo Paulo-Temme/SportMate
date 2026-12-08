@@ -62,7 +62,7 @@ Zielbaum aus `SportMate – Anforderungen.docx` §3. Messgrößen aus den NFR, s
 | Weitere Quelle ohne Person: DSGVO | Datensparsamkeit, Einwilligung, Löschung | Randbedingung C-1 |
 
 ## Kontext
-- Kartendaten: OpenStreetMap-Kacheln (Leaflet) wie im Vorgängerprototyp; Online-Kacheln übertragen IP und Ausschnitt (P3, F08).
+- Kartendaten: OpenStreetMap-Kacheln (Leaflet) wie im Prototyp aus P3; Online-Kacheln übertragen IP und Ausschnitt (P3, F08).
 - Backend: Supabase (Auth mit E-Mail und Passwort, Postgres mit Row Level Security). Hosting: Vercel.
 - Lokaler Demo-Modus ohne Server mit klar gekennzeichneten Demodaten (P4: „Demodaten werden transparent gekennzeichnet“).
 - Bestehende Kommunikationswege der Zielgruppe: WhatsApp-Gruppen (FB-29, FB-21, FB-56). SportMate ersetzt sie nicht.

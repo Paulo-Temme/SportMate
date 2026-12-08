@@ -134,9 +134,9 @@ Belegte Wirkungen stehen in den genannten Projektdokumenten; Vorschläge für da
 - **Ergebnisse:** Teilnahme-Weg unklar (FB-44), Altersangabe missverständlich (FB-45), freie Plätze zu schwach
   sichtbar (FB-46); Kosten, Mitbringen, Organisator fehlen (FB-49, FB-51, FB-52); Erstellen-Button unauffällig
   (FB-54); Organisator will Teilnehmerliste und Verwaltung (FB-56, FB-57); Zweck der Seite unklar ohne Startseite (FB-58).
-- **Belegte Konsequenzen im Vorgängerprototyp:** `project/docs/architecture/FEEDBACK-01.md` (27.10.2026):
+- **Belegte Konsequenzen im Prototyp aus P3 (27.10.2026, Unterlagen nicht im Repository):**
   Button „Jetzt teilnehmen“ (ohne Backend deaktiviert), eindeutige Altersgruppe, „x von y Plätzen frei“,
-  Sortierung „Ausgebuchte zuletzt“; `LANDINGPAGE.md`: Startseite nach Tims Feedback; Präsentation 4, Folie 5
+  Sortierung „Ausgebuchte zuletzt“; Startseite nach Tims Feedback; Präsentation 4, Folie 5
   (Einstieg, Teilnahme, Informationen).
 - **Vorschlag für das neue Backlog (dieses Dokument):** Altersangabe, Plätze und Treffpunkt in F-12; Kosten,
   Mitbringen, „Was erwartet dich?“ in F-13 (neu, Must); Organisator in F-14; sichtbarer Erstellen-Button als AK von
