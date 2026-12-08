@@ -2,12 +2,13 @@
 // Horizontal scrollbare Sportarten-Chips mit Mehrfachauswahl (ODER-Verknüpfung) (F-06).
 import { motion, useReducedMotion } from 'motion/react';
 import { SportIcon } from '@/components/event/sport-icon';
-import { sports, type EventFilters, type Sport } from '@/lib/events/event-model';
+import { sports, type EventFilters, type SportFilterValue } from '@/lib/events/event-model';
 import styles from './sport-chips.module.css';
 
 type SportChipsProps = { filters: EventFilters; onChange: (filters: EventFilters) => void };
 
-function toggleSport(selected: Sport[], sport: Sport): Sport[] {
+// F-51: vorläufig, Umsetzung folgt (Chip „Weitere“ fehlt noch; nur Typ geöffnet).
+function toggleSport(selected: SportFilterValue[], sport: SportFilterValue): SportFilterValue[] {
   return selected.includes(sport) ? selected.filter((value) => value !== sport) : [...selected, sport];
 }
 

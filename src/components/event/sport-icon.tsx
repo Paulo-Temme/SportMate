@@ -1,7 +1,7 @@
 // Neutrales Linien-Icon je Sportart; eigene Zeichnungen im Lucide-Stil, wo Lucide keine passende Form hat (F-05).
 import { Feather, Footprints, Volleyball } from 'lucide-react';
 import type { SVGProps } from 'react';
-import type { Sport } from '@/lib/events/event-model';
+import type { EventSport } from '@/lib/events/event-model';
 
 type IconProps = { size?: number; className?: string };
 
@@ -58,7 +58,8 @@ function TableTennisIcon(props: IconProps) {
  * Eingaben: Sportart, Größe in Pixeln, optionale CSS-Klasse. Rückgabe: SVG-Element.
  * Feature: F-05
  */
-export function SportIcon({ sport, size = 20, className }: IconProps & { sport: Sport }) {
+export function SportIcon({ sport, size = 20, className }: IconProps & { sport: EventSport }) {
+  // F-51: vorläufig, Umsetzung folgt (eigene Sportarten zeigen noch das Fußball-Icon statt eines neutralen Symbols).
   const shared = { size, className, 'aria-hidden': true, strokeWidth: 2 } as const;
   switch (sport) {
     case 'Volleyball':

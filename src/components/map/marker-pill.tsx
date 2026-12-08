@@ -3,7 +3,7 @@
 import { Building2 } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
 import { SportIcon } from '@/components/event/sport-icon';
-import type { Sport } from '@/lib/events/event-model';
+import type { EventSport } from '@/lib/events/event-model';
 import type { MapMarkerItem } from './map-marker-item';
 import styles from './marker-pill.module.css';
 
@@ -13,7 +13,8 @@ import styles from './marker-pill.module.css';
  * Eingaben: Sportart, Uhrzeit bzw. Kurztext, ob Halle. Rückgabe: Pille und Spitze.
  * Feature: F-08, F-31, F-37
  */
-export function MarkerPillFace({ sport, timeLabel, venue = false }: { sport: Sport; timeLabel: string; venue?: boolean }) {
+// F-51: vorläufig, Umsetzung folgt (Typ für eigene Sportarten geöffnet).
+export function MarkerPillFace({ sport, timeLabel, venue = false }: { sport: EventSport; timeLabel: string; venue?: boolean }) {
   return (
     <>
       <span className={styles.pill} data-part="pill">

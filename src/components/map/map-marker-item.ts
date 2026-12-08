@@ -1,5 +1,5 @@
 // Darstellungsdaten eines Kartenmarkers, gemeinsam für die MapLibre-Karte und die Offline-Karte (F-08, F-37).
-import type { Sport } from '@/lib/events/event-model';
+import type { EventSport } from '@/lib/events/event-model';
 
 /** Zustand eines Markers: normal, ausgewählt (Akzent) oder ausgebucht (gedämpft). */
 export type MarkerState = 'default' | 'selected' | 'full';
@@ -11,7 +11,8 @@ export type MarkerKind = 'event' | 'venue';
 export type MapMarkerItem = {
   id: string;
   kind?: MarkerKind;
-  sport: Sport;
+  // F-51: vorläufig, Umsetzung folgt (Typ für eigene Sportarten geöffnet).
+  sport: EventSport;
   timeLabel: string;
   accessibleLabel: string;
   latitude: number;

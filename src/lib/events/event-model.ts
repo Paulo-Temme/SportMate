@@ -34,7 +34,7 @@ export type GeoPoint = { latitude: number; longitude: number };
 /** Eingaben beim Anlegen eines Treffens, wie sie aus dem Formular kommen. */
 export type EventInput = GeoPoint & {
   title: string;
-  sport: Sport;
+  sport: EventSport;
   /** Kurzer Ortsname für Liste und Marker, z. B. "Volkspark". Darf leer sein. */
   locationName: string;
   /** Treffpunktbeschreibung, Pflichtfeld. */
@@ -84,7 +84,7 @@ export type PeriodFilter = '' | 'today' | 'tomorrow' | 'week' | 'date';
 /** Suchkriterien. Leere Werte bedeuten: nicht einschränken. */
 export type EventFilters = {
   query: string;
-  sports: Sport[];
+  sports: SportFilterValue[];
   level: string;
   ageGroup: string;
   period: PeriodFilter;

@@ -63,7 +63,8 @@ function buildPredicates(filters: EventFilters, now: Date): EventPredicate[] {
   const window = buildCalendarWindow(now);
   return [
     (event) => (filters.mine ? event.isViewerParticipant || event.isViewerOrganizer : event.status === 'published' && new Date(event.startsAt) > now),
-    (event) => filters.sports.length === 0 || filters.sports.includes(event.sport),
+    // F-51: vorläufig, Umsetzung folgt (Filterwert „Weitere“ wird noch nicht ausgewertet).
+    (event) => filters.sports.length === 0 || filters.sports.some((sport) => sport === event.sport),
     (event) => !filters.level || event.level === filters.level || event.level === 'Alle Niveaus',
     (event) => !filters.ageGroup || !event.ageGroup || event.ageGroup === filters.ageGroup,
     (event) => !query || `${event.title} ${event.locationName} ${event.meetingPoint} ${event.sport}`.toLocaleLowerCase('de').includes(query),
