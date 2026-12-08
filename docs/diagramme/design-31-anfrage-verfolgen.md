@@ -1,34 +1,49 @@
-# Design-31: Systemsequenz Anfrage verfolgen und zurückziehen (Use Case 7.3, geplant)
+# Design-31: Sequenz Anfrage verfolgen und stornieren (Use Case 7.3)
 
-- Art: Systemsequenzdiagramm (geplant, F-40, F-41 offen)
-- Zweck: Wie verfolgt eine Gruppe ihre Anfragen und zieht eine zurück?
-- Notation: Systemsequenzdiagramm: SportMate erscheint als ein Kasten, weil die inneren Bausteine erst beim Entwurf der Story festgelegt werden (Spec, architect); so wird nichts erfunden.
-- Quellen: `docs/requirements/use-cases.md` (Use Case 7.3), `docs/backlog.md` (F-40, F-41, Akzeptanzkriterien)
+- Art: Sequenzdiagramm (Stories F-40, F-33; Status F-40 laut Backlog „teilweise“, F-41 offen)
+- Zweck: Wie verfolgt eine Gruppe ihre Anfragen und wie storniert sie eine?
+- Notation: Sequenzdiagramm mit den echten Bausteinen, weil Liste, Bestätigungsdialog, Fachregel und Datenbank zusammenwirken.
+- Umsetzungsstand: Die Seite „Meine Anfragen“ liegt aus dem Hallenpilot in `develop` (Commit `7685d8a`) und ist im Demo-Modus bedienbar. Sie weicht von der Story ab: Die Schaltfläche heißt „Stornieren“, der Status „Storniert“ (nicht „Zurückziehen“, „Zurückgezogen“); auch bestätigte Anfragen lassen sich vor Beginn stornieren (SM-R29). Einen Ablehnungsgrund gibt es nicht. Nicht umgesetzt: der Hinweis, wenn der Betreiber entschieden hat (F-41, offen); die Gruppe sieht die Entscheidung nur, wenn sie die Liste öffnet. Im Supabase-Modus erst nach Anwenden der Migrationen; Testfälle offen.
+- Quellen: `src/components/venues/my-requests-view.tsx`, `src/lib/venues/booking-status.ts`, `src/lib/data/venue-repository.ts`, `src/lib/data/local-venue-repository.ts`, `src/lib/data/supabase-venue-repository.ts`, `supabase/migrations/0003_venue_booking_pilot.sql` (RPC `cancel_booking_request`); `docs/backlog.md` (F-40, F-41)
 - Verwendet in: design 5, requirements 6 (Use Case 7.3)
-- Stand: 92d070d · 2026-12-06
+- Stand: 3c7e88c · 2026-12-08
 
 ```mermaid
 sequenceDiagram
   autonumber
   actor P as Gruppenverantwortliche
-  participant S as SportMate (geplant)
-  actor B as Hallenbetreiber
-  P->>S: „Meine Anfragen“
-  alt keine Anfragen
-    S-->>P: „Noch keine Anfragen“, Link zu „Hallen“
-  else
-    S-->>P: Status „Angefragt“, „Bestätigt“, „Abgelehnt“ mit Grund oder „Zurückgezogen“
+  participant UI as MyRequestsView (/meine-anfragen)
+  participant K as Kernlogik booking-status
+  participant R as VenueRepository
+  participant DB as Postgres rpc cancel_booking_request
+  P->>UI: „Meine Anfragen“ öffnen
+  UI->>R: listMyRequests()
+  alt Ladefehler
+    UI-->>P: „Deine Anfragen konnten nicht geladen werden. Bitte versuche es erneut.“
+  else keine Anfragen
+    UI-->>P: „Noch keine Anfragen.“, Link „Hallen ansehen“
+  else Anfragen vorhanden
+    R-->>UI: BookingRequest[] nach Beginn
+    UI->>K: describeBookingStatus(status)
+    UI-->>P: je Anfrage Halle, Zeit, Personen, Richtpreis, Status „Angefragt“, „Bestätigt“, „Abgelehnt“ oder „Storniert“
   end
-  B->>S: Anfrage entscheiden (design-33)
-  S-->>P: Hinweis, z. B. „Halle Demo Nord: Anfrage für Fr, 12.12., 18:00–20:00 bestätigt“
-  P->>S: „Anfrage zurückziehen“, bestätigen
-  alt schon bestätigt
-    S-->>P: Stornobedingungen, „Zum Stornieren wende dich an den Betreiber“
-  else offen
-    S->>S: Status „Zurückgezogen“
-    S-->>B: Anfrage nicht mehr offen
+  Note over UI,P: Eine Entscheidung des Betreibers (design-33) erscheint erst beim nächsten Öffnen der Liste (F-41 offen)
+  opt Termin liegt in der Zukunft, Status Angefragt oder Bestätigt
+    P->>UI: „Stornieren“
+    UI-->>P: Dialog „Anfrage stornieren?“, Hinweis auf die Stornobedingungen der Halle
+    P->>UI: „Stornieren“ bestätigen
+    UI->>R: cancelRequest(id)
+    R->>DB: rpc cancel_booking_request
+    alt fremde Anfrage, schon abgeschlossen oder Termin begonnen
+      DB-->>R: Fehlercode
+      R-->>UI: VenueError z. B. „Diese Anfrage ist bereits abgeschlossen.“
+      UI-->>P: Toast mit Meldung
+    else
+      DB-->>R: Zeile mit Status cancelled
+      UI-->>P: Toast „Anfrage storniert“, Liste lädt neu
+    end
   end
+  Note over R: Demo-Modus: LocalVenueRepository ruft cancelBooking aus booking-status im Speicher auf
 ```
 
-**Legende / Lesehilfe:** Die Gruppe sieht jederzeit den Stand ihrer Anfragen. Offene Anfragen kann sie selbst zurückziehen; bestätigte nur über den Betreiber stornieren. Meldungstexte stammen aus den Akzeptanzkriterien. Sobald die Story umgesetzt ist,
-ersetzt ein Sequenzdiagramm mit den echten Bausteinen dieses Diagramm.
+**Legende / Lesehilfe:** Die Gruppe sieht jederzeit den Stand ihrer Anfragen. Stornieren geht vor Beginn des Termins, auch bei bestätigten Anfragen; die Stornobedingungen der Halle gelten. Ob die Gruppe von einer Entscheidung benachrichtigt wird, ist noch nicht gebaut (F-41). Der Supabase-Weg ist erst nach den Migrationen und einem manuellen Test belegt.

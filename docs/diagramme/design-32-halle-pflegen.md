@@ -1,36 +1,49 @@
-# Design-32: Systemsequenz Halle pflegen (Use Case 8.1, geplant)
+# Design-32: Sequenz Halle pflegen (Use Case 8.1)
 
-- Art: Systemsequenzdiagramm (geplant, F-42, F-43 offen)
-- Zweck: Wie pflegt ein Betreiber die Angaben seiner Halle, und wer darf das?
-- Notation: Systemsequenzdiagramm: SportMate erscheint als ein Kasten, weil die inneren Bausteine erst beim Entwurf der Story festgelegt werden (Spec, architect); so wird nichts erfunden.
-- Quellen: `docs/requirements/use-cases.md` (Use Case 8.1), `docs/backlog.md` (F-42, F-43, Akzeptanzkriterien)
+- Art: Sequenzdiagramm (Stories F-42, F-43; Status laut Backlog „teilweise“)
+- Zweck: Wie legt ein Betreiber eine Halle an oder ändert sie, und wer darf das?
+- Notation: Sequenzdiagramm mit den echten Bausteinen, weil Betreiberbereich, Formular, Prüfregeln und Rechteprüfung in der Datenbank zusammenwirken.
+- Umsetzungsstand: Betreiberbereich `/betreiber` und Hallenformular `/betreiber/halle` liegen aus dem Hallenpilot in `develop` (Commit `7685d8a`) und sind im Demo-Modus bedienbar. Die Ausstattung im Formular (Fassung 2, Pull Request #14) ist auf einem Branch umgesetzt, nicht gemergt. Abweichungen von der Story: Einstieg über das Profil statt eines Menüpunkts „Mein Betrieb“; Meldungen je Feld statt „Pflichtfeld“; Öffnungszeiten als buchbare Zeitfenster je Wochentag; Mindestdauer fehlt. Im Demo-Modus gibt es den Umschalter „Demo: als Betreiber ansehen“; im Supabase-Modus vergibt nur das Projektteam die Rolle, und der Ablauf gilt erst nach Anwenden der Migrationen `0003` und `0004` (Testfälle offen).
+- Quellen: `src/components/venues/operator-dashboard.tsx`, `src/components/venues/venue-form.tsx`, `src/components/venues/operator-role-section.tsx`, `src/lib/venues/venue-validation.ts`, `src/lib/data/venue-repository.ts`, `src/lib/data/supabase-venue-repository.ts`, `src/lib/data/local-venue-repository.ts`, `supabase/migrations/0003_venue_booking_pilot.sql`, `0004_venue_equipment.sql` (RPC `save_venue`); `docs/backlog.md` (F-42, F-43)
 - Verwendet in: design 5, requirements 6 (Use Case 8.1)
-- Stand: 92d070d · 2026-12-06
+- Stand: 3c7e88c · 2026-12-08
 
 ```mermaid
 sequenceDiagram
   autonumber
   actor B as Hallenbetreiber
-  participant S as SportMate (geplant)
-  B->>S: „Mein Betrieb“ öffnen
-  alt Konto ohne Betreiberrolle
-    S-->>B: „Kein Zugriff“
-  else Betreiberrolle (vergibt nur das Team)
-    S-->>B: eigene Hallen
-    B->>S: Adresse, Sportarten, Ausstattung, Richtpreis, Mindestdauer, Storno, Öffnungszeiten speichern
-    alt Name oder Adresse fehlt
-      S-->>B: Feld als „Pflichtfeld“ markiert
-    else Preis unter 0 €
-      S-->>B: „Der Preis muss 0 € oder mehr betragen“
-    else Ende der Öffnungszeit vor Beginn
-      S-->>B: „Das Ende muss nach dem Beginn liegen“
+  participant UI as OperatorDashboard und VenueFormPage
+  participant K as Kernlogik venue-validation
+  participant R as VenueRepository
+  participant DB as Postgres rpc save_venue
+  B->>UI: Betreiberbereich öffnen (/betreiber)
+  UI->>R: isOperator(), listOwnVenues()
+  alt nicht angemeldet
+    UI-->>B: „Bitte zuerst anmelden.“, Link zur Anmeldung
+  else Konto ohne Betreiberrolle
+    UI-->>B: „Kein Zugriff: Nur Konten mit Betreiberrolle dürfen Hallen anbieten. Die Rolle vergibt das Projektteam.“
+  else Betreiberrolle
+    R-->>UI: eigene Hallen
+    UI-->>B: „Deine Hallen“ mit „Bearbeiten“ und „Halle anlegen“
+    B->>UI: Name, Adresse, Kartenpunkt, Sportarten, Ausstattung, Kapazität, Richtpreis, Stornobedingungen, Hallenregeln, Zeitfenster, „Halle speichern“
+    UI->>K: findVenueInputError(input)
+    alt Angabe ungültig
+      K-->>UI: VenueError mit Feld
+      UI-->>B: Meldung am Feld, z. B. „Bitte einen Richtpreis zwischen 0 und 500 € pro Stunde angeben.“ oder „Ein Zeitfenster muss nach seinem Beginn enden.“
     else gültig
-      S->>S: speichern, offene Anfragen behalten ihren Preis
-      S-->>B: neue Angaben in den Hallendetails
+      UI->>R: saveVenue(input, venueId)
+      R->>DB: rpc save_venue
+      alt keine Rolle oder fremde Halle
+        DB-->>R: NOT_OPERATOR_ROLE oder NOT_VENUE_OPERATOR
+        R-->>UI: VenueError „Nur der Betreiber dieser Halle darf sie bearbeiten.“
+        UI-->>B: Toast mit Meldung
+      else gespeichert
+        DB-->>R: Halle, Zeitfenster ersetzt
+        UI-->>B: Toast „Halle gespeichert“, zurück zu „Deine Hallen“
+      end
     end
   end
-  Note over S: Betreiber anderer Hallen können nichts ändern (Rechte in der Datenbank)
+  Note over R: Demo-Modus: LocalVenueRepository prüft Rolle und Eigentum im Speicher – Rolle über den Umschalter im Profil
 ```
 
-**Legende / Lesehilfe:** Nur Konten mit Betreiberrolle kommen in den Betreiberbereich, und nur für eigene Hallen. Preisänderungen gelten nicht rückwirkend für offene Anfragen. Meldungstexte stammen aus den Akzeptanzkriterien. Sobald die Story umgesetzt ist,
-ersetzt ein Sequenzdiagramm mit den echten Bausteinen dieses Diagramm.
+**Legende / Lesehilfe:** Nur Konten mit Betreiberrolle kommen in den Betreiberbereich, und nur eigene Hallen lassen sich ändern. Die Eingaben werden im Browser und noch einmal in der Datenbank geprüft. Der Richtpreis einer offenen Anfrage bleibt der Preis zum Zeitpunkt des Absendens. Der Supabase-Weg ist erst nach den Migrationen und einem manuellen Test belegt.
