@@ -143,14 +143,18 @@ Erzeugt von `make trace`. Nicht von Hand ändern.
 | F-42 | Z4, DR-5.2.2, NFR-7, FB-26 | nein | AK3 | manuell, Datenbank | manueller Testfall in der Spec |
 | F-42 | Z4, DR-5.2.2, NFR-7, FB-26 | nein | AK4 | Unit + Integration + E2E | src/lib/data/local-venue-repository.test.ts<br>src/lib/data/supabase-venue-repository.test.ts<br>tests/integration/migration-operator-role.int.test.ts<br>e2e/f-43-halle-pflegen.spec.ts |
 | F-42 | Z4, DR-5.2.2, NFR-7, FB-26 | nein | AK5 | Unit + E2E | – |
-| F-43 | FB-26, FB-27, FB-28, SM-R15 | nein | AK1 | Unit + Integration | src/lib/data/local-venue-repository.test.ts |
-| F-43 | FB-26, FB-27, FB-28, SM-R15 | nein | AK2 | Unit + E2E | src/lib/data/supabase-venue-repository.test.ts<br>src/lib/venues/venue-validation.test.ts<br>e2e/f-43-halle-pflegen.spec.ts |
-| F-43 | FB-26, FB-27, FB-28, SM-R15 | nein | AK3 | Unit | src/lib/venues/venue-validation.test.ts |
-| F-43 | FB-26, FB-27, FB-28, SM-R15 | nein | AK4 | Unit | src/lib/venues/berlin-clock.test.ts<br>src/lib/venues/venue-validation.test.ts |
-| F-43 | FB-26, FB-27, FB-28, SM-R15 | nein | AK5 | Unit | – |
-| F-43 | FB-26, FB-27, FB-28, SM-R15 | nein | AK6 | Unit, manuell gegen die Datenbank | src/lib/data/local-venue-repository.test.ts<br>src/lib/data/supabase-venue-repository.test.ts |
-| F-43 | FB-26, FB-27, FB-28, SM-R15 | nein | AK7 | Unit + Integration + E2E, Ergänzung | src/lib/data/local-venue-repository.test.ts<br>src/lib/data/supabase-venue-repository.test.ts<br>src/lib/data/venue-row-mapping.test.ts<br>src/lib/venues/venue-validation.test.ts<br>tests/integration/local-venue-flow.int.test.ts<br>e2e/f-43-halle-pflegen.spec.ts |
-| F-43 | FB-26, FB-27, FB-28, SM-R15 | nein | AK8 | Unit, Ergänzung, Fehlerfälle und Randwerte | src/lib/venues/venue-validation.test.ts |
+| F-43 | FB-26, FB-27, FB-28, SM-R15; Änderung 07.12.2026: Annahme (Renat) | nein | AK1 | Unit + Integration | src/lib/data/local-venue-repository.test.ts |
+| F-43 | FB-26, FB-27, FB-28, SM-R15; Änderung 07.12.2026: Annahme (Renat) | nein | AK2 | Unit + E2E | src/lib/data/supabase-venue-repository.test.ts<br>src/lib/venues/venue-validation.test.ts<br>e2e/f-43-halle-pflegen.spec.ts |
+| F-43 | FB-26, FB-27, FB-28, SM-R15; Änderung 07.12.2026: Annahme (Renat) | nein | AK3 | Unit | src/lib/venues/venue-validation.test.ts |
+| F-43 | FB-26, FB-27, FB-28, SM-R15; Änderung 07.12.2026: Annahme (Renat) | nein | AK4 | Unit | src/lib/venues/berlin-clock.test.ts<br>src/lib/venues/venue-validation.test.ts |
+| F-43 | FB-26, FB-27, FB-28, SM-R15; Änderung 07.12.2026: Annahme (Renat) | nein | AK5 | Unit | – |
+| F-43 | FB-26, FB-27, FB-28, SM-R15; Änderung 07.12.2026: Annahme (Renat) | nein | AK6 | Unit, manuell gegen die Datenbank | src/lib/data/local-venue-repository.test.ts<br>src/lib/data/supabase-venue-repository.test.ts |
+| F-43 | FB-26, FB-27, FB-28, SM-R15; Änderung 07.12.2026: Annahme (Renat) | nein | AK7 | Unit + Integration + E2E, Ergänzung | src/lib/data/local-venue-repository.test.ts<br>src/lib/data/supabase-venue-repository.test.ts<br>src/lib/data/venue-row-mapping.test.ts<br>src/lib/venues/venue-validation.test.ts<br>tests/integration/local-venue-flow.int.test.ts<br>e2e/f-43-halle-pflegen.spec.ts |
+| F-43 | FB-26, FB-27, FB-28, SM-R15; Änderung 07.12.2026: Annahme (Renat) | nein | AK8 | Unit, Ergänzung, Fehlerfälle und Randwerte | src/lib/venues/venue-validation.test.ts |
+| F-43 | FB-26, FB-27, FB-28, SM-R15; Änderung 07.12.2026: Annahme (Renat) | nein | AK9 | Unit | src/lib/data/local-venue-repository.test.ts<br>src/lib/data/supabase-error-translation.test.ts<br>src/lib/data/venue-row-mapping.test.ts<br>src/lib/venues/venue-validation.test.ts |
+| F-43 | FB-26, FB-27, FB-28, SM-R15; Änderung 07.12.2026: Annahme (Renat) | nein | AK10 | E2E | src/components/venues/venue-draft.test.ts<br>e2e/f-43-halle-pflegen.spec.ts |
+| F-43 | FB-26, FB-27, FB-28, SM-R15; Änderung 07.12.2026: Annahme (Renat) | nein | AK11 | Unit + Integration | src/lib/data/local-venue-repository.test.ts<br>src/lib/data/supabase-venue-repository.test.ts<br>src/lib/data/venue-row-mapping.test.ts<br>e2e/f-43-halle-pflegen.spec.ts |
+| F-43 | FB-26, FB-27, FB-28, SM-R15; Änderung 07.12.2026: Annahme (Renat) | nein | AK12 | manuell, Migration | manueller Testfall in der Spec |
 | F-35 | DR-5.2.2, SM-R17–18, NFR-6, FB-24, FB-28 | nein | AK1 | Unit + Integration + E2E | src/lib/data/local-booking-decisions.test.ts<br>src/lib/data/supabase-venue-repository.test.ts<br>src/lib/venues/booking-decision.test.ts<br>tests/integration/local-venue-flow.int.test.ts<br>e2e/f-35-betreiber-entscheidet.spec.ts |
 | F-35 | DR-5.2.2, SM-R17–18, NFR-6, FB-24, FB-28 | nein | AK2 | Unit + E2E | src/lib/data/local-booking-decisions.test.ts<br>src/lib/venues/booking-decision.test.ts |
 | F-35 | DR-5.2.2, SM-R17–18, NFR-6, FB-24, FB-28 | nein | AK3 | offen | – |
