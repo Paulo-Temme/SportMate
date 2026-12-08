@@ -59,7 +59,8 @@ test.describe('F-05 Liste kommender Treffen', () => {
 
   // Erwarteter Text geändert durch F-58 (FB-63): vorher „Alter: 20–25 Jahre“; Nachtrag 08.12.2026: Kurzform „Empfohlen: 20–25“.
   // Die Ein-Zeilen-Prüfung bleibt.
-  test('F-05 AK2 / F-58 AK3: Niveau, Altersempfehlung in Kurzform und Kosten passen auf Mobilgeräten in eine Zeile', async ({ page, isMobile }) => {
+  // F-13 geändert (Issue #41): die Kosten entfallen, die Zeile hat nur noch Niveau und Altersempfehlung.
+  test('F-05 AK2 / F-58 AK3: Niveau und Altersempfehlung in Kurzform passen auf Mobilgeräten in eine Zeile', async ({ page, isMobile }) => {
     test.skip(!isMobile, 'nur mobil relevant');
     await openDiscover(page);
     await expect(page.getByText('Alter: 20–25 Jahre')).toHaveCount(0);
@@ -67,7 +68,7 @@ test.describe('F-05 Liste kommender Treffen', () => {
     await expect(facts.getByText('Empfohlen: 20–25', { exact: true })).toBeVisible();
     await expect(facts).not.toContainText('Empfohlen: 20–25 Jahre');
     const tops = await facts.evaluate((row) => [...row.children].map((child) => Math.round(child.getBoundingClientRect().top)));
-    expect(tops).toHaveLength(3);
+    expect(tops).toHaveLength(2);
     expect(new Set(tops).size).toBe(1);
   });
 });

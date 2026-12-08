@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Komponententests der Treffen-Karte in der Liste: Plätze, Altersangabe, Kosten und Teilnahme-Button, Stadt (F-05, F-12, F-13, F-22, F-60).
+// Komponententests der Treffen-Karte in der Liste: Plätze, Altersangabe, keine Kosten, Teilnahme-Button, Stadt (F-05, F-12, F-13, F-22, F-60).
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { buildViewerEvent, componentTestNow } from '@/components/test-support/sample-viewer-event';
@@ -37,9 +37,12 @@ describe('EventCard', () => {
     expect(screen.queryByText(/Altersgruppe/)).toBeNull();
   });
 
-  it('F-13 AK1: zeigt "Kostenlos" bei Kosten 0', () => {
-    renderCard();
-    expect(screen.getByText('Kostenlos')).toBeTruthy();
+  it('F-13 AK2 (geändert, Issue #41): zeigt weder Kosten noch „Kostenlos“, auch wenn alte Daten Kosten tragen', () => {
+    renderCard({ costCents: 350 });
+    const facts = screen.getByText('Empfohlen: 20–25').closest('p');
+    expect(facts?.querySelectorAll('span').length).toBe(2);
+    expect(screen.queryByText(/Kostenlos/)).toBeNull();
+    expect(screen.queryByText(/€/)).toBeNull();
   });
 
   it('F-60 AK1: zeigt in der Ortszeile nur die Stadt des Treffpunkts, nicht die volle Adresse', () => {

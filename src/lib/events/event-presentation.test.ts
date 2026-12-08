@@ -4,7 +4,6 @@ import {
   countMissingParticipants,
   describeAgeGroup,
   describeBringAlong,
-  describeCost,
   describeDayLabel,
   describeEventStatus,
   formatEventDate,
@@ -144,18 +143,7 @@ describe('F-25: Mindestteilnehmerzahl', () => {
   });
 });
 
-describe('F-13: Kosten und Mitbringen', () => {
-  it('F-13 AK1: zeigt "Kostenlos" bei Kosten 0', () => {
-    expect(describeCost(0)).toBe('Kostenlos');
-  });
-
-  it('F-13 AK2: zeigt Kosten in Euro pro Person', () => {
-    expect(describeCost(350)).toBe('3,50 € pro Person');
-    expect(describeCost(5000)).toBe('50,00 € pro Person');
-    expect(describeCost(5)).toBe('0,05 € pro Person');
-    for (const value of [-1, 1.5, NaN, '350', null]) expect(describeCost(value)).toBe('Kosten nicht angegeben');
-  });
-
+describe('F-13: Mitbringen', () => {
   it('F-13 AK3: zeigt Mitbringen oder "nichts Besonderes"', () => {
     expect(describeBringAlong(' Hallenschuhe, Wasser ')).toBe('Mitbringen: Hallenschuhe, Wasser');
     expect(describeBringAlong('  ')).toBe('Mitbringen: nichts Besonderes');

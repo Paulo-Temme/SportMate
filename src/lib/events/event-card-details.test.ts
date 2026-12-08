@@ -1,6 +1,6 @@
-// Tests der Anzeigetexte einer Treffen-Karte: Termin, Niveau und Dauer, Plätze als Kreise, Preisfeld (F-54).
+// Tests der Anzeigetexte einer Treffen-Karte: Termin, Niveau und Dauer, Plätze als Kreise (F-54).
 import { describe, expect, it } from 'vitest';
-import { buildPlaceDots, describeCardPrice, describeLevelAndDuration, formatCardSchedule } from './event-card-details';
+import { buildPlaceDots, describeLevelAndDuration, formatCardSchedule } from './event-card-details';
 
 describe('formatCardSchedule', () => {
   it('F-54 AK1: zeigt Wochentag, Datum und Uhrzeit in Berliner Zeit ("Do, 10.12. | 18:00 Uhr")', () => {
@@ -49,22 +49,5 @@ describe('buildPlaceDots', () => {
     expect(buildPlaceDots({ participantCount: 9, capacity: 8 })).toBeNull();
     expect(buildPlaceDots({ participantCount: -1, capacity: 8 })).toBeNull();
     expect(buildPlaceDots({ participantCount: 1.5, capacity: 8 })).toBeNull();
-  });
-});
-
-describe('describeCardPrice', () => {
-  it('F-54 AK4: 0 Cent ergibt "Kostenlos"', () => {
-    expect(describeCardPrice(0)).toBe('Kostenlos');
-  });
-
-  it('F-54 AK4: ganze Euro ohne Nachkommastellen, sonst mit Komma', () => {
-    expect(describeCardPrice(500)).toBe('5 €');
-    expect(describeCardPrice(350)).toBe('3,50 €');
-  });
-
-  it('F-54 AK4: ungültige Werte ergeben "Preis offen"', () => {
-    expect(describeCardPrice(-1)).toBe('Preis offen');
-    expect(describeCardPrice(1.5)).toBe('Preis offen');
-    expect(describeCardPrice(undefined)).toBe('Preis offen');
   });
 });

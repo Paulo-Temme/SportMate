@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Komponententests der Karte unter "Meine Treffen": Schilder, Termin, Details, Plätze, Ort, Preis und Aktion (F-54).
+// Komponententests der Karte unter "Meine Treffen": Schilder, Termin, Details, Plätze, Ort und Aktion, ohne Preis (F-54, F-13).
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { buildViewerEvent, componentTestNow } from '@/components/test-support/sample-viewer-event';
@@ -30,13 +30,13 @@ describe('MyEventCard', () => {
     expect(title.compareDocumentPosition(details) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  it('F-54 AK9: zeigt Plätze "3/8", organisierende Person, Ort mit Treffpunkt und Preis', () => {
+  it('F-54 AK9 / F-13 AK2 (geändert, Issue #41): zeigt Plätze "3/8", organisierende Person, Ort mit Treffpunkt, aber keinen Preis', () => {
     const { card } = renderCard({ costCents: 500 });
     expect(within(card).getByText('3/8')).toBeTruthy();
     expect(within(card).getByText('Max')).toBeTruthy();
     expect(within(card).getByText('Sporthalle Sandberg')).toBeTruthy();
     expect(within(card).getByText('Sporthalle Sandberg, Eingang Nord')).toBeTruthy();
-    expect(within(card).getByText('5 €')).toBeTruthy();
+    expect(within(card).queryByText(/€|Kostenlos|Preis offen/)).toBeNull();
   });
 
   it('F-54 AK9: Plätze erscheinen als drei Kreise und "+5"', () => {
