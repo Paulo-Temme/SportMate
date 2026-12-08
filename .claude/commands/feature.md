@@ -27,11 +27,14 @@ Du schreibst selbst keinen Anwendungscode.
 4. Ist die Spec schon freigegeben (Eintrag „freigegeben am … von …“, zum Beispiel aus `/aenderung`) und sind die AKs seitdem
    unverändert: weiter ohne STOPP. Sonst STOPP: Zeige mir Herkunft, Akzeptanzkriterien und Qualitätsanforderungen und warte
    auf meine Freigabe. Trage Freigabe, Datum und Namen in die Spec ein.
+Kleine Story (A-04): Größe S und kein Login, keine Rechte, kein Datenbankschema. Dann arbeitet ein Agent Schritt 5 und 6
+   nacheinander ab (erst als tester, dann als coder); der reviewer in Schritt 8 entfällt, das Review der zweiten Person im
+   Pull Request ersetzt ihn. Die Reihenfolge der Commits (erst Tests rot, dann Code) bleibt.
 5. tester: schreibe die Tests.
    Prüfung: `make test` zeigt die neuen Tests als fehlgeschlagen, die alten grün. Ein Commit nur mit Tests.
 6. coder: mache die Tests grün. Höchstens drei Versuche.
    Prüfung: `make check` grün, Testdateien seit dem Test-Commit unverändert, Commit vorhanden.
-7. Führe `make coverage` und `make trace` aus.
+7. Führe `make coverage` und `make trace` aus. Die volle E2E-Suite (`make e2e`) läuft einmal am Ende der Story, nicht nach jedem Zwischenschritt.
 8. Berührt der Diff Anmeldung, Rechte, Datenbankschema, Datenzugriff oder personenbezogene Daten:
    security-reviewer. Prüfung: `specs/F-XX/sicherheit.md` vorhanden. Blockierende Befunde behandelst du wie blockierende Review-Befunde.
    reviewer: prüfe den Branch. Prüfung: `specs/F-XX/review.md` vorhanden.
@@ -40,7 +43,7 @@ Du schreibst selbst keinen Anwendungscode.
 9. Trage ein: technische Schulden aus dem Review in `docs/tech-debt.md`, neue Erkenntnisse in `docs/learnings.md`,
    aufgetretene Probleme und ihre Lösung in `docs/management/probleme.md`.
    Bug-Entwürfe aus Review und Sicherheitsprüfung: tracker legt je Entwurf ein Issue `bug` an (nach meiner Freigabe in Schritt 12).
-10. Prüfe, dass `specs/F-XX/log.md` einen Eintrag von jeder Rolle enthält.
+10. Prüfe, dass `specs/F-XX/log.md` einen Eintrag von jeder beteiligten Rolle enthält.
     Committe die Dokumente: `F-XX: Review und Protokoll`.
 11. Kein Abgleich je Story (A-02): `/sync` läuft gesammelt vor Abgaben und Präsentationen. Ausnahme: Die Story ändert eine
     Architekturentscheidung; dann trägt der architect sie jetzt in `docs/architecture.md` und `docs/decisions/` ein.

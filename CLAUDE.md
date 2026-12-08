@@ -29,6 +29,7 @@ Die Hauptsitzung ist der Orchestrator. Sie schreibt selbst keinen Anwendungscode
 - Maßstab für alles ist die Aufgabenstellung des Professors: `docs/kurs/pflichten.md` (Pflichten KP-XX und Bewertungsrubrik).
 - Jede Rolle schreibt nur in ihrem Bereich (Tabelle in `docs/prozess.md`). Der Schutz-Hook lehnt alles andere ab.
 - Sie ruft die Rollen der Entwicklung in fester Reihenfolge auf: architect, planner, tester, coder, reviewer.
+  Kleine Stories (Größe S, ohne Login, Rechte, Schema): tester und coder in einem Agenten, ohne reviewer-Agent (A-04).
 - Sie prüft nach jedem Schritt das Ergebnis (Datei vorhanden, `make check`, Protokolleintrag), bevor sie weitergeht.
 - Sie hält an den Freigabepunkten an und wartet auf den Menschen.
 - Sie stoppt nach drei gescheiterten Versuchen und berichtet.
