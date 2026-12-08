@@ -186,6 +186,8 @@ function ReadyDetail({ event, participants, now }: { event: SportEvent; particip
         event={event}
         now={now}
         ownEvents={own.events}
+        // Beim Laden der eigenen Treffen aria-disabled (Fokus bleibt); bei Ladefehler bleibt der Knopf aktiv, die Prüfung im Repository/RPC greift ohnehin.
+        checking={own.status === 'loading'}
         busy={busy}
         onJoin={() => participation.join(event)}
         onLeave={() => setConfirm('leave')}

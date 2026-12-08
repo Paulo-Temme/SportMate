@@ -82,9 +82,9 @@ export class LocalEventRepository implements EventRepository {
   }
 
   async joinEvent(eventId: string): Promise<SportEvent> {
-    return this.updateEvent(eventId, (event, viewer) => {
+    return this.updateEvent(eventId, (event, viewer, events) => {
       const joined = addParticipant(event, viewer, this.now());
-      if (joined !== event) this.requireNoOverlap(event, this.readState().events, viewer.id);
+      if (joined !== event) this.requireNoOverlap(event, events, viewer.id);
       return joined;
     });
   }
@@ -112,12 +112,12 @@ export class LocalEventRepository implements EventRepository {
     return this.readState().events.find((event) => event.id === eventId);
   }
 
-  private updateEvent(eventId: string, change: (event: StoredEvent, viewer: EventMember) => StoredEvent): SportEvent {
+  private updateEvent(eventId: string, change: (event: StoredEvent, viewer: EventMember, events: readonly StoredEvent[]) => StoredEvent): SportEvent {
     const state = this.readState();
     const current = state.events.find((event) => event.id === eventId);
     if (!current) throw new EventError('Dieses Treffen gibt es nicht.');
     const viewer = this.readViewer();
-    const updated = change(current, viewer);
+    const updated = change(current, viewer, state.events);
     const events = state.events.map((event) => (event.id === eventId ? updated : event));
     this.writeState({ ...state, events });
     return this.toLinkedViewerEvent(updated, viewer.id);

@@ -3,7 +3,7 @@ import { requireUser } from './acting-user';
 import { EventError } from './event-error';
 import type { SportEvent } from './event-model';
 import { summarizePlaces } from './event-presentation';
-import { describeOverlap, findOverlappingEvent } from './time-overlap';
+import { describeOverlap, findOverlappingEvent, overlapWithoutTitleMessage } from './time-overlap';
 import { isMember, type EventMember, type StoredEvent } from './stored-event';
 
 /** Grund, warum eine Person einem Treffen gerade nicht beitreten kann. */
@@ -22,7 +22,7 @@ const blockMessages: Record<JoinBlockReason, string> = {
   'already-joined': 'Du bist bereits dabei.',
   full: 'Dieses Treffen ist ausgebucht.',
   'unknown-places': 'Die verfügbaren Plätze sind noch nicht bekannt.',
-  overlap: 'Zur selben Zeit bist du schon bei einem anderen Treffen dabei.',
+  overlap: overlapWithoutTitleMessage, // nur Ersatz für den Typ; die Meldung mit Titel kommt aus `describeOverlap`
 };
 
 function hasStarted(event: { startsAt: string }, now: Date): boolean {

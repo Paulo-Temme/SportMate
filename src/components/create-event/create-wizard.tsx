@@ -113,9 +113,9 @@ export function CreateWizard() {
         setStep(stepOfField(error.field));
         setErrors(toDraftErrors(error));
       } else {
-        const message = describeActionFailure(error);
-        if (error instanceof EventError) setFormError(message);
-        showToast(message, 'error');
+        // Fachfehler ohne Feld stehen nur als Alert im Formular (sonst läse ein Screenreader sie doppelt); Netzfehler als Toast.
+        if (error instanceof EventError) setFormError(error.message);
+        else showToast(describeActionFailure(error), 'error');
       }
     } finally {
       setBusy(false);

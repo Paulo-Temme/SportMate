@@ -7,6 +7,9 @@ export type OverlapTarget = { id?: string; startsAt: string; endsAt: string };
 /** Mindestangaben eines eigenen Treffens für die Überschneidungsprüfung. */
 export type OverlapCandidate = { id: string; status: EventStatus; startsAt: string; endsAt: string };
 
+/** Meldung ohne Titel, wenn nur bekannt ist, dass es eine Überschneidung gibt (Datenbank, `EVENT_OVERLAP`; F-53). */
+export const overlapWithoutTitleMessage = 'Zur selben Zeit bist du schon bei einem anderen Treffen dabei.';
+
 function isOtherActiveEvent(event: OverlapCandidate, target: OverlapTarget): boolean {
   return event.status !== 'cancelled' && event.id !== target.id;
 }
@@ -40,6 +43,6 @@ export function findOverlappingEvent<T extends OverlapCandidate>(target: Overlap
  * Fehlerfälle: keine.
  * Feature: F-53
  */
-export function describeOverlap(event: Pick<OverlapCandidate, 'startsAt' | 'endsAt'> & { title?: string }): string {
-  return `Zur selben Zeit bist du schon bei „${event.title ?? 'einem anderen Treffen'}“ dabei.`;
+export function describeOverlap(event: Pick<OverlapCandidate, 'startsAt' | 'endsAt'> & { title: string }): string {
+  return `Zur selben Zeit bist du schon bei „${event.title}“ dabei.`;
 }

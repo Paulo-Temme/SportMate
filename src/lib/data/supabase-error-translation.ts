@@ -4,6 +4,7 @@ import { EventError } from '../events/event-error';
 import type { EventInput } from '../events/event-model';
 import { describeFieldRule, maxDurationMessage } from '../events/event-validation';
 import { fullEventMessage } from '../events/participation';
+import { overlapWithoutTitleMessage } from '../events/time-overlap';
 import { bookingLinkMessages } from '../venues/booking-link';
 import { bookingMessages } from '../venues/booking-status';
 import { bookingInputMessages } from '../venues/booking-validation';
@@ -26,7 +27,7 @@ const eventMessages: Record<string, string> = {
   EVENT_STARTED: 'Das Treffen hat bereits begonnen.',
   ORGANIZER_CANNOT_LEAVE: 'Als organisierende Person kannst du das gesamte Treffen absagen.',
   NOT_ORGANIZER: 'Nur die organisierende Person darf das Treffen absagen.',
-  EVENT_OVERLAP: 'Zur selben Zeit bist du schon bei einem anderen Treffen dabei.',
+  EVENT_OVERLAP: overlapWithoutTitleMessage,
   NOT_PARTICIPANT: 'Nur Teilnehmende sehen die Liste.',
 };
 

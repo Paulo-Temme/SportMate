@@ -7,8 +7,12 @@
 -- Zustand: NICHT gegen eine Datenbank ausgeführt. Reihenfolge: nach 0005. Muss VOR dem Deployment des
 -- zugehörigen Codes laufen (die Oberfläche erwartet den Fehlercode EVENT_OVERLAP).
 -- Inhalt: join_event und create_event werden ersetzt (gleiche Signatur wie in 0001 bzw. 0003, daher create or replace).
---   1. Beide sperren zuerst die Profilzeile der Person (for update). Zwei gleichzeitige Aufrufe derselben Person
+--   1. Beide sperren zuerst die Profilzeile der Person (for no key update). Zwei gleichzeitige Aufrufe derselben Person
 --      laufen dadurch nacheinander; der zweite sieht die Teilnahme des ersten (Q2).
+--      for no key update statt for update: blockiert sich selbst untereinander, aber nicht die Fremdschlüsselprüfung
+--      (Insert in participations/events) und nicht das Aktualisieren des Profils.
+--      Annahme: Transaktionsisolation READ COMMITTED (Standard von PostgreSQL/Supabase). Nach dem Warten auf die
+--      Sperre liest die folgende Abfrage den frischen Stand; unter REPEATABLE READ gälte das nicht.
 --   2. Beide lehnen mit EVENT_OVERLAP ab, wenn die Person an einem nicht abgesagten anderen Treffen teilnimmt
 --      (Organisation zählt, weil der Organisator eine Teilnahme hat), für das gilt:
 --      starts_at < neues Ende und neuer Beginn < ends_at (halb offene Zeiträume, direkt anschließend ist erlaubt).
@@ -35,8 +39,11 @@ declare
   v_user_id uuid := private.require_profile();
   v_event   public.events;
 begin
-  -- Profilzeile sperren: serialisiert alle Beitritte und Erstellungen derselben Person (F-53 Q2).
-  perform 1 from public.profiles where id = v_user_id for update;
+  -- Profilzeile sperren: serialisiert alle Beitritte und Erstellungen derselben Person (F-53 Q2). FOUND stammt aus perform.
+  perform 1 from public.profiles where id = v_user_id for no key update;
+  if not found then
+    raise exception 'PROFILE_MISSING' using errcode = 'P0001';
+  end if;
 
   select * into v_event from public.events where id = p_event_id for update;
   if not found then
@@ -112,8 +119,11 @@ declare
   v_booking    public.booking_requests;
   v_constraint text;
 begin
-  -- Profilzeile sperren: serialisiert alle Beitritte und Erstellungen derselben Person (F-53 Q2).
-  perform 1 from public.profiles where id = v_user_id for update;
+  -- Profilzeile sperren: serialisiert alle Beitritte und Erstellungen derselben Person (F-53 Q2). FOUND stammt aus perform.
+  perform 1 from public.profiles where id = v_user_id for no key update;
+  if not found then
+    raise exception 'PROFILE_MISSING' using errcode = 'P0001';
+  end if;
 
   if p_starts_at is null or p_starts_at <= clock_timestamp() then
     raise exception 'START_IN_PAST' using errcode = 'P0001';
@@ -135,8 +145,8 @@ begin
     end if;
   end if;
 
-  -- Ohne Ende (p_ends_at is null) gibt es nichts zu prüfen; der Insert meldet dann INVALID_INPUT.
-  if p_ends_at is not null and exists (
+  -- Nur bei gültigem Zeitraum prüfen (Ende fehlt oder liegt nicht nach dem Beginn): dann hat INVALID_INPUT des Inserts Vorrang.
+  if p_ends_at > p_starts_at and exists (
     select 1
       from public.participations p
       join public.events e on e.id = p.event_id
