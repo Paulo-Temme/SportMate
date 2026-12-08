@@ -46,3 +46,12 @@ Freigabe: Sammelfreigabe `/aenderung` am 07.12.2026 von Renat Schentler; Nachtra
 - **Besondere Vorsicht: Datenbankschema – Mensch muss `supabase/migrations/0007_custom_sport.sql` selbst lesen.** Migration nicht ausgeführt; M1 und N1–N8 offen.
 - Ausgeführte Befehle und Ergebnis: nur lesend (`git diff 87133f5..HEAD`, `grep`); kein Code geändert, `make check` nicht nötig (nur Doku).
 - Versuche: 1
+
+## 2026-12-08 · reviewer
+- Schritt: Review `git diff 87133f5..7a8e655` gegen AK1–AK7, Q1 und Randbedingungen (Hallen, F-50-Kopplung, F-31 `?sport=`), Checklisten A, E, C, U.
+- Geänderte Dateien: `specs/F-51/review.md` (neu), `specs/F-51/log.md`.
+- Ergebnis: **Freigabe mit Auflagen**. Nichts blockierend; 1 × wichtig (REV-01: Normalisierung in `toCreateEventParams` ohne Orakel, Supabase-Weg für AK2/AK4 ungetestet); 7 × Hinweis (ß/ss, UTF-16- vs. Zeichenzählung, Eingabeverlust beim Wechsel, fehlender Längenhinweis, Zurück-Navigation ungetestet, Dateikommentare, Wahl des neutralen Symbols).
+- Tests vor Code: ja (Umsetzung 7a8e655 ändert keine Testdatei). Keine umgangenen Regeln.
+- Ausgeführte Befehle und Ergebnis: `source ~/.nvm/nvm.sh && make check` grün (65 Dateien bestanden, 1 übersprungen; 701 Tests bestanden, 2 übersprungen); `vitest run --coverage`: `sport-name.ts`, `event-validation.ts`, `event-creation.ts`, `event-search.ts` 100 %. E2E nicht selbst gelaufen (Orchestrator).
+- **Besondere Vorsicht: Datenbankschema – Mensch muss `supabase/migrations/0007_custom_sport.sql` selbst lesen** (SEC-01 vor dem Anwenden).
+- Versuche: 1
