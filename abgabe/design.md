@@ -224,6 +224,7 @@ Umsetzungen: `createNominatimPlaceSearch` (Betrieb), `createDemoPlaceSearch` (fe
 | event-creation | `createEvent(input, organizer, eventId, now): StoredEvent` | neues Treffen, Organisator nimmt teil | `EventError` |
 | event-presentation | `summarizePlaces`, `describeAgeGroup`, `describeEventStatus`, `describeCost`, `describeBringAlong`, `formatEventSchedule`, `describeDayLabel`, `countMissingParticipants` | Anzeigetexte („5 von 10 Plätzen frei“, „Alter: offen für alle“, „… 17:00–19:00 Uhr · 2 Std.“, „Heute“) | `RangeError` bei ungültigem Datum (Termin, Tagesangabe) |
 | viewer-events, list-order, failure-message | `splitViewerEvents`, `orderEventCards`, `describeActionFailure` | Meine Treffen/Profilzähler, „Ausgebuchte zuletzt“, Fehlertexte nie roh | wirft nicht |
+| event-card-details, my-events-overview | `formatCardSchedule`, `describeLevelAndDuration`, `buildPlaceDots`, `describeCardPrice`, `describeMyEventBadges`, `findNextEvent`, `describeCountdown`, `pickSuggestedEvents` | Karten unter „Meine Treffen“: „Do, 10.12. \| 18:00 Uhr“, „Anfänger · 90 min“, Platzkreise „3/8“, „Kostenlos“/„5 €“, Schilder, nächstes Treffen mit Countdown, Vorschläge im Leerzustand (F-54) | `RangeError` bei ungültigem Datum (`formatCardSchedule`) |
 
 #### Supabase-RPC (Postgres-Funktionen, `supabase/migrations/0001_initial_schema.sql`; `join_event` und `create_event` ersetzt durch `0006_no_overlapping_participation.sql`)
 Alle `security definer`, `set search_path = ''`, nur `authenticated` darf ausführen, Identität aus `auth.uid()`.
@@ -275,7 +276,8 @@ src/
     discover/               Entdecken: Suchleiste, Sportarten-Chips (mit „Weitere“), Filterdialog, Trefferliste, Erstbesuch-Hinweis
     event/                  Trefferkarte, Detailansicht, Teilnehmen-Knopf, Bestätigungsdialog, Belegungsbalken, Sport-Symbol (neutrales Symbol für eigene Sportarten, F-51)
     map/                    Kartenbühne (MapLibre, Offline-Karte, Marker- und Gruppen-Pillen, Ortswahl), nur Client
-    my-events/              Meine Treffen
+    card/                   Kartenrahmen, Schilder, Platzkreise (F-54, wiederverwendbar)
+    my-events/              Meine Treffen: Karten, Kachel „Nächstes Treffen“, Vorschläge im Leerzustand (F-54)
     navigation/             Tab-Leiste (mobil), Seitenleiste (Desktop)
     profile/                Profil mit Zählern „dabei“ / „organisiert“
     sheet/                  Bottom Sheet mit Rastpunkten
@@ -285,7 +287,7 @@ src/
   hooks/                    use-event-list, use-event-detail, use-participation, use-dialog-focus, use-media-query, use-venue-query
   lib/
     events/                 Kernlogik Treffen (rein): event-model, stored-event, event-validation, event-search,
-                            participation, time-overlap (F-53), sport-name (F-51), event-creation, event-presentation, list-order, viewer-events,
+                            participation, time-overlap (F-53), sport-name (F-51), event-creation, event-presentation, event-card-details, my-events-overview (F-54), list-order, viewer-events,
                             failure-message, event-error, acting-user, discover-link, demo-events, demo-people
     auth/                   credential-validation, auth-error, auth-user
     map/                    map-theme (Kartenfarben aus Tokens), marker-grouping (Gruppen, Auffächern, Offline-Projektion), preview-frame (Vorschaukarte der Landing)
