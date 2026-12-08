@@ -22,8 +22,7 @@ flowchart TD
   N -->|ja| SE[SE-Eval misst, /retro,<br/>Feedback-Runde mit der neuen Version]
   SE --> FB
   SE -.->|vor der Abgabe| AB[/abgabe<br/>reporter/]
-  R -->|nach jeder Story| SY[/sync: architect, diagrammer,<br/>auditor, reporter/]
-  FB -->|nach jedem Feedback| SY
+  R -->|vor Abgaben, gesammelt| SY[/sync: architect, diagrammer,<br/>auditor, reporter/]
   SY -->|vor jeder Präsentation| P[/praesentation<br/>presenter/]
   NT[/nutzertest<br/>usability/] --> FB
 ```
@@ -66,10 +65,10 @@ einem Ablauf zu (Hook bei jeder Eingabe) und arbeitet die Datei in `.claude/comm
 | `/status` | jederzeit | Stand von Backlog, Branch, laufender Story, Feedback |
 | `/retro <Sprint>` | je Sprint | Retrospektive mit Fakten aus dem Repo und Antworten des Teams |
 | `/abgabe [Bereich]` | vor Präsentationen und vor der Abgabe | Entwürfe der Abgabedokumente mit Liste der Lücken |
-| `/aenderung "<Wunsch>"` | wenn ein Mensch frei beschreibt, was neu, anders oder weg soll | Stories (neu/ändern/entfernen) mit Sammelfreigabe, Issues, je Story `/feature` und PR, danach `/sync` und PDFs |
-| `/sync [vollständig]` | nach jeder Änderung (läuft am Ende von `/feature` und `/feedback` automatisch) | Architektur, Diagramme und Abgabe passen zum Code |
+| `/aenderung "<Wunsch>"` | wenn ein Mensch frei beschreibt, was neu, anders oder weg soll | Stories (neu/ändern/entfernen) mit Sammelfreigabe, Issues, je Story `/feature` und PR |
+| `/sync [vollständig]` | gesammelt vor Abgaben und Präsentationen oder auf Wunsch, nicht nach jeder Story (A-02) | Architektur, Diagramme und Abgabe passen zum Code |
 | `/audit [vollständig]` | jederzeit | Konsistenzbericht `docs/konsistenz.md`, ändert sonst nichts |
-| `/diagramme [ID]` | einmal zum Vervollständigen, danach über `/sync` | Diagrammkatalog `docs/diagramme/` |
+| `/diagramme [ID]` | einmal zum Vervollständigen, danach über `/sync` vor Abgaben | Diagrammkatalog `docs/diagramme/` |
 | `/praesentation P<n>` | vor jeder Pflichtpräsentation | Folien, Sprechernotizen, abgehakte Checkliste |
 | `/board [plan \| anwenden]` | einmal zum Einrichten, danach je Woche und vor jeder Präsentation | Issues je Story, Bug und Aufgabe, Board und Milestones passen zum Backlog |
 | `/pr F-XX` | nach `/feature` und dem eigenen Push | Pull Request mit `Closes #Issue` und zweiter Person als Reviewer |
@@ -92,10 +91,9 @@ einem Ablauf zu (Hook bei jeder Eingabe) und arbeitet die Datei in `.claude/comm
 | Schutz-Hook | vor jedem Schreiben und jedem Shell-Befehl eines Agenten | Aktion wird abgelehnt |
 | `make check` | vor jedem Commit, durch Agenten | Agent darf nicht weiter |
 | `make trace` | je Story und in der CI | zeigt Lücken zwischen Feedback, Story, Kriterium und Test |
-| `make docs-check` | in der CI bei jedem Pull Request | blockiert den Merge, wenn Code oder Doku seit dem letzten Abgleich geändert wurden, der Auditor Blockierendes meldet oder die Abgabe interne Notizen enthält |
+| `make docs-check` | in der CI bei jedem Pull Request; streng (`STRICT=1`) in `/sync` und `/abgabe` | blockiert den Merge, wenn der Auditor Blockierendes meldet oder die Abgabe interne Notizen enthält; Änderungen seit dem letzten Abgleich sind ein Hinweis, streng ein Fehler |
 | Git-Hooks (`.githooks/`) | bei jedem Commit und Push, egal ob Claude, Codex oder ein Mensch | kein Commit auf `main`, keine `.env`, Betreff mit Issue-ID, KI-Co-Author-Zeilen werden entfernt; Push nur mit grünem `make check` und abgeglichener Doku |
 | Hook bei jeder Eingabe | bei jeder normalen Eingabe (die Menschen tippen keine Befehle) | ordnet die Eingabe einem Ablauf aus `.claude/commands/` zu; Wünsche an die App laufen über `aenderung` |
-| Hook am Antwortende | wenn Claude eine Antwort beendet | startet einmal den Abgleich, wenn sich seit dem letzten Abgleich Code, Doku, Specs oder Abgabetexte geändert haben |
 | `make pdf` | in `/sync` und `/abgabe` | baut die PDFs mit Deckblatt, Verzeichnissen und Seitenzahlen; meldet fehlende Autorenanteile und fehlerhafte Diagramme |
 | `make diagrams` | nach jeder Diagrammänderung, durch den diagrammer | Syntaxfehler in Diagrammen blockieren den Schritt |
 | auditor | in `/sync`, `/audit`, `/abgabe`, `/praesentation` | Widersprüche zwischen Code, Doku und Abgabe werden Befunde mit zuständiger Rolle |

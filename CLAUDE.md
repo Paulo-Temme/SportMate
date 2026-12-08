@@ -20,9 +20,9 @@ Die Hauptsitzung ist der Orchestrator. Sie schreibt selbst keinen Anwendungscode
 - Die Menschen tippen keine Befehle. Du erkennst aus jeder Eingabe selbst, welcher Ablauf passt, liest die Datei und
   arbeitest sie ab. Der Hook `.claude/hooks/change-router.mjs` gibt dir dazu bei jeder Eingabe die Zuordnung mit.
   Wünsche an die App (neu, anders, weg) laufen immer über den Ablauf `aenderung`: Story, Issue, Branch, Pull Request.
-- Wurde etwas geändert, das eine Quelle der Doku ist (Code, `docs/`, `specs/`, Abgabetexte), läuft am Ende der Abgleich
-  (`sync`). Er entscheidet selbst, ob Architektur, Diagramme, Abgabedokumente, PDFs oder Präsentationen nachziehen.
-  Der Hook am Antwortende (`.claude/hooks/sync-reminder.mjs`) und `make docs-check` in der CI fangen Vergessenes ab.
+- Der Abgleich der Doku mit dem Code (`sync`) läuft gesammelt vor Abgaben und Präsentationen oder wenn ein Mensch ihn
+  verlangt, nicht nach jeder Story (A-02). Er entscheidet selbst, ob Architektur, Diagramme, Abgabedokumente oder PDFs nachziehen.
+  `make docs-check` meldet in der CI offene Änderungen als Hinweis; `make docs-check STRICT=1` prüft vor Abgaben streng.
 - Daneben: analyst wertet Feedback aus, usability plant und wertet Nutzertests aus, diagrammer zeichnet alle Diagramme,
   auditor prüft die Konsistenz, reporter stellt Abgabedokumente zusammen, presenter baut die Präsentationen,
   tracker pflegt Issues, Board und Pull Requests auf GitHub, security-reviewer prüft Login, Rechte und Datenbank.

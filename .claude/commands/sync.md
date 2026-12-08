@@ -1,11 +1,12 @@
 ---
-description: Doku, Diagramme und Abgabedokumente an den aktuellen Stand anpassen (nach jeder Änderung)
+description: Doku, Diagramme und Abgabedokumente an den aktuellen Stand anpassen (gesammelt vor Abgaben und Präsentationen)
 argument-hint: "[vollständig]"
 ---
 Gleiche alle Dokumente mit dem aktuellen Stand ab. $ARGUMENTS
 
 Du bist der Orchestrator. Du schreibst selbst keine Dokumente, du rufst die Rollen auf und prüfst ihr Ergebnis.
-Ziel: Nichts in Architektur, Diagrammen, Abgabe oder Präsentationen widerspricht dem Code, dem Backlog oder dem Feedback.
+Ziel: Nichts in Architektur, Diagrammen oder Abgabe widerspricht dem Code, dem Backlog oder dem Feedback.
+Der Abgleich läuft gesammelt vor Abgaben und Präsentationen oder wenn ein Mensch ihn verlangt, nicht nach jeder Story (A-02).
 
 0. Ist `gh` angemeldet (`gh auth status`): tracker (Auftrag merges). Gemergte Stories setzt du im Backlog auf „umgesetzt“,
    wenn die Bedingungen aus der Rückgabe erfüllt sind. Ohne `gh`: überspringen und am Ende erwähnen.
@@ -29,7 +30,8 @@ Ziel: Nichts in Architektur, Diagrammen, Abgabe oder Präsentationen widersprich
 5. Befunde für planner, tester oder coder (zum Beispiel AK-Wortlaut passt nicht zur Oberfläche) setzt du nicht selbst um.
    Trage sie als Punkt in `docs/backlog.md` bei der Story ein (Vermerk "Nacharbeit KON-XX").
 6. Befunde für "Mensch" sammelst du für die Zusammenfassung.
-6a. Haben sich Abgabedokumente geändert: `make pdf` (abgabefertige PDFs mit Deckblatt und Verzeichnissen) und `make docs-check`.
+6a. Haben sich Abgabedokumente geändert: `make pdf` (abgabefertige PDFs mit Deckblatt und Verzeichnissen). Danach immer
+    `make docs-check STRICT=1` (nach dem Commit aus Schritt 7 grün).
     Warnungen außer fehlenden Autorenanteilen gibst du an den reporter zurück (eine Runde).
 7. Committe die Dokumente und PDFs, wenn ich auf einem Branch außer `main` bin und `make check` grün ist:
    `F-00: Doku an Stand <kurzer Hash> angeglichen` (bei Anlass Story: deren Feature-ID). Die Worte „Doku an Stand“ bleiben

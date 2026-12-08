@@ -2,7 +2,9 @@
 // Regeln: (1) Seit dem letzten Konsistenzbericht (docs/konsistenz.md, Zeile "Stand: <commit>") hat sich keine Quelle
 // geändert (Code, Doku, Specs, Abgabetexte), die nicht abgeglichen wurde. Commits des Abgleichs selbst ("Doku an Stand") zählen nicht. (2) Der letzte Bericht hat keine blockierenden Befunde.
 // (3) Die Abgabedokumente enthalten keine internen Arbeitsnotizen (Lücken-Kapitel, Agentenvermerke, "Entwurf vom").
-// Aufruf: make docs-check (CI bei jedem Pull Request), mit --warn-without-audit im Push-Hook (fehlender erster Abgleich nur Hinweis). Exit-Code 1 mit Begründung, wenn eine Regel verletzt ist.
+// Aufruf: make docs-check (CI bei jedem Pull Request), mit --warn-without-audit im Push-Hook (fehlender erster Abgleich nur Hinweis).
+// Regel (1) ist ohne --strict nur ein Hinweis: abgeglichen wird gesammelt vor Abgaben und Präsentationen (A-02).
+// make docs-check STRICT=1 (in /sync und /abgabe) prüft streng. Exit-Code 1 mit Begründung, wenn eine Regel verletzt ist.
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
@@ -115,7 +117,9 @@ function main() {
     const { files, error } = findUnsyncedChanges();
     if (error) problems.push(error);
     if (files.length > 0) {
-      problems.push(`Seit dem letzten Abgleich (${commit}) geändert, Doku und Abgabe nicht nachgezogen. Schreibt Claude: „Gleich die Doku ab.“ Dateien:\n  ${files.slice(0, 20).join('\n  ')}${files.length > 20 ? `\n  … und ${files.length - 20} weitere` : ''}`);
+      const message = `Seit dem letzten Abgleich (${commit}) geändert, Doku und Abgabe nicht nachgezogen. Vor der nächsten Abgabe schreibt Claude: „Gleich die Doku ab.“ Dateien:\n  ${files.slice(0, 20).join('\n  ')}${files.length > 20 ? `\n  … und ${files.length - 20} weitere` : ''}`;
+      if (process.argv.includes('--strict')) problems.push(message);
+      else console.warn(`Hinweis: ${message}`);
     }
     if (blocking > 0) problems.push(`${REPORT} meldet ${blocking} blockierende Befunde. Schreibt Claude: „Behebe die Befunde aus dem Konsistenzbericht.“`);
   }

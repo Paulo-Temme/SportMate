@@ -33,16 +33,15 @@ Besonders wichtig, weil bei dir keine getrennten Agenten laufen:
 
 Steht in einem Ablauf „STOPP“, hältst du an, zeigst dem Menschen, was er entscheiden muss, und wartest auf seine Antwort.
 
-## Am Ende jeder Aufgabe: Doku abgleichen
+## Doku abgleichen: vor Abgaben
 
-Hast du Code, `docs/`, `specs/` oder Abgabetexte geändert, arbeite `.claude/commands/sync.md` ab. Bevor du fertig meldest:
+Der Abgleich (`.claude/commands/sync.md`) läuft gesammelt vor Abgaben und Präsentationen oder wenn ein Mensch ihn verlangt,
+nicht nach jeder Story (A-02). Bevor du fertig meldest, läuft `make docs-check`: offene Änderungen seit dem letzten Abgleich
+sind dort nur ein Hinweis. Vor einer Abgabe muss die strenge Prüfung grün sein:
 
 ```bash
-make docs-check
+make docs-check STRICT=1
 ```
-
-Meldet es geänderte Quellen seit dem letzten Abgleich, ist der Abgleich noch nicht erledigt. (Claude erledigt das über einen
-Hook am Antwortende; bei dir ersetzt dieser Schritt den Hook.)
 
 ## Git
 
