@@ -104,6 +104,21 @@ test.describe('F-42/F-43 Betreiberzugang und Halle pflegen', () => {
     await expect(equipment.getByRole('listitem')).toHaveText(['Fußballtore', 'Umkleiden', 'Kletterwand']);
   });
 
+  test('F-43 AK10: gleiche eigene Ausstattung entsteht nur einmal, nach dem Entfernen steht der Fokus im Feld', async ({ page }) => {
+    await openNewVenueForm(page);
+    const group = page.getByRole('group', { name: 'Ausstattung' });
+    const input = group.getByLabel('Eigene Ausstattung');
+    await input.fill('Kletterwand');
+    await group.getByRole('button', { name: 'Hinzufügen' }).click();
+    await input.fill('Kletterwand');
+    await group.getByRole('button', { name: 'Hinzufügen' }).click();
+    await expect(group.getByRole('button', { name: 'Kletterwand entfernen' })).toHaveCount(1);
+
+    await group.getByRole('button', { name: 'Kletterwand entfernen' }).click();
+    await expect(group.getByRole('button', { name: 'Kletterwand entfernen' })).toHaveCount(0);
+    await expect(input).toBeFocused();
+  });
+
   test('F-43 AK11: Nora sieht beim Bearbeiten ihrer Demohalle die fünf Ausstattungspunkte angehakt', async ({ page }) => {
     await signInAsDemo(page, 'Nora');
     await page.getByRole('link', { name: 'Betreiberbereich' }).click();

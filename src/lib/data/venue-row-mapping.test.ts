@@ -77,6 +77,11 @@ describe('F-43 AK7: Abbildung zwischen Tabellenzeilen und Hallen', () => {
     expect(mapVenueRow(row, null).equipment).toEqual([]);
   });
 
+  it('F-43 AK9: trimmt die Ausstattungspunkte vor dem Senden als p_equipment', () => {
+    const params = toSaveVenueParams({ ...validVenueInput, equipment: ['  Umkleiden  ', 'Kletterwand '] }, null);
+    expect(params.p_equipment).toEqual(['Umkleiden', 'Kletterwand']);
+  });
+
   it('F-43 AK11: sendet die Ausstattung als p_equipment', () => {
     expect(toSaveVenueParams({ ...validVenueInput, equipment: ['Fußballtore', 'Kletterwand'] }, null)).toMatchObject({ p_equipment: ['Fußballtore', 'Kletterwand'] });
   });

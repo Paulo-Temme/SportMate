@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { AuthError } from '../auth/auth-error';
 import { EventError } from '../events/event-error';
-import { translateAuthError, translateEventError } from './supabase-error-translation';
+import { VenueError } from '../venues/venue-error';
+import { translateAuthError, translateEventError, translateVenueError } from './supabase-error-translation';
 
 describe('F-22: Fehlercodes der Datenbank in deutsche Meldungen übersetzen', () => {
   it.each([
@@ -76,5 +77,18 @@ describe('F-01: Fehler von Supabase Auth übersetzen', () => {
     expect(error).toBeInstanceOf(AuthError);
     expect(error.message).toBe(message);
     expect(error.field).toBe(field);
+  });
+});
+
+describe('F-43 AK9: Datenbankfehler der Ausstattung am Feld anzeigen', () => {
+  it('F-43 AK9: INVALID_INPUT mit venues_equipment_valid wird zum Feldfehler equipment mit der Regelmeldung', () => {
+    const error = translateVenueError({ message: 'INVALID_INPUT', details: 'venues_equipment_valid' });
+    expect(error).toBeInstanceOf(VenueError);
+    expect(error.field).toBe('equipment');
+    expect(error.message).toBe('Bitte jeden Ausstattungspunkt mit 2–40 Zeichen angeben.');
+  });
+
+  it('F-43 AK9: ein bekannter Constraint wie venues_name_length bleibt am Feld name', () => {
+    expect(translateVenueError({ message: 'INVALID_INPUT', details: 'venues_name_length' }).field).toBe('name');
   });
 });

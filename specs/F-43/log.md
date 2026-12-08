@@ -94,3 +94,10 @@ Freigaben in diesem Epic: Freigabe durch Orchestrator im Auftrag am 07.12.2026, 
 - Ausgeführte Befehle und Ergebnis: Prüfung aus dem Code; Migration nicht gegen eine Datenbank ausgeführt (kein CLI/Postgres vorhanden). S1–S7 ok bzw. nicht betroffen; 0 blockierend, 0 wichtig, 5 Hinweise (H1 fehlendes revoke auf `private.is_valid_equipment`, H2 btrim nur Leerzeichen, H3 Zählung/Kleinschreibung TS gegen PG, H4 Aufbereitung vor der Rollenprüfung, H5 Constraint ohne Feldzuordnung). Ergebnis: Freigabe.
 - Versuche: 1
 - Auffälligkeiten / Mensch muss selbst lesen: **Besondere Vorsicht: Datenbankschema – Mensch liest `0004_venue_equipment.sql` und `seed.sql` selbst.**
+
+## 2026-12-08 · tester (Befunde aus dem Review: REV-05, REV-07, REV-08, REV-09)
+- Geänderte Dateien: neu `src/components/venues/venue-draft.test.ts`; `src/lib/data/supabase-error-translation.test.ts`, `src/lib/data/venue-row-mapping.test.ts`, `e2e/f-43-halle-pflegen.spec.ts`; `specs/F-43/spec.md` (Zuordnungstabelle).
+- Tests: REV-05 Unit (zweimal „Kletterwand“, „kletterwand“ nach „Kletterwand“) und E2E (nur ein „Kletterwand entfernen“; danach Fokus im Feld „Eigene Ausstattung“, REV-09); REV-07/H5 `venues_equipment_valid` → Feld `equipment` mit Regelmeldung; REV-08 Trimmen in `toSaveVenueParams`.
+- Ausgeführte Befehle und Ergebnis: ESLint und `tsc` ohne Befund. Vitest: 3 rot aus dem richtigen Grund (Doppelte werden angehängt; Constraint ohne Feld), REV-08-Test schon grün (Code trimmt bereits, Test schließt die Lücke gegen Mutanten). E2E im Scratch-Ordner (Port 3071): neuer Test in beiden Projekten rot (2 statt 1 Entfernen-Knopf; die Fokus-Prüfung wird erst nach der Korrektur erreicht), 16 alte grün.
+- Versuche: 1
+- Auffälligkeiten / Mensch muss selbst lesen: keine.
