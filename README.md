@@ -77,7 +77,8 @@ Arbeitsspeicher des Browsers; Neuladen stellt den Ausgangszustand wieder her. Ke
 ### Supabase-Modus (mit echtem Konto)
 
 1. Supabase-Projekt anlegen und Schema einspielen: Anleitung in `supabase/README.md`
-   (erst `supabase/migrations/0001_initial_schema.sql`, dann `supabase/seed.sql`).
+   (erst die Migrationen `supabase/migrations/0001` bis `0007` in Nummernfolge, dann `supabase/seed.sql`;
+   0003–0007 sind noch nicht gegen eine echte Datenbank geprüft und müssen vorher von einem Menschen gelesen werden).
 2. `.env.example` nach `.env.local` kopieren und die beiden Werte eintragen:
    ```
    NEXT_PUBLIC_SUPABASE_URL=<Project URL>
