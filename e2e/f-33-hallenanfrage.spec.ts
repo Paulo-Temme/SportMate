@@ -124,14 +124,21 @@ test.describe('F-33/F-34 Hallenanfrage', () => {
     await expect(page).toHaveURL(/\/hallen\/demo-halle$/);
   });
 
-  test('F-34 AK3: Stornobedingungen und Hallenregeln stehen über dem Knopf "Anfrage senden"', async ({ page }) => {
+  test('F-34 AK3: Stornobedingungen und beide Regelpunkte stehen über dem Knopf "Anfrage senden"', async ({ page }) => {
     await openDemoVenueAs(page, 'Lea');
     const terms = page.getByText('Kostenlos stornierbar bis 48 Stunden vor Beginn, danach 50 % des Richtpreises. (Testdaten)');
-    const rules = page.getByText('Nur Hallenschuhe mit heller Sohle. Halle nach der Nutzung besenrein verlassen. (Testdaten)');
+    const ruleOne = page.getByText('Nur Hallenschuhe mit heller Sohle.', { exact: true });
+    const ruleTwo = page.getByText('Halle nach der Nutzung besenrein verlassen. (Testdaten)', { exact: true });
     await expect(terms).toBeVisible();
-    await expect(rules).toBeVisible();
+    await expect(ruleOne).toBeVisible();
+    await expect(ruleTwo).toBeVisible();
     const button = await page.getByRole('button', { name: 'Anfrage senden' }).boundingBox();
     const termsBox = await terms.boundingBox();
     expect(termsBox && button && termsBox.y < button.y).toBe(true);
+    // Die Regeln stehen nur noch einmal als Listenpunkte oben, nicht mehr im Kasten über dem Knopf.
+    const ruleOneBox = await ruleOne.boundingBox();
+    expect(ruleOneBox && button && ruleOneBox.y < button.y).toBe(true);
+    const ruleTwoBox = await ruleTwo.boundingBox();
+    expect(ruleTwoBox && button && ruleTwoBox.y < button.y).toBe(true);
   });
 });

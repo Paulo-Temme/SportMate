@@ -90,7 +90,20 @@ Betroffene Bausteine: Hallenseite `/hallen/[id]`, `PageFrame`, Kartenbausteine (
 - Ladezustand: Kartenplatzhalter (F-08); Fehler oder offline: Ersatzfläche „Karte offline“ mit Nadel.
 
 ## Zuordnung AK → Test
-offen (tester)
+| AK | Ebene | Test | Datei |
+| --- | --- | --- | --- |
+| AK6 | Unit | `F-39 AK6: …` (5 Fälle: Demotext, Zeilenumbruch, „ca. 10 min“, leer/Leerraum, „!“ und „?“) | `src/lib/venues/venue-presentation.test.ts` |
+| AK7 | Komponente | `F-39 AK7: …` (Listen mit Punkten, Reihenfolge der Abschnitte, „Keine Angabe“) | `src/components/venues/venue-detail-view.test.tsx` |
+| AK7 | E2E | `F-39 AK7: „Auf einen Blick“ steht nach dem Kopf …` | `e2e/f-39-anfrageseite.spec.ts` |
+| AK8 | Komponente | `F-39 AK8: …` (angemeldet und Gast: Verweis, kein Regeltext) | `src/components/venues/booking-request-form.test.tsx` |
+| AK8 | E2E | `F-39 AK8: …` (Gast, angemeldet); `F-34 AK3` angepasst (Regelpunkte einzeln) | `e2e/f-39-anfrageseite.spec.ts`, `e2e/f-33-hallenanfrage.spec.ts` |
+| AK9 | Komponente | `F-39 AK9: zeigt „Lage der Halle“ …` (Ersatzfläche, eine Nadel, Adresse) | `src/components/venues/venue-location-map.test.tsx` |
+| AK9 | E2E | `F-39 AK9: …` (Nadel, Adresse, „Karte offline“, kein Tastaturfokus) | `e2e/f-39-anfrageseite.spec.ts` |
+| AK10 | E2E | `F-39 AK10: …` (1280 × 800, rechts, bleibt beim Scrollen sichtbar) | `e2e/f-39-anfrageseite.spec.ts` |
+| AK11 | E2E | `F-39 AK11: … (360 px)` und `(390 px)` | `e2e/f-39-anfrageseite.spec.ts` |
+
+Hinweis für den coder: Die Listen „Ausstattung“ und „Hallenregeln“ brauchen einen zugänglichen Namen (`aria-labelledby` auf die h3),
+die Nadel `aria-label="Halle <Name>"`. Nicht bedienbar (AK9, Mausrad) ist nur im Browser prüfbar und steht als Fokus-Test im E2E; Mausrad manuell.
 
 ## Offene Fragen
 - Soll der Ausschnitt per Klick zur großen Karte in Entdecken führen? (nach P6 klären)
