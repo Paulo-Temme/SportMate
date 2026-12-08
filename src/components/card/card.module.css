@@ -293,3 +293,11 @@
   font-weight: 700;
   font-size: var(--text-s);
 }
+
+.priceLabel {
+  display: block;
+  font-size: var(--text-label);
+  font-weight: 500;
+  color: var(--ink-2);
+  text-align: center;
+}
