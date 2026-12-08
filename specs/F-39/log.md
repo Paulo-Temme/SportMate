@@ -32,3 +32,9 @@ Freigaben: Fassung 2 freigegeben durch Orchestrator im Auftrag am 08.12.2026, me
 - Tests an Spec-Nachtrag angepasst. Ausgeführte Befehle und Ergebnis: `npx eslint .` siehe Commit; E2E nicht gelaufen.
 - Versuche: 1
 - Auffälligkeiten / Mensch muss selbst lesen: keine.
+
+## 2026-12-08 · reviewer
+- Geänderte Dateien: `specs/F-39/review.md` (neu), `specs/F-39/log.md`.
+- Ausgeführte Befehle und Ergebnis: `make check` grün (ESLint 0, `tsc` 0, Vitest 596 bestanden, 2 übersprungen); Coverage der geänderten Komponenten (`venue-location-canvas.tsx` 0 %); Sonde Regex in Node; Sonde Playwright gegen Dev-Server Port 3000 (Sticky-Abstand 48 px = 24 px unter dem Demo-Hinweis, Fokus im Kartenausschnitt online). Playwright komplett nicht selbst gelaufen (Orchestrator: 244 bestanden, 2 übersprungen).
+- Versuche: 1
+- Auffälligkeiten / Mensch muss selbst lesen: Ergebnis „Freigabe mit Auflagen“: REV-01 (wichtig, `listHouseRules` trennt nach „Nr.“, „Max.“, „z. B.“, Ordnungszahlen) und REV-02 (wichtig, echte Karte nimmt Fokus über die Attribution, englische Landmark „Map“) beheben oder per Spec-Nachtrag zurückstellen; 7 Hinweise. Kein Login-, Rechte- oder Schemacode.
