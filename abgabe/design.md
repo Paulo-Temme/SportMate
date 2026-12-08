@@ -265,9 +265,9 @@ Zeitspannen) und `create_event` mit zusätzlichem Parameter `p_booking_id`; alle
 
 ```
 src/
-  app/                      Routen (App Router): (entdecken)/page.tsx = Entdecken, (entdecken)/treffen/[id]/ = Detail,
-                            meine-treffen/, erstellen/, profil/, anmelden/;
-                            E-8: hallen/[id]/ (Halle, Belegung, Anfrage), meine-anfragen/, betreiber/, betreiber/halle/
+  app/                      Routen (App Router): page.tsx = Landing (F-31, `components/landing`), (entdecken)/entdecken/page.tsx = Entdecken, (entdecken)/treffen/[id]/ = Detail,
+                            meine-treffen/, erstellen/, profil/, anmelden/,
+                            hallen/[id]/ (Halle), betreiber/ und betreiber/halle/ (Betreiberbereich), meine-anfragen/
   components/
     app/                    App-Rahmen, Seitenrahmen, Toasts, app-services (DataServices für die Oberfläche)
     auth/                   Anmelde-/Registrierformular, Rücksprungziel
@@ -279,33 +279,33 @@ src/
     navigation/             Tab-Leiste (mobil), Seitenleiste (Desktop)
     profile/                Profil mit Zählern „dabei“ / „organisiert“
     sheet/                  Bottom Sheet mit Rastpunkten
-    venues/                 E-8: Anfrageformular, Belegungskalender, Meine Anfragen, Betreiberbereich, Hallenformular,
-                            Zeitfenster-Editor, Hallenliste, Rolle im Profil
-  hooks/                    use-event-list, use-event-detail, use-participation, use-dialog-focus, use-media-query, use-stored-flag,
-                            use-venue-query (E-8)
+    venues/                 Hallen (E-8): Trefferliste, Detail, Anfrageformular, Betreiberbereich, Halle pflegen, Belegungskalender, Meine Anfragen, Entwürfe
+    landing/                Landing (F-31): Kopf, Schritte, Sportarten, Vorschaukarte
+    test-support/           Hilfsdaten für Komponententests (kein Produktivcode)
+  hooks/                    use-event-list, use-event-detail, use-participation, use-dialog-focus, use-media-query, use-venue-query
   lib/
     events/                 Kernlogik Treffen (rein): event-model, stored-event, event-validation, event-search,
                             participation, time-overlap (F-53), sport-name (F-51), event-creation, event-presentation, list-order, viewer-events,
-                            failure-message, event-error, acting-user, demo-events, demo-people
+                            failure-message, event-error, acting-user, discover-link, demo-events, demo-people
     auth/                   credential-validation, auth-error, auth-user
-    map/                    map-theme (Kartenfarben aus Tokens), marker-grouping (Gruppen, Auffächern, Offline-Projektion)
+    map/                    map-theme (Kartenfarben aus Tokens), marker-grouping (Gruppen, Auffächern, Offline-Projektion), preview-frame (Vorschaukarte der Landing)
     ui/                     sheet-snap (Rastpunkte), focus-trap (Fokusfalle der Dialoge)
     geocoding/              Ortssuche (F-52): place-search (Schnittstelle, Prüfung, Drossel), nominatim-place-search,
                             demo-place-search, unavailable-place-search
     venues/                 Kernlogik Hallen und Anfragen (E-8, rein): venue-model, venue-error, venue-validation,
-                            venue-presentation, booking-validation, booking-creation, booking-price, booking-status,
-                            booking-conflict, booking-link, occupancy-calendar, occupancy-grid, berlin-clock, operator-view,
-                            demo-venues, demo-bookings
+                            booking-validation, booking-price, booking-status, booking-conflict, occupancy-calendar, occupancy-grid (F-49 Raster),
+                            berlin-clock, booking-link, booking-creation, operator-view, responsible-person, venue-presentation,
+                            demo-venues, demo-bookings, venue-list-expansion (F-37)
     data/                   Datenzugriff: event-repository und auth-gateway (Schnittstellen), local-event-repository,
                             local-auth-gateway, local-session, key-value-storage, supabase-event-repository,
                             supabase-auth-gateway, supabase-client, event-row-mapping, supabase-error-translation, data-services;
-                            E-8: venue-repository (Schnittstelle), local-venue-repository, supabase-venue-repository,
+                            Hallen: venue-repository (Schnittstelle), local-venue-repository, supabase-venue-repository,
                             venue-row-mapping, booking-row-mapping
-e2e/                        Playwright-Akzeptanztests (lokaler Modus, Offline-Karte), 94 Tests × 2 Projekte (Stand 7685d8a)
+e2e/                        Playwright-Akzeptanztests (lokaler Modus, Offline-Karte), 141 Tests × 2 Projekte (Stand 08.12.2026)
 tests/integration/          Vitest-Integrationstests (lokal; Supabase nur mit SUPABASE_INTEGRATION=1)
 supabase/
-  migrations/0001_initial_schema.sql, 0002_cost_limit.sql, 0003_venue_booking_pilot.sql (E-8), 0004_venue_equipment.sql (F-43 Ausstattung), 0005_booking_without_sport.sql (F-33 Fassung 2; alle drei nicht live angewendet), 0006_no_overlapping_participation.sql (F-53 Überschneidungsregel; ersetzt join_event und create_event; ebenfalls nicht angewendet), 0007_custom_sport.sql (F-51 eigene Sportart; ersetzt den Check events_sport_allowed; ebenfalls nicht angewendet)
-  seed.sql                  (Testhallen setzen 0003 voraus)
+  migrations/0001_initial_schema.sql, 0002_cost_limit.sql, 0003_venue_booking_pilot.sql (E-8), 0004_venue_equipment.sql (F-43 Ausstattung), 0005_booking_without_sport.sql (F-33 Fassung 2), 0006_no_overlapping_participation.sql (F-53 Überschneidungsregel; ersetzt join_event und create_event; nicht angewendet), 0007_custom_sport.sql (F-51 eigene Sportart; ersetzt den Check events_sport_allowed; nicht angewendet)
+  seed.sql
   README.md
 docs/decisions/             ADRs 0001–0014
 ```
@@ -456,16 +456,16 @@ Tabelle: Diagramme je Use Case
 | 4.2 | Treffen bearbeiten (Use Case 4.2, geplant) | Systemsequenz (geplant) | geplant |
 | 4.3 | Treffen absagen (Use Case 4.3) | Sequenz | umgesetzt |
 | 4.4 | Teilnehmende aus eigenem Treffen entfernen (Use Case 4.4, geplant) | Systemsequenz (geplant) | geplant |
-| 5.1 | Einem Treffen beitreten inkl. letzter Platz (Use Case 5.1) | Sequenz | umgesetzt |
+| 5.1 | Einem Treffen beitreten inkl. letzter Platz und Überschneidungsregel (Use Case 5.1) | Sequenz | umgesetzt |
 | 5.2 | Teilnahme zurückziehen (Use Case 5.2) | Sequenz | umgesetzt |
 | 5.3 | Eigene Treffen überblicken (Use Case 5.3) | Sequenz | umgesetzt |
 | 6.1 | Über Änderung oder Absage informiert werden (Use Case 6.1, geplant) | Systemsequenz (geplant) | geplant |
 | 6.2 | Organisator über Zusagen, Absagen und fehlende Mindestzahl informieren (Use Case 6.2, geplant) | Systemsequenz (geplant) | geplant |
 | 7.1 | Passende Halle finden (Use Case 7.1, geplant) | Systemsequenz (geplant) | geplant |
-| 7.2 | Halle anfragen (Use Case 7.2, geplant) | Systemsequenz (geplant) | geplant |
-| 7.3 | Anfrage verfolgen und zurückziehen (Use Case 7.3, geplant) | Systemsequenz (geplant) | geplant |
-| 8.1 | Halle pflegen (Use Case 8.1, geplant) | Systemsequenz (geplant) | geplant |
-| 8.2 | Anfrage entscheiden (Use Case 8.2, geplant) | Systemsequenz (geplant) | geplant |
+| 7.2 | Halle anfragen (Use Case 7.2) | Sequenz | teilweise umgesetzt |
+| 7.3 | Anfrage verfolgen und stornieren (Use Case 7.3) | Sequenz | teilweise umgesetzt |
+| 8.1 | Halle pflegen (Use Case 8.1) | Sequenz | teilweise umgesetzt |
+| 8.2 | Anfrage entscheiden (Use Case 8.2) | Sequenz | teilweise umgesetzt |
 | 9.1 | SportMate kennenlernen und Demo-Modus (Use Case 9.1) | Sequenz | umgesetzt |
 | 9.2 | Mit Fehlern und Wartezeiten umgehen (Use Case 9.2, geplant) | Systemsequenz (geplant) | geplant |
 
@@ -1042,6 +1042,7 @@ sequenceDiagram
   DB->>DB: Lea: select events for update (Sperre erhalten)
   DB->>DB: Tom: select events for update (wartet)
   DB->>DB: Lea: nicht abgesagt, nicht begonnen, noch nicht dabei, 7 von 8
+  DB->>DB: Lea: keine Überschneidung mit eigenen Treffen (F-53, siehe unten)
   DB->>DB: Lea: insert participations, Trigger participant_count = 8
   DB-->>R: ok, Sperre frei
   R->>DB: select events where id (neu lesen)
@@ -1058,15 +1059,26 @@ sequenceDiagram
     DB-->>R: schon dabei, unverändert zurück
     Note over DB: F-22 AK5: Teilnehmerzahl bleibt gleich (idempotent)
   end
+  alt Zeit überschneidet sich mit einem eigenen, nicht abgesagten Treffen (F-53)
+    Note over UA: Vorab: checkJoinAvailability(event, now, ownEvents) mit findOverlappingEvent
+    UA-->>A: statt „Jetzt teilnehmen“: „Zur selben Zeit bist du schon bei „Titel“ dabei.“
+    A->>UA: umgeht die Sperre, z. B. zweiter Tab
+    UA->>R: joinEvent(id)
+    R->>DB: rpc join_event(id)
+    DB->>DB: Profilzeile der Person sperren (for no key update), dann Prüfung starts_at < neues Ende und neuer Beginn < ends_at
+    DB-->>R: EVENT_OVERLAP
+    R-->>UA: EventError „Zur selben Zeit bist du schon bei einem anderen Treffen dabei.“
+    Note over DB: F-53 AK1: halb offene Zeiträume, direkt anschließend ist erlaubt – abgesagte Treffen zählen nicht
+  end
   Note over DB: Zweites Netz: Check events_not_overbooked verhindert Überbuchung auch bei Codefehlern
-  Note over UA,R: Demo-Modus: addParticipant() aus participation prüft dieselben Regeln im Speicher
+  Note over UA,R: Demo-Modus: addParticipant() aus participation prüft die Regeln im Speicher, LocalEventRepository.requireNoOverlap die Überschneidung (Meldung mit Titel)
 ```
 
-Abbildung: Sequenz Einem Treffen beitreten inkl. letzter Platz (Use Case 5.1)
+Abbildung: Sequenz Einem Treffen beitreten inkl. letzter Platz und Überschneidungsregel (Use Case 5.1)
 
 Beide Anfragen kommen fast gleichzeitig an. Die Datenbank sperrt das Treffen für die Dauer
 einer Anfrage, deshalb sieht die zweite Anfrage schon den neuen Stand und wird abgelehnt. Fehlercodes der Datenbank
-werden an einer Stelle in deutsche Meldungen übersetzt; technische Rohtexte sieht niemand.
+werden an einer Stelle in deutsche Meldungen übersetzt; technische Rohtexte sieht niemand. Neu seit F-53: Wer schon bei einem Treffen zur selben Zeit dabei ist (auch als Organisation), sieht statt des Knopfs eine Meldung mit dem Titel; die Datenbank prüft dasselbe noch einmal und sperrt dafür zuerst die Profilzeile der Person, damit zwei gleichzeitige Beitritte derselben Person nacheinander laufen. Die Migration `0006` ist laut Architektur noch nicht angewendet.
 
 #### Teilnahme zurückziehen (Use Case 5.2)
 
@@ -1256,137 +1268,183 @@ Abbildung: Systemsequenz Passende Halle finden (Use Case 7.1, geplant)
 Stöbern geht ohne Konto. SportMate zeigt nur Hallen, die zur gewählten Zeit offen sind und keine bestätigte Anfrage haben, garantiert die Verfügbarkeit aber nicht. Meldungstexte stammen aus den Akzeptanzkriterien. Sobald die Story umgesetzt ist,
 ersetzt ein Sequenzdiagramm mit den echten Bausteinen dieses Diagramm.
 
-#### Halle anfragen (Use Case 7.2, geplant)
+#### Halle anfragen (Use Case 7.2)
 
 ```mermaid
 sequenceDiagram
   autonumber
   actor P as Gruppenverantwortliche
-  participant S as SportMate (geplant)
-  actor B as Hallenbetreiber
-  P->>S: „Anfrage stellen“
-  opt nicht angemeldet
-    S-->>P: Anmeldung, danach zurück zum Formular (design-07)
-  end
-  P->>S: Datum, Beginn, Ende, Gruppengröße (Name und Kontakt aus dem Konto)
-  alt Ende vor Beginn
-    S-->>P: „Das Ende muss nach dem Beginn liegen“
-  else
-    S-->>P: „Richtpreis 50 € – endgültiger Preis laut Angebot des Betreibers“, Stornobedingungen
-    P->>S: „Hallenregeln und Stornobedingungen gelesen“, absenden
-    alt Häkchen fehlt
-      S-->>P: wird nicht gesendet
-    else
-      S->>S: Anfrage speichern mit Preis zum Zeitpunkt des Absendens
-      S-->>P: „Angefragt – noch keine verbindliche Buchung“
-      S-->>B: offene Anfrage in „Mein Betrieb“ (design-33)
-      Note over S,B: nur Name und Kontakt der verantwortlichen Person, Gruppengröße, Zeit (NFR-7)
+  participant UI as BookingRequestSection (/hallen/[id])
+  participant K as Kernlogik venues
+  participant R as VenueRepository
+  participant DB as Postgres rpc request_booking
+  P->>UI: Seite einer Halle öffnen
+  UI-->>P: „Eine Anfrage ist noch keine Buchung.“, Stornobedingungen
+  alt Gast
+    UI-->>P: „Zum Anfragen bitte anmelden.“, Link zur Anmeldung mit Rücksprung (design-07)
+  else angemeldet
+    UI-->>P: Name und E-Mail aus dem Konto (nur Anzeige, resolveResponsiblePerson)
+    P->>UI: Datum, Beginn, Ende, Personen
+    UI->>K: calculateGuidePriceCents, describeGuidePrice
+    UI-->>P: „Richtpreis 50 € – endgültiger Preis laut Angebot des Betreibers“
+    P->>UI: Häkchen „Hallenregeln und Stornobedingungen gelesen“, „Anfrage senden“
+    UI->>K: findBookingInputError(input, venue, now)
+    alt Eingabe ungültig
+      K-->>UI: VenueError mit Feld
+      UI-->>P: Meldung am Feld, z. B. „Das Ende muss nach dem Beginn liegen.“ oder „Bitte bestätige, dass du Hallenregeln und Stornobedingungen gelesen hast.“
+    else gültig
+      UI->>R: requestBooking(input)
+      R->>DB: rpc request_booking (Zeit, Öffnungszeit, Häkchen – Richtpreis serverseitig)
+      alt Datenbank lehnt ab
+        DB-->>R: Fehlercode
+        R-->>UI: VenueError mit deutscher Meldung
+        UI-->>P: Meldung am Feld oder Toast
+      else gespeichert
+        DB-->>R: Zeile mit Status requested
+        R-->>UI: BookingRequest
+        UI-->>P: Toast „Anfrage gesendet“, weiter zu „Meine Anfragen“: „Angefragt – noch keine verbindliche Buchung“
+        Note over DB: Betreiberin sieht nur Name und Kontakt der verantwortlichen Person, Personenzahl, Zeit (NFR-7, design-33)
+      end
     end
   end
+  Note over R: Demo-Modus: LocalVenueRepository speichert im Arbeitsspeicher, createBookingRequest statt RPC
 ```
 
-Abbildung: Systemsequenz Halle anfragen (Use Case 7.2, geplant)
+Abbildung: Sequenz Halle anfragen (Use Case 7.2)
 
-Eine Anfrage ist nie eine Buchung. Die Gruppe sieht den Richtpreis und die Stornobedingungen vor dem Absenden; der Betreiber erhält nur die nötigsten Daten. Meldungstexte stammen aus den Akzeptanzkriterien. Sobald die Story umgesetzt ist,
-ersetzt ein Sequenzdiagramm mit den echten Bausteinen dieses Diagramm.
+Eine Anfrage ist nie eine Buchung: Sie bekommt den Status „Angefragt“, bis der Betreiber entscheidet. Die Gruppe sieht den Richtpreis und die Stornobedingungen vor dem Absenden. Geprüft wird zweimal, erst in der Kernlogik im Browser, dann in der Datenbank; Meldungstexte stehen an einer Stelle im Code. Der Supabase-Weg ist erst nach den Migrationen und einem manuellen Test belegt.
 
-#### Anfrage verfolgen und zurückziehen (Use Case 7.3, geplant)
+#### Anfrage verfolgen und stornieren (Use Case 7.3)
 
 ```mermaid
 sequenceDiagram
   autonumber
   actor P as Gruppenverantwortliche
-  participant S as SportMate (geplant)
-  actor B as Hallenbetreiber
-  P->>S: „Meine Anfragen“
-  alt keine Anfragen
-    S-->>P: „Noch keine Anfragen“, Link zu „Hallen“
-  else
-    S-->>P: Status „Angefragt“, „Bestätigt“, „Abgelehnt“ mit Grund oder „Zurückgezogen“
+  participant UI as MyRequestsView (/meine-anfragen)
+  participant K as Kernlogik booking-status
+  participant R as VenueRepository
+  participant DB as Postgres rpc cancel_booking_request
+  P->>UI: „Meine Anfragen“ öffnen
+  UI->>R: listMyRequests()
+  alt Ladefehler
+    UI-->>P: „Deine Anfragen konnten nicht geladen werden. Bitte versuche es erneut.“
+  else keine Anfragen
+    UI-->>P: „Noch keine Anfragen.“, Link „Hallen ansehen“
+  else Anfragen vorhanden
+    R-->>UI: BookingRequest[] nach Beginn
+    UI->>K: describeBookingStatus(status)
+    UI-->>P: je Anfrage Halle, Zeit, Personen, Richtpreis, Status „Angefragt“, „Bestätigt“, „Abgelehnt“ oder „Storniert“
   end
-  B->>S: Anfrage entscheiden (design-33)
-  S-->>P: Hinweis, z. B. „Halle Demo Nord: Anfrage für Fr, 12.12., 18:00–20:00 bestätigt“
-  P->>S: „Anfrage zurückziehen“, bestätigen
-  alt schon bestätigt
-    S-->>P: Stornobedingungen, „Zum Stornieren wende dich an den Betreiber“
-  else offen
-    S->>S: Status „Zurückgezogen“
-    S-->>B: Anfrage nicht mehr offen
+  Note over UI,P: Eine Entscheidung des Betreibers (design-33) erscheint erst beim nächsten Öffnen der Liste (F-41 offen)
+  opt Termin liegt in der Zukunft, Status Angefragt oder Bestätigt
+    P->>UI: „Stornieren“
+    UI-->>P: Dialog „Anfrage stornieren?“, Hinweis auf die Stornobedingungen der Halle
+    P->>UI: „Stornieren“ bestätigen
+    UI->>R: cancelRequest(id)
+    R->>DB: rpc cancel_booking_request
+    alt fremde Anfrage, schon abgeschlossen oder Termin begonnen
+      DB-->>R: Fehlercode
+      R-->>UI: VenueError z. B. „Diese Anfrage ist bereits abgeschlossen.“
+      UI-->>P: Toast mit Meldung
+    else
+      DB-->>R: Zeile mit Status cancelled
+      UI-->>P: Toast „Anfrage storniert“, Liste lädt neu
+    end
   end
+  Note over R: Demo-Modus: LocalVenueRepository ruft cancelBooking aus booking-status im Speicher auf
 ```
 
-Abbildung: Systemsequenz Anfrage verfolgen und zurückziehen (Use Case 7.3, geplant)
+Abbildung: Sequenz Anfrage verfolgen und stornieren (Use Case 7.3)
 
-Die Gruppe sieht jederzeit den Stand ihrer Anfragen. Offene Anfragen kann sie selbst zurückziehen; bestätigte nur über den Betreiber stornieren. Meldungstexte stammen aus den Akzeptanzkriterien. Sobald die Story umgesetzt ist,
-ersetzt ein Sequenzdiagramm mit den echten Bausteinen dieses Diagramm.
+Die Gruppe sieht jederzeit den Stand ihrer Anfragen. Stornieren geht vor Beginn des Termins, auch bei bestätigten Anfragen; die Stornobedingungen der Halle gelten. Ob die Gruppe von einer Entscheidung benachrichtigt wird, ist noch nicht gebaut (F-41). Der Supabase-Weg ist erst nach den Migrationen und einem manuellen Test belegt.
 
 ### Epic 8: Bereich für Hallenbetreiber
 
-#### Halle pflegen (Use Case 8.1, geplant)
+#### Halle pflegen (Use Case 8.1)
 
 ```mermaid
 sequenceDiagram
   autonumber
   actor B as Hallenbetreiber
-  participant S as SportMate (geplant)
-  B->>S: „Mein Betrieb“ öffnen
-  alt Konto ohne Betreiberrolle
-    S-->>B: „Kein Zugriff“
-  else Betreiberrolle (vergibt nur das Team)
-    S-->>B: eigene Hallen
-    B->>S: Adresse, Sportarten, Ausstattung, Richtpreis, Mindestdauer, Storno, Öffnungszeiten speichern
-    alt Name oder Adresse fehlt
-      S-->>B: Feld als „Pflichtfeld“ markiert
-    else Preis unter 0 €
-      S-->>B: „Der Preis muss 0 € oder mehr betragen“
-    else Ende der Öffnungszeit vor Beginn
-      S-->>B: „Das Ende muss nach dem Beginn liegen“
+  participant UI as OperatorDashboard und VenueFormPage
+  participant K as Kernlogik venue-validation
+  participant R as VenueRepository
+  participant DB as Postgres rpc save_venue
+  B->>UI: Betreiberbereich öffnen (/betreiber)
+  UI->>R: isOperator(), listOwnVenues()
+  alt nicht angemeldet
+    UI-->>B: „Bitte zuerst anmelden.“, Link zur Anmeldung
+  else Konto ohne Betreiberrolle
+    UI-->>B: „Kein Zugriff: Nur Konten mit Betreiberrolle dürfen Hallen anbieten. Die Rolle vergibt das Projektteam.“
+  else Betreiberrolle
+    R-->>UI: eigene Hallen
+    UI-->>B: „Deine Hallen“ mit „Bearbeiten“ und „Halle anlegen“
+    B->>UI: Name, Adresse, Kartenpunkt, Sportarten, Ausstattung, Kapazität, Richtpreis, Stornobedingungen, Hallenregeln, Zeitfenster, „Halle speichern“
+    UI->>K: findVenueInputError(input)
+    alt Angabe ungültig
+      K-->>UI: VenueError mit Feld
+      UI-->>B: Meldung am Feld, z. B. „Bitte einen Richtpreis zwischen 0 und 500 € pro Stunde angeben.“ oder „Ein Zeitfenster muss nach seinem Beginn enden.“
     else gültig
-      S->>S: speichern, offene Anfragen behalten ihren Preis
-      S-->>B: neue Angaben in den Hallendetails
+      UI->>R: saveVenue(input, venueId)
+      R->>DB: rpc save_venue
+      alt keine Rolle oder fremde Halle
+        DB-->>R: NOT_OPERATOR_ROLE oder NOT_VENUE_OPERATOR
+        R-->>UI: VenueError „Nur der Betreiber dieser Halle darf sie bearbeiten.“
+        UI-->>B: Toast mit Meldung
+      else gespeichert
+        DB-->>R: Halle, Zeitfenster ersetzt
+        UI-->>B: Toast „Halle gespeichert“, zurück zu „Deine Hallen“
+      end
     end
   end
-  Note over S: Betreiber anderer Hallen können nichts ändern (Rechte in der Datenbank)
+  Note over R: Demo-Modus: LocalVenueRepository prüft Rolle und Eigentum im Speicher – Rolle über den Umschalter im Profil
 ```
 
-Abbildung: Systemsequenz Halle pflegen (Use Case 8.1, geplant)
+Abbildung: Sequenz Halle pflegen (Use Case 8.1)
 
-Nur Konten mit Betreiberrolle kommen in den Betreiberbereich, und nur für eigene Hallen. Preisänderungen gelten nicht rückwirkend für offene Anfragen. Meldungstexte stammen aus den Akzeptanzkriterien. Sobald die Story umgesetzt ist,
-ersetzt ein Sequenzdiagramm mit den echten Bausteinen dieses Diagramm.
+Nur Konten mit Betreiberrolle kommen in den Betreiberbereich, und nur eigene Hallen lassen sich ändern. Die Eingaben werden im Browser und noch einmal in der Datenbank geprüft. Der Richtpreis einer offenen Anfrage bleibt der Preis zum Zeitpunkt des Absendens. Der Supabase-Weg ist erst nach den Migrationen und einem manuellen Test belegt.
 
-#### Anfrage entscheiden (Use Case 8.2, geplant)
+#### Anfrage entscheiden (Use Case 8.2)
 
 ```mermaid
 sequenceDiagram
   autonumber
   actor B as Hallenbetreiber
-  participant S as SportMate (geplant)
-  actor P as Gruppenverantwortliche
-  B->>S: „Mein Betrieb“
-  S-->>B: offene Anfragen mit Zeit, Gruppengröße, Name und Kontakt (Sportart nur, falls angegeben)
-  B->>S: Anfrage öffnen
-  alt inzwischen zurückgezogen
-    S-->>B: „Anfrage wurde zurückgezogen“, keine Schaltflächen
+  participant UI as OperatorRequests (/betreiber)
+  participant K as Kernlogik booking-status
+  participant R as VenueRepository
+  participant DB as Postgres rpc decide_booking_request
+  B->>UI: Betreiberbereich öffnen
+  UI->>R: listOperatorRequests()
+  R-->>UI: OperatorRequestView[] ohne Konto-Kennung (NFR-7)
+  alt keine Anfragen
+    UI-->>B: „Keine Anfragen.“
   else
-    alt „Ablehnen“ ohne Grund
-      B->>S: „Ablehnen“
-      S-->>B: „Bitte gib einen kurzen Grund an“, Status bleibt „Angefragt“
-    else Überschneidung mit bestätigter Anfrage
-      S-->>B: „Bestätigen“ gesperrt, „Überschneidet sich mit einer bestätigten Anfrage“
-    else „Bestätigen“ oder „Ablehnen“ mit Grund
-      B->>S: Entscheidung
-      S->>S: Status speichern, zwei gleichzeitige Bestätigungen: genau eine gewinnt
-      S-->>B: „Bestätigt“ oder „Abgelehnt“
-      S-->>P: Hinweis zur Entscheidung (design-31)
+    UI-->>B: Anfragen, offene zuerst, mit Zeit, Personen, Richtpreis, Name und Kontakt der verantwortlichen Person
+    B->>UI: „Bestätigen“ oder „Ablehnen“
+    UI->>R: decideRequest(id, confirm oder decline)
+    R->>DB: rpc decide_booking_request
+    DB->>DB: Halle sperren (select for update), zwei gleichzeitige Bestätigungen laufen nacheinander
+    alt nicht Betreiber der Halle, schon entschieden oder Termin begonnen
+      DB-->>R: NOT_VENUE_OPERATOR, REQUEST_DECIDED oder BOOKING_STARTED
+      R-->>UI: VenueError z. B. „Diese Anfrage wurde bereits entschieden.“
+      UI-->>B: Toast mit Meldung
+    else Bestätigen und überlappende bestätigte Anfrage
+      DB-->>R: BOOKING_CONFLICT (Exclusion-Constraint als zweites Netz)
+      R-->>UI: VenueError „In dieser Zeit ist die Halle bereits bestätigt vergeben.“
+      UI-->>B: Toast mit Meldung, Status bleibt „Angefragt“
+    else Ablehnen oder Bestätigen ohne Überschneidung
+      DB-->>R: Zeile mit Status declined oder confirmed
+      UI-->>B: Toast „Anfrage bestätigt“ oder „Anfrage abgelehnt“, Liste lädt neu
     end
   end
-  Note over S: NFR-6: eine Hallenzeit hat nie zweimal den Status „Bestätigt“
+  Note over K,R: Demo-Modus: LocalVenueRepository ruft confirmBooking oder declineBooking im Speicher auf – findConfirmedConflict prüft die Überschneidung
+  Note over DB: NFR-6: eine Hallenzeit hat nie zweimal den Status „Bestätigt“. Die Gruppe sieht das Ergebnis nur in „Meine Anfragen“ (design-31, F-41 offen)
 ```
 
-Abbildung: Systemsequenz Anfrage entscheiden (Use Case 8.2, geplant)
+Abbildung: Sequenz Anfrage entscheiden (Use Case 8.2)
 
-Verbindlich wird eine Anfrage erst durch den Betreiber. Überschneidende Zeiten lassen sich nicht doppelt bestätigen, auch nicht gleichzeitig. Meldungstexte stammen aus den Akzeptanzkriterien. Sobald die Story umgesetzt ist,
-ersetzt ein Sequenzdiagramm mit den echten Bausteinen dieses Diagramm.
+Verbindlich wird eine Anfrage erst durch die Bestätigung des Betreibers. Überschneidende Zeiten lassen sich nicht doppelt bestätigen: Die Fachregel prüft das, die Zeilensperre ordnet gleichzeitige Anfragen, und der Constraint der Datenbank ist das letzte Netz. Der Supabase-Weg ist erst nach den Migrationen und einem manuellen Test belegt.
 
 ### Epic 9: Vertrauen, Recht und Bedienbarkeit
 
@@ -2148,7 +2206,7 @@ flowchart LR
     subgraph Supabase["«execution environment» Supabase (Projekt des Teams)"]
       SAuth["«component» Supabase Auth"]
       API["«component» Data API (PostgREST)"]
-      PG[("«database» PostgreSQL<br/>Tabellen, RLS, RPC, Trigger<br/>Migrationen 0001, 0002 angewendet;<br/>0003 (E-8) noch nicht")]
+      PG[("«database» PostgreSQL<br/>Tabellen, RLS, RPC, Trigger<br/>Migrationen 0001, 0002 angewendet;<br/>0003 bis 0007 noch nicht")]
     end
     OFM["«external» OpenFreeMap<br/>Stil, Vektorkacheln, Schriften"]
     NOM["«external» Nominatim (OpenStreetMap Foundation)<br/>Ortssuche, öffentlicher Dienst"]
@@ -2180,7 +2238,7 @@ Im Demo-Modus gibt es keine Verbindung zu Supabase; Neuladen stellt den Ausgangs
 Akzeptanztests laufen in genau dieser Umgebung mit `NEXT_PUBLIC_MAP_MODE=offline`. In welcher Region das Supabase-Projekt
 liegt und ob Vercel aus `main` oder `develop` baut, ist im Repository nicht belegt (offen). Vercel führt keine eigene
 Fachlogik aus. Der Code des Hallenpilots (`src/lib/venues` und `src/lib/data/*venue*` im Client-Bundle) liest im
-Supabase-Modus `events.booking_id`; **Migration `0003` muss deshalb vor dem Bereitstellen dieses Codes auf der
+Supabase-Modus `events.booking_id`; **Migration `0003` (und danach `0004` bis `0007`) muss deshalb vor dem Bereitstellen dieses Codes auf der
 Datenbank laufen**, sonst scheitert das Laden der Treffen in der Produktion (Review F-50, Befund 1).
 
 ## 9. Entwurfsprinzipien und wo sie im Code sichtbar sind
@@ -2290,9 +2348,9 @@ E-8-Zeilen aus `docs/architecture.md` („Anforderung → Realisierung (E-8)“)
 - Zurückgestellt (Stories offen): Treffen bearbeiten, Hinweise/Benachrichtigungen, Umkreissuche/GPS,
   Profile mit Sportarten, Bewertungen; im Hallenpilot Filter (F-38), Hinweis zur Entscheidung (F-41), Ablehnungsgrund (F-35 AK2/AK3).
 - **Hallenpilot E-8 auf Annahmebasis:** kein realer Betreiber (FB-28), SIM-05 ist KI-Simulation; Prüfung in P6/P7 (ADR-0011).
-- **Migration `0003` nicht angewendet** und nicht gegen eine echte Datenbank getestet; menschliches Review offen
+- **Migrationen `0003` bis `0007` nicht angewendet** und nicht gegen eine echte Datenbank getestet; menschliches Review offen
   (Tabellen, RLS-Policy `booking_requests_select_involved`, fünf RPCs, neues `create_event`, Exclusion-Constraint). Reihenfolge:
-  **erst Migration, dann Code bereitstellen**, weil `eventRowColumns` `booking_id` liest. `btree_gist` muss im Projekt
+  **erst die Migrationen `0003` bis `0007` in Nummernfolge, dann Code bereitstellen**, weil `eventRowColumns` `booking_id` liest und der Seed `0004` braucht. `btree_gist` muss im Projekt
   aktivierbar sein (bei Supabase Standard, beim Anwenden prüfen).
 - **E-8 fachlich begrenzt:** Öffnungszeiten nur als Wochenmuster (keine Feiertage/Ausnahmen), keine Buchung über
   Mitternacht, keine Benachrichtigung bei Entscheidung (Status beim Öffnen von „Meine Anfragen“).

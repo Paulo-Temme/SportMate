@@ -48,7 +48,7 @@ werden hier (Zeile R5) und in Abschnitt 7.1 eingetragen, sobald Protokolle in `d
 (ADR-0011). Diese Entscheidung ist **keine Konsequenz aus Feedback**: Es gibt keine neue Nutzerevidenz, die einzige reale
 Betreiberin (INT-03) hat keine Kooperation zugesagt und will keinen zweiten Kalender pflegen (FB-28), SIM-05 ist eine
 KI-Simulation. Die Konsequenzen zu FB-07, FB-17, FB-28 und FB-39 („Buchungspilot nur Could“ bzw. „bleibt Could/Won't“)
-sind dadurch überholt, im Register aber noch nicht nachgezogen. **FB-28 bleibt offen:** Ob eine reale Betreiberin Anfragen
+sind dadurch überholt; das Register nennt für diese Einträge noch den früheren Stand. **FB-28 bleibt offen:** Ob eine reale Betreiberin Anfragen
 in der App bestätigen würde, statt einen zweiten Kalender zu pflegen, ist ungeprüft; H-3b bleibt offen. Geprüft wird
 zunächst die Seite der Gruppenverantwortlichen im Nutzertest (A6: Wird „Angefragt“ als „noch nicht gebucht“ verstanden?),
 die Betreiberseite nur, wenn eine reale Betreiberin teilnimmt. Laut ADR-0011 entscheidet das Ergebnis, ob E-8 bleibt,
@@ -114,9 +114,9 @@ Belegte Wirkungen stehen in den genannten Projektdokumenten; Vorschläge für da
 - **Ergebnisse:** Teilnahme-Weg unklar (FB-44), Altersangabe missverständlich (FB-45), freie Plätze zu schwach
   sichtbar (FB-46); Kosten, Mitbringen, Organisator fehlen (FB-49, FB-51, FB-52); Erstellen-Button unauffällig
   (FB-54); Organisator will Teilnehmerliste und Verwaltung (FB-56, FB-57); Zweck der Seite unklar ohne Startseite (FB-58).
-- **Belegte Konsequenzen im Vorgängerprototyp:** `project/docs/architecture/FEEDBACK-01.md` (27.10.2026):
+- **Belegte Konsequenzen im Prototyp aus P3 (27.10.2026):** Die Quelldokumente zum Prototyp liegen nicht im Repository.
   Button „Jetzt teilnehmen“ (ohne Backend deaktiviert), eindeutige Altersgruppe, „x von y Plätzen frei“,
-  Sortierung „Ausgebuchte zuletzt“; `LANDINGPAGE.md`: Startseite nach Tims Feedback; Präsentation 4, Folie 5
+  Sortierung „Ausgebuchte zuletzt“; Startseite nach Tims Feedback; Präsentation 4, Folie 5
   (Einstieg, Teilnahme, Informationen).
 - **Vorschlag für das neue Backlog (dieses Dokument):** Altersangabe, Plätze und Treffpunkt in F-12; Kosten,
   Mitbringen, „Was erwartet dich?“ in F-13 (neu, Must); Organisator in F-14; sichtbarer Erstellen-Button als AK von
@@ -142,7 +142,7 @@ Spalten „Aussage“ und „Konsequenz“ aus `docs/feedback.md` (Register, gek
 `docs/backlog.md`: umgesetzt = jedes AK hat einen grünen Test; teilweise = einzelne AKs fehlen oder weichen ab; offen = nicht umgesetzt).
 Die Freigabe der Konsequenzen durch das Team ist weiterhin offen (alle „Vorschlag“). Nachtrag 07.12.2026: Für die
 E-8-Einträge (FB-07, FB-17, FB-24 – FB-28, FB-39) steht in Klammern zusätzlich der Stand nach dem Merge des Hallenpilots
-(`7685d8a`, Backlog: „teilweise“); das Register in `docs/feedback.md` ist dafür noch nicht nachgezogen.
+(`7685d8a`, Backlog: „teilweise“); das Register in `docs/feedback.md` zeigt für diese Einträge noch den früheren Stand.
 
 | ID | Wer (Rolle) | Aussage | Konsequenz (Vorschlag) | Stories | Stand im Produkt |
 | --- | --- | --- | --- | --- | --- |

@@ -49,7 +49,7 @@ Die Ordner folgen den Bausteinen der Architektur (`docs/architecture.md`, Ordner
 | `src/lib/map/`, `src/lib/ui/` | reine Hilfslogik | Kartenfarben, Rastpunkte des Sheets (testbar ohne DOM) |
 | `e2e/` | Akzeptanztests | Playwright, eine Datei je Story |
 | `tests/integration/`, `tests/fixtures/` | Integrationstests | lokal und gegen echte Supabase-DB |
-| `supabase/` | Datenbank | Migrationen `0001_initial_schema.sql`, `0002_cost_limit.sql`, `0003_venue_booking_pilot.sql` (E-8, **nicht** live angewendet, siehe 2.1), `seed.sql` (mit Testhallen, setzt `0003` voraus), Anleitung |
+| `supabase/` | Datenbank | Migrationen `0001` bis `0007` (`0001_initial_schema.sql`, `0002_cost_limit.sql`, `0003_venue_booking_pilot.sql`, `0004_venue_equipment.sql`, `0005_booking_without_sport.sql`, `0006_no_overlapping_participation.sql`, `0007_custom_sport.sql`; `0003` bis `0007` **nicht** live angewendet, siehe 2.1), `seed.sql` (mit Testhallen, setzt `0004` voraus), Anleitung |
 | `scripts/` | Werkzeuge | `trace.mjs` (Nachvollziehbarkeit), `stats.mjs` (Statistik) |
 | `docs/`, `specs/` | Dokumentation | Vision, Backlog, Architektur, ADRs, Tests, Prozess; Spec/Protokoll je Story |
 | `.claude/` | Agentenprozess | Rollen, Befehle, Schutz-Hook `hooks/guard.mjs` |
@@ -66,8 +66,8 @@ Größe (gezählt am 07.12.2026 mit `git ls-tree -r` auf Commit `7685d8a`): 429 
 | --- | --- |
 | Datei | `supabase/migrations/0003_venue_booking_pilot.sql` (646 Zeilen), Reihenfolge nach `0001` und `0002` |
 | Inhalt | Spalte `profiles.is_operator`; Tabellen `venues`, `venue_opening_hours`, `booking_requests` mit RLS (`venues_select_all`, `venue_opening_hours_select_all`, `booking_requests_select_involved`); RPCs `save_venue`, `request_booking`, `decide_booking_request`, `cancel_booking_request`, `list_venue_occupancy` (auch `anon`; keine RPC zum Setzen der Betreiberrolle, F-42 AK4), neues `create_event` mit `p_booking_id`; Spalte `events.booking_id`; Erweiterung `btree_gist` und Exclusion-Constraint `booking_requests_no_double_confirmation` (ADR-0012) |
-| Status | **Nicht auf der Live-Datenbank angewendet** und nicht gegen eine Datenbank ausgeführt (Kopfkommentar der Datei: „NICHT gegen eine Datenbank ausgeführt. Der Orchestrator wendet sie an.“). **Menschliches Review offen** (Pflicht laut CLAUDE.md „Besondere Vorsicht“; alle sechs Story-Reviews verlangen es). Supabase-Integrationstests für E-8 fehlen (`docs/tech-debt.md`). |
-| Reihenfolge beim Einspielen | **erst Migration, dann Code bereitstellen:** `eventRowColumns` (`src/lib/data/event-row-mapping.ts`) liest `booking_id`; ohne `0003` scheitert im Supabase-Modus schon das Laden der Treffen (Review F-50, Befund 1). Danach `supabase/seed.sql` (Testhallen). |
+| Status | **Nicht auf der Live-Datenbank angewendet** und nicht gegen eine Datenbank ausgeführt (Kopfkommentar der Datei: „NICHT gegen eine Datenbank ausgeführt.“). **Menschliches Review offen** (Pflicht laut CLAUDE.md „Besondere Vorsicht“; alle sechs Story-Reviews verlangen es). Supabase-Integrationstests für E-8 fehlen (`docs/tech-debt.md`). |
+| Reihenfolge beim Einspielen | **erst Migration, dann Code bereitstellen:** `eventRowColumns` (`src/lib/data/event-row-mapping.ts`) liest `booking_id`; ohne `0003` scheitert im Supabase-Modus schon das Laden der Treffen (Review F-50, Befund 1). Danach `0004` bis `0007` und `supabase/seed.sql` (Testhallen; der Seed braucht `0004`). |
 | Folge für die Live-App | Solange `0003` fehlt, gibt es im Supabase-Modus keine Hallen; der Hallenpilot ist nur im lokalen Demo-Modus bedienbar. Testhallen im Seed haben kein Betreiberkonto; Anfragen an sie bleiben „Angefragt“, bis ein Mensch einer Testhalle ein Testkonto zuordnet (Anleitung im Seed-Kommentar). |
 
 ### 2.2 Migration `0006` (Überschneidungsregel F-53) – Stand
@@ -182,13 +182,13 @@ Konkrete technische Durchsetzung:
   (letzte Messung: Median 1, P90 3, 0 Funktionen über 15; `docs/teststrategie.md` Abschnitt 7).
 
 Nachweis der Einhaltung (Lauf am 23.11.2026, `npx tsc --noEmit` 0 Fehler, `npx eslint src e2e tests` 0 Befunde;
-`docs/testing/testbericht.md`). Ein erneuter Lauf `npm run check` am 23.11.2026 durch den reporter über den Arbeitsstand
+`docs/testing/testbericht.md`). Ein erneuter Lauf `npm run check` am 23.11.2026 über den Arbeitsstand
 (Commit `4fd94ad` plus nicht committete Änderungen) war grün: Lint ohne Befund, Typprüfung ohne Fehler,
 262 Tests bestanden, 2 übersprungen.
 
-Erneuter Lauf am 07.12.2026 durch den reporter auf Commit `7685d8a` (Hallenpilot gemergt, Arbeitsbaum ohne Codeänderungen):
-`make check` grün – `eslint .` ohne Befund, `next typegen && tsc --noEmit` ohne Fehler, Vitest 51 Dateien bestanden /
-1 übersprungen, **504 Tests bestanden, 2 übersprungen**. Einzelheiten im Dokument „Testen“, Abschnitt 4.2.
+Letzter Lauf am 08.12.2026 (Stand mit F-51 bis F-53): `make check` grün – `eslint .` ohne Befund, `next typegen && tsc --noEmit`
+ohne Fehler, Vitest 72 Dateien bestanden / 1 übersprungen, **817 Tests bestanden, 2 übersprungen**. Einzelheiten im Dokument
+„Testen“, Abschnitt 4.2. Zum Vergleich: Am 07.12.2026 (Commit `7685d8a`) waren es 504 bestanden, 2 übersprungen.
 
 ## 4. Dokumentation im Code
 
@@ -267,10 +267,12 @@ der Review empfiehlt, das menschliche Review je Story-Commit zu führen.
 
 ## 6. Technische Schulden
 
-`docs/tech-debt.md` enthält seit dem 07.12.2026 vier Einträge, alle zum Hallenpilot (Tabelle unten, zweiter Teil). Die
-Vorschläge aus dem Review vom 23.11.2026 (`docs/testing/review-protokoll.md`, Abschnitte „Befunde“ und „Technische
-Schulden“) hat der Orchestrator dort weiterhin nicht eingetragen. Die folgende Tabelle listet alle fünf offenen Befunde mit
-den Angaben aus dem Review-Protokoll; behoben sind REV-01, -03, -04, -05, -06, -07, -08, -11, -12, -15.
+`docs/tech-debt.md` enthält 29 Einträge (Stand 08.12.2026), alle „offen“: 3 zu F-37, 2 zu F-39, 3 zu F-43, 2 zu F-49,
+2 zu F-33, 4 zu F-51, 7 zu F-52, 4 zu F-53, 1 Sammeleintrag zu den Supabase-Integrationstests des Hallenpilots und 1 zum
+ungenutzten Paket `@supabase/ssr` (Aufgabe A-01). Die Tabellen unten geben die wichtigsten wieder. Die Vorschläge aus dem
+Review vom 23.11.2026 (`docs/testing/review-protokoll.md`, Abschnitte „Befunde“ und „Technische Schulden“) stehen dort
+nicht. Die folgende Tabelle listet deshalb alle fünf offenen Befunde mit den Angaben aus dem Review-Protokoll; behoben
+sind REV-01, -03, -04, -05, -06, -07, -08, -11, -12, -15.
 
 | Befund | Stelle | Schweregrad | Was | Empfehlung des Reviews | Stand laut Review-Protokoll |
 | --- | --- | --- | --- | --- | --- |
@@ -280,8 +282,8 @@ den Angaben aus dem Review-Protokoll; behoben sind REV-01, -03, -04, -05, -06, -
 | REV-13 | `src/lib/data/supabase-event-repository.ts:47, 60` | Hinweis | `data as unknown as EventRow` ohne Laufzeitprüfung | generierte Typen (`supabase gen types`) und typisierten Client nutzen | offen; aufschiebbar, Risiko durch Integrationstests abgefedert |
 | REV-14 | `eslint.config.mjs:9-16` | Hinweis | Regel „kognitive Komplexität ≤ 15“ wird von ESLint nicht geprüft | `eslint-plugin-sonarjs` (neue Abhängigkeit → ADR) oder klarstellen, dass Review und SE-Eval durchsetzen | offen; in `docs/coding-standards.md` klargestellt (Review und SE-Eval setzen durch) |
 
-Entscheidung über Eintrag in `docs/tech-debt.md` oder Behebung: offen (Orchestrator/Team). Hinweis für P6: REV-10 sollte
-laut Review vor dem Nutzertest mit echten Personen entschieden werden.
+Ob die fünf Befunde in `docs/tech-debt.md` aufgenommen oder behoben werden, ist offen. Laut Review sollte REV-10 vor dem
+Nutzertest mit echten Personen entschieden werden.
 
 **Hallenpilot E-8** – Einträge in `docs/tech-debt.md` (alle „offen“, Datum 07.12.2026):
 
