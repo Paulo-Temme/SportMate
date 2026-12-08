@@ -1,25 +1,73 @@
 // "Meine Treffen": Schilder der Karte, nächstes Treffen, Countdown und Vorschläge im Leerzustand (F-54).
 import type { SportEvent } from './event-model';
+import { toBerlinDay } from './event-search';
 
 /** Schild oben auf einer Karte. */
 export type CardBadge = { label: string; tone: 'ok' | 'neutral' | 'danger' | 'info' };
 
-/** Stub (F-54). */
+const minute = 60_000;
+const day = 24 * 60 * minute;
+
+/**
+ * Bestimmt die Schilder einer Karte unter „Meine Treffen“: Rolle oder Absage, dazu „Halle gebucht“ bei Hallenbuchung (F-50).
+ * Eingaben: Treffen aus Sicht der angemeldeten Person. Rückgabe: ein oder zwei Schilder.
+ * Feature: F-54
+ */
 export function describeMyEventBadges(event: SportEvent): CardBadge[] {
-  throw new Error(`noch nicht umgesetzt: ${event.id}`);
+  const role: CardBadge =
+    event.status === 'cancelled'
+      ? { label: 'Abgesagt', tone: 'danger' }
+      : event.isViewerOrganizer
+        ? { label: 'Ich organisiere', tone: 'neutral' }
+        : { label: 'Angemeldet', tone: 'ok' };
+  return event.bookingId ? [role, { label: 'Halle gebucht', tone: 'info' }] : [role];
 }
 
-/** Stub (F-54). */
+function isUpcoming(event: SportEvent, now: Date): boolean {
+  return event.status !== 'cancelled' && Date.parse(event.startsAt) > now.getTime();
+}
+
+function byStart(first: SportEvent, second: SportEvent): number {
+  return Date.parse(first.startsAt) - Date.parse(second.startsAt);
+}
+
+/**
+ * Findet das nächste eigene Treffen: nicht abgesagt, noch nicht begonnen, frühester Beginn.
+ * Eingaben: eigene Treffen, aktueller Zeitpunkt. Rückgabe: Treffen oder `null`.
+ * Feature: F-54
+ */
 export function findNextEvent(events: readonly SportEvent[], now: Date): SportEvent | null {
-  throw new Error(`noch nicht umgesetzt: ${events.length} ${now.toISOString()}`);
+  return events.filter((event) => isUpcoming(event, now)).sort(byStart)[0] ?? null;
 }
 
-/** Stub (F-54). */
+function countBerlinDaysBetween(from: Date, to: Date): number {
+  return Math.round((Date.parse(`${toBerlinDay(to)}T12:00:00Z`) - Date.parse(`${toBerlinDay(from)}T12:00:00Z`)) / day);
+}
+
+/**
+ * Beschreibt, wie lange es bis zum Beginn dauert: „in 25 Min.“, „in 2 Std.“ (gleicher Tag), „morgen“, „in 3 Tagen“, „jetzt“.
+ * Eingaben: Beginn als ISO-Zeitpunkt, aktueller Zeitpunkt. Rückgabe: Text; Tage zählen nach Berliner Kalender.
+ * Feature: F-54
+ */
 export function describeCountdown(startsAt: string, now: Date): string {
-  throw new Error(`noch nicht umgesetzt: ${startsAt} ${now.toISOString()}`);
+  const start = new Date(startsAt);
+  const minutes = Math.floor((start.getTime() - now.getTime()) / minute);
+  if (minutes <= 0) return 'jetzt';
+  if (minutes < 60) return `in ${minutes} Min.`;
+  const days = countBerlinDaysBetween(now, start);
+  if (days === 0) return `in ${Math.floor(minutes / 60)} Std.`;
+  return days === 1 ? 'morgen' : `in ${days} Tagen`;
 }
 
-/** Stub (F-54). */
+/**
+ * Wählt kommende Treffen aus „Entdecken“ als Vorschläge für den Leerzustand.
+ * Eingaben: alle sichtbaren Treffen, aktueller Zeitpunkt, Höchstzahl (Standard 3).
+ * Rückgabe: fremde, nicht abgesagte, nicht ausgebuchte, kommende Treffen, früheste zuerst.
+ * Feature: F-54
+ */
 export function pickSuggestedEvents(events: readonly SportEvent[], now: Date, limit = 3): SportEvent[] {
-  throw new Error(`noch nicht umgesetzt: ${events.length} ${now.toISOString()} ${limit}`);
+  return events
+    .filter((event) => isUpcoming(event, now) && !event.isViewerParticipant && !event.isViewerOrganizer && event.participantCount < event.capacity)
+    .sort(byStart)
+    .slice(0, limit);
 }
