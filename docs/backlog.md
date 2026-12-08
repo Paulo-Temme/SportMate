@@ -58,6 +58,7 @@ Gemeinsame Begriffe für alle Akzeptanzkriterien:
 | E-5 | F-53 | Keine Teilnahme an zeitlich überschneidenden Treffen | Annahme (Renat, 07.12.2026) | M | Must | nein | teilweise | Renat Schentler | #17 |
 | E-5 | F-23 | Teilnahme zurückziehen | DR-4.2.1, SM-R12, FB-34, FB-16 | S | Must | ja | umgesetzt |  |  |
 | E-5 | F-24 | Meine Treffen | DR-4.1.2, FB-57, FB-37 | S | Must | ja | umgesetzt |  |  |
+| E-5 | F-54 | „Meine Treffen“ als Karten mit Kachel „Nächstes Treffen“ | Annahme (Julien, 08.12.2026), Vorbild Playtomic | M | Should | nein | teilweise | Julien | #25 |
 | E-5 | F-25 | Mindestteilnehmerzahl mit Status „Sucht noch Mitspielende“ / „Findet statt“ | DR-3.2.1–2, FB-06, FB-41 | S | Should | nein | umgesetzt |  |  |
 | E-6 Benachrichtigungen | F-26 | In-App-Hinweis bei Änderung oder Absage | SM-R14, DR-3.3.1–2, FB-20, FB-36, FB-16 | M | Should | nein | offen |  |  |
 | E-6 | F-29 | E-Mail bei kurzfristiger Absage | FB-36, FB-20 | M | Could | nein | offen |  |  |
