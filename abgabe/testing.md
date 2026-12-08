@@ -334,6 +334,11 @@ Alle im lokalen Demo-Modus mit den Demo-Personen Lea, Tom, Kim (Anfragende) und 
 | `f-50-treffen-mit-halle.spec.ts` | F-50 AK2/AK4: gebuchte Halle übernimmt Ort und Zeit, das Treffen zeigt „Halle gebucht“ |
 | `f-50-treffen-mit-halle.spec.ts` | F-50 AK6: ohne bestätigte Buchung gibt es keine Auswahl „Gebuchte Halle verwenden“ |
 | `f-50-treffen-mit-halle.spec.ts` | F-50 AK4: Treffen ohne Buchung zeigen „Halle gebucht“ nicht |
+| `f-39-anfrageseite.spec.ts` | F-39 AK7: „Auf einen Blick“ steht nach dem Kopf mit fünf Ausstattungs- und zwei Regelpunkten, vor Belegung und Anfrage |
+| `f-39-anfrageseite.spec.ts` | F-39 AK8: der Kasten über „Anfrage senden“ zeigt Stornobedingungen und den Verweis auf „Auf einen Blick“ (Gast und angemeldet, 2 Tests) |
+| `f-39-anfrageseite.spec.ts` | F-39 AK9: „Lage der Halle“ mit genau einer Hallennadel, Adresse am Rechner und Ersatzfläche „Karte offline“; Kartenausschnitt ohne Tastaturfokus (2 Tests) |
+| `f-39-anfrageseite.spec.ts` | F-39 AK10: am Rechner (1280 × 800) rechts neben dem Inhalt und beim Scrollen sichtbar |
+| `f-39-anfrageseite.spec.ts` | F-39 AK11: am Handy (360 und 390 px) über der Überschrift, höchstens 180 px hoch, ohne horizontale Scrollleiste (2 Tests) |
 
 Die AK-Nummern in den Titeln folgen den Specs (`specs/F-XX/spec.md`), die bei F-49 und F-50 mehr Kriterien haben als das Backlog.
 
@@ -455,6 +460,12 @@ Die Zahlen stimmen mit den Prüfläufen der Story-Reviews des Hallenpilots (`spe
 grün (ESLint 0, tsc 0, Vitest „Test Files 52 passed | 1 skipped (53) · Tests 506 passed | 2 skipped (508)“; neu sind zwei
 statische Prüfungen zu F-42 AK4 in `tests/integration/migration-operator-role.int.test.ts`), `npm run build` grün,
 `npx playwright test` „2 skipped, 186 passed (1.4m)“. Coverage wurde nicht neu gemessen.
+
+**Lauf nach F-39 Fassung 2 (kompakte Hallenseite, 08.12.2026, Branch `feature/F-39-anfrageseite-kompakt`):** `make check` grün
+(Vitest 603 bestanden, 2 übersprungen), Playwright komplett 244 bestanden, 2 übersprungen (Lauf des Orchestrators, siehe
+`specs/F-39/review.md`, Nachtrag). Neu sind acht Akzeptanztests in `e2e/f-39-anfrageseite.spec.ts`. Den Kartenausschnitt mit echter
+Karte haben wir nur von Hand geprüft (Tastaturfokus, Quelle als Text, Abstand beim Scrollen); das Mausrad über dem Ausschnitt ist
+noch von keinem Menschen geprüft, und `venue-location-canvas.tsx` hat keinen automatischen Test (siehe `docs/tech-debt.md`).
 
 #### Vorher / Nachher (Endlauf `004a9fa` → Endlauf `7685d8a`)
 

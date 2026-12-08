@@ -3,9 +3,9 @@
 - Art: Systemsequenzdiagramm (F-37 und F-39 teilweise umgesetzt im Hallenpilot, Filter F-38 offen)
 - Zweck: Wie findet eine Gruppe eine Halle, die zu Sportart und Zeit passt, und erfährt die Kosten?
 - Notation: Systemsequenzdiagramm: SportMate erscheint als ein Kasten, weil die inneren Bausteine erst beim Entwurf der Story festgelegt werden (Spec, architect); so wird nichts erfunden.
-- Quellen: `docs/requirements/use-cases.md` (Use Case 7.1), `docs/backlog.md` (F-37, F-38, F-39, Akzeptanzkriterien)
+- Quellen: `docs/requirements/use-cases.md` (Use Case 7.1), `docs/backlog.md` (F-37, F-38, F-39, Akzeptanzkriterien), `specs/F-39/spec.md` (Hallenseite)
 - Verwendet in: design 5, requirements 6 (Use Case 7.1)
-- Stand: F-37 Fassung 2, F-49 Fassung 2 (Raster) · 2026-12-07
+- Stand: F-37 Fassung 2, F-49 Fassung 2 (Raster), F-39 Fassung 2 (kompakte Hallenseite) · 2026-12-08
 
 ```mermaid
 sequenceDiagram
@@ -28,7 +28,7 @@ sequenceDiagram
   P->>S: Halle in Liste oder Karte wählen
   S-->>P: Zeile klappt auf: Raster 7 Tage × Stunden („Frei“ / „Belegt“ / „Geschlossen“), „bis … Personen“, „Betrieben von …“
   P->>S: „Halle anfragen“
-  S-->>P: Hallenseite: Ausstattung, Richtpreis, Mindestbuchung
+  S-->>P: Hallenseite: Kopf mit Richtpreis, „Auf einen Blick“ (Ausstattung, Hallenregeln), Kartenausschnitt „Lage der Halle“, Mindestbuchung
   Note over S,P: ohne Preis „Preis auf Anfrage“, Anfrage bleibt möglich
   Note over S: im Pilot nur gekennzeichnete Testdaten („Testdaten – keine echte Halle“)
 ```
