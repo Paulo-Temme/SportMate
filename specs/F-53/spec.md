@@ -48,7 +48,7 @@ Treffen von 19:00 bis 21:00 kann sie dagegen annehmen, weil es direkt anschließ
 - AK6 (Unit, Supabase-Ersatz): Der Fehlercode `EVENT_OVERLAP` aus `join_event` bzw. `create_event` wird übersetzt in
   „Zur selben Zeit bist du schon bei einem anderen Treffen dabei.“ (ohne Titel, weil die Datenbank ihn nicht mitsendet).
 - AK7 (manuell, Migration): Migration `0006_no_overlapping_participation.sql` ersetzt `join_event` und `create_event`:
-  beide sperren zuerst die Profilzeile der Person (`for update`), damit zwei gleichzeitige Aufrufe derselben Person
+  beide sperren zuerst die Profilzeile der Person (`for no key update`, Nachtrag nach SEC-01; bei fehlender Profilzeile `PROFILE_MISSING`, SEC-02), damit zwei gleichzeitige Aufrufe derselben Person
   nacheinander laufen, und lehnen mit `EVENT_OVERLAP` ab, wenn die Person bei einem nicht abgesagten anderen Treffen
   teilnimmt, für das `starts_at < neues Ende` und `neuer Beginn < ends_at` gilt. Bestehende Rechte bleiben (nur
   `authenticated`, `security definer`, `search_path = ''`). Bestehende Überschneidungen in der Datenbank bleiben
