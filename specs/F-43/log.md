@@ -68,3 +68,10 @@ Freigaben in diesem Epic: Freigabe durch Orchestrator im Auftrag am 07.12.2026, 
 - Ausgeführte Befehle und Ergebnis: ESLint und `tsc` ohne Befund. `npx vitest run`: 12 rot, 548 grün, 2 übersprungen; alle 12 aus dem richtigen Grund (keine Prüfung der Ausstattung, kein Trimmen, Demohalle ohne Ausstattung, `p_equipment` und Spalte `equipment` fehlen). E2E im Scratch-Ordner (Port 3071): 12 bestanden, 4 rot (AK10 und AK11 je in beiden Projekten, Gruppe „Ausstattung“ fehlt im Formular).
 - Versuche: 1
 - Auffälligkeiten / Mensch muss selbst lesen: AK12 nur manuell (M3). Annahme zur Prüfung: Länge je Punkt nach dem Trimmen, Reihenfolge der Meldungen Punktlänge, Anzahl, Doppelte ist nicht festgelegt (Tests nutzen Fälle mit nur einem Fehler).
+
+## 2026-12-08 · tester (Locator der Sportarten)
+- Geänderte Dateien: `e2e/f-43-halle-pflegen.spec.ts` (AK7, AK10: Sportart-Checkboxen „Volleyball“ und „Badminton“ mit `exact: true`), `specs/F-43/spec.md` (Vermerk unter „Änderungen“).
+- Grund: Playwright vergleicht Namen als Teilstring; mit den Ausstattungs-Checkboxen „Volleyballnetz“ und „Badmintonfelder“ (AK10) trafen die Locators zwei Elemente (Strict-Mode-Verstoß). Absicht der Tests unverändert. Weitere Sportart-Locators in `e2e/` geprüft: keine Kollision.
+- Ausgeführte Befehle und Ergebnis: ESLint und `tsc` ohne Befund. E2E `f-43-halle-pflegen.spec.ts` im Scratch-Ordner (Port 3071) mit dem uncommitteten Code des Coders: 16 bestanden (beide Projekte).
+- Versuche: 1
+- Auffälligkeiten / Mensch muss selbst lesen: keine.

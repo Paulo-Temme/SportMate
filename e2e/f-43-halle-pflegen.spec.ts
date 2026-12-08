@@ -42,8 +42,8 @@ test.describe('F-42/F-43 Betreiberzugang und Halle pflegen', () => {
     await openNewVenueForm(page);
     await page.getByLabel('Name der Halle').fill('Testhalle Sam (Testdaten)');
     await page.getByLabel('Adresse').fill('Gutenbergstraße 1, 24941 Flensburg');
-    await page.getByRole('checkbox', { name: 'Volleyball' }).check();
-    await page.getByRole('checkbox', { name: 'Badminton' }).check();
+    await page.getByRole('checkbox', { name: 'Volleyball', exact: true }).check();
+    await page.getByRole('checkbox', { name: 'Badminton', exact: true }).check();
     await page.getByLabel('Kapazität (Personen)').fill('24');
     await page.getByLabel('Richtpreis pro Stunde (€)').fill('30');
     await page.getByLabel('Stornobedingungen').fill('Kostenlos stornierbar bis 48 Stunden vorher.');
@@ -85,8 +85,8 @@ test.describe('F-42/F-43 Betreiberzugang und Halle pflegen', () => {
 
     await page.getByLabel('Name der Halle').fill('Testhalle Sam (Testdaten)');
     await page.getByLabel('Adresse').fill('Gutenbergstraße 1, 24941 Flensburg');
-    await page.getByRole('checkbox', { name: 'Volleyball' }).check();
-    await page.getByRole('checkbox', { name: 'Badminton' }).check();
+    await page.getByRole('checkbox', { name: 'Volleyball', exact: true }).check();
+    await page.getByRole('checkbox', { name: 'Badminton', exact: true }).check();
     await page.getByLabel('Kapazität (Personen)').fill('24');
     await page.getByLabel('Richtpreis pro Stunde (€)').fill('30');
     await page.getByLabel('Stornobedingungen').fill('Kostenlos stornierbar bis 48 Stunden vorher.');
