@@ -5,7 +5,7 @@ Simulierte Interviews und Meinungen aus dem Team gehören nicht hierher.
 Rolle und Bezug zur Zielgruppe genügen; Vornamen nur dort, wo das Team sie freigegeben hat. Rohmaterial liegt in `docs/feedback/roh/`.
 
 Status: Vorschlag (analyst hat eine Konsequenz vorgeschlagen) · entschieden (Mensch hat entschieden) · umgesetzt (Story fertig).
-Freigabe der Konsequenzen durch das Team: **offen** (alle Einträge weiterhin „Vorschlag“). Unabhängig davon zeigt die Spalte
+Freigabe der Konsequenzen durch das Team: **offen** (FB-01 bis FB-58 weiterhin „Vorschlag“). FB-59 bis FB-67 hat das Team am 08.12.2026 entschieden. Unabhängig davon zeigt die Spalte
 „Umsetzung“ den Stand im Code nach dem Endlauf vom 23.11.2026 (Story-Status aus `docs/backlog.md`: umgesetzt / teilweise / offen).
 Konsequenz: neue Story · Story geändert · Vision geändert · keine Änderung (mit Grund) · verworfen (mit Grund).
 
@@ -25,7 +25,8 @@ im Register und wird im Backlog nur als „Annahme (SIM-05)“ genannt. Rohtext:
 
 Rohmaterial-Kürzel: U = `roh/2026-10-11-umfrage.md` · I1 = `roh/2026-10-10-int-01-studentin.md` ·
 I2 = `roh/2026-10-10-int-02-organisator.md` · I3 = `roh/2026-10-10-int-03-betreiberin.md` ·
-I4 = `roh/2026-10-11-int-04-studentin.md` · M = `roh/2026-10-27-feedbackrunde-mvp.md`
+I4 = `roh/2026-10-11-int-04-studentin.md` · M = `roh/2026-10-27-feedbackrunde-mvp.md` ·
+NT1 = `testing/nutzertests/2026-12-08-runde-1/protokolle/nt1.md`
 
 ## Register
 
@@ -89,6 +90,15 @@ I4 = `roh/2026-10-11-int-04-studentin.md` · M = `roh/2026-10-27-feedbackrunde-m
 | FB-56 | ≤ 2026-10-27 | Organisator (Max) | Feedbackrunde MVP | Will sehen, wer angemeldet ist, und eine Nachricht an alle schicken, sonst bleibt WhatsApp. **Widerspruch zu FB-40/FB-21.** | M, Feedback 3 | Teilnehmerliste Should; Nachricht an alle verworfen für Version 1 (Won't), weil andere Befragte WhatsApp behalten wollen und Chat Moderation/Datenschutz erfordert | F-20, F-30 | Vorschlag | teilweise (F-20); offen (F-30) |
 | FB-57 | ≤ 2026-10-27 | Organisator (Max) | Feedbackrunde MVP | Wünscht übersichtliche Verwaltung eigener Treffen. | M, Feedback 3 | Meine Treffen, Bearbeiten | F-24, F-19 | Vorschlag | umgesetzt (F-24); offen (F-19) |
 | FB-58 | ≤ 2026-10-27 | Student, 24, erstmals auf der Seite (Tim) | Feedbackrunde MVP | Wusste nicht, worum es geht; wünscht Startseite mit Erklärung, „So funktioniert's“ in drei Schritten und zwei Buttons. Erster Eindruck 3/5. | M, Feedback 4 | Startseite; Gegenhinweis zu H-2 | F-31 | Vorschlag | teilweise (F-31) |
+| FB-59 | 2026-12-08 | Studierender, 22, Fußball/Volleyball, 1–2× pro Woche (NT1) | Nutzertest am Laptop | Endzeit bleibt bei 20 Uhr, wenn der Beginn auf 15 Uhr gestellt wird. | NT1, Sonst aufgefallen | Story geändert: Endzeit folgt dem Beginn | F-57 | entschieden (Renat Schentler, 08.12.2026) | offen |
+| FB-60 | 2026-12-08 | Studierender, 22, Fußball/Volleyball, 1–2× pro Woche (NT1) | Nutzertest am Laptop | Wünscht vor dem Veröffentlichen eine Zusammenfassung zur Kontrolle von Ort, Datum und Uhrzeit. | NT1, Offene Antworten | Story geändert: Zusammenfassung mit Ändern | F-57 | entschieden (Renat Schentler, 08.12.2026) | offen |
+| FB-61 | 2026-12-08 | Studierender, 22, Fußball/Volleyball, 1–2× pro Woche (NT1) | Nutzertest am Laptop | Wäre bei der Ortswahl auf der Karte unsicher; genauer Treffpunkt nötig. | NT1, Aufgabe 5; Offene Antworten | Story geändert: Treffpunkt bleibt Pflicht, klarerer Hinweistext, Treffpunkt in der Zusammenfassung | F-57 | entschieden (Renat Schentler, 08.12.2026) | offen |
+| FB-62 | 2026-12-08 | Studierender, 22, Fußball/Volleyball, 1–2× pro Woche (NT1) | Nutzertest am Laptop | Beim Erstellen sind mehr Angaben nötig als erwartet. | NT1, Offene Antworten | Story geändert: fehlende Angaben sichtbar (Sprung zum Feld) statt Felder streichen; genaue Ortsangabe bleibt Pflicht | F-57 | entschieden (Renat Schentler, 08.12.2026) | offen |
+| FB-63 | 2026-12-08 | Studierender, 22, Fußball/Volleyball, 1–2× pro Woche (NT1) | Nutzertest am Laptop | Bei „20–25 Jahre“ unklar, ob Ältere teilnehmen dürfen (hypothetische Frage, Person ist 22). | NT1, Sonst aufgefallen; Klarstellung | Story geändert: Altersangabe als Empfehlung | F-58 | entschieden (Renat Schentler, 08.12.2026) | offen |
+| FB-64 | 2026-12-08 | Studierender, 22, Fußball/Volleyball, 1–2× pro Woche (NT1) | Nutzertest am Laptop | Karte und Angaben zu Niveau, freien Plätzen und Mitbringen vor der Zusage gefallen. | NT1, Offene Antworten | keine Änderung, bestätigt F-12, F-13 | F-12, F-13 | entschieden (Renat Schentler, 08.12.2026) | – |
+| FB-65 | 2026-12-08 | Studierender, 22, Fußball/Volleyball, 1–2× pro Woche (NT1) | Nutzertest am Laptop | Freie Plätze und Mindestteilnehmer helfen beim Koordinieren. | NT1, Offene Antworten | keine Änderung, bestätigt F-25 | F-25 | entschieden (Renat Schentler, 08.12.2026) | – |
+| FB-66 | 2026-12-08 | Studierender, 22, Fußball/Volleyball, 1–2× pro Woche (NT1) | Nutzertest am Laptop | Sportarten-Kachel auf der Startseite führt auf kurzem Weg zum Treffen. | NT1, Aufgabe 1 | keine Änderung, bestätigt F-31 (AK9) | F-31 | entschieden (Renat Schentler, 08.12.2026) | – |
+| FB-67 | 2026-12-08 | Studierender, 22, Fußball/Volleyball, 1–2× pro Woche (NT1) | Nutzertest am Laptop | Findet Mitspielende sonst meist über Freundeskreis und WhatsApp-Gruppen. | NT1, Offene Antworten | keine Änderung, stützt H-1 | – | entschieden (Renat Schentler, 08.12.2026) | – |
 
 ## Feedback-Runden
 
