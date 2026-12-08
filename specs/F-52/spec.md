@@ -108,4 +108,14 @@ gefunden (Karte springt, Nadel hüpft), nicht gefunden, Dienst nicht erreichbar.
 - Q2 „Suchen“ ≥ 44 px wird im E2E über `boundingBox` geprüft; CSS-Module sind in jsdom nicht ausgewertet.
 
 ## Änderungen
--
+
+- 08.12.2026 (Orchestrator, nach Review und Sicherheitsreview): Festlegungen für die Nachbesserung.
+  - REV-01: Ein Suchergebnis, das erst nach Verlassen von Schritt 2 ankommt, wird verworfen (kein `onPlaceFound`, keine Meldung).
+  - SEC-02/REV-05: Ein Treffer gilt nur, wenn `lat` und `lon` Text sind, sich in endliche Zahlen wandeln lassen und im Bereich ±90 bzw. ±180 liegen; sonst `PlaceSearchUnavailable`.
+  - SEC-03: `fetch` an Nominatim mit `credentials: 'omit'` und `referrerPolicy: 'strict-origin-when-cross-origin'`.
+  - SEC-06/REV-07: Leere `postalcode` und `city` werden nicht gesendet (wie `street`).
+  - SEC-04: Eingabegrenzen PLZ 5, Ort 100, Straße 100 Zeichen (`maxLength`).
+  - SEC-05: `NEXT_PUBLIC_PLACE_SEARCH` schaltet bei `off` unabhängig von Groß- und Kleinschreibung und Rand-Leerzeichen ab.
+  - REV-04: Das Suchformular hat `role="search"` und die Beschriftung „Ort suchen“; „Suchen“ wird während der Suche mit `aria-disabled` statt `disabled` gesperrt (Fokus bleibt).
+  - REV-02: Die Suche steht über der Hallenauswahl, nicht direkt über der Karte (getrennte Formulare, siehe Protokoll); bewusst so belassen.
+  - REV-03, REV-06, REV-08, SEC-07, SEC-08: bewusst nicht in dieser Story; SEC-01 (Datenschutzerklärung) als technische Schuld bis F-45.
