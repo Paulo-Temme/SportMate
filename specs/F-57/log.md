@@ -24,3 +24,9 @@ Freigabe: Renat Schentler am 08.12.2026 im Chat (Inhalte); Wortlaut der AKs von 
 - Ausgeführte Befehle und Ergebnis: `make check` grün: Lint ohne Befund, Typprüfung grün, Tests 942 bestanden, 2 übersprungen (80 Dateien); alle 19 F-57-Tests grün. E2E nicht ausgeführt.
 - Versuche: 3 (1: Überschrift blieb dasselbe Element, Fokus galt vor dem Schrittwechsel als erreicht → `key={step}` an der Überschrift; 2: Lint-Warnung `aria-invalid` an `role="group"` → Kartengruppe trägt stattdessen `data-error`).
 - Auffälligkeiten: Der Fokus läuft in einer kleinen Komponente im Schrittrahmen, damit er erst greift, wenn der neue Schritt nach der Übergangsanimation im DOM steht. Scrollen ohne Animation bei `prefers-reduced-motion` (Q1). Kein Login-, Rechte- oder Datenbankcode berührt.
+
+## 2026-12-09 · reviewer
+- Geänderte Dateien: `specs/F-57/review.md`, `specs/F-57/log.md`.
+- Ausgeführte Befehle und Ergebnis: `git diff 962cf7a..HEAD`; `make check` grün (942 bestanden, 2 übersprungen); `make coverage` gesamt 94,13 % Anweisungen, `src/lib/events` 100 % Zeilen. E2E nicht ausgeführt (läuft parallel).
+- Versuche: 1
+- Auffälligkeiten: Freigabe, 5 × Hinweis. Kartengruppe ohne `aria-invalid` ist vertretbar: Meldung per `aria-describedby` und `role="alert"` verknüpft, Fokus auf der Gruppe; Abweichung von Q1 in der Spec vermerken (REV-03). Kein Login-, Rechte- oder Datenbankcode.
