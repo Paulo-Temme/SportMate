@@ -1,5 +1,5 @@
 'use client';
-// Formular „Halle anfragen“: Termin, Personen, verantwortliche Person und Kontakt (aus dem Konto, nur Anzeige), Regeln mit Häkchen, Richtpreis (F-33, F-34).
+// Formular „Halle anfragen“: Termin, Personen, verantwortliche Person und Kontakt (aus dem Konto, nur Anzeige), Regeln mit Häkchen (Regeltext steht in „Auf einen Blick“), Richtpreis (F-33, F-34, F-39).
 import { motion, useReducedMotion } from 'motion/react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -22,19 +22,15 @@ import styles from './venues.module.css';
 
 type FieldErrors = Partial<Record<VenueField, string>>;
 
+/** Kasten über „Anfrage senden“: Stornobedingungen und Verweis auf die Hallenregeln in „Auf einen Blick“ (F-34, F-39 AK8). */
 function TermsBox({ venue }: { venue: Venue }) {
   return (
     <div className={formStyles.terms}>
-      {venue.houseRules.trim() && (
-        <div>
-          <p className={formStyles.termsTitle}>Hallenregeln</p>
-          <p className={styles.prose}>{venue.houseRules}</p>
-        </div>
-      )}
       <div>
         <p className={formStyles.termsTitle}>Stornobedingungen</p>
         <p className={styles.prose}>{venue.cancellationTerms}</p>
       </div>
+      <p className={styles.meta}>Die Hallenregeln stehen oben unter „Auf einen Blick“.</p>
     </div>
   );
 }

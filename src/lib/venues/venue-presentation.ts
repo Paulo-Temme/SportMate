@@ -1,4 +1,4 @@
-// Anzeigetexte einer Halle: Eurobetrag, Richtpreis je Stunde, Zeitfenster je Wochentag, Hinweis zur Verfügbarkeit (F-33, F-34, F-37).
+// Anzeigetexte einer Halle: Eurobetrag, Richtpreis je Stunde, Zeitfenster je Wochentag, Hinweis zur Verfügbarkeit, Hallenregeln als Liste (F-33, F-34, F-37, F-39).
 import { weekdayLabels, weekdays, type OpeningSlot } from './venue-model';
 
 /** Hinweis an jeder angezeigten freien Zeit: Ohne Kalenderabgleich gibt es keine Garantie (F-33 AK4, FB-25). */
@@ -50,12 +50,21 @@ export function describeOpeningHours(slots: readonly OpeningSlot[]): string[] {
 }
 
 /**
- * Zerlegt den Text der Hallenregeln in Listenpunkte (Schnittstelle, noch nicht umgesetzt).
+ * Trennstellen der Hallenregeln: Zeilenumbruch oder Satzende mit Leerraum und folgendem Großbuchstaben oder folgender Ziffer.
+ * Nach gängigen Abkürzungen ("ca. 10 min") endet kein Satz.
+ */
+const houseRuleBreak = /\n+|(?<!\b(?:ca|max|min|bzw|ggf|evtl|etc|nr)\.)(?<=[.!?])\s+(?=[\p{Lu}\d])/u;
+
+/**
+ * Zerlegt den Text der Hallenregeln in Listenpunkte.
  * Eingaben: Regeltext. Getrennt wird an Zeilenumbrüchen und nach ".", "!" oder "?", wenn Leerraum und ein Großbuchstabe
- * oder eine Ziffer folgen. Rückgabe: getrimmte, nicht leere Punkte; bei leerem oder nur aus Leerraum bestehendem Text
- * eine leere Liste. Fehlerfälle: keine vorgesehen; der Stub wirft bis zur Umsetzung einen Fehler.
+ * oder eine Ziffer folgen (nach Abkürzungen wie "ca." nicht, so bleibt "ca. 10 min" ein Punkt). Rückgabe: getrimmte, nicht leere Punkte; bei leerem oder
+ * nur aus Leerraum bestehendem Text eine leere Liste. Fehlerfälle: keine, jeder Text ist zulässig.
  * Feature: F-39
  */
 export function listHouseRules(text: string): string[] {
-  throw new Error(`noch nicht umgesetzt (Text mit ${text.length} Zeichen)`);
+  return text
+    .split(houseRuleBreak)
+    .map((rule) => rule.trim())
+    .filter(Boolean);
 }

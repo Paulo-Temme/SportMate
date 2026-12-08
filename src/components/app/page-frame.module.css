@@ -11,6 +11,11 @@
   margin-right: auto;
 }
 
+/* Breiter Inhalt (F-39): Hallenseite mit Seitenspalte. */
+.frame[data-wide='true'] > * {
+  max-width: 1040px;
+}
+
 @media (min-width: 1024px) {
   .frame {
     margin-left: var(--rail-width);

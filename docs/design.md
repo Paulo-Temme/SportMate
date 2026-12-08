@@ -47,7 +47,7 @@ zurückhaltenden Animationen. Kein "KI-Look". Die Karte ist kein eingebettetes F
 | `--ok-on-dark` | `#7FD3AD` | Erfolgssymbol auf dunklem Toast (10:1 zu `--ink`) |
 | Radius | 12 px (Elemente), 24 px (Sheets), 999 px (Chips, Suchleiste) | |
 | Schatten | nur `0 1px 2px rgba(21,23,26,.06), 0 8px 24px rgba(21,23,26,.08)` für schwebende Elemente | |
-| Abstand | 4er-Raster (4, 8, 12, 16, 24, 32) | |
+| Abstand | 4er-Raster (4, 8, 12, 16, 20, 24, 32) | `--space-5` (20 px) neu mit F-39 |
 
 **Warum drei zusätzliche Farbtöne (eingeführt vom UI-Agenten, 23.11.2026):** Der Akzent `#E8552B` erreicht mit
 weißer Schrift nur 3,6:1 und verfehlt damit WCAG AA (4,5:1 für normalen Text). `--accent-strong` ist derselbe

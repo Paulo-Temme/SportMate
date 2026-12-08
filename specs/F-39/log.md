@@ -20,3 +20,9 @@ Freigaben: Fassung 2 freigegeben durch Orchestrator im Auftrag am 08.12.2026, me
 - Ausgeführte Befehle und Ergebnis: `npx eslint .` und `npx tsc --noEmit` grün; `npx vitest run`: 12 neue Tests rot, 584 alte grün (2 übersprungen wie zuvor); `npx playwright test e2e/f-39-anfrageseite.spec.ts --list`: 16 Tests erkannt (E2E nicht gelaufen, Server fehlt).
 - Versuche: 1
 - Auffälligkeiten / Mensch muss selbst lesen: Die Tests verlangen benannte Listen (`role=list` mit Name „Ausstattung“/„Hallenregeln“). Mausrad scrollt Seite (AK9) ist nicht automatisch geprüft, nur kein Tastaturfokus. F-34 AK3 (E2E) ist bis zur Umsetzung rot.
+
+## 2026-12-08 · coder
+- Geänderte Dateien: `src/lib/venues/venue-presentation.ts` (`listHouseRules`), `src/components/app/page-frame.module.css` (`wide`), `src/app/hallen/[id]/page.tsx`, `src/components/venues/venue-detail-view.tsx` (Raster, „Auf einen Blick“), `venue-location-map.tsx` (+ `.module.css`), `venue-location-canvas.tsx` (neu), `venue-location-pin.tsx` (neu, von Karte und Canvas geteilt), `venues.module.css`, `booking-request-form.tsx` (TermsBox), `src/app/globals.css` und `docs/design.md` (Token `--space-5` = 20 px, fehlte bisher).
+- Ausgeführte Befehle und Ergebnis: `make check` grün (Lint, Typprüfung, 60 Testdateien bestanden, 1 übersprungen; 596 Tests bestanden, 2 übersprungen). E2E nicht gelaufen (Orchestrator).
+- Versuche: 4 (Lint: setState im Effect; Regex für „ca. 10“ zweimal nachgebessert)
+- Auffälligkeiten / Mensch muss selbst lesen: (1) Spec AK6 nennt „Ziffer“ als Trennstelle, der Testwert „Bitte ca. 10 min vorher da sein.“ verlangt aber einen Punkt; gelöst mit Ausnahme nach Abkürzungen (ca, max, min, bzw, ggf, evtl, etc, nr). (2) `--space-5` war nicht definiert, neu ergänzt. (3) Sticky-Abstand ist `banner-height + --space-6`, damit die Karte nicht unter dem Demo-Hinweis klebt. (4) Adresse im Kartenbereich am Handy per CSS versteckt (steht in den Fakten). Mausrad/Karte im Browser nicht geprüft.
