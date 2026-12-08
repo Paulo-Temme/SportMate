@@ -42,6 +42,7 @@ Gemeinsame Begriffe für alle Akzeptanzkriterien:
 | E-2 | F-08 | Karte mit denselben Treffen wie die Liste | DR-2.1.3, SM-R03, FB-48, FB-33 | M | Should | ja | umgesetzt |  |  |
 | E-2 | F-10 | Ortssuche und Umkreis ohne Standortfreigabe | DR-2.1.2, DR-2.4.1, SM-R06, SM-R22, FB-14, FB-04 | M | Should | nein | offen |  |  |
 | E-2 | F-11 | Optional eigenen Gerätestandort verwenden | DR-2.1.1, SM-R22, FB-14 | S | Could | nein | offen |  |  |
+| E-2 | F-58 | Altersangabe als Empfehlung | FB-63 (Nutzertest NT1) | S | Should | nein | in Arbeit | Renat Schentler | #33 |
 | E-3 Treffen-Details | F-12 | Detailansicht mit Treffpunkt, Niveau, eindeutiger Altersangabe und freien Plätzen | DR-2.5.1, SM-R05, FB-45, FB-46, FB-13, FB-31 | M | Must | ja | teilweise |  |  |
 | E-3 | F-13 | Kosten, Mitbringen und „Was erwartet dich?“ | FB-49, FB-31, FB-15, FB-52, FB-30, H-4 | S | Must | ja | teilweise |  |  |
 | E-3 | F-14 | Organisator im Treffen erkennen | SM-R05, FB-51, FB-38, FB-15 | S | Should | nein | teilweise |  |  |
@@ -166,7 +167,7 @@ Sportinteressierte finden in kurzer Zeit ein passendes Treffen in ihrer Nähe, a
 
 Teilziele:
 - 2.1 Liste und Suche: Kommende Treffen mit freien Plätzen, Freitextsuche. (F-05, F-09)
-- 2.2 Filter: Sportart, Zeitraum, Niveau und Altersgruppe mit verständlichem Leerzustand. (F-06, F-07)
+- 2.2 Filter: Sportart, Zeitraum, Niveau und Altersgruppe mit verständlichem Leerzustand. (F-06, F-07, F-58)
 - 2.3 Karte und Ort: Treffen auf der Karte, Suche nach Ort und Umkreis, optional mit Gerätestandort. (F-08, F-10, F-11)
 
 ### Teilziel 2.1 Liste und Suche
@@ -211,6 +212,12 @@ Teilziele:
   - AK1: Gegeben Treffen mit Niveau „Anfänger“, „Fortgeschritten“, „Alle Niveaus“. Wenn „Anfänger“ gewählt ist, dann zeigt die Liste „Anfänger“ und „Alle Niveaus“.
   - AK2: Gegeben Treffen mit Altersgruppe „20–25“, „31–40“ und ohne Altersgruppe. Wenn „20–25“ gewählt ist, dann zeigt die Liste „20–25“ und das Treffen ohne Altersgruppe.
   - AK3: Gegeben Niveau „Erfahren“ und Altersgruppe „unter 20“ gewählt, kein passendes Treffen. Wenn gefiltert wird, dann erscheint der Leerzustand aus F-06 AK4.
+
+#### F-58 Altersangabe als Empfehlung
+- **User Story:** Als Sportinteressierte möchte ich erkennen, dass die Altersangabe eine Empfehlung ist, damit ich auch außerhalb der Altersgruppe teilnehme, ohne mich ausgeschlossen zu fühlen.
+- **Quelle:** FB-63 (Nutzertest NT1); freigegeben am 08.12.2026 von Renat Schentler. Art „ändern“: ändert die Altersanzeige aus F-12 (AK2) und die Auswahl beim Erstellen (F-17); Filter F-07 unverändert.
+- **Priorität / Größe / Release 1:** Should / S / nein · **Status:** in Arbeit (`specs/F-58/spec.md`, Issue #33)
+- **Akzeptanzkriterien:** vollständig in `specs/F-58/spec.md` (Kernpunkt: „Empfohlen: 20–25 Jahre“ in Liste und Detailansicht).
 
 ### Teilziel 2.3 Karte und Ort
 
@@ -266,6 +273,7 @@ Teilziele:
   - AK4: Gegeben ein Treffen mit 12 von 12 Teilnehmenden. Wenn die Details angezeigt werden, dann steht dort „Ausgebucht“ statt „0 von 12 Plätzen frei“.
   - AK5: Gegeben ein abgesagtes Treffen über einen direkten Link. Wenn die Details geöffnet werden, dann steht „Abgesagt“ und es gibt keinen Teilnahme-Button.
 - **Hinweis Umsetzung (23.11.2026):** Die App zeigt den Termin als „Do, 26.11., 18:00–20:00 Uhr · 2 Std.“ (ohne Jahr, Dauer nach Mittelpunkt) und die Altersangabe als „Alter: 20–25 Jahre“ ohne „(Wunsch des Organisators)“. Ob AK1/AK2 an die Umsetzung angepasst oder die Umsetzung nachgezogen wird, entscheidet das Team (offen).
+- **Änderungen:** 08.12.2026: Altersanzeige als Empfehlung, siehe F-58 (AK2 neu „Empfohlen: 20–25 Jahre“; der Hinweis zu AK2 ist damit entschieden).
 
 #### F-13 Kosten, Mitbringen und „Was erwartet dich?“
 - **User Story:** Als Neue in Flensburg möchte ich sehen, ob ein Treffen etwas kostet, was ich mitbringen muss und was mich erwartet, damit ich ohne Überraschungen hingehe.
