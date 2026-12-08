@@ -30,7 +30,9 @@ AK1–AK5 aus `docs/backlog.md` bleiben unverändert (AK1 und AK4 offen, siehe �
 
 Fassung 2 (08.12.2026):
 - AK6 (Unit): `listHouseRules(text)` zerlegt die Hallenregeln in Listenpunkte: an Zeilenumbrüchen und nach „.“, „!“ oder
-  „?“, wenn danach Leerraum und ein Großbuchstabe oder eine Ziffer folgt; Punkte werden getrimmt, leere entfallen.
+  „?“, wenn danach Leerraum und ein Großbuchstabe oder eine Ziffer folgt, außer nach den Abkürzungen „ca.“, „max.“,
+  „min.“, „bzw.“, „ggf.“, „evtl.“, „etc.“, „Nr.“ (Nachtrag 08.12.2026 aus der Umsetzung: sonst widersprach der Testwert
+  „ca. 10 min“ der Regel); Punkte werden getrimmt, leere entfallen.
   Testwerte: „Nur Hallenschuhe mit heller Sohle. Halle nach der Nutzung besenrein verlassen. (Testdaten)“ →
   [„Nur Hallenschuhe mit heller Sohle.“, „Halle nach der Nutzung besenrein verlassen. (Testdaten)“];
   „Keine Straßenschuhe\nGetränke nur in Flaschen“ → zwei Punkte; „Bitte ca. 10 min vorher da sein.“ → ein Punkt;
@@ -39,13 +41,15 @@ Fassung 2 (08.12.2026):
   (Sportarten, Name, Fakten) der Abschnitt „Auf einen Blick“ (Überschrift h2) mit den Listen „Ausstattung“ (h3, die fünf
   Punkte) und „Hallenregeln“ (h3, die zwei Punkte aus AK6). Reihenfolge der Abschnitte: Kopf, „Auf einen Blick“,
   „Belegung“, „Halle anfragen“. Ist eine Liste leer, steht dort „Keine Angabe“ (geprüft mit einer Halle ohne Ausstattung
-  und ohne Regeln).
+  und ohne Regeln). Der Test F-43 AK10 wird angepasst: „Ausstattung“ ist jetzt eine benannte Liste
+  (`list`), kein eigener Abschnitt (`region`) mehr.
 - AK8 (Komponente + E2E): Gegeben das Anfrageformular. Dann zeigt der Kasten über „Anfrage senden“ die Stornobedingungen
   und den Satz „Die Hallenregeln stehen oben unter „Auf einen Blick“.“ statt der Regeln im Volltext; das Häkchen heißt
   weiter „Hallenregeln und Stornobedingungen gelesen“. Gäste sehen denselben Kasten. Der Test F-34 AK3 wird angepasst: die
   Stornobedingungen und beide Regelpunkte stehen über dem Knopf „Anfrage senden“.
 - AK9 (E2E): Gegeben Noras Demohalle. Dann gibt es den Bereich „Lage der Halle“ (Landmark `complementary`) mit genau einer
-  Hallennadel (`data-testid="map-venue"`, `data-venue-id` = Kennung der Halle) und der Adresse als Text. Ohne Karte
+  Hallennadel (`data-testid="map-venue"`, `data-venue-id` = Kennung der Halle); am Rechner (ab 1024 px) steht darunter die
+  Adresse als Text (auf dem Handy steht sie nur in den Fakten, siehe „Oberfläche“; Nachtrag 08.12.2026). Ohne Karte
   (Testmodus, kein WebGL, kein Netz) zeigt der Bereich eine Ersatzfläche „Karte offline“ mit derselben Nadel in der Mitte.
   Der Ausschnitt ist nicht bedienbar (kein Verschieben, kein Zoomen, Mausrad scrollt die Seite).
 - AK10 (E2E, Rechner): Gegeben ein Fenster von 1280 × 800 px. Dann steht „Lage der Halle“ rechts neben der Inhaltsspalte

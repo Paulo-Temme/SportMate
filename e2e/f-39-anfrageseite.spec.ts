@@ -55,7 +55,8 @@ test.describe('F-39 Anfrageseite kompakt', () => {
     await expect(form.getByRole('checkbox', { name: 'Hallenregeln und Stornobedingungen gelesen' })).toBeVisible();
   });
 
-  test('F-39 AK9: „Lage der Halle“ hat genau eine Nadel der Halle, die Adresse und die Ersatzfläche „Karte offline“', async ({ page }) => {
+  test('F-39 AK9: „Lage der Halle“ hat genau eine Nadel der Halle, die Adresse und die Ersatzfläche „Karte offline“ (Adresse am Rechner)', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
     await openVenue(page);
     const area = locationArea(page);
     await expect(area).toBeVisible();

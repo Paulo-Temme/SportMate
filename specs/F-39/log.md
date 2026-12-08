@@ -26,3 +26,9 @@ Freigaben: Fassung 2 freigegeben durch Orchestrator im Auftrag am 08.12.2026, me
 - Ausgeführte Befehle und Ergebnis: `make check` grün (Lint, Typprüfung, 60 Testdateien bestanden, 1 übersprungen; 596 Tests bestanden, 2 übersprungen). E2E nicht gelaufen (Orchestrator).
 - Versuche: 4 (Lint: setState im Effect; Regex für „ca. 10“ zweimal nachgebessert)
 - Auffälligkeiten / Mensch muss selbst lesen: (1) Spec AK6 nennt „Ziffer“ als Trennstelle, der Testwert „Bitte ca. 10 min vorher da sein.“ verlangt aber einen Punkt; gelöst mit Ausnahme nach Abkürzungen (ca, max, min, bzw, ggf, evtl, etc, nr). (2) `--space-5` war nicht definiert, neu ergänzt. (3) Sticky-Abstand ist `banner-height + --space-6`, damit die Karte nicht unter dem Demo-Hinweis klebt. (4) Adresse im Kartenbereich am Handy per CSS versteckt (steht in den Fakten). Mausrad/Karte im Browser nicht geprüft.
+
+## 2026-12-08 · tester
+- Geänderte Dateien: `e2e/f-39-anfrageseite.spec.ts` (AK9 prüft die Adresse bei 1280 × 800), `e2e/f-43-halle-pflegen.spec.ts` (F-43 AK10: `list` statt `region`), `specs/F-39/spec.md` (Nachträge), `specs/F-39/log.md`.
+- Tests an Spec-Nachtrag angepasst. Ausgeführte Befehle und Ergebnis: `npx eslint .` siehe Commit; E2E nicht gelaufen.
+- Versuche: 1
+- Auffälligkeiten / Mensch muss selbst lesen: keine.
