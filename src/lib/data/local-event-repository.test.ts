@@ -177,6 +177,36 @@ describe('F-53: keine Teilnahme an zeitlich überschneidenden Treffen (lokaler M
     expect((await leaRepository.joinEvent('demo-laufen-volkspark')).isViewerParticipant).toBe(true);
   });
 
+  it('F-53 AK3 (REV-01): erneuter Beitritt bleibt ohne Fehler und Wirkung, auch wenn schon eine Überschneidung gespeichert ist', async () => {
+    const storage = createMemoryStorage();
+    const forUser = (user: typeof lea, ...ids: string[]) => {
+      const session = new LocalSession();
+      session.setUser(user);
+      return new LocalEventRepository({ storage, session, now: () => now, createId: () => ids.shift() ?? 'zu-viele-ids' });
+    };
+    await forUser(tom, 'tom-17-19').createEvent(meeting('Tom Nachmittag', 17, 19));
+    await forUser(mia, 'mia-18-20').createEvent(meeting('Mia Abendrunde', 18, 20));
+    // Altbestand aus der Zeit vor F-53: Lea steht schon in beiden überschneidenden Treffen.
+    const state = JSON.parse(storage.getItem(storageKey) ?? '{}');
+    for (const event of state.events) if (event.id === 'tom-17-19' || event.id === 'mia-18-20') event.participants.push({ id: 'lea', displayName: 'Lea' });
+    storage.setItem(storageKey, JSON.stringify(state));
+    const leaRepository = forUser(lea);
+    expect(await leaRepository.joinEvent('tom-17-19')).toMatchObject({ participantCount: 2, isViewerParticipant: true });
+    expect(await leaRepository.joinEvent('mia-18-20')).toMatchObject({ participantCount: 2, isViewerParticipant: true });
+    expect(await leaRepository.listParticipants('mia-18-20')).toHaveLength(2);
+  });
+
+  it('F-53 AK3 (REV-01): ein volles Treffen meldet die Ausgebucht-Meldung, nicht die Überschneidung', async () => {
+    const { forUser } = setup();
+    const miaRepository = forUser(mia, 'mia-18-20');
+    await miaRepository.createEvent({ ...meeting('Mia Abendrunde', 18, 20), capacity: 2, minParticipants: 2 });
+    await forUser(tom).joinEvent('mia-18-20');
+    const leaRepository = forUser(lea, 'lea-17-19');
+    await leaRepository.createEvent(meeting('Leas Training', 17, 19));
+    await expect(leaRepository.joinEvent('mia-18-20')).rejects.toThrow('Leider gerade ausgebucht.');
+    expect((await leaRepository.getEvent('mia-18-20'))?.participantCount).toBe(2);
+  });
+
   it('F-53 AK4: createEvent 18–20 wirft bei eigenem Treffen 17–19 den Fehler und speichert nichts', async () => {
     const { forUser } = setup();
     const leaRepository = forUser(lea, 'lea-17-19', 'lea-18-20');

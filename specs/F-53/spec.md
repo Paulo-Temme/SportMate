@@ -117,6 +117,9 @@ Neue oder geänderte Dateien:
 | AK4 (Oberfläche) | E2E | `F-53 AK4: ein zweites Treffen zur selben Zeit wird beim Absenden mit role="alert" abgelehnt` | `e2e/f-53-ueberschneidung.spec.ts` |
 | AK5 (Demo-Daten) | Unit | `F-53 AK5:` Zeit von „Volleyball an der Hafenspitze“ (fest und zu 6 Zeitpunkten inkl. Zeitumstellung), keine Demo-Person in zwei überschneidenden, nicht abgesagten Treffen | `src/lib/events/demo-events.test.ts` |
 | AK5 | E2E | `F-53 AK5:` Meldung beim Fußball nach eigenem Treffen 18–20; Klick in der Liste zeigt Fehler; eigenes Treffen 15–17 → Fußball beitreten, „Du bist dabei“ | `e2e/f-53-ueberschneidung.spec.ts` |
+| AK3 (REV-01) | Unit + Integration lokal | `F-53 AK3 (REV-01): erneuter Beitritt …` (gespeicherte Überschneidung bleibt ohne Fehler und Wirkung), `… ein volles Treffen meldet die Ausgebucht-Meldung, nicht die Überschneidung` (Schutztests, grün) | `src/lib/data/local-event-repository.test.ts` |
+| AK1/AK2 (REV-05) | Unit | `F-53 AK1: ein Ziel ohne gültigen Beginn oder Ende überschneidet nichts`; Vorrang `unknown-date` jetzt mit gültig überschneidendem eigenem Treffen (Schutztests, grün) | `src/lib/events/time-overlap.test.ts`, `src/lib/events/participation.test.ts` |
+| AK4 (REV-06) | Komponente | `F-53 AK4 (REV-06): … nur als role="alert", nicht zusätzlich als Toast` (rot); Netzfehler zeigt weiter nur den Toast (grün) | `src/components/create-event/create-wizard.test.tsx` |
 | AK6 | Unit | `F-53 AK6: EVENT_OVERLAP ergibt die Meldung ohne Titel und ohne Feld` | `src/lib/data/supabase-error-translation.test.ts` |
 | AK7, Q2 | manuell | M1, M2 oben | – |
 | Q1 | E2E | Meldung als Text an der Stelle des Knopfs (`getByText` im Detail, Knopf fehlt) | `e2e/f-53-ueberschneidung.spec.ts` |

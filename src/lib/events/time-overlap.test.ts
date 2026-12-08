@@ -58,6 +58,15 @@ describe('F-53 AK1: findOverlappingEvent mit halb offenen Zeiträumen [Beginn, E
     expect(findOverlappingEvent({ startsAt: day(18), endsAt: day(19) }, [ownEvent('kaputt', startsAt, endsAt)])).toBeNull();
   });
 
+  it.each([
+    ['Beginn leer', '', day(19)],
+    ['Ende leer', day(17), ''],
+    ['Beginn kein Zeitpunkt', 'bald', day(19)],
+    ['Ende kein Zeitpunkt', day(17), 'später'],
+  ])('F-53 AK1: ein Ziel ohne gültigen Beginn oder Ende überschneidet nichts (%s)', (_name, startsAt, endsAt) => {
+    expect(findOverlappingEvent({ startsAt, endsAt }, [ownEvent('eigen', day(16), day(20))])).toBeNull();
+  });
+
   it('F-53 AK1: ändert die Eingabe nicht', () => {
     const own = [ownEvent('eigen', day(17), day(19))];
     const before = structuredClone(own);

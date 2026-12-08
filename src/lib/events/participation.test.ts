@@ -115,7 +115,10 @@ describe('F-53 AK2: Vorabprüfung mit Überschneidung', () => {
     ['full', volleyballView, 'Dieses Treffen ist ausgebucht.'],
     ['unknown-places', { ...footballView, capacity: NaN }, 'Die verfügbaren Plätze sind noch nicht bekannt.'],
   ])('F-53 AK2: der bisherige Grund %s hat Vorrang vor der Überschneidung', (reason, target, blockMessage) => {
-    const clash = own(target.startsAt, target.endsAt); // gleicher Zeitraum wie das Ziel
+    // Gleicher Zeitraum wie das Ziel; hat das Ziel keinen gültigen Beginn (unknown-date), überschneidet das eigene Treffen den regulären Fußballtermin gültig.
+    const validTarget = Number.isFinite(Date.parse(target.startsAt));
+    const clash = validTarget ? own(target.startsAt, target.endsAt) : own(footballView.startsAt, footballView.endsAt);
+    expect(Number.isFinite(Date.parse(clash.startsAt)) && Number.isFinite(Date.parse(clash.endsAt))).toBe(true);
     expect(checkJoinAvailability(target, fixedNow, [clash])).toEqual({ canJoin: false, reason, message: blockMessage });
   });
 });
