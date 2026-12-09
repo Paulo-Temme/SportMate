@@ -17,12 +17,12 @@ const ageOptions: Array<{ value: AgeGroup; label: string }> = [
 /**
  * Details des Treffens.
  * Eingaben: Entwurf, Fehler, Änderungs-Callback. Rückgabe: Formularabschnitt.
- * Feature: F-17
+ * Feature: F-17, F-57
  */
 export function StepDetails({ draft, errors, onChange }: StepProps) {
   return (
     <div className={styles.stepBody}>
-      <FormField label="Treffpunkt" error={errors.meetingPoint} hint="So findet man euch, z. B. „Halle Sandberg, Eingang Nord“.">
+      <FormField label="Treffpunkt" error={errors.meetingPoint} hint="Wo genau trefft ihr euch? z. B. „Eingang Nord, am Netz 2“">
         {(field) => <textarea {...field} rows={2} className={styles.textarea} value={draft.meetingPoint} onChange={(event) => onChange({ meetingPoint: event.target.value })} />}
       </FormField>
       <div className={styles.row}>

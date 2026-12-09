@@ -1,9 +1,10 @@
 'use client';
-// Schritt 2 des Assistenten: gebuchte Halle oder Ort per Karte mit fester Nadel, kurzer Ortsname, Datum, Beginn und Ende (F-17, F-50).
+// Schritt 2 des Assistenten: gebuchte Halle oder Ort per Karte mit fester Nadel, kurzer Ortsname, Datum, Beginn und Ende (F-17, F-50, F-57).
 import { useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { useAppServices } from '@/components/app/app-services';
 import { LocationPicker } from '@/components/map/location-picker';
+import { shiftEndTime } from '@/lib/events/end-time';
 import type { GeoPoint } from '@/lib/events/event-model';
 import { BookingChoice } from './booking-choice';
 import type { DraftErrors, EventDraft } from './event-draft';
@@ -21,9 +22,9 @@ type StepProps = {
 
 /**
  * Ortswahl und Termin. Die Ortssuche (eigenes Formular) wird per Portal in `searchSlot` über dem Assistenten-Formular
- * gezeigt; der gefundene Punkt wird zum Entwurfspunkt, die Karte springt dorthin.
+ * gezeigt; der gefundene Punkt wird zum Entwurfspunkt, die Karte springt dorthin. Ändert sich der Beginn, wandert das Ende mit (F-57).
  * Eingaben: Entwurf, Fehler, Änderungs-Callback, Platz für die Ortssuche. Rückgabe: Formularabschnitt mit großer Karte.
- * Feature: F-17, F-52
+ * Feature: F-17, F-52, F-57
  */
 export function StepPlaceTime({ draft, errors, onChange, searchSlot }: StepProps) {
   const { placeSearch } = useAppServices();
@@ -42,7 +43,7 @@ export function StepPlaceTime({ draft, errors, onChange, searchSlot }: StepProps
         </FormField>
         <div className={styles.row}>
           <FormField label="Beginn">
-            {(field) => <input {...field} type="time" className={styles.input} value={draft.startTime} onChange={(event) => onChange({ startTime: event.target.value })} />}
+            {(field) => <input {...field} type="time" className={styles.input} value={draft.startTime} onChange={(event) => onChange({ startTime: event.target.value, endTime: shiftEndTime(draft.startTime, draft.endTime, event.target.value) })} />}
           </FormField>
           <FormField label="Ende" error={errors.endsAt}>
             {(field) => <input {...field} type="time" className={styles.input} value={draft.endTime} onChange={(event) => onChange({ endTime: event.target.value })} />}

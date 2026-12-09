@@ -73,13 +73,13 @@ Das Team hat am 08.12.2026 entschieden (Renat Schentler):
 | Befund | Entscheidung | Story |
 | --- | --- | --- |
 | Endzeit bleibt stehen | Die Endzeit folgt dem Beginn, die Dauer bleibt gleich. | F-57 (neu) |
-| Keine Zusammenfassung | Vor dem Veröffentlichen erscheint eine Zusammenfassung mit Ändern-Möglichkeit. | F-57 (neu) |
+| Keine Zusammenfassung | Vor dem Veröffentlichen erscheint eine Zusammenfassung mit Ändern-Möglichkeit. | F-59 (geplant) |
 | Treffpunkt unklar | Der Treffpunkt bleibt Pflicht, weil der genaue Ort wichtig ist. Der Hinweistext wird klarer. | F-57 (neu) |
 | Fehlende Angaben | Die Seite springt zum ersten fehlerhaften Feld. Quelle: Probelauf, gestützt durch NT1 („Genauer Treffpunkt nötig“). | F-57 (neu) |
 | Altersangabe | Die Altersangabe wird als Empfehlung gekennzeichnet („Empfohlen: 20–25 Jahre“). | F-58 (neu) |
 | Positives | Detailangaben vor der Zusage, freie Plätze/Mindestteilnehmer und Karte bleiben. | keine Änderung |
 
-F-57 heißt „Erstellen-Assistent: Endzeit, Zusammenfassung, sichtbare Fehler“, F-58 „Altersangabe als Empfehlung“.
+F-57 heißt „Erstellen-Assistent: Endzeit und sichtbare Fehler“, F-58 „Altersangabe als Empfehlung“; die Zusammenfassung folgt als F-59 „Überblick vor dem Veröffentlichen“.
 Der vorher durchgeführte Probelauf steht in `../2026-12-08-probelauf-ki/probelauf.md`.
 
 ## Grenzen

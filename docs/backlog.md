@@ -55,6 +55,8 @@ Gemeinsame Begriffe für alle Akzeptanzkriterien:
 | E-4 | F-21 | Teilnehmende aus eigenem Treffen entfernen | FB-55 | S | Could | nein | offen |  |  |
 | E-4 | F-51 | Eigene Sportart beim Erstellen eines Treffens | Annahme (Renat, 07.12.2026) | M | Should | nein | teilweise | Renat Schentler | #3 |
 | E-4 | F-52 | Treffpunkt über PLZ und Ort suchen, Straße optional | Annahme (Renat, 07.12.2026), FB-14 | M | Should | nein | teilweise | Renat Schentler | #4 |
+| E-4 | F-57 | Erstellen-Assistent: Endzeit und sichtbare Fehler | FB-59, FB-61, FB-62 (Nutzertest NT1) | S | Should | nein | in Arbeit | Renat Schentler | #32 |
+| E-4 | F-59 | Überblick vor dem Veröffentlichen | FB-60 (Nutzertest NT1) | M | Should | nein | offen |  |  |
 | E-5 Teilnahme | F-22 | Einem Treffen beitreten („Jetzt teilnehmen“) | DR-4.1.1–4, SM-R10–11, NFR-5, FB-44, FB-34, FB-19 | M | Must | ja | teilweise |  |  |
 | E-5 | F-53 | Keine Teilnahme an zeitlich überschneidenden Treffen | Annahme (Renat, 07.12.2026) | M | Must | nein | teilweise | Renat Schentler | #17 |
 | E-5 | F-23 | Teilnahme zurückziehen | DR-4.2.1, SM-R12, FB-34, FB-16 | S | Must | ja | umgesetzt |  |  |
@@ -317,7 +319,7 @@ Teilziele:
 Wer Mitspieler sucht, stellt selbst ein Treffen ein und behält es bis zum Termin im Griff. Ziel: Z2. Hypothese H-3a. Besondere Vorsicht: Rechte (RLS) – im Protokoll markieren.
 
 Teilziele:
-- 4.1 Erstellen: Treffen mit Sportart, Ort, Zeit, Plätzen und Niveau veröffentlichen. (F-17, F-51, F-52)
+- 4.1 Erstellen: Treffen mit Sportart, Ort, Zeit, Plätzen und Niveau veröffentlichen. (F-17, F-51, F-52, F-57, F-59)
 - 4.2 Bearbeiten und Absagen: Angaben ändern oder das Treffen absagen. (F-18, F-19)
 - 4.3 Teilnehmende verwalten: Sehen, wer kommt, und bei Bedarf Personen entfernen. (F-20, F-21)
 
@@ -333,6 +335,18 @@ Teilziele:
   - AK3: Gegeben Beginn 2026-11-25 09:00 (vor jetzt). Wenn veröffentlicht wird, dann erscheint „Der Termin muss in der Zukunft liegen“; bei Ende 17:00 vor Beginn 18:00 erscheint „Das Ende muss nach dem Beginn liegen“.
   - AK4: Gegeben Kapazität 1 oder 51. Wenn veröffentlicht wird, dann erscheint „Die maximale Teilnehmerzahl muss zwischen 2 und 50 liegen.“ und nichts wird gespeichert (Wortlaut am 06.12.2026 an die App angepasst).
   - AK5: Gegeben die Übersicht auf 360 px Breite. Wenn sie angezeigt wird, dann ist „Treffen erstellen“ ohne Scrollen sichtbar und als aktiver Button gestaltet (Kontrast mind. 4,5:1).
+- **Änderungen:** 08.12.2026: Endzeit folgt dem Beginn, Fehler mit Sprung zum Feld und klarerer Treffpunkt-Hinweis, siehe F-57 (AK2 zusätzlich Fokus im Feld „Treffpunkt“; AK3 Meldung „Ende nach Beginn“ nur noch durch Eingabe am Feld „Ende“).
+
+#### F-57 Erstellen-Assistent: Endzeit und sichtbare Fehler
+- **User Story:** Als Organisatorin möchte ich, dass das Ende beim Verschieben des Beginns mitwandert und ich Fehler sofort finde, damit ich ein Treffen ohne Suchen und ohne falsche Angaben veröffentliche.
+- **Quelle:** FB-59, FB-61, FB-62 (Nutzertest NT1), KI-gestützter Probelauf 08.12.2026; freigegeben am 08.12.2026 von Renat Schentler, am selben Tag verkleinert (Überblick → F-59). Art „ändern“: ändert F-17 (AK2, AK3).
+- **Priorität / Größe / Release 1:** Should / S / nein · **Status:** in Arbeit (`specs/F-57/spec.md`, Issue #32)
+- **Akzeptanzkriterien:** vollständig in `specs/F-57/spec.md` (Kernpunkte: Ende wandert mit dem Beginn, Treffpunkt bleibt Pflicht mit klarerem Hinweis, Sprung und Fokus zum ersten fehlerhaften Feld).
+
+#### F-59 Überblick vor dem Veröffentlichen
+- **User Story:** Als Organisatorin möchte ich vor dem Veröffentlichen alle Angaben in einem Überblick sehen und dort ändern können, damit ich Ort, Datum und Uhrzeit abschließend prüfe.
+- **Quelle:** FB-60 (Nutzertest NT1); aus F-57 ausgegliedert am 08.12.2026 von Renat Schentler.
+- **Priorität / Größe / Release 1:** Should / M / nein · **Status:** offen (keine Spec, kein Issue)
 
 ### Teilziel 4.2 Bearbeiten und Absagen
 
