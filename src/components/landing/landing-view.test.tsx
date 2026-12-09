@@ -121,14 +121,14 @@ describe('LandingView', () => {
     const pressed = [...appScreen.querySelectorAll('button[aria-pressed="true"]')].map((chip) => chip.textContent);
     expect(pressed).toEqual(['Volleyball']);
     expect(appScreen.querySelector('[role="tab"][aria-selected="true"]')?.textContent).toBe('Treffen');
-    const cards = [...appScreen.querySelectorAll('[data-testid="event-card"]')].map((card) => card.getAttribute('data-event-id'));
+    const cards = [...appScreen.querySelectorAll('[data-testid="story-event-card"]')].map((card) => card.getAttribute('data-event-id'));
     expect(cards).toEqual(['demo-volleyball-hafen']);
   });
 
   it('F-31 AK2: Schritt 2 zeigt das nächste echte Treffen als Treffen-Karte der App mit Uhrzeit und freien Plätzen', () => {
     renderLanding({ preview: { status: 'ready', events: upcoming } });
     const secondStep = screen.getByRole('heading', { name: 'Treffen finden' }).closest('li') as HTMLElement;
-    const card = within(secondStep).getByTestId('event-card');
+    const card = within(secondStep).getByTestId('story-event-card');
     expect(card.getAttribute('data-selected')).toBe('true');
     expect(card.textContent).toMatch(/Volleyball an der Hafenspitze/);
     expect(card.textContent).toMatch(/18:00/);

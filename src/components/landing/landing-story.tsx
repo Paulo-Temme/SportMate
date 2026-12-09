@@ -3,7 +3,7 @@
 import { ArrowLeft } from 'lucide-react';
 import { LayoutGroup } from 'motion/react';
 import Link from 'next/link';
-import { useId, useMemo, useState, type CSSProperties } from 'react';
+import { useId, useMemo, useState, useSyncExternalStore, type CSSProperties } from 'react';
 import { DiscoverAreaTabs } from '@/components/discover/discover-area-tabs';
 import { SearchBar } from '@/components/discover/search-bar';
 import { SportChips } from '@/components/discover/sport-chips';
@@ -13,7 +13,15 @@ import { EventDetailSummary } from '@/components/event/event-detail';
 import { MarkerPillFace } from '@/components/map/marker-pill';
 import type { EventListState } from '@/hooks/use-event-list';
 import { buildDiscoverHref } from '@/lib/events/discover-link';
-import { emptyFilters, otherSportsFilter, sports, type EventFilters, type EventSport, type SportEvent, type SportFilterValue } from '@/lib/events/event-model';
+import {
+  emptyFilters,
+  otherSportsFilter,
+  sports,
+  type EventFilters,
+  type EventSport,
+  type SportEvent,
+  type SportFilterValue,
+} from '@/lib/events/event-model';
 import { formatEventTime } from '@/lib/events/event-presentation';
 import { sportEmoji } from '@/lib/events/sport-emoji';
 import { selectNextEvents } from '@/lib/events/upcoming-highlights';
@@ -47,6 +55,7 @@ type StoryData = {
 };
 
 const noop = () => {};
+const subscribeNever = () => noop;
 
 function wouldTakePlace(event: SportEvent): boolean {
   return !event.isViewerOrganizer && event.participantCount < event.capacity && event.participantCount + 1 >= event.minParticipants;
@@ -76,7 +85,11 @@ function MapPlane({ events, selectedId }: { events: SportEvent[]; selectedId?: s
         events.map((event) => {
           const position = placeInPreview(event, bounds);
           return (
-            <div key={event.id} className={`${styles.mapMarker} ${pillStyles.host}`} style={{ left: `${position.x * 100}%`, top: `${position.y * 100}%` }}>
+            <div
+              key={event.id}
+              className={`${styles.mapMarker} ${pillStyles.host}`}
+              style={{ left: `${position.x * 100}%`, top: `${position.y * 100}%` }}
+            >
               <span className={pillStyles.marker} data-state={event.id === selectedId ? 'selected' : 'default'}>
                 <MarkerPillFace sport={event.sport} timeLabel={formatEventTime(event.startsAt)} />
               </span>
@@ -111,7 +124,7 @@ function SportScreen({ sportEvents, sport, now }: StoryData) {
         <DiscoverAreaTabs area="treffen" onChange={noop} />
         <p className={styles.appCount}>{sportEvents.length > 0 ? `${sportEvents.length} Treffen` : 'Keine kommenden Treffen'}</p>
         {sportEvents.map((event) => (
-          <EventCard key={event.id} event={event} selected={false} onSelect={noop} onJoin={noop} now={now} />
+          <EventCard key={event.id} event={event} selected={false} onSelect={noop} onJoin={noop} now={now} testId="story-event-card" />
         ))}
       </div>
     </>
@@ -126,7 +139,7 @@ function MeetupScreen({ featured, sportEvents, sport, now }: StoryData) {
       <div className={styles.appSheet} data-height="low">
         <span className={styles.appGrip} />
         {featured ? (
-          <EventCard event={featured} selected onSelect={noop} onJoin={noop} now={now} />
+          <EventCard event={featured} selected onSelect={noop} onJoin={noop} now={now} testId="story-event-card" />
         ) : (
           <div className={styles.placeholder}>
             <strong>Dein nächstes Treffen</strong>
@@ -167,16 +180,24 @@ function JoinedScreen({ featured, sportEvents, now }: StoryData) {
 
 // Bildschirm eines Schritts in echter App-Breite (390 px), per CSS in den Rahmen verkleinert; nicht bedienbar.
 // Eigene LayoutGroup, damit die gleitenden Reiter mehrerer Bildschirme sich nicht gegenseitig animieren.
+// Erst im Browser gezeigt: die Bausteine hängen von reduzierter Bewegung und Uhrzeit ab (kein Hydration-Unterschied).
 function StepScreen({ step, data }: { step: number; data: StoryData }) {
   const groupId = useId();
+  const hydrated = useSyncExternalStore(
+    subscribeNever,
+    () => true,
+    () => false,
+  );
   return (
     <div className={styles.screen} data-testid={`story-screen-${step}`}>
       <div className={styles.app} inert>
-        <LayoutGroup id={groupId}>
-          {step === 1 && <SportScreen {...data} />}
-          {step === 2 && <MeetupScreen {...data} />}
-          {step === 3 && <JoinedScreen {...data} />}
-        </LayoutGroup>
+        {hydrated && (
+          <LayoutGroup id={groupId}>
+            {step === 1 && <SportScreen {...data} />}
+            {step === 2 && <MeetupScreen {...data} />}
+            {step === 3 && <JoinedScreen {...data} />}
+          </LayoutGroup>
+        )}
       </div>
     </div>
   );
