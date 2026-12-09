@@ -1,6 +1,7 @@
 // Stellt der Oberfläche Datenzugriff, Hallen, Hallenbilder und Anmeldung bereit: Supabase, wenn konfiguriert, sonst lokal (F-01, F-32, F-43, F-61).
 import type { AuthGateway } from './auth-gateway';
 import { CheckoutClient } from './checkout-client';
+import { emptyFilters } from '../events/event-model';
 import type { EventRepository } from './event-repository';
 import { createMemoryStorage, type KeyValueStorage } from './key-value-storage';
 import { LocalAuthGateway } from './local-auth-gateway';
@@ -60,14 +61,23 @@ function findBrowserStorage(): KeyValueStorage | undefined {
 export function buildLocalServices(storages: LocalStorages): DataServices {
   const session = new LocalSession(storages.persistent);
   const venues = new LocalVenueRepository({ storage: storages.events, persistent: storages.persistent, session });
+  const events = new LocalEventRepository({ storage: storages.events, session, findBooking: (bookingId) => venues.findBooking(bookingId) });
   return {
-    events: new LocalEventRepository({ storage: storages.events, session, findBooking: (bookingId) => venues.findBooking(bookingId) }),
+    events,
     venues,
     venueImages: new LocalVenueImageRepository({ session, findVenue: (venueId) => venues.getVenue(venueId) }),
     auth: new LocalAuthGateway({ session, storage: storages.persistent }),
     placeSearch: createDemoPlaceSearch(),
     checkout: new CheckoutClient(),
-    payments: new LocalPaymentRepository({ storage: storages.persistent }),
+    payments: new LocalPaymentRepository({
+      storage: storages.persistent,
+      context: {
+        getViewerId: () => session.getUser()?.id ?? null,
+        findBooking: (bookingId) => venues.findBooking(bookingId),
+        listLinkedEvents: async (bookingId) => (await events.listEvents({ ...emptyFilters, mine: true })).filter((event) => event.bookingId === bookingId),
+        listParticipants: (eventId) => events.listParticipants(eventId),
+      },
+    }),
     mode: 'local',
   };
 }

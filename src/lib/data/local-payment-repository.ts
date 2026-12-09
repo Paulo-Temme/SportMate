@@ -1,13 +1,30 @@
 // Speichert verbuchte Zahlungen im dauerhaften Browser-Speicher des Demo-Modus (F-64, Ausnahme von ADR-0010 laut ADR-0015).
+import type { ParticipantEntry, SportEvent } from '../events/event-model';
+import { findShareError } from '../payments/cost-split';
+import { finalPriceMessages } from '../payments/final-price';
 import { PaymentError } from '../payments/payment-error';
 import { paymentMessages } from '../payments/payment-messages';
 import { findPaymentPlanError, type PaymentPlan } from '../payments/payment-plan';
+import { checkShareChange } from '../payments/share-change';
+import { bookingMessages } from '../venues/booking-status';
+import type { BookingRequest } from '../venues/venue-model';
 import type { PaymentRecord, PaymentShare } from '../payments/payment-model';
 import { readJson, type KeyValueStorage } from './key-value-storage';
 import type { PaymentRepository } from './payment-repository';
 
 const paymentsKey = 'sportmate.payments';
 const plansKey = 'sportmate.payment-plans';
+const sharesKey = 'sportmate.payment-shares';
+
+/** Zugriff auf Sitzung, Buchungen und Treffen, den das Aufteilen braucht (verdrahtet in `buildLocalServices`). */
+export type SplitContext = {
+  /** Konto der angemeldeten Person, `null` für Gäste. */
+  getViewerId(): string | null;
+  findBooking(bookingId: string): BookingRequest | undefined;
+  /** Treffen der angemeldeten Person, die an die Buchung gekoppelt sind. */
+  listLinkedEvents(bookingId: string): Promise<SportEvent[]>;
+  listParticipants(eventId: string): Promise<ParticipantEntry[]>;
+};
 
 function isList(value: unknown): value is unknown[] {
   return Array.isArray(value);
@@ -20,6 +37,11 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 function isPaymentPlan(value: unknown): value is PaymentPlan {
   if (!isRecord(value)) return false;
   return value.mode === 'full' || (value.mode === 'deposit' && typeof value.depositPercent === 'number');
+}
+
+function isPaymentShare(value: unknown): value is PaymentShare {
+  if (!isRecord(value)) return false;
+  return typeof value.userId === 'string' && typeof value.displayName === 'string' && typeof value.amountCents === 'number';
 }
 
 function isPaymentRecord(value: unknown): value is PaymentRecord {
@@ -40,9 +62,11 @@ function isPaymentRecord(value: unknown): value is PaymentRecord {
  */
 export class LocalPaymentRepository implements PaymentRepository {
   private readonly storage: KeyValueStorage;
+  private readonly context: SplitContext | undefined;
 
-  constructor(options: { storage: KeyValueStorage }) {
+  constructor(options: { storage: KeyValueStorage; context?: SplitContext }) {
     this.storage = options.storage;
+    this.context = options.context;
   }
 
   /** Zahlungen der Buchung in Verbuchungsreihenfolge. Fehlerfälle: keine, beschädigter Speicher ergibt eine leere Liste. */
@@ -77,15 +101,30 @@ export class LocalPaymentRepository implements PaymentRepository {
     return plan;
   }
 
-  /** Stub, F-66. */
+  /** Gespeicherte Anteile der Buchung in der gespeicherten Reihenfolge; leer ohne Aufteilung oder bei beschädigtem Speicher. */
   async listShares(bookingId: string): Promise<PaymentShare[]> {
-    void bookingId;
-    return [];
+    const stored = readJson(this.storage, sharesKey, isRecord)?.[bookingId];
+    return Array.isArray(stored) && stored.every(isPaymentShare) ? stored : [];
   }
 
-  /** Stub, F-66. */
+  /**
+   * Speichert die Aufteilung der Buchung, wenn `checkShareChange` und `findShareError` nichts beanstanden.
+   * Fehlerfälle: `PaymentError` mit der Meldung der Prüfung (nichts wird gespeichert); `Error`, wenn der Zugriff auf Treffen fehlt.
+   */
   async saveShares(bookingId: string, shares: PaymentShare[]): Promise<PaymentShare[]> {
-    void bookingId;
+    const context = this.context;
+    if (!context) throw new Error('Das Aufteilen braucht Zugriff auf Buchungen und Treffen.');
+    const booking = context.findBooking(bookingId);
+    if (!booking) throw new PaymentError(bookingMessages.notFound);
+    const linkedEvents = await context.listLinkedEvents(bookingId);
+    const payments = await this.listPayments(bookingId);
+    const blocked = checkShareChange({ booking, payments, viewerId: context.getViewerId() ?? '', linkedEvents });
+    if (blocked !== null) throw new PaymentError(blocked);
+    if (booking.finalPriceCents === null) throw new PaymentError(finalPriceMessages.missing);
+    const participants = await context.listParticipants(linkedEvents[0].id);
+    const error = findShareError(booking.finalPriceCents, shares, participants.map((entry) => entry.userId), await this.getPaymentPlan(bookingId));
+    if (error) throw new PaymentError(error.message);
+    this.storage.setItem(sharesKey, JSON.stringify({ ...(readJson(this.storage, sharesKey, isRecord) ?? {}), [bookingId]: shares }));
     return shares;
   }
 

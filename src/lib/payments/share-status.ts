@@ -14,7 +14,7 @@ export type ShareStatus = { state: 'open' | 'deposit_paid' | 'paid' | 'nothing_d
  */
 export function describeShareStatus(input: { shareCents: number; plan: PaymentPlan; paidCents: number }): ShareStatus {
   const { shareCents, plan, paidCents } = input;
-  if (shareCents === 0) return { state: 'nothing_due', text: paymentMessages.free };
+  if (shareCents === 0) return { state: 'nothing_due', text: paymentMessages.nothingDue };
   const { appCents, onSiteCents } = calculateAppAmount(shareCents, plan);
   const isDeposit = plan.mode === 'deposit';
   const rest = `${formatEuro(appCents)} · Rest ${formatEuro(onSiteCents)} vor Ort`;

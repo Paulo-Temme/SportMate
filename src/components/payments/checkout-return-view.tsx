@@ -23,8 +23,11 @@ async function settleReturn(sessionId: string | null, userId: string, services: 
   try {
     const result = await services.checkout.fetchSession(sessionId);
     const requests = await services.venues.listMyRequests();
-    const shareCents = requests.find((request) => request.id === result.bookingId)?.finalPriceCents;
-    if (shareCents === undefined || shareCents === null) return failed(paymentMessages.sessionNotFound);
+    const finalCents = requests.find((request) => request.id === result.bookingId)?.finalPriceCents;
+    if (finalCents === undefined || finalCents === null) return failed(paymentMessages.sessionNotFound);
+    const shares = await services.payments.listShares(result.bookingId);
+    const shareCents = shares.length === 0 ? finalCents : shares.find((share) => share.userId === userId)?.amountCents;
+    if (shareCents === undefined) return failed(paymentMessages.foreignSession);
     const plan = await services.payments.getPaymentPlan(result.bookingId);
     const decision = evaluateCheckoutReturn(result, userId, calculateAppAmount(shareCents, plan).appCents);
     if (decision.kind === 'reject') return failed(decision.message);

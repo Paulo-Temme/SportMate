@@ -18,4 +18,24 @@ export const paymentMessages = {
   depositBelowMinimum: 'Die Anzahlung liegt unter 0,50 € und lässt sich nicht online bezahlen.',
   planLocked: 'Die Zahlungsart lässt sich nach der ersten Zahlung nicht mehr ändern.',
   planNotRequester: 'Nur die organisierende Person legt die Zahlungsart fest.',
+  nothingDue: 'Nichts zu zahlen',
+  amountTooLarge: 'Dieser Betrag ist zu groß.',
+  shareInvalid: 'Bitte für jede Person einen Betrag von 0 € oder mehr angeben.',
+  euroInputInvalid: 'Bitte einen Betrag in Euro mit höchstens zwei Nachkommastellen angeben.',
+  splitNotConfirmed: 'Aufteilen ist erst nach der Bestätigung durch den Betreiber möglich.',
+  splitNotRequester: 'Nur die organisierende Person teilt die Kosten auf.',
+  splitNoEvent: 'Koppel zuerst ein Treffen an diese Buchung, dann kannst du die Kosten aufteilen.',
+  splitLocked: 'Die Aufteilung lässt sich nach der ersten Zahlung nicht mehr ändern.',
+  splitSeveralEvents: 'An diese Buchung sind mehrere Treffen gekoppelt. Aufteilen geht nur bei genau einem Treffen.',
+  eventCancelled: 'Das Treffen ist abgesagt.',
+  splitDrift: 'Die Teilnehmerliste hat sich seit der Aufteilung geändert.',
+  participantsLoadFailed: 'Die Teilnehmenden konnten nicht geladen werden. Bitte versuche es erneut.',
+} as const;
+
+/** Meldungen mit Namen oder Beträgen im Text. */
+export const paymentMessageBuilders = {
+  sumMismatch: (sumLabel: string, targetLabel: string, differenceLabel: string, isMissing: boolean): string =>
+    `Die Anteile ergeben ${sumLabel}, die Buchung kostet ${targetLabel}. ${isMissing ? `Es fehlen ${differenceLabel}.` : `Es sind ${differenceLabel} zu viel.`}`,
+  shareBelowMinimum: (name: string): string => `Der Anteil von ${name} liegt unter 0,50 € und lässt sich nicht online bezahlen.`,
+  notParticipant: (name: string): string => `${name} nimmt nicht an diesem Treffen teil.`,
 } as const;
