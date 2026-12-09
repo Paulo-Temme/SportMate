@@ -1,7 +1,7 @@
 'use client';
-// Formular zum Anlegen und Bearbeiten einer Halle: Name, Adresse, Kartenpunkt, Sportarten, Ausstattung, Kapazität, Richtpreis, Regeln, Zeitfenster (F-43); beim Bearbeiten die Bilder (F-61).
+// Formular zum Anlegen und Bearbeiten einer Halle: Name, Adresse, Bilder (F-61), Kartenpunkt, Sportarten, Ausstattung, Kapazität, Richtpreis, Regeln, Zeitfenster (F-43).
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useCallback, useState } from 'react';
+import { useCallback, useState, type ReactNode } from 'react';
 import { useAppServices } from '@/components/app/app-services';
 import { useToast } from '@/components/app/toast-provider';
 import wizardStyles from '@/components/create-event/create-wizard.module.css';
@@ -11,12 +11,14 @@ import { LocationPicker } from '@/components/map/location-picker';
 import { useVenueQuery } from '@/hooks/use-venue-query';
 import { describeActionFailure } from '@/lib/events/failure-message';
 import { sports, type GeoPoint, type Sport } from '@/lib/events/event-model';
+import { emptyPendingImages, orderPendingForUpload, type PendingImages } from '@/lib/venues/pending-venue-images';
 import { VenueError, type VenueField } from '@/lib/venues/venue-error';
 import type { Venue } from '@/lib/venues/venue-model';
 import { findVenueInputError } from '@/lib/venues/venue-validation';
 import { EquipmentChoice } from './equipment-choice';
 import { OpeningHoursEditor } from './opening-hours-editor';
-import { VenueImageManager } from './venue-image-manager';
+import { imageSectionId, VenueImageManager } from './venue-image-manager';
+import { VenueImagePicker } from './venue-image-picker';
 import { buildVenueInput, createEmptyVenueDraft, toVenueDraft, type VenueDraft } from './venue-draft';
 import formStyles from './venue-form.module.css';
 import styles from './venues.module.css';
@@ -52,7 +54,9 @@ function SportChoice({ value, error, onChange }: { value: Sport[]; error?: strin
   );
 }
 
-function VenueFields({ draft, errors, onChange }: { draft: VenueDraft; errors: FieldErrors; onChange: (patch: Partial<VenueDraft>) => void }) {
+type VenueFieldsProps = { draft: VenueDraft; errors: FieldErrors; images: ReactNode; onChange: (patch: Partial<VenueDraft>) => void };
+
+function VenueFields({ draft, errors, images, onChange }: VenueFieldsProps) {
   const moveTo = useCallback((point: GeoPoint) => onChange(point), [onChange]);
   const text = (field: 'name' | 'address', label: string, hint?: string) => (
     <FormField label={label} error={errors[field]} hint={hint}>
@@ -63,6 +67,7 @@ function VenueFields({ draft, errors, onChange }: { draft: VenueDraft; errors: F
     <>
       {text('name', 'Name der Halle', 'z. B. „Sporthalle Nord“')}
       {text('address', 'Adresse', 'Straße, Hausnummer, Ort')}
+      {images}
       <div className={formStyles.map}>
         <LocationPicker value={{ latitude: draft.latitude, longitude: draft.longitude }} onChange={moveTo} error={errors.latitude} />
       </div>
@@ -87,11 +92,25 @@ function VenueFields({ draft, errors, onChange }: { draft: VenueDraft; errors: F
   );
 }
 
-function VenueEditor({ initial, venueId }: { initial: VenueDraft; venueId?: string }) {
-  const { venues, notifyDataChanged } = useAppServices();
+// Lädt die vorgemerkten Bilder einer neuen Halle nacheinander hoch (Titelbild zuerst). Rückgabe: Meldungen „Dateiname: Grund“.
+async function uploadPendingImages(upload: (file: File) => Promise<unknown>, pending: PendingImages<File>): Promise<string[]> {
+  const failures: string[] = [];
+  for (const file of orderPendingForUpload(pending)) {
+    try {
+      await upload(file);
+    } catch (error) {
+      failures.push(`${file.name}: ${describeActionFailure(error)}`);
+    }
+  }
+  return failures;
+}
+
+function VenueEditor({ initial, venue }: { initial: VenueDraft; venue?: Venue }) {
+  const { venues, venueImages, notifyDataChanged } = useAppServices();
   const router = useRouter();
   const showToast = useToast();
   const [draft, setDraft] = useState(initial);
+  const [pending, setPending] = useState(emptyPendingImages<File>);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [busy, setBusy] = useState(false);
   const update = useCallback((patch: Partial<VenueDraft>) => setDraft((current) => ({ ...current, ...patch })), []);
@@ -103,10 +122,16 @@ function VenueEditor({ initial, venueId }: { initial: VenueDraft; venueId?: stri
     if (invalid) return;
     setBusy(true);
     try {
-      await venues.saveVenue(input, venueId);
+      const saved = await venues.saveVenue(input, venue?.id);
+      const failures = venue ? [] : await uploadPendingImages((file) => venueImages.uploadImage(saved.id, file), pending);
       notifyDataChanged();
-      showToast('Halle gespeichert');
-      router.push('/betreiber');
+      if (failures.length === 0) {
+        showToast('Halle gespeichert');
+        router.push('/betreiber');
+        return;
+      }
+      showToast(`Halle gespeichert. Nicht hochgeladen: ${failures.join('; ')}`, 'error');
+      router.push(`/betreiber/halle?id=${encodeURIComponent(saved.id)}#${imageSectionId}`);
     } catch (error) {
       if (error instanceof VenueError && error.field) setErrors(toFieldErrors(error));
       else showToast(describeActionFailure(error), 'error');
@@ -115,6 +140,7 @@ function VenueEditor({ initial, venueId }: { initial: VenueDraft; venueId?: stri
     }
   };
 
+  const images = venue ? <VenueImageManager venue={venue} /> : <VenueImagePicker value={pending} onChange={setPending} />;
   return (
     <form
       className={formStyles.form}
@@ -124,7 +150,7 @@ function VenueEditor({ initial, venueId }: { initial: VenueDraft; venueId?: stri
         void save();
       }}
     >
-      <VenueFields draft={draft} errors={errors} onChange={update} />
+      <VenueFields draft={draft} errors={errors} images={images} onChange={update} />
       <div className={wizardStyles.actions}>
         <button type="submit" className={wizardStyles.primary} disabled={busy}>
           Halle speichern
@@ -140,12 +166,7 @@ function EditExisting({ venueId }: { venueId: string }) {
   if (state.status === 'error') return <p role="alert">Die Halle konnte nicht geladen werden. Bitte versuche es erneut.</p>;
   const venue: Venue | null = state.value;
   if (!venue || !venue.isViewerOperator) return <p className={styles.empty}>Diese Halle gibt es nicht oder sie gehört dir nicht.</p>;
-  return (
-    <>
-      <VenueEditor initial={toVenueDraft(venue)} venueId={venue.id} />
-      <VenueImageManager venue={venue} />
-    </>
-  );
+  return <VenueEditor initial={toVenueDraft(venue)} venue={venue} />;
 }
 
 /**

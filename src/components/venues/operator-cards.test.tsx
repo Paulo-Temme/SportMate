@@ -92,6 +92,11 @@ describe('OperatorVenueCard', () => {
     expect(screen.getByRole('link', { name: 'Siss bearbeiten' }).getAttribute('href')).toBe('/betreiber/halle?id=siss');
     expect(screen.getByRole('link', { name: /Belegung ansehen/ }).getAttribute('href')).toBe('/hallen/siss#belegung-titel');
   });
+
+  it('F-61 AK8: Link „Bilder“ springt direkt zum Bildabschnitt der Halle', () => {
+    render(<OperatorVenueCard venue={buildVenue()} openRequests={0} />);
+    expect(screen.getByRole('link', { name: 'Bilder von Siss pflegen' }).getAttribute('href')).toBe('/betreiber/halle?id=siss#bilder-titel');
+  });
 });
 
 describe('OperatorRequestCard', () => {
