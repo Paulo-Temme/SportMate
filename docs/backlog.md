@@ -18,6 +18,8 @@ altes F-36 „Betreiber bietet Halle an“ → F-42 (Rolle) und F-43 (Halle pfle
 koppeln“ → neu F-50. Commit-Nachrichten vor dem Abgleich nennen die alten IDs. Status der Hallen-Stories nach dem Abgleich
 der Umsetzung mit den AKs dieser Fassung; Abweichungen stehen bei der Story und in `abgabe/LUECKEN.md`.
 
+Abgleich 09.12.2026: Stripe-Demo auf Branch stripe (F-64–F-67, F-70, F-71); F-68, F-69 zurückgestellt; Vision-Nicht-Ziel „Bezahlung“ unverändert, Team entscheidet über Übernahme (ADR-0015).
+
 Gemeinsame Begriffe für alle Akzeptanzkriterien:
 - Sportarten, Niveaus und Altersgruppen wie in `src/lib/events/event-model.ts` (F-00): Niveaus „Alle Niveaus“,
   „Anfänger“, „Fortgeschritten“, „Erfahren“; Altersgruppen „unter 20“, „20–25“, „26–30“, „31–40“, „über 40“, leer = offen für alle.
@@ -77,11 +79,17 @@ Gemeinsame Begriffe für alle Akzeptanzkriterien:
 | E-7 | F-40 | Meine Anfragen mit Status und Zurückziehen | SM-R19, DR-5.2.1, FB-24, FB-39 | S | Should | nein | teilweise |  |  |
 | E-7 | F-41 | Hinweis, wenn der Betreiber entschieden hat | FB-24, FB-39 | S | Could | nein | offen |  |  |
 | E-7 | F-50 | Treffen an bestätigte Hallenbuchung koppeln | Teamentscheidung 07.12.2026 (ADR-0011) / Annahme (SIM-05 ist KI-Simulation, INT-03), SM-R20 | M | Could | nein | teilweise |  |  |
+| E-7 | F-64 | Bestätigte Hallenbuchung per Stripe bezahlen (Testmodus, Demo-Modus, ein Zahler) | Annahme (Paulo, 09.12.2026), Demo-Branch stripe | M | Could | nein | offen |  |  |
+| E-7 | F-65 | Voll bezahlen oder Anzahlung n % wählen | Annahme (Paulo, 09.12.2026), Demo-Branch stripe | S | Could | nein | offen |  |  |
+| E-7 | F-66 | Hallenbetrag auf die Teilnehmenden des Treffens aufteilen | Annahme (Paulo, 09.12.2026), Demo-Branch stripe | M | Could | nein | offen |  |  |
+| E-7 | F-67 | Eigenen Anteil bezahlen und Stand „x von y bezahlt“ | Annahme (Paulo, 09.12.2026), Demo-Branch stripe | M | Could | nein | offen |  |  |
 | E-8 Bereich für Hallenbetreiber | F-42 | Betreiberzugang mit eigener Rolle | Z4, DR-5.2.2, NFR-7, FB-26 | M | Should | nein | teilweise |  |  |
 | E-8 | F-43 | Halle pflegen (Fassung 2: Ausstattung) | FB-26, FB-27, FB-28, SM-R15; Änderung 07.12.2026: Annahme (Renat) | M | Should | nein | teilweise | Renat Schentler | #7 |
 | E-8 | F-35 | Betreiber bestätigt oder lehnt ab, keine Doppelbestätigung | DR-5.2.2, SM-R17–18, NFR-6, FB-24, FB-28 | L | Should | nein | teilweise |  |  |
 | E-8 | F-55 | Betreiberbereich mit Übersichtskacheln und Karten | Annahme (Julien, 08.12.2026), gleiche Kartenoptik wie F-54 | M | Should | nein | teilweise | Julien | #26 |
 | E-8 | F-49 | Belegungskalender je Halle (Fassung 2: Raster) | Teamentscheidung 07.12.2026 (ADR-0011) / Annahme (SIM-05 ist KI-Simulation, INT-03), FB-25, NFR-7; Änderung 07.12.2026: Annahme (Renat) | M | Could | nein | teilweise | Renat Schentler | #10 |
+| E-8 | F-71 | Betreiberin legt beim Bestätigen den Endpreis fest | Annahme (Paulo, 09.12.2026), Demo-Branch stripe | S | Could | nein | in Arbeit | Paulo |  |
+| E-8 | F-70 | Betreiberin sieht den Zahlungsstand je Buchung | Annahme (Paulo, 09.12.2026), Demo-Branch stripe | S | Could | nein | offen |  |  |
 | E-9 Vertrauen, Recht und Bedienbarkeit | F-31 | Startseite mit Erklärung und zwei Einstiegen | FB-58, H-2 | S | Should | nein | umgesetzt |  |  |
 | E-9 | F-32 | Lokaler Demo-Modus ohne Server | C-2, Z5, SM-R30 | M | Must | ja | umgesetzt |  |  |
 | E-9 | F-44 | Impressum | rechtliche Vorgabe (Anbieterkennzeichnung) | S | Must | nein | offen |  |  |

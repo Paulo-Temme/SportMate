@@ -1,15 +1,21 @@
 # Architektur
 
 Wird vom architect erstellt und bei jedem Epic geprüft. Vom Menschen freigegeben.
-Status: Entwurf vom 23.11.2026 (architect), Erweiterung E-8 vom 07.12.2026 · Freigabe offen
+Status: Entwurf vom 23.11.2026 (architect), Erweiterung E-8 vom 07.12.2026, Stripe-Demo vom 09.12.2026 (nur Branch `stripe`) · Freigabe offen
 
 > **Besondere Vorsicht:** Abschnitte "Datenmodell", "Sicherheitskonzept" und die Dateien
 > `supabase/migrations/0001_initial_schema.sql`, `0003_venue_booking_pilot.sql`, `0004_venue_equipment.sql`, `0005_booking_without_sport.sql`, `0006_no_overlapping_participation.sql`, `0007_custom_sport.sql` und `supabase/seed.sql` betreffen Rechte und Schema.
 > Ein Mensch liest sie vor der Freigabe selbst.
+>
+> **Besondere Vorsicht: Zahlungen.** Der Abschnitt „Erweiterung Stripe-Demo“ (ADR-0015) bringt Server-Routen unter
+> `src/app/api/stripe/`, den geheimen Schlüssel `STRIPE_SECRET_KEY` und Zahlungsdaten im `localStorage`. Routen,
+> Schlüsselbehandlung und `src/lib/payments` liest ein Mensch selbst. Die Stripe-Demo widerspricht dem Nicht-Ziel „Bezahlung“
+> der Vision und gilt als abgetrennte Demo, bis das Team entscheidet.
 
 ## Änderungen
 | Datum | Epic | Was hat sich geändert |
 | --- | --- | --- |
+| 2026-12-09 | Stripe-Demo F-64 bis F-67, F-70, F-71 (architect, ADR-0015; nur Branch `stripe`, abgetrennte Demo) | Neuer Abschnitt „Erweiterung Stripe-Demo“. Neue Kernlogik `src/lib/payments` (rein, ohne Stripe-Paket). Neue Schnittstellen `PaymentRepository` (nur lokale Umsetzung, `localStorage`) und `CheckoutGateway` (nur Server, Umsetzung mit Paket `stripe`, Fake für Tests), im Browser `CheckoutClient`. Erstmals Server-Routen `src/app/api/stripe/{status,checkout,session}` und Rückkehrseite `/zahlung/rueckkehr`. Neuer externer Dienst Stripe (Konnektor K6). Schnittstellenänderungen: `ParticipantEntry.userId` (F-66), `VenueRepository.decideRequest(…, finalPriceCents?)` und `BookingRequest.finalPriceCents` (F-71), optionaler Zahlungsstand in `OperatorRequestView` (F-70). Kein Datenbankschema, keine Migration. Abweichung von ADR-0007, ADR-0010 und „Vercel ohne Fachlogik“, begrenzt auf Zahlungen. |
 | 2026-12-08 | Abgleich mit dem Code (A-01: KON-02, KON-07, KON-22) | Ordnerstruktur an den Baum angeglichen (Hallen, Landing, Betreiberrouten, e2e: 141 Tests × 2 Projekte). Abhängigkeitsrichtung `events` → `venues` an genau einer Stelle (`failure-message.ts`, `VenueError`) benannt. Abhängigkeit `lucide-react` genannt, `@supabase/ssr` als ungenutzt vermerkt. Keine neue Entscheidung. |
 | 2026-12-08 | F-52 Ortssuche (Abgleich `sync`, ADR-0014) | Neuer Baustein `src/lib/geocoding` im Datenzugriff: Schnittstelle `PlaceSearch` mit Umsetzungen `NominatimPlaceSearch` (Betrieb), `DemoPlaceSearch` (Demo-Modus, Tests) und `PlaceSearchUnavailable`-Umsetzung (abgeschaltet); Drossel und Zwischenspeicher in `createThrottledPlaceSearch`. `DataServices` trägt `placeSearch`; neuer externer Dienst Nominatim (OpenStreetMap Foundation, Konnektor K5) in Bausteinsicht und Verteilungssicht. Kein Datenbankschema, keine Migration. Reine Nachdokumentation von bereits freigegebenem Code (ADR-0014 angenommen am 07.12.2026), Architekturstil unverändert. |
 | 2026-12-08 | F-51 Eigene Sportart (Abgleich `sync`) | Neuer Baustein `sport-name` in `src/lib/events` (`normalizeSport`, `isFixedSport`); Typ `EventSport`, Konstanten `customSportLimits` und Filterwert `otherSportsFilter` („Weitere“) im Modell; `events.sport` ist freier Text mit 2–30 Zeichen, Migration `0007` ersetzt den Check `events_sport_allowed` (nicht angewendet). Hallen und Hallenanfragen behalten die 6 festen Sportarten. Reine Nachdokumentation, Architekturstil unverändert. |
@@ -51,7 +57,8 @@ Quelle für Qualitätsmerkmale als Architekturtreiber: Len Bass, Paul Clements, 
 - Budget: kostenlose Tarife; kein kostenpflichtiger Kartendienst, kein API-Key für die Karte.
 - Zeit: Semesterprojekt, kleines Team; Agentenprozess mit Freigabepunkten (`docs/prozess.md`).
 - Recht: DSGVO – Datensparsamkeit, keine Standortspeicherung, Hinweis auf externe Kartenkacheln (offen).
-- Keine Secrets im Code, kein `service_role`-Schlüssel in der App.
+- Keine Secrets im Code, kein `service_role`-Schlüssel in der App. Der Stripe-Testschlüssel der Stripe-Demo steht nur in einer
+  Server-Umgebungsvariable (ADR-0015).
 - Alle Texte deutsch; Gestaltung verbindlich nach `docs/design.md`.
 
 ## Stil
@@ -62,7 +69,8 @@ Oberfläche → Datenzugriff (Schnittstelle), Datenzugriff → Kernlogik; die Ke
 
 Verworfene Alternativen: getrenntes REST-Backend oder Microservices (zu viel Betrieb für eng gekoppelte
 Abläufe, ADR-0001); eigene Route-Handler-Schicht zwischen Browser und Supabase (kein Sicherheitsgewinn
-gegenüber RLS, ADR-0007). Quellen: Martin Fowler, "MonolithFirst" (2015); Repository-Muster nach
+gegenüber RLS, ADR-0007). Einzige Ausnahme sind drei Server-Routen für die Stripe-Demo: Der geheime
+Zahlungsschlüssel darf nicht in den Browser (ADR-0015, Abschnitt „Erweiterung Stripe-Demo“). Quellen: Martin Fowler, "MonolithFirst" (2015); Repository-Muster nach
 Martin Fowler, "Patterns of Enterprise Application Architecture" (2002).
 
 ## Bausteine
@@ -124,7 +132,8 @@ Konnektoren: **K1** TypeScript-Aufruf über die Schnittstelle (asynchron, Promis
 Supabase Data API (PostgREST: Tabellenlesen, `rpc()`), Nutzer-JWT im Header; **K3** HTTPS zu Supabase Auth
 (E-Mail/Passwort, Sitzung im Browser); **K4** HTTPS zu OpenFreeMap (Stil-JSON, Vektorkacheln, Schriften); **K5** HTTPS zum öffentlichen
 Nominatim-Dienst der OpenStreetMap Foundation (GET `/search`, JSON; nur PLZ, Ort, Straße; höchstens 1 Anfrage pro Sekunde je Browser,
-nur auf Knopfdruck, ADR-0014).
+nur auf Knopfdruck, ADR-0014); **K6** HTTPS vom Vercel-Server zur Stripe-API (nur Testmodus, nur Stripe-Demo, ADR-0015; Bausteine im
+Abschnitt „Erweiterung Stripe-Demo“).
 
 | Baustein | Aufgabe | Darf abhängen von | Verbirgt (Information Hiding) |
 | --- | --- | --- | --- |
@@ -165,7 +174,10 @@ technische Fehler (Netz, unerwartet): `Error`.
 | `cancelEvent(eventId: string): Promise<SportEvent>` | angemeldet, Organisator | Status `cancelled` (endgültig); bereits abgesagt → unverändert | `AUTH_REQUIRED`; `EVENT_NOT_FOUND`; `NOT_ORGANIZER` → "Nur die organisierende Person darf das Treffen absagen."; `EVENT_STARTED` |
 
 `listParticipants(eventId): Promise<ParticipantEntry[]>` (umgesetzt in beiden Repositories): Namen nur für Mitglieder, sonst
-leere Liste (Supabase: RPC `list_event_participants`, `NOT_PARTICIPANT` → leere Liste). Die Wahl einer Demoperson liegt beim
+leere Liste (Supabase: RPC `list_event_participants`, `NOT_PARTICIPANT` → leere Liste). `ParticipantEntry` hat die Felder
+`userId`, `displayName` und `isOrganizer`; die Liste kommt in Beitrittsreihenfolge (Demo: Reihenfolge von `members`). `userId`
+ist seit F-66 (Stripe-Demo) nötig, damit Anteile einer Person zugeordnet werden; `SupabaseEventRepository` füllt es aus `user_id`
+der vorhandenen RPC, ohne Migration. Die Wahl einer Demoperson liegt beim
 `AuthGateway` (`listDemoAccounts`, `signInAsDemo`; im Supabase-Modus ohne Demo-Konten). Die Meldung zu `EVENT_FULL` lautet
 „Leider gerade ausgebucht.“; `INVALID_INPUT` mit `events_max_duration` ergibt die Meldung zur Höchstdauer (BUG-04).
 
@@ -498,6 +510,9 @@ erDiagram
 Indizes: `events(starts_at) where status='published'` (Suche), `events(organizer_id)`,
 `participations(user_id)` (Meine Treffen).
 
+Die Stripe-Demo ändert das Datenbankschema nicht; ihre Zahlungsdaten liegen im Demo-Modus im `localStorage` (Abschnitt
+„Datenmodell (Stripe-Demo)“).
+
 ## Sicherheitskonzept
 Grundsatz: Der Browser ist nicht vertrauenswürdig. Schutz entsteht ausschließlich in Supabase durch
 Grants, RLS und geprüfte Funktionen (ADR-0007). Kernlogik im Browser ist nur Bedienhilfe.
@@ -528,6 +543,9 @@ Weitere Regeln:
   die Suche mit `NEXT_PUBLIC_PLACE_SEARCH=off` abschalten. Anfragen laufen nur auf Knopfdruck, ohne Cookies
   (`credentials: 'omit'`) und mit festem Referrer-Verhalten (`strict-origin-when-cross-origin`).
 - Eingaben werden als Text gerendert (React escaped); keine HTML-Einbettung von Nutzertexten.
+- **Stripe-Demo (ADR-0015):** Der Grundsatz „Schutz nur in Supabase“ gilt dort nicht, weil die Demo ohne Supabase läuft. Eigene
+  Regeln im Abschnitt „Sicherheitskonzept (Stripe-Demo)“: Schlüssel nur auf dem Server, nur Testmodus, Zahlungsstand im Browser ist
+  nur Anzeige.
 
 ## Verteilungssicht
 ```mermaid
@@ -555,7 +573,9 @@ flowchart LR
 ```
 
 Im lokalen Demo-Modus entfallen die Verbindungen zu Supabase und zu Nominatim (feste Beispielliste, ADR-0014); ohne Netz
-zusätzlich OpenFreeMap (Fallback "Karte offline"). Vercel führt keine eigene Fachlogik aus. Die Ortssuche (F-52) geht
+zusätzlich OpenFreeMap (Fallback "Karte offline"). Vercel führt keine eigene Fachlogik aus, mit einer Ausnahme: Auf dem Branch
+`stripe` laufen dort drei Server-Routen für die Stripe-Demo, die mit dem geheimen Schlüssel die Stripe-API ansprechen (Knoten und
+Verbindungen im Abschnitt „Erweiterung Stripe-Demo“, ADR-0015). Die Ortssuche (F-52) geht
 direkt vom Browser an Nominatim, nicht über Vercel oder Supabase; Entscheidung und Nutzungsregeln: ADR-0014
 (`docs/decisions/0014-ortssuche-ueber-nominatim.md`).
 
@@ -605,8 +625,13 @@ supabase/
   migrations/0001_initial_schema.sql, 0002_cost_limit.sql, 0003_venue_booking_pilot.sql (E-8), 0004_venue_equipment.sql (F-43 Ausstattung), 0005_booking_without_sport.sql (F-33 Fassung 2), 0006_no_overlapping_participation.sql (F-53 Überschneidungsregel; ersetzt join_event und create_event; nicht angewendet), 0007_custom_sport.sql (F-51 eigene Sportart; ersetzt den Check events_sport_allowed; nicht angewendet)
   seed.sql
   README.md
-docs/decisions/             ADRs 0001–0014
+docs/decisions/             ADRs 0001–0015
 ```
+Stripe-Demo (nur Branch `stripe`, ADR-0015) ergänzt: `src/app/api/stripe/` (Routen `status`, `checkout`, `session`),
+`src/app/zahlung/rueckkehr/` (Rückkehrseite), `src/components/payments/` (Bezahlknopf, Zahlungsart, Aufteilen-Dialog,
+Anteil im Treffen, Rückkehransicht), `src/lib/payments/` (Kernlogik, Liste im Abschnitt „Erweiterung Stripe-Demo“) und in
+`src/lib/data/` die Dateien `payment-repository`, `local-payment-repository`, `checkout-gateway`, `stripe-checkout-gateway`,
+`fake-checkout-gateway`, `checkout-client`.
 Mutation Testing (SE-Eval/Stryker) zielt auf `src/lib/`. `demo-events.ts`/`demo-people.ts` sind Daten
 und können dort ausgenommen werden (Vorschlag).
 
@@ -643,6 +668,7 @@ Story-IDs aus `docs/backlog.md`, Status nach dem Endlauf vom 23.11.2026.
 | F-32 Demo-Modus ohne Server | data-services, LocalEventRepository, LocalAuthGateway | `createDataServices`, `signInAsDemo` | Arbeitsspeicher (Treffen), localStorage (Konten, Sitzung) |
 | F-20 Teilnehmerliste | Detail | `listParticipants` → `list_event_participants` | participations, profiles |
 | F-33 bis F-35, F-37, F-39, F-40, F-42, F-43, F-49, F-50 Buchungspilot | siehe Abschnitt „Erweiterung E-8“ | `VenueRepository` | venues, venue_opening_hours, booking_requests |
+| F-64 bis F-67, F-70, F-71 Stripe-Demo (nur Branch `stripe`) | siehe Abschnitt „Erweiterung Stripe-Demo“ | `PaymentRepository`, `CheckoutGateway`, `CheckoutClient`, `/api/stripe/*` | `localStorage` (nur Demo-Modus) |
 
 ## Erweiterung E-8 Sportstätten-Buchungspilot (07.12.2026)
 Grundlage: Teamentscheidung vom 07.12.2026 (ADR-0011), Konfliktschutz und Rolle (ADR-0012). Stil, Schichten und Datenmodi
@@ -715,7 +741,7 @@ Alle Methoden asynchron. Fachfehler: `VenueError` mit deutscher Meldung (optiona
 | `requestBooking(input: BookingRequestInput): Promise<BookingRequest>` | angemeldet; `validateBookingInput` erfüllt | neue Anfrage `requested`, Richtpreis serverseitig berechnet | `RULES_NOT_ACCEPTED`, `SPORT_NOT_OFFERED`, `START_IN_PAST`, `OUTSIDE_OPENING_HOURS`, `INVALID_INPUT` → Meldungen aus `booking-validation` |
 | `listMyRequests(): Promise<BookingRequest[]>` | – | eigene Anfragen, nach Beginn; Gäste: leer | Netzfehler |
 | `listOperatorRequests(): Promise<OperatorRequestView[]>` | – | Anfragen zu eigenen Hallen, ohne Konto-Kennung (NFR-7) | Netzfehler |
-| `decideRequest(requestId, decision: 'confirm' \| 'decline'): Promise<OperatorRequestView>` | Betreiber der Halle | `confirmed` bzw. `declined` | `NOT_VENUE_OPERATOR` → „Nur der Betreiber dieser Halle darf Anfragen bestätigen oder ablehnen.“; `REQUEST_DECIDED` → „Diese Anfrage wurde bereits entschieden.“; `BOOKING_CONFLICT` → „In dieser Zeit ist die Halle bereits bestätigt vergeben.“; `BOOKING_STARTED` → „Der Termin hat bereits begonnen.“; `REQUEST_NOT_FOUND` |
+| `decideRequest(requestId, decision: 'confirm' \| 'decline', finalPriceCents?: number): Promise<OperatorRequestView>` | Betreiber der Halle; `finalPriceCents` nur bei `confirm` und nur, wenn Bezahlen angeboten wird (F-71) | `confirmed` bzw. `declined`; bei `confirm` mit Endpreis ist `finalPriceCents` gesetzt, sonst `null`; `guidePriceCents` bleibt unverändert. `SupabaseVenueRepository` sendet keinen Endpreis an die RPC und liest `null` (keine Migration) | zusätzlich lokal: Endpreis ungültig → `VenueError` „Bitte einen Endpreis von 0 € oder mehr mit höchstens zwei Nachkommastellen angeben.“ bzw. „Dieser Betrag ist zu groß.“ (über `Number.MAX_SAFE_INTEGER`), Anfrage bleibt `requested`; `NOT_VENUE_OPERATOR` → „Nur der Betreiber dieser Halle darf Anfragen bestätigen oder ablehnen.“; `REQUEST_DECIDED` → „Diese Anfrage wurde bereits entschieden.“; `BOOKING_CONFLICT` → „In dieser Zeit ist die Halle bereits bestätigt vergeben.“; `BOOKING_STARTED` → „Der Termin hat bereits begonnen.“; `REQUEST_NOT_FOUND` |
 | `cancelRequest(requestId): Promise<BookingRequest>` | anfragende Person, vor Beginn | `cancelled`; verknüpfte Treffen verlieren „Halle gebucht“ | `NOT_REQUESTER` → „Nur die anfragende Person darf die Anfrage stornieren.“; `REQUEST_CLOSED` → „Diese Anfrage ist bereits abgeschlossen.“; `BOOKING_STARTED` |
 | `listOccupancy(venueId, fromIso, toIso): Promise<OccupancyBlock[]>` | – | Betreiber der Halle: angefragt + bestätigt mit Kurzangabe; alle anderen: nur bestätigte Zeitspannen ohne Personendaten | Netzfehler |
 
@@ -1044,6 +1070,219 @@ einer Testhalle ein Betreiberkonto zuordnet (Anleitung im Seed-Kommentar).
 - Öffnungszeiten nur als Wochenmuster, keine Feiertage/Ausnahmen; Buchungen über Mitternacht nicht möglich.
 - Keine Benachrichtigung (E-Mail/In-App) bei Entscheidung; Personen sehen den Status beim Öffnen von „Meine Anfragen“.
 
+## Erweiterung Stripe-Demo (09.12.2026, nur Branch `stripe`)
+Die Stripe-Demo zeigt, wie eine bestätigte Hallenbuchung bis zur Bezahlung durchläuft. Sie ist eine abgetrennte Demo: Die Vision
+nennt „Bezahlung, Kostenaufteilung in der Gruppe und direkte Hallenbuchung“ als Nicht-Ziel, FB-08 ist verworfen. Die Vision bleibt
+unverändert; F-64 bis F-67, F-70 und F-71 zählen nicht zum Produktumfang, bis das Team entscheidet. Grundlage ist ADR-0015.
+
+Die Architektur wird begrenzt erweitert, nicht gebrochen. Schichten, Abhängigkeitsrichtung und Datenmodi bleiben. Neu sind drei
+Server-Routen und ein externer Dienst. Beides ist abgeschaltet, solange kein Testschlüssel gesetzt ist.
+
+**Abgrenzung.** Bezahlen wird nur angeboten, wenn zwei Bedingungen gelten: Die App läuft im Demo-Modus, und auf dem Server ist
+`STRIPE_SECRET_KEY` mit Präfix `sk_test_` gesetzt. Im Supabase-Modus gibt es kein Bezahlen, keinen Endpreis in der Datenbank und keine
+Aufteilung. F-68 (Tabellen und Rechte in Supabase) und F-69 (Webhook mit `service_role`) sind zurückgestellt.
+
+Zusätzliche Architekturtreiber:
+
+Tabelle: Architekturtreiber der Stripe-Demo
+| Qualitätsmerkmal | Konkrete Anforderung | Folge |
+| --- | --- | --- |
+| Sicherheit (Geheimnis) | Der geheime Stripe-Schlüssel erscheint nie im Browser, im Client-Bundle oder in einer Antwort (F-64 Q1, Q2) | Server-Routen unter `src/app/api/stripe/`; Schlüssel nur in `StripeCheckoutGateway` und `readStripeSettings`; feste Fehlermeldungen statt Stripe-Text |
+| Sicherheit (kein echtes Geld) | Ein Live-Schlüssel wird nie akzeptiert (F-64 AK1) | Präfixprüfung `sk_test_`, Session-Kennungen nur `cs_test_…` |
+| Korrektheit der Beträge | Ganze Cent, kein Überlauf, Summe der Anteile = Endpreis, Rundung festgelegt (F-65 AK4a, F-66 AK3a) | Rechnen nur mit ganzen Zahlen in `src/lib/payments`, Grenze `Number.MAX_SAFE_INTEGER`, Stripe-Grenzen als Konstanten in `paymentLimits` |
+| Datenschutz (NFR-7) | Betreiberin sieht nur den Zustand der Zahlung, Teilnehmende nur ihren eigenen Anteil (F-70 Q1, F-67 Q1) | Zahlungsstand wird in `operator-view` auf Zustand und Text verdichtet; `x von y` nur für die organisierende Person |
+| Testbarkeit | Tests ohne Netz und ohne Stripe; Kernlogik per Mutation Testing prüfbar | `CheckoutGateway` mit Fake; Routen aus Fabrikfunktionen; E2E fängt `/api/stripe/*` ab |
+| Rückfall | Ohne Schlüssel verhält sich die App wie vor F-64 (F-64 AK3, F-71 AK12) | Schalter `isPaymentOffered`, alle Zahlbereiche hängen daran |
+
+### Bausteine (Stripe-Demo)
+Wir verteilen die neuen Teile auf die vorhandenen Schichten. Die Regeln liegen in reiner Kernlogik, der Speicher und Stripe hinter
+Schnittstellen im Datenzugriff, die Routen und Ansichten in der Oberfläche. → Diagramm: `docs/diagramme/design-35-bausteine-stripe.md`
+(Katalog-Auftrag, noch nicht gezeichnet).
+
+Tabelle: Bausteine der Stripe-Demo
+| Baustein | Schicht | Aufgabe | Darf abhängen von | Verbirgt (Information Hiding) |
+| --- | --- | --- | --- | --- |
+| `src/lib/payments` | Kernlogik (rein) | Regeln zum Bezahlen: Endpreis lesen und prüfen, Zahlungsart, Aufteilung, wer wie viel zahlen darf, Auswertung der Rückkehr, Zustände und Texte | `src/lib/venues` (`BookingRequest`, `bookingMessages`, `formatEuro`), `src/lib/events` (`SportEvent`) | Rundungs- und Rechenweg, Grenzwerte, Meldungstexte |
+| `PaymentRepository` (`src/lib/data/payment-repository.ts`) | Datenzugriff, Schnittstelle | Vertrag für Zahlungen, Zahlungsart und Anteile je Buchung | Kernlogik-Typen | Speicherort |
+| `LocalPaymentRepository` | Datenzugriff, Browser | Demo-Modus: Daten im `localStorage` (Ausnahme von ADR-0010), Verbuchen idempotent je `checkoutSessionId`, prüft vor dem Speichern mit der Kernlogik | `src/lib/payments`, `KeyValueStorage` (`persistent`), `LocalSession` | Speicherschlüssel, JSON-Format |
+| `PaymentLedger` | Kernlogik, Typ | Ein in sich geschlossener Speicherstand je Buchung: Plan, Anteile, Zahlungen. `LocalPaymentRepository` liest und schreibt ihn als Ganzes; die Kernlogik prüft Änderungen am Ledger | – | – |
+| `CheckoutGateway` (`src/lib/data/checkout-gateway.ts`) | Datenzugriff, nur Server | Vertrag „Checkout-Session anlegen“ und „Session prüfen“ | Kernlogik-Typen | Zahlungsanbieter |
+| `StripeCheckoutGateway` | Datenzugriff, nur Server | Umsetzung mit dem Paket `stripe` und dem geheimen Schlüssel | `CheckoutGateway`, Paket `stripe` | Stripe-API, Schlüssel, Antwortformat, Fehlertexte |
+| `FakeCheckoutGateway` | Datenzugriff, nur Tests | feste Sessions ohne Netz (`cs_test_a1` usw.) | `CheckoutGateway` | – |
+| `CheckoutClient` (`src/lib/data/checkout-client.ts`) | Datenzugriff, Browser | ruft die drei Routen per `fetch` auf und übersetzt Fehler in `PaymentError` | Kernlogik-Typen | URLs, HTTP-Status |
+| Routen `src/app/api/stripe/status`, `checkout`, `session` | Oberfläche, Server | dünne Route Handler: Einstellungen lesen, Eingaben mit der Kernlogik prüfen, Gateway aufrufen, feste Antworten | `src/lib/payments`, `CheckoutGateway` | Schlüssel, Fehlertexte von Stripe |
+| Rückkehrseite `src/app/zahlung/rueckkehr/` mit `checkout-return-view` | Oberfläche | Session prüfen lassen, mit `evaluateCheckoutReturn` auswerten, verbuchen, Ergebnis zeigen | `CheckoutClient`, `PaymentRepository`, `VenueRepository`, Kernlogik | Ladezustand |
+| `components/payments` | Oberfläche | Bezahlknopf, Wahl der Zahlungsart, Dialog „Kosten aufteilen“, Bereich „Hallenkosten“ im Treffen | Kernlogik, `DataServices` | Formularzustand |
+| geändert: „Meine Anfragen“, Betreiberbereich, „Meine Treffen“, Treffen-Detail | Oberfläche | zeigen Endpreis, Zahlbereich, Anteil, `x von y bezahlt`, Zahlungsstand | wie bisher plus `components/payments` | – |
+| geändert: `data-services` | Datenzugriff | trägt `payments: PaymentRepository \| null` (im Supabase-Modus `null`) und `checkout: CheckoutClient` | alle Umsetzungen | Konfiguration |
+| Stripe (extern, Stripe Inc.) | – | Checkout-Seite und Zahlungsabwicklung im Testmodus | – | Kartendaten, Zahlungsabwicklung |
+
+Konnektor **K6**: HTTPS vom Vercel-Server zur Stripe-API (`createSession`, `getSession`), authentisiert mit dem geheimen Testschlüssel.
+Der Browser ruft nur die eigenen Routen auf und wird für die Zahlung im selben Tab auf die von Stripe gehostete Checkout-Seite
+weitergeleitet. Von dort kehrt er auf `/zahlung/rueckkehr?session_id=…` bzw. `/meine-anfragen?zahlung=abgebrochen` zurück.
+
+Kernlogik `src/lib/payments` (Dateien laut Specs, der planner legt sie fest): `payment-model` (Typen, `paymentLimits`), `payment-messages`,
+`euro-input`, `final-price`, `stripe-settings`, `payment-offer`, `payment-rules`, `payment-plan`, `share-status`, `cost-split`,
+`share-change`, `share-progress`, `checkout-request`, `checkout-return`, `booking-payment-state`. Jede Datei hat eine Aufgabe.
+`src/lib/payments` importiert weder das Paket `stripe` noch `fetch`.
+
+Abhängigkeitsrichtungen: `src/lib/payments` darf `src/lib/venues` und `src/lib/events` nutzen, nicht umgekehrt. Einzige Ausnahme ist
+`src/lib/venues/operator-view.ts`: Es erhält den bereits verdichteten Zahlungsstand als Eingabe (Typ aus `src/lib/payments`), damit
+`OperatorRequestView` keine Konto-Kennungen enthält (F-70 AK6). `confirmBooking` in `src/lib/venues` prüft den Endpreis mit
+`findFinalPriceError` aus `src/lib/payments`; die Spec F-71 legt die Funktion bewusst dort ab, weil F-66 `parseEuroInput` wiederverwendet.
+Das ist eine zweite Kante `venues` → `payments`. Damit kein Kreis entsteht, nutzt `src/lib/payments` aus `src/lib/venues` nur Typen und
+Texte, die selbst nichts aus `src/lib/payments` importieren (`venue-model`, `booking-status`, `venue-presentation`). Der planner prüft das
+beim Zerlegen.
+
+### Schnittstellen (Stripe-Demo)
+Alle Methoden asynchron. Fachfehler: `PaymentError` mit deutscher Meldung (optional `field` bzw. `userId`); technische Fehler: `Error`.
+
+Tabelle: Schnittstelle PaymentRepository
+| Funktion (Signatur) | Vorbedingung | Nachbedingung | Fehlerfälle |
+| --- | --- | --- | --- |
+| `listPayments(bookingId: string): Promise<PaymentRecord[]>` | – | verbuchte Zahlungen der Buchung, leer, wenn keine | Speicher unlesbar → leere Liste (beschädigte Einträge werden übersprungen) |
+| `listPaymentsForBookings(bookingIds: readonly string[]): Promise<PaymentRecord[]>` | – | Zahlungen aller genannten Buchungen (F-67) | wie oben |
+| `recordPayment(payment: PaymentRecord): Promise<PaymentRecord>` | `payment` stammt aus `evaluateCheckoutReturn` (`kind: 'record'`) | Zahlung gespeichert; gleiche `checkoutSessionId` → unverändert (idempotent, F-64 AK21) | – |
+| `getPaymentPlan(bookingId): Promise<PaymentPlan>` | – | gespeicherter Plan oder `{ mode: 'full' }` (F-65 AK9) | – |
+| `savePaymentPlan(bookingId, plan: PaymentPlan): Promise<PaymentPlan>` | angemeldet, organisierende Person, noch keine Zahlung | Plan gespeichert | `PaymentError`: Meldungen aus `findPaymentPlanError`, `checkPaymentPlanChange` (F-65 AK3–AK6) |
+| `listShares(bookingId): Promise<PaymentShare[]>` | – | Anteile in gespeicherter Reihenfolge; leer = keine Aufteilung | – |
+| `saveShares(bookingId, shares: PaymentShare[]): Promise<PaymentShare[]>` | angemeldet, organisierende Person, genau ein gekoppeltes Treffen, keine Zahlung | Anteile gespeichert; bei Fehler nichts gespeichert | `PaymentError`: Meldungen aus `checkShareChange`, `findShareError` (F-66 AK5–AK14, AK19, AK20) |
+| `listPaymentStatesForVenue(venueId): Promise<{ bookingId; targetCents; paidCents }[]>` | angemeldet, Betreiberin der Halle | Summen je bestätigter Buchung, ohne Konto-Kennungen | `PaymentError` „Nur der Betreiber dieser Halle sieht den Zahlungsstand.“ (F-70 AK9) |
+
+Tabelle: Schnittstelle CheckoutGateway (nur Server)
+| Funktion (Signatur) | Vorbedingung | Nachbedingung | Fehlerfälle |
+| --- | --- | --- | --- |
+| `createSession(input: CheckoutSessionInput): Promise<{ id: string; url: string }>` | `input` aus `parseCheckoutRequest`; Währung `eur`, Menge 1, Zahlart `card`, Metadaten `bookingId`, `payerId`, Erfolgs- und Abbruchadresse | Session im Stripe-Testkonto angelegt | technischer Fehler → `Error` (Route antwortet `502` mit fester Meldung) |
+| `getSession(sessionId: string): Promise<CheckoutSessionResult \| null>` | `isCheckoutSessionId(sessionId)` | `{ sessionId, paid, amountCents, bookingId, payerId }` oder `null`, wenn unbekannt | technischer Fehler → `Error` |
+
+Tabelle: Schnittstelle CheckoutClient (Browser) und Server-Routen
+| Funktion (Signatur) | Route | Antwort | Fehlerfälle (HTTP → Meldung) |
+| --- | --- | --- | --- |
+| `isEnabled(): Promise<boolean>` | `GET /api/stripe/status` | `200 { enabled }`, nie der Schlüssel | Netzfehler → `false` (Bezahlen nicht angeboten) |
+| `startCheckout(request: CheckoutRequest): Promise<string>` (liefert die Stripe-URL) | `POST /api/stripe/checkout` | `200 { url }` | `400` „Die Zahlungsangaben sind ungültig.“; `503` und `502` „Bezahlen ist gerade nicht möglich. Bitte später erneut versuchen.“ → `PaymentError` |
+| `fetchSession(sessionId: string): Promise<CheckoutSessionResult>` | `GET /api/stripe/session?session_id=…` | `200 { sessionId, paid, amountCents, bookingId, payerId }` | `400` und `404` „Zahlung nicht gefunden.“; `502`/`503` wie oben → `PaymentError` |
+
+Die Routen entstehen aus `createStatusHandler`, `createCheckoutHandler` und `createSessionHandler` mit den Abhängigkeiten
+`{ settings: StripeSettings; gateway: CheckoutGateway | null }`. Die Dateien `route.ts` verdrahten nur `process.env` und
+`StripeCheckoutGateway`.
+
+Geänderte Schnittstellen bestehender Bausteine:
+- `EventRepository.listParticipants`: `ParticipantEntry.userId`, Beitrittsreihenfolge (F-66, siehe Abschnitt „Schnittstellen“).
+- `VenueRepository.decideRequest(requestId, decision, finalPriceCents?)` und `BookingRequest.finalPriceCents: number | null` (F-71,
+  siehe Abschnitt „Schnittstelle VenueRepository“). Demo-Buchung `demo-anfrage-lea` hat den Endpreis 5000 Cent.
+- `toOperatorRequestView` erhält optional den Zahlungsstand und gibt nur `paymentState` (Zustand und Text) weiter (F-70 AK6).
+- `DataServices` trägt `payments` und `checkout` (siehe Bausteintabelle).
+
+Kernlogik (Auswahl, Signaturen laut Specs):
+
+Tabelle: Öffentliche Funktionen in src/lib/payments
+| Modul | Funktion | Zweck | Fehlerfälle |
+| --- | --- | --- | --- |
+| stripe-settings | `readStripeSettings(environment): StripeSettings` | `enabled` nur bei `sk_test_…` (F-64 AK1) | wirft nicht |
+| payment-offer | `isPaymentOffered({ mode, stripeEnabled }): boolean` | nur `local` und `true` (F-64 AK3, AK4) | wirft nicht |
+| euro-input, final-price | `parseEuroInput(text)`, `findFinalPriceError(cents)`, `describeFinalPrice(cents)` | Euro-Eingabe ohne Gleitkomma in Cent, Endpreis prüfen und anzeigen (F-71) | `null` bzw. Meldung, wirft nicht |
+| payment-rules | `checkPaymentAllowed({ booking, payments, viewerId, plan, shares }, now): PaymentAllowance` | wer wie viel zahlen darf (F-64 AK5–AK11a, F-65 AK8, F-66 AK16, F-67 AK5–AK8) | wirft nicht |
+| payment-plan | `calculateAppAmount(shareCents, plan)`, `findPaymentPlanError(plan, shareCents)`, `checkPaymentPlanChange(input)` | App-Betrag und Rest vor Ort, kaufmännisch gerundet, ohne Überlauf (F-65) | wirft nicht |
+| cost-split, share-change | `splitEvenly(targetCents, people)`, `findShareError(…)`, `describeSplitDrift(…)`, `checkShareChange(input)` | gleichmäßig mit Rest je 1 Cent auf die ersten Personen; Prüfung eigener Beträge (F-66) | `splitEvenly`: `RangeError` bei leerer Liste oder ungültigem Ziel |
+| share-status, share-progress | `describeShareStatus(…)`, `summarizeShareProgress(…)`, `describeShareProgress(…)`, `findViewerShare(…)` | Zustand je Anteil, `x von y bezahlt` (F-65 AK7, F-67) | wirft nicht |
+| checkout-request, checkout-return | `parseCheckoutRequest(body)`, `isCheckoutSessionId(value)`, `evaluateCheckoutReturn(result, viewerId, expectedCents)` | Eingaben der Routen prüfen; Rückkehr: verbuchen oder ablehnen (fremde Person, nicht bezahlt, falscher Betrag) | `null`, `false` bzw. `kind: 'reject'`, wirft nicht |
+| booking-payment-state | `describeBookingPaymentState({ targetCents, paidCents })` | `open`, `partial`, `paid` oder `null` für die Betreiberin (F-70) | wirft nicht |
+
+### Verhalten (Stripe-Demo)
+Wir beschreiben drei Abläufe. Die Diagramme zeichnet der diagrammer beim nächsten Abgleich; bis dahin gelten die Beschreibungen.
+
+**Halle bezahlen (Sequenzdiagramm).** Ein Sequenzdiagramm passt, weil der Ablauf über Browser, eigenen Server, Stripe und zurück
+läuft und die Seite dazwischen neu lädt. Teilnehmende: Person, „Meine Anfragen“, `CheckoutClient`, Route `checkout`,
+`CheckoutGateway`, Stripe, Rückkehrseite, Route `session`, `evaluateCheckoutReturn`, `LocalPaymentRepository`. Fehlerfälle: Zahlung
+aus (`503`), Stripe-Fehler (`502`), Abbruch auf der Stripe-Seite, Session fremd, nicht bezahlt oder Betrag falsch, Rückkehrseite
+neu geladen (idempotent). → Diagramm: `docs/diagramme/design-36-halle-bezahlen.md` (Katalog-Auftrag).
+
+**Zustand eines Anteils (Zustandsdiagramm).** Ein Zustandsdiagramm passt, weil der Anteil nur abgeleitete Zustände hat, die sich
+aus Plan, Betrag und Zahlungen ergeben. Zustände: `open`, `deposit_paid`, `paid`, `nothing_due`, dazu „Buchung storniert – nichts zu
+zahlen“. Übergänge: Zahlung verbucht, Buchung storniert, Beginn erreicht (Bezahlen gesperrt). Wie beim Treffen wird nichts davon
+gespeichert. → Diagramm: `docs/diagramme/design-37-zustand-anteil.md` (Katalog-Auftrag).
+
+**Kosten aufteilen (Aktivitätsdiagramm).** Ein Aktivitätsdiagramm passt, weil der Ablauf aus einer Kette von Prüfungen mit
+Verzweigungen besteht. Schritte: `checkShareChange` (bestätigt, organisierende Person, genau ein gekoppeltes Treffen, nicht abgesagt,
+keine Zahlung), Wahl „Gleichmäßig“ oder „Eigene Beträge“, `findShareError`, Speichern. → Diagramm:
+`docs/diagramme/design-38-kosten-aufteilen.md` (Katalog-Auftrag).
+
+### Datenmodell (Stripe-Demo)
+Die Datenbank ändert sich nicht. Es gibt keine Migration. Im Supabase-Modus bleibt `finalPriceCents` `null` (F-71 AK9). Im
+Demo-Modus liegen die Zahlungsdaten im `localStorage` des Browsers, weil der Weg zu Stripe die Seite neu lädt (ADR-0015).
+Treffen, Hallen und Buchungen bleiben im Arbeitsspeicher (ADR-0010). Den genauen Schlüsselnamen legt der planner fest; die Spec
+schlägt `sportmate.payments` vor.
+
+Tabelle: Zahlungsdaten im Demo-Modus (localStorage)
+| Eintrag | Feld | Typ | Regel |
+| --- | --- | --- | --- |
+| `PaymentLedger` je `bookingId` | plan | `PaymentPlan` | `{ mode: 'full' }` oder `{ mode: 'deposit', depositPercent }` mit ganzer Zahl 1–99; fehlt → `full`; nach der ersten Zahlung nicht änderbar |
+| `PaymentLedger` | shares | `PaymentShare[]` | `userId`, `displayName`, `amountCents` (ganze Zahl ≥ 0); Summe = Endpreis; jede Person nimmt am gekoppelten Treffen teil; Reihenfolge: organisierende Person, dann Beitrittsreihenfolge; leer = keine Aufteilung; nach der ersten Zahlung nicht änderbar |
+| `PaymentLedger` | payments | `PaymentRecord[]` | `checkoutSessionId` (eindeutig, `cs_test_…`), `bookingId`, `payerId`, `amountCents` (ganze Zahl, 50–99 999 999); nur über `evaluateCheckoutReturn` |
+| `BookingRequest` (Arbeitsspeicher, Typ) | finalPriceCents | `number \| null` | ganze Zahl 0 bis `Number.MAX_SAFE_INTEGER`; nur bei `confirmed` gesetzt; 0 = nichts zu zahlen |
+
+Beschädigte oder fremde Einträge im Speicher gelten als nicht vorhanden. Beträge über `Number.MAX_SAFE_INTEGER` oder nicht endliche
+Werte führen zu „Dieser Betrag ist ungültig.“ (F-64 AK11a), nie zu einer Ausnahme.
+
+### Sicherheitskonzept (Stripe-Demo)
+Grundsatz: Der geheime Schlüssel verlässt den Server nie. Alles, was im Browser liegt, ist Anzeige für die Vorführung und keine
+Buchhaltung; maßgeblich ist das Stripe-Dashboard im Testmodus.
+
+- **Schlüssel:** nur `STRIPE_SECRET_KEY` (ohne `NEXT_PUBLIC_`), gelesen nur in Server-Modulen (`route.ts`, `StripeCheckoutGateway`).
+  Der Build wird geprüft: `.next/static` enthält den Prüfwert nicht (F-64 M2). Antworten enthalten weder Schlüssel noch rohe Stripe-Fehler.
+- **Nur Testmodus:** `sk_live_` und `rk_` gelten als „aus“; Session-Kennungen werden nur als `cs_test_…` mit höchstens 255 Zeichen
+  angenommen.
+- **Eingaben der Routen:** Der Server kennt die Buchung nicht. Er prüft den Betrag nur auf Form und Spanne. Die Zuordnung prüft die
+  Rückkehrseite: Person, Bezahlt-Status und Betrag müssen zum erwarteten Anteil passen, sonst wird nichts verbucht. Eine
+  serverseitige Betragsprüfung gehört zu F-69 (zurückgestellt).
+- **Öffentliche Routen:** Die Routen verlangen keine Anmeldung, weil Demo-Konten nur im Browser existieren. Jede Person kann damit
+  Test-Sessions im Stripe-Konto des Teams anlegen; es gibt keine Begrenzung der Anfragen (Risiko, siehe unten).
+- **Daten an Stripe:** Betrag, Beschreibung der Buchung (Hallenname, Termin) und die Kennungen `bookingId` und `payerId`. Keine Namen,
+  keine E-Mail-Adressen. Kartendaten gibt die Person nur bei Stripe ein. Die Datenschutzerklärung (F-45) nennt Stripe noch nicht.
+- **Kein `service_role`**, kein Webhook, keine Tabelle, keine neue RLS-Regel.
+- **NFR-7:** Die Betreiberin erhält nur `paymentState`; Teilnehmende sehen nur ihren eigenen Anteil; `x von y bezahlt` sieht nur die
+  organisierende Person.
+
+### Verteilungssicht (Stripe-Demo)
+Auf Vercel kommt eine Laufzeit für Server-Funktionen hinzu, die die drei Routen ausführt. Sie spricht über K6 mit der Stripe-API.
+Der Browser ruft die Routen über HTTPS auf und lädt die Checkout-Seite von Stripe im selben Tab. Supabase ist an der Stripe-Demo
+nicht beteiligt. → Diagramm: Ergänzung der Verteilungssicht durch den diagrammer beim nächsten Abgleich (Knoten „Vercel
+Server-Funktionen“, Knoten „Stripe (Testmodus)“, Kanten Browser → Routen, Routen → Stripe, Browser → Stripe Checkout).
+
+### Entwurfsprinzipien (Stripe-Demo)
+- **Modularisierung und hohe Kohäsion:** je Regel eine Datei in `src/lib/payments`; Routen nur Verdrahtung.
+- **Information Hiding:** Stripe-API und Schlüssel verbirgt `StripeCheckoutGateway`, URLs und HTTP-Status verbirgt `CheckoutClient`,
+  Speicherformat verbirgt `LocalPaymentRepository`.
+- **Lose Kopplung:** Oberfläche kennt nur `PaymentRepository` und `CheckoutClient`; Stripe ist austauschbar und im Test durch den
+  Fake ersetzt.
+- **Bewusste Abweichungen (ADR-0015):** Route Handler trotz ADR-0007; Zahlungsdaten im `localStorage` trotz ADR-0010; Kante
+  `src/lib/venues` → `src/lib/payments` für Endpreisprüfung und Zahlungsstand (siehe Bausteine).
+
+### Anforderung → Realisierung (Stripe-Demo)
+Tabelle: Anforderung → Realisierung der Stripe-Demo
+| Story | Bausteine | Schnittstellen | Daten |
+| --- | --- | --- | --- |
+| F-71 Endpreis beim Bestätigen | Betreiberbereich (Bestätigen-Dialog), „Meine Anfragen“, `euro-input`, `final-price`, `booking-status` | `decideRequest(…, finalPriceCents)`, `confirmBooking`, `parseEuroInput`, `findFinalPriceError` | `BookingRequest.finalPriceCents` (Arbeitsspeicher; Supabase `null`) |
+| F-64 Halle bezahlen | „Meine Anfragen“, Bezahlknopf, Rückkehrseite, Routen `status`/`checkout`/`session`, `stripe-settings`, `payment-offer`, `payment-rules`, `checkout-request`, `checkout-return` | `CheckoutClient`, `CheckoutGateway`, `PaymentRepository.listPayments`/`recordPayment` | `PaymentLedger.payments` (localStorage) |
+| F-65 Voll oder Anzahlung | Wahl der Zahlungsart, `payment-plan`, `share-status` | `getPaymentPlan`, `savePaymentPlan`, `calculateAppAmount` | `PaymentLedger.plan` |
+| F-66 Kosten aufteilen | Dialog „Kosten aufteilen“, `cost-split`, `share-change`, Demo-Treffen an `demo-anfrage-lea` | `listShares`, `saveShares`, `EventRepository.listParticipants` (`userId`), `listEvents({ mine: true })` | `PaymentLedger.shares` |
+| F-67 Eigenen Anteil bezahlen | Bereich „Hallenkosten“ im Treffen-Detail, Karte „Meine Treffen“, `share-progress` | `listPaymentsForBookings`, `checkPaymentAllowed`, `evaluateCheckoutReturn` | `PaymentLedger.payments` |
+| F-70 Zahlungsstand für die Betreiberin | Anfragekarte im Betreiberbereich, `booking-payment-state`, `operator-view` | `listPaymentStatesForVenue`, `toOperatorRequestView` (`paymentState`) | abgeleitet, nichts gespeichert |
+| F-68, F-69 | zurückgestellt (Paulo, 09.12.2026) | – | – |
+
+### Risiken und offene Punkte (Stripe-Demo)
+- **Vision:** Bezahlen und Kostenaufteilung sind Nicht-Ziele, FB-08 ist verworfen. Ohne Teamentscheidung bleibt die Demo auf dem
+  Branch `stripe` und zählt nicht zum Produktumfang.
+- **Stripe-Grenzen ungeprüft:** 50 Cent und 99 999 999 Cent je Zahlung sind vor dem Bauen in der Stripe-Dokumentation zu bestätigen
+  (F-64 O1). Dass eine Session mit freiem Betrag den geheimen Schlüssel braucht, ist ebenfalls zu bestätigen (Quelle offen).
+- **Betrag vom Browser:** Der Server prüft den Betrag nicht gegen die Buchung. Im Testmodus ohne Geld hinnehmbar; bei echtem Geld
+  wäre das ein Fehler (F-69).
+- **Öffentliche Checkout-Route ohne Begrenzung:** erlaubt beliebig viele Test-Sessions im Konto des Teams (F-64 O3).
+- **Zahlungsstand im Browser fälschbar:** Er dient nur der Vorführung.
+- **Vercel-Funktionen:** Erste Server-Funktion im Projekt. Kosten und Grenzen des kostenlosen Tarifs bei Einrichtung prüfen (offen).
+- **Storno nach Zahlung:** keine automatische Erstattung; Hinweis offen (F-64 O4, F-67 O1).
+- **Kante `venues` → `payments`:** Kreisfreiheit beim Planen prüfen; sonst `parseEuroInput` und `findFinalPriceError` in `src/lib/venues` verlegen.
+
 ## Betrieb
 - Hosting: Vercel, Produktion https://sportmate-gamma.vercel.app (Supabase-Modus).
 - Daten: Supabase-Projekt des Teams (Region EU, Projekt-URL offen). Schema per Migration, Demodaten per
@@ -1053,6 +1292,10 @@ einer Testhalle ein Betreiberkonto zuordnet (Anleitung im Seed-Kommentar).
 - Ortssuche (F-52): im Supabase-Modus an (Nominatim), im Demo-Modus feste Beispielliste. `NEXT_PUBLIC_PLACE_SEARCH=off` schaltet sie
   in beiden Modi ab (Groß-/Kleinschreibung und Rand-Leerzeichen egal); die Einstellung wirkt erst nach neuem Build. Eintrag in `.env.example`
   fehlt noch und ist Sache eines Menschen (Agenten schreiben keine `.env`-Dateien).
+- Stripe-Demo (nur Branch `stripe`, ADR-0015): Server-Umgebungsvariable `STRIPE_SECRET_KEY` mit einem Testschlüssel `sk_test_…`,
+  nur in einer Vercel-Vorschau im Demo-Modus (ohne `NEXT_PUBLIC_SUPABASE_*`). Nie mit Präfix `NEXT_PUBLIC_`, nie ein Live-Schlüssel.
+  Ohne den Schlüssel ist Bezahlen unsichtbar. Den Schlüssel trägt ein Mensch auf Vercel ein; den Eintrag in `.env.example` setzt
+  ebenfalls ein Mensch. Neue Abhängigkeit `stripe` in `package.json`. Zahlungen prüft das Team im Stripe-Dashboard (Testmodus).
 
 ## Risiken und offene Punkte
 - **Freigaben des Menschen:** Abhängigkeitsrichtung (ADR-0003); Migration und Seed (Rechte/Schema) lesen.
@@ -1066,6 +1309,8 @@ einer Testhalle ein Betreiberkonto zuordnet (Anleitung im Seed-Kommentar).
 - **OpenFreeMap** ohne Verfügbarkeitszusage; Fallback ist Pflicht. Datenschutzhinweis zu Kacheln offen.
 - **Nominatim (F-52)** ohne Verfügbarkeitszusage, Zugang kann entzogen werden; die Grenze 1 Anfrage pro Sekunde gilt für die ganze App, die Drossel im Browser schützt nur je Person (SEC-08). Fällt der Dienst aus, bleibt Erstellen mit Karte von Hand möglich (AK6). Datenschutzerklärung (F-45) nennt den Dienst noch nicht (SEC-01).
 - **Supabase kostenloser Tarif:** Pausieren inaktiver Projekte möglich (Grenzen bei Einrichtung prüfen).
+- **Stripe-Demo (ADR-0015):** widerspricht dem Nicht-Ziel „Bezahlung“ der Vision; Teamentscheidung offen. Einzelrisiken im Abschnitt
+  „Erweiterung Stripe-Demo“.
 - **Passwortlänge** (8 vs. 12) und E-Mail-Bestätigung für echten Betrieb offen.
 - **Vision und Qualitätsziele** noch Vorlage; Treiber oben sind Annahmen.
 - Zurückgestellt (Stories offen): Treffen bearbeiten, Hinweise/Benachrichtigungen, Umkreissuche/GPS,
