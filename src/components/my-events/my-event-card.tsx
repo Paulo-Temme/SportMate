@@ -2,6 +2,7 @@
 // Karte unter "Meine Treffen": Schilder, Termin, Titel, Niveau und Dauer, Plätze, Organisator, Ort und Aktion, ohne Preis (F-54, F-18, F-23, F-13).
 import { MapPin, RotateCcw, Signal } from 'lucide-react';
 import Link from 'next/link';
+import type { ReactNode } from 'react';
 import { CardBadges } from '@/components/card/card-badges';
 import styles from '@/components/card/card.module.css';
 import { PlaceDotsView } from '@/components/card/place-dots';
@@ -16,6 +17,8 @@ type MyEventCardProps = {
   busy: boolean;
   onLeave: (event: SportEvent) => void;
   onCancel: (event: SportEvent) => void;
+  /** Zusätzliche Zeile unter den Schildern, z. B. der eigene Hallenanteil (F-67). */
+  note?: ReactNode;
 };
 
 function EventPlace({ event }: { event: SportEvent }) {
@@ -36,9 +39,9 @@ function EventPlace({ event }: { event: SportEvent }) {
  * vergangene Treffen tragen „Nochmal organisieren“ (F-56).
  * Eingaben: Treffen, Zeitpunkt, ob eine Aktion läuft, Callbacks für Rückzug und Absage (öffnen den Bestätigungsdialog).
  * Rückgabe: `<article>` mit `data-testid="my-event"`.
- * Feature: F-54, F-24, F-56
+ * Feature: F-54, F-24, F-56, F-67
  */
-export function MyEventCard({ event, now, busy, onLeave, onCancel }: MyEventCardProps) {
+export function MyEventCard({ event, now, busy, onLeave, onCancel, note }: MyEventCardProps) {
   const open = event.status !== 'cancelled' && new Date(event.startsAt) > now;
   const dots = buildPlaceDots(event);
   const organizing = event.isViewerOrganizer;
@@ -60,6 +63,7 @@ export function MyEventCard({ event, now, busy, onLeave, onCancel }: MyEventCard
           </div>
         </div>
         <CardBadges badges={describeMyEventBadges(event)} />
+        {note}
         <p className={styles.facts}>
           <span className={styles.fact}>
             <Signal size={15} aria-hidden="true" />

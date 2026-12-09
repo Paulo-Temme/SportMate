@@ -5,6 +5,7 @@ import { finalPriceMessages } from './final-price';
 import { paymentMessages } from './payment-messages';
 import { paymentLimits, type PaymentRecord, type PaymentShare } from './payment-model';
 import { calculateAppAmount, type PaymentPlan } from './payment-plan';
+import { findViewerShare } from './share-progress';
 
 /** Ergebnis der Prüfung: zahlbarer Betrag in Cent oder der Grund, warum nicht gezahlt werden darf. */
 export type PaymentAllowance = { allowed: true; amountCents: number } | { allowed: false; reason: string };
@@ -30,11 +31,11 @@ function findOwnPayments(booking: BookingRequest, payments: readonly PaymentReco
   return payments.filter((payment) => payment.bookingId === booking.id && (!isSplit || payment.payerId === viewerId));
 }
 
-function findBookingBlock(booking: BookingRequest, ownPayments: readonly PaymentRecord[], isViewerPayer: boolean, now: Date): string | null {
+function findBookingBlock(booking: BookingRequest, ownPayments: readonly PaymentRecord[], isViewerPayer: boolean, isSplit: boolean, now: Date): string | null {
   if (booking.status === 'requested') return paymentMessages.notConfirmed;
   if (booking.status !== 'confirmed') return bookingMessages.closed;
-  if (!isViewerPayer) return paymentMessages.notRequester;
-  if (ownPayments.length > 0) return paymentMessages.alreadyPaid;
+  if (!isViewerPayer) return isSplit ? paymentMessages.noShare : paymentMessages.notRequester;
+  if (ownPayments.length > 0) return isSplit ? paymentMessages.shareAlreadyPaid : paymentMessages.alreadyPaid;
   return Date.parse(booking.startsAt) <= now.getTime() ? bookingMessages.started : null;
 }
 
@@ -43,7 +44,7 @@ function findBookingBlock(booking: BookingRequest, ownPayments: readonly Payment
  * Eingaben: Buchung, bereits verbuchte Zahlungen, Konto der betrachtenden Person, Zahlungsart (Standard: voll), Anteile (leer = nicht aufgeteilt), aktueller Zeitpunkt.
  * Rückgabe: `{ allowed: true, amountCents }` oder `{ allowed: false, reason }` mit deutscher Meldung.
  * Fehlerfälle: wirft nie; ungültige Beträge ergeben „Dieser Betrag ist ungültig.“
- * Feature: F-64 AK5 bis AK11a, F-65 AK7, AK8, F-66 AK16
+ * Feature: F-64 AK5 bis AK11a, F-65 AK7, AK8, F-66 AK16, F-67 AK5 bis AK8
  */
 export function checkPaymentAllowed(
   input: { booking: BookingRequest; payments: readonly PaymentRecord[]; viewerId: string; plan?: PaymentPlan; shares?: readonly PaymentShare[] },
@@ -51,14 +52,23 @@ export function checkPaymentAllowed(
 ): PaymentAllowance {
   const { booking, viewerId, shares = [] } = input;
   const isSplit = shares.length > 0;
-  const ownShare = shares.find((share) => share.userId === viewerId);
-  const isViewerPayer = isSplit ? ownShare !== undefined : booking.requesterId === viewerId;
-  const blocked = findBookingBlock(booking, findOwnPayments(booking, input.payments, viewerId, isSplit), isViewerPayer, now);
+  const ownShare = findViewerShare(shares, viewerId);
+  const isViewerPayer = isSplit ? ownShare !== null : booking.requesterId === viewerId;
+  const blocked = findBookingBlock(booking, findOwnPayments(booking, input.payments, viewerId, isSplit), isViewerPayer, isSplit, now);
   if (blocked !== null) return { allowed: false, reason: blocked };
   const shareCents = ownShare ? ownShare.amountCents : booking.finalPriceCents;
   if (shareCents === null) return { allowed: false, reason: finalPriceMessages.missing };
+  return checkSharePayable(shareCents, input.plan ?? { mode: 'full' });
+}
+
+/**
+ * Prüft den Betrag, den eine Person für ihren Anteil in der App zahlt (App-Betrag nach Plan, Grenzen von Stripe).
+ * Eingaben: Anteil in Cent, Zahlungsart. Rückgabe: `{ allowed: true, amountCents }` oder der Grund. Fehlerfälle: wirft nie.
+ * Feature: F-64 AK11, F-67 AK5
+ */
+export function checkSharePayable(shareCents: number, plan: PaymentPlan): PaymentAllowance {
   if (!isCentAmount(shareCents)) return { allowed: false, reason: paymentMessages.invalidAmount };
-  const { appCents } = calculateAppAmount(shareCents, input.plan ?? { mode: 'full' });
+  const { appCents } = calculateAppAmount(shareCents, plan);
   const amountError = findPayableAmountError(appCents);
   return amountError === null ? { allowed: true, amountCents: appCents } : { allowed: false, reason: amountError };
 }

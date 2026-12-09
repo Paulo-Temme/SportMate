@@ -7,6 +7,7 @@ import { useMemo, useState } from 'react';
 import { useAppServices } from '@/components/app/app-services';
 import { ConfirmDialog } from '@/components/event/confirm-dialog';
 import cardStyles from '@/components/card/card.module.css';
+import { SharePaymentPanel } from '@/components/payments/share-payment-panel';
 import { type EventListState, useEventList } from '@/hooks/use-event-list';
 import { useParticipation } from '@/hooks/use-participation';
 import { emptyFilters, type SportEvent } from '@/lib/events/event-model';
@@ -77,6 +78,7 @@ function MyEventList({ tab, list, now }: { tab: Tab; list: EventListState; now: 
               busy={participation.pendingId === event.id}
               onLeave={(target) => setPending({ action: 'leave', event: target })}
               onCancel={(target) => setPending({ action: 'cancel', event: target })}
+              note={event.bookingId ? <SharePaymentPanel event={event} variant="card" /> : undefined}
             />
           </li>
         ))}

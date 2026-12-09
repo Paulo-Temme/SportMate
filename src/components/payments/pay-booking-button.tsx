@@ -4,22 +4,23 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useAppServices, type AppServicesValue } from '@/components/app/app-services';
 import { useToast } from '@/components/app/toast-provider';
+import { describePayLabel, PayButton } from '@/components/payments/pay-button';
+import { useStartPayment } from '@/components/payments/use-start-payment';
 import { CostSplitDialog } from '@/components/payments/cost-split-dialog';
 import styles from '@/components/venues/venues.module.css';
 import { emptyFilters, type SportEvent } from '@/lib/events/event-model';
 import { formatEventSchedule } from '@/lib/events/event-presentation';
 import { PaymentPlanChoice } from '@/components/payments/payment-plan-choice';
-import { PaymentError } from '@/lib/payments/payment-error';
 import { paymentMessages } from '@/lib/payments/payment-messages';
 import { describeSplitDrift } from '@/lib/payments/cost-split';
 import type { PaymentRecord, PaymentShare } from '@/lib/payments/payment-model';
-import { calculateAppAmount, type PaymentPlan } from '@/lib/payments/payment-plan';
+import type { PaymentPlan } from '@/lib/payments/payment-plan';
 import { checkPaymentAllowed } from '@/lib/payments/payment-rules';
 import { checkShareChange } from '@/lib/payments/share-change';
+import { describeShareProgress, findViewerShare, summarizeShareProgress } from '@/lib/payments/share-progress';
 import { describeShareStatus } from '@/lib/payments/share-status';
 import { bookingMessages } from '@/lib/venues/booking-status';
 import type { BookingRequest } from '@/lib/venues/venue-model';
-import { formatEuro } from '@/lib/venues/venue-presentation';
 
 /**
  * Hinweis nach Abbruch auf der Stripe-Seite (`/meine-anfragen?zahlung=abgebrochen`).
@@ -73,25 +74,6 @@ function describePlan(plan: PaymentPlan): string {
   return plan.mode === 'deposit' ? `Zahlungsart: Anzahlung ${plan.depositPercent} %` : 'Zahlungsart: Voller Betrag';
 }
 
-function describePayLabel(plan: PaymentPlan, isSplit: boolean): string {
-  if (plan.mode === 'deposit') return 'Anzahlung bezahlen';
-  return isSplit ? 'Anteil bezahlen' : 'Halle bezahlen';
-}
-
-type PayButtonProps = { label: string; plan: PaymentPlan; shareCents: number; amountCents: number; busy: boolean; onPay: () => void };
-
-function PayButton({ label, plan, shareCents, amountCents, busy, onPay }: PayButtonProps) {
-  return (
-    <>
-      <button type="button" className={styles.primary} onClick={onPay} disabled={busy} aria-busy={busy}>
-        {busy ? 'Weiter zu Stripe …' : `${label}: ${formatEuro(amountCents)} (Testmodus)`}
-      </button>
-      {plan.mode === 'deposit' && <p className={styles.meta}>{`Rest ${formatEuro(calculateAppAmount(shareCents, plan).onSiteCents)} vor Ort`}</p>}
-      <p className={styles.meta}>Testzahlung über Stripe – es wird kein echtes Geld abgebucht.</p>
-    </>
-  );
-}
-
 /** Einstieg zum Aufteilen: Knopf, oder der Grund, warum es nicht geht (ohne gekoppeltes Treffen mit Link zum Erstellen). */
 function SplitEntry({ blockedReason, onOpen }: { blockedReason: string | null; onOpen: () => void }) {
   if (blockedReason === null) {
@@ -128,24 +110,27 @@ function SplitSummary({ state }: { state: PaymentState }) {
  * Feature: F-64 AK23 bis AK25, F-65 AK10, AK11, F-66 AK12, AK17, AK18, AK21
  */
 export function PayBookingSection({ request, now }: { request: BookingRequest; now: Date }) {
-  const { checkout, payments, user } = useAppServices();
+  const { payments, user } = useAppServices();
   const showToast = useToast();
   const [paymentState, patchState] = usePaymentState(request.id);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const payment = useStartPayment();
   const [splitOpen, setSplitOpen] = useState(false);
 
   if (!user || !payments || paymentState === null || request.status !== 'confirmed') return null;
   const { records, plan, shares, linkedEvents } = paymentState;
-  const ownShare = shares.find((share) => share.userId === user.id);
+  const isSplit = shares.length > 0;
+  const ownShare = findViewerShare(shares, user.id);
   const shareCents = ownShare ? ownShare.amountCents : (request.finalPriceCents ?? 0);
-  if (records.length > 0) {
-    const paidCents = records.reduce((sum, payment) => sum + payment.amountCents, 0);
-    const status = describeShareStatus({ shareCents: ownShare || request.finalPriceCents === null ? paidCents : shareCents, plan, paidCents });
+  const ownRecords = isSplit ? records.filter((record) => record.payerId === user.id) : records;
+  const progress = isSplit ? <p className={styles.meta}>{describeShareProgress(summarizeShareProgress(shares, records, plan))}</p> : null;
+  if (ownRecords.length > 0) {
+    const paidCents = ownRecords.reduce((sum, record) => sum + record.amountCents, 0);
+    const status = describeShareStatus({ shareCents: ownShare ? shareCents : (request.finalPriceCents ?? paidCents), plan, paidCents });
     return (
       <>
         <p className={styles.meta}>{describePlan(plan)}</p>
         <p className={styles.meta}>{status.text}</p>
+        {progress}
       </>
     );
   }
@@ -165,31 +150,24 @@ export function PayBookingSection({ request, now }: { request: BookingRequest; n
     showToast('Kosten aufgeteilt');
   };
 
-  const startPayment = async () => {
+  const startPayment = () => {
     if (!allowance.allowed) return;
-    setBusy(true);
-    setError(null);
-    try {
-      const description = `${request.venueName}, ${formatEventSchedule(request.startsAt, request.endsAt)}`;
-      const url = await checkout.startCheckout({ bookingId: request.id, payerId: user.id, amountCents: allowance.amountCents, description });
-      window.location.assign(url);
-    } catch (failure) {
-      setError(failure instanceof PaymentError ? failure.message : paymentMessages.unavailable);
-      setBusy(false);
-    }
+    const description = `${request.venueName}, ${formatEventSchedule(request.startsAt, request.endsAt)}`;
+    void payment.start({ bookingId: request.id, payerId: user.id, amountCents: allowance.amountCents, description });
   };
 
   const splitBlock = shares.length > 0 ? null : checkShareChange({ booking: request, payments: records, viewerId: user.id, linkedEvents });
   return (
     <div className={styles.actions}>
       {shares.length > 0 ? <SplitSummary state={paymentState} /> : <SplitEntry blockedReason={splitBlock} onOpen={() => setSplitOpen(true)} />}
-      <PaymentPlanChoice key={JSON.stringify(plan)} plan={plan} shareCents={shareCents} onSave={savePlan} />
+      {records.length > 0 ? <p className={styles.meta}>{describePlan(plan)}</p> : <PaymentPlanChoice key={JSON.stringify(plan)} plan={plan} shareCents={shareCents} onSave={savePlan} />}
+      {progress}
       {allowance.allowed ? (
-        <PayButton label={describePayLabel(plan, shares.length > 0)} plan={plan} shareCents={shareCents} amountCents={allowance.amountCents} busy={busy} onPay={startPayment} />
+        <PayButton label={describePayLabel(plan, shares.length > 0)} plan={plan} shareCents={shareCents} amountCents={allowance.amountCents} busy={payment.busy} onPay={startPayment} />
       ) : (
         <p className={styles.meta}>{allowance.reason}</p>
       )}
-      {error && <p role="alert">{error}</p>}
+      {payment.error && <p role="alert">{payment.error}</p>}
       {splitOpen && linkedEvents.length === 1 && request.finalPriceCents !== null && (
         <CostSplitDialog targetCents={request.finalPriceCents} eventId={linkedEvents[0].id} plan={plan} onSave={saveShares} onClose={() => setSplitOpen(false)} />
       )}

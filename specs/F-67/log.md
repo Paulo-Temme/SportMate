@@ -25,3 +25,10 @@ Jeder Agent hängt nach seinem Schritt einen Eintrag an.
   Ergänzt: `payment-rules.test.ts` (AK5–AK8), `share-status.test.ts` (AK8), `checkout-return.test.ts` (AK9, AK10, AK5).
 - Frühere Tests nicht verändert.
 - `make test`: 10 neue Tests rot, 1299 grün, 2 übersprungen (schon vorher); `share-progress.test.ts` scheitert am fehlenden Modul. Schon grün (Regressionsschutz): AK5 (Tom darf 2500), AK8 (Sperre bei `cancelled`), AK9, AK10, Zähler ohne Aufteilung.
+
+## 2026-12-09 · coder
+- **Zahlungen (Mensch liest selbst): wer welchen Anteil zahlen darf, Zählung „x von y bezahlt“ (nur für die organisierende Person), Prüfung des Betrags bei der Rückkehr.**
+- Schritt A (Commit „F-67: Tests (rot, mit Stub)“): 19 Tests rot in 4 Dateien, 1300 grün.
+- Schritt B: neu `src/lib/payments/share-progress.ts`, `src/components/payments/{share-payment-panel,pay-button}.tsx`, `use-start-payment.ts`; geändert `payment-rules` (Meldungen „Dein Anteil ist bereits bezahlt.“, „Für dich ist kein Anteil …“, neu `checkSharePayable`), `share-status` (`bookingStatus`, `describeOwnShare`), `payment-messages`, `pay-booking-button.tsx` (Stand „x von y bezahlt“, eigener Knopf auch nach Zahlung anderer, Zahlungsart gesperrt nach erster Zahlung), `checkout-return-view.tsx` (Anteil aus der Aufteilung, Link „Zu meinen Treffen“ für Teilnehmende ohne eigene Buchung), `my-event-card.tsx` (Slot `note`), `my-events-view.tsx`, `event-detail.tsx` (Bereich „Hallenkosten“).
+- Teilnehmende ohne Zugriff auf die Buchung (Tom) kommen mit `event.bookingId`, `listShares`, `listPayments` und dem Plan aus; der Panel kennt Buchung und Gesamtstand nicht.
+- E2E nicht ausgeführt (Port 3000 durch fremden `next dev` belegt).
