@@ -4,10 +4,13 @@ import { useEffect, useState } from 'react';
 import { useAppServices } from '@/components/app/app-services';
 import styles from '@/components/venues/venues.module.css';
 import { formatEventSchedule } from '@/lib/events/event-presentation';
+import { PaymentPlanChoice } from '@/components/payments/payment-plan-choice';
 import { PaymentError } from '@/lib/payments/payment-error';
 import { paymentMessages } from '@/lib/payments/payment-messages';
 import type { PaymentRecord } from '@/lib/payments/payment-model';
+import { calculateAppAmount, type PaymentPlan } from '@/lib/payments/payment-plan';
 import { checkPaymentAllowed } from '@/lib/payments/payment-rules';
+import { describeShareStatus } from '@/lib/payments/share-status';
 import { bookingMessages } from '@/lib/venues/booking-status';
 import type { BookingRequest } from '@/lib/venues/venue-model';
 import { formatEuro } from '@/lib/venues/venue-presentation';
@@ -20,22 +23,44 @@ export function PaymentCancelledNotice() {
   return <p role="status">Zahlung abgebrochen – es wurde nichts abgebucht.</p>;
 }
 
-function usePaymentRecords(bookingId: string): PaymentRecord[] | null {
+type PaymentState = { records: PaymentRecord[]; plan: PaymentPlan };
+
+function usePaymentState(bookingId: string): [PaymentState | null, (plan: PaymentPlan) => void] {
   const { payments, dataVersion } = useAppServices();
-  const [records, setRecords] = useState<PaymentRecord[] | null>(null);
+  const [state, setState] = useState<PaymentState | null>(null);
 
   useEffect(() => {
     let active = true;
-    payments
-      ?.listPayments(bookingId)
-      .then((list) => active && setRecords(list))
-      .catch(() => active && setRecords(null));
+    if (payments) {
+      Promise.all([payments.listPayments(bookingId), payments.getPaymentPlan(bookingId)])
+        .then(([records, plan]) => active && setState({ records, plan }))
+        .catch(() => active && setState(null));
+    }
     return () => {
       active = false;
     };
   }, [payments, bookingId, dataVersion]);
 
-  return records;
+  const setPlan = (plan: PaymentPlan) => setState((current) => current && { ...current, plan });
+  return [state, setPlan];
+}
+
+function describePlan(plan: PaymentPlan): string {
+  return plan.mode === 'deposit' ? `Zahlungsart: Anzahlung ${plan.depositPercent} %` : 'Zahlungsart: Voller Betrag';
+}
+
+function PayButton(props: { plan: PaymentPlan; shareCents: number; amountCents: number; busy: boolean; onPay: () => void }) {
+  const { plan, shareCents, amountCents, busy, onPay } = props;
+  const label = plan.mode === 'deposit' ? 'Anzahlung bezahlen' : 'Halle bezahlen';
+  return (
+    <>
+      <button type="button" className={styles.primary} onClick={onPay} disabled={busy} aria-busy={busy}>
+        {busy ? 'Weiter zu Stripe …' : `${label}: ${formatEuro(amountCents)} (Testmodus)`}
+      </button>
+      {plan.mode === 'deposit' && <p className={styles.meta}>{`Rest ${formatEuro(calculateAppAmount(shareCents, plan).onSiteCents)} vor Ort`}</p>}
+      <p className={styles.meta}>Testzahlung über Stripe – es wird kein echtes Geld abgebucht.</p>
+    </>
+  );
 }
 
 /**
@@ -46,20 +71,34 @@ function usePaymentRecords(bookingId: string): PaymentRecord[] | null {
  * Feature: F-64 AK23 bis AK25
  */
 export function PayBookingSection({ request, now }: { request: BookingRequest; now: Date }) {
-  const { checkout, user } = useAppServices();
-  const records = usePaymentRecords(request.id);
+  const { checkout, payments, user } = useAppServices();
+  const [paymentState, setPlan] = usePaymentState(request.id);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  if (!user || records === null || request.status !== 'confirmed') return null;
+  if (!user || !payments || paymentState === null || request.status !== 'confirmed') return null;
+  const { records, plan } = paymentState;
   if (records.length > 0) {
     const paidCents = records.reduce((sum, payment) => sum + payment.amountCents, 0);
-    return <p className={styles.meta}>{`Bezahlt: ${formatEuro(paidCents)}`}</p>;
+    const status = describeShareStatus({ shareCents: request.finalPriceCents ?? paidCents, plan, paidCents });
+    return (
+      <>
+        <p className={styles.meta}>{describePlan(plan)}</p>
+        <p className={styles.meta}>{status.text}</p>
+      </>
+    );
   }
-  const allowance = checkPaymentAllowed({ booking: request, payments: records, viewerId: user.id }, now);
-  if (!allowance.allowed) return allowance.reason === bookingMessages.started ? null : <p className={styles.meta}>{allowance.reason}</p>;
+  const allowance = checkPaymentAllowed({ booking: request, payments: records, viewerId: user.id, plan }, now);
+  if (!allowance.allowed && (plan.mode === 'full' || allowance.reason === bookingMessages.started)) {
+    return allowance.reason === bookingMessages.started ? null : <p className={styles.meta}>{allowance.reason}</p>;
+  }
+
+  const savePlan = async (chosen: PaymentPlan) => {
+    setPlan(await payments.savePaymentPlan(request.id, chosen));
+  };
 
   const startPayment = async () => {
+    if (!allowance.allowed) return;
     setBusy(true);
     setError(null);
     try {
@@ -74,10 +113,12 @@ export function PayBookingSection({ request, now }: { request: BookingRequest; n
 
   return (
     <div className={styles.actions}>
-      <button type="button" className={styles.primary} onClick={startPayment} disabled={busy} aria-busy={busy}>
-        {busy ? 'Weiter zu Stripe …' : `Halle bezahlen: ${formatEuro(allowance.amountCents)} (Testmodus)`}
-      </button>
-      <p className={styles.meta}>Testzahlung über Stripe – es wird kein echtes Geld abgebucht.</p>
+      <PaymentPlanChoice key={JSON.stringify(plan)} plan={plan} shareCents={request.finalPriceCents ?? 0} onSave={savePlan} />
+      {allowance.allowed ? (
+        <PayButton plan={plan} shareCents={request.finalPriceCents ?? 0} amountCents={allowance.amountCents} busy={busy} onPay={startPayment} />
+      ) : (
+        <p className={styles.meta}>{allowance.reason}</p>
+      )}
       {error && <p role="alert">{error}</p>}
     </div>
   );

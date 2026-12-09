@@ -1,13 +1,25 @@
 // Speichert verbuchte Zahlungen im dauerhaften Browser-Speicher des Demo-Modus (F-64, Ausnahme von ADR-0010 laut ADR-0015).
-import type { PaymentPlan } from '../payments/payment-plan';
+import { PaymentError } from '../payments/payment-error';
+import { paymentMessages } from '../payments/payment-messages';
+import { findPaymentPlanError, type PaymentPlan } from '../payments/payment-plan';
 import type { PaymentRecord } from '../payments/payment-model';
 import { readJson, type KeyValueStorage } from './key-value-storage';
 import type { PaymentRepository } from './payment-repository';
 
 const paymentsKey = 'sportmate.payments';
+const plansKey = 'sportmate.payment-plans';
 
 function isList(value: unknown): value is unknown[] {
   return Array.isArray(value);
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function isPaymentPlan(value: unknown): value is PaymentPlan {
+  if (!isRecord(value)) return false;
+  return value.mode === 'full' || (value.mode === 'deposit' && typeof value.depositPercent === 'number');
 }
 
 function isPaymentRecord(value: unknown): value is PaymentRecord {
@@ -47,16 +59,26 @@ export class LocalPaymentRepository implements PaymentRepository {
     return payment;
   }
 
-  /** Stub, F-65. */
+  /** Gespeicherte Zahlungsart der Buchung; ohne gültigen Eintrag `{ mode: 'full' }`. */
   async getPaymentPlan(bookingId: string): Promise<PaymentPlan> {
-    void bookingId;
-    return { mode: 'full' };
+    const stored = this.readPlans()[bookingId];
+    return isPaymentPlan(stored) && findPaymentPlanError(stored, []) === null ? stored : { mode: 'full' };
   }
 
-  /** Stub, F-65. */
+  /**
+   * Speichert die Zahlungsart. Fehlerfälle: `PaymentError` bei ungültigem Prozentwert (AK3) oder wenn schon gezahlt wurde (AK5).
+   * Ob die Anzahlung für den Anteil groß genug ist (AK4), prüft die Oberfläche, die den Anteil kennt.
+   */
   async savePaymentPlan(bookingId: string, plan: PaymentPlan): Promise<PaymentPlan> {
-    void bookingId;
+    if ((await this.listPayments(bookingId)).length > 0) throw new PaymentError(paymentMessages.planLocked);
+    const message = findPaymentPlanError(plan, []);
+    if (message !== null) throw new PaymentError(message);
+    this.storage.setItem(plansKey, JSON.stringify({ ...this.readPlans(), [bookingId]: plan }));
     return plan;
+  }
+
+  private readPlans(): Record<string, unknown> {
+    return readJson(this.storage, plansKey, isRecord) ?? {};
   }
 
   private readAll(): PaymentRecord[] {

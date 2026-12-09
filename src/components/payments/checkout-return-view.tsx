@@ -7,6 +7,7 @@ import { useAppServices, type AppServicesValue } from '@/components/app/app-serv
 import styles from '@/components/venues/venues.module.css';
 import { evaluateCheckoutReturn } from '@/lib/payments/checkout-return';
 import { isCheckoutSessionId } from '@/lib/payments/checkout-request';
+import { calculateAppAmount } from '@/lib/payments/payment-plan';
 import { PaymentError } from '@/lib/payments/payment-error';
 import { paymentMessages } from '@/lib/payments/payment-messages';
 import { formatEuro } from '@/lib/venues/venue-presentation';
@@ -22,9 +23,10 @@ async function settleReturn(sessionId: string | null, userId: string, services: 
   try {
     const result = await services.checkout.fetchSession(sessionId);
     const requests = await services.venues.listMyRequests();
-    const expectedCents = requests.find((request) => request.id === result.bookingId)?.finalPriceCents;
-    if (expectedCents === undefined || expectedCents === null) return failed(paymentMessages.sessionNotFound);
-    const decision = evaluateCheckoutReturn(result, userId, expectedCents);
+    const shareCents = requests.find((request) => request.id === result.bookingId)?.finalPriceCents;
+    if (shareCents === undefined || shareCents === null) return failed(paymentMessages.sessionNotFound);
+    const plan = await services.payments.getPaymentPlan(result.bookingId);
+    const decision = evaluateCheckoutReturn(result, userId, calculateAppAmount(shareCents, plan).appCents);
     if (decision.kind === 'reject') return failed(decision.message);
     await services.payments.recordPayment(decision.payment);
     return { kind: 'paid', amountCents: decision.payment.amountCents };
