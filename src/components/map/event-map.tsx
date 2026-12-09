@@ -4,7 +4,7 @@ import dynamic from 'next/dynamic';
 import { useCallback, useState } from 'react';
 import { preconnect } from 'react-dom';
 import { MapPlaceholder } from './map-placeholder';
-import type { CameraRequest, MapMarkerItem } from './map-marker-item';
+import type { CameraRequest, MapMarkerItem, MapPopup } from './map-marker-item';
 import { OfflineMap } from './offline-map';
 import { useCanRenderMap } from './use-can-render-map';
 
@@ -19,6 +19,8 @@ type EventMapProps = {
   markers: MapMarkerItem[];
   cameraRequest: CameraRequest | null;
   onSelectMarker: (id: string) => void;
+  /** Fenster über einem Kartenpunkt oder null (F-62). */
+  popup?: MapPopup | null;
 };
 
 /**

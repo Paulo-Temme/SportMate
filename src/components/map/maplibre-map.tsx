@@ -7,7 +7,7 @@ import { createPortal } from 'react-dom';
 import { canSpreadGroup } from '@/lib/map/marker-grouping';
 import { ClusterPill } from './cluster-pill';
 import { buildDisplayItems } from './map-display-items';
-import { flensburgCenter, type CameraRequest, type MapClusterItem, type MapDisplayItem, type MapMarkerItem } from './map-marker-item';
+import { flensburgCenter, type CameraRequest, type MapClusterItem, type MapDisplayItem, type MapMarkerItem, type MapPopup } from './map-marker-item';
 import { MapPlaceholder } from './map-placeholder';
 import { MarkerPill } from './marker-pill';
 import { createThemedMap, prefersReducedMotion } from './themed-map';
@@ -19,6 +19,7 @@ type MaplibreMapProps = {
   cameraRequest: CameraRequest | null;
   onSelectMarker: (id: string) => void;
   onUnavailable: () => void;
+  popup?: MapPopup | null;
 };
 
 type MarkerHandle = { marker: maplibregl.Marker; element: HTMLDivElement };

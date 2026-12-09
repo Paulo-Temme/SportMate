@@ -5,12 +5,12 @@ import { useEffect, useRef, useState } from 'react';
 import { canSpreadGroup, findMarkerBounds, placeOnOfflinePlane, type MarkerBounds } from '@/lib/map/marker-grouping';
 import { ClusterPill } from './cluster-pill';
 import { buildDisplayItems } from './map-display-items';
-import type { MapClusterItem, MapMarkerItem } from './map-marker-item';
+import type { MapClusterItem, MapMarkerItem, MapPopup } from './map-marker-item';
 import { MarkerPill } from './marker-pill';
 import styles from './event-map.module.css';
 import pillStyles from './marker-pill.module.css';
 
-type OfflineMapProps = { markers: MapMarkerItem[]; onSelectMarker: (id: string) => void };
+type OfflineMapProps = { markers: MapMarkerItem[]; onSelectMarker: (id: string) => void; popup?: MapPopup | null };
 
 type PlaneSize = { width: number; height: number };
 
