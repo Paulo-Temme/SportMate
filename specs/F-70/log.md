@@ -17,3 +17,7 @@ Jeder Agent hängt nach seinem Schritt einen Eintrag an.
   `LocalVenueRepository` (`src/lib/data/local-venue-repository.ts`, `requireViewer()`); Besitz und Endpreis kommen über `VenueRepository`
   (`getVenue` → `isViewerOperator`, `listOperatorRequests`). AK9 als Integration präzisiert (Gast, fremde Halle, eigene Halle).
 - Ausgeführte Befehle: keine. Mensch muss selbst lesen: **Rechte** (Prüfung „nur Betreiberin“ in AK9).
+
+## 2026-12-09 · planner/architect (Demo-Treffen nur Lea und Tom, Entscheidung Orchestrator: Option 3)
+- Geänderte Dateien: `specs/F-70/spec.md` – Szenario („Lea noch nicht“), Werte-Kopf (`lea 2500, tom 2500`), AK2 (gezahlt 2500 → `partial`),
+  AK3 (500 + 500 = 1000 von 5000 → `partial`). Ausgeführte Befehle: keine.

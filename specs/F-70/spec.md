@@ -19,13 +19,13 @@ Begründung: Der Zahlungsstand ist für die Betreiberin der einzige Teil der Zah
 
 ## Szenario
 Nora betreibt „Halle Demo (Testdaten)“. Im Betreiberbereich steht bei Leas bestätigter Buchung „Zahlung: teilweise“, weil Tom
-seinen Anteil bezahlt hat, Lea und Alex noch nicht. Namen der Zahlenden oder Konto-Kennungen sieht Nora nicht.
+seinen Anteil bezahlt hat, Lea noch nicht. Namen der Zahlenden oder Konto-Kennungen sieht Nora nicht.
 
 ## Akzeptanzkriterien (funktional)
-Werte wie F-64 bis F-67 (Zielbetrag = Endpreis 5000 Cent, Aufteilung 1667/1667/1666).
+Werte wie F-64 bis F-67 (Zielbetrag = Endpreis 5000 Cent, Aufteilung `lea 2500, tom 2500`; Demo-Treffen nur Lea und Tom, F-66 AK22).
 - AK1 (Unit): Gegeben Zielbetrag 5000 und gezahlte Summe 0. Wenn `describeBookingPaymentState(5000, 0)` aufgerufen wird, dann Zustand `open` mit Text „Zahlung: offen“.
-- AK2 (Unit): Gegeben gezahlt 1667. Dann `partial` mit „Zahlung: teilweise“. Gegeben gezahlt 5000, dann `paid` mit „Zahlung: bezahlt“.
-- AK3 (Unit, Anzahlung): Gegeben Plan „Anzahlung 20 %“ und alle App-Beträge gezahlt (Summe 1000 von 5000). Dann `partial` mit „Zahlung: teilweise“ (der Rest vor Ort ist offen).
+- AK2 (Unit): Gegeben gezahlt 2500 (Toms Anteil). Dann `partial` mit „Zahlung: teilweise“. Gegeben gezahlt 5000, dann `paid` mit „Zahlung: bezahlt“.
+- AK3 (Unit, Anzahlung): Gegeben Plan „Anzahlung 20 %“ und alle App-Beträge gezahlt (Lea 500 + Tom 500 = 1000 von 5000; Rest vor Ort je 2000). Dann `partial` mit „Zahlung: teilweise“ (der Rest vor Ort ist offen).
 - AK4 (Unit, Randwert): Gegeben Zielbetrag 0 oder kein Endpreis (`describeBookingPaymentState(0, 0)` bzw. `describeBookingPaymentState(null, 0)`). Dann kein Zustand (`null`), es wird nichts angezeigt. Gegeben gezahlt 5001 (mehr als Zielbetrag), dann `paid`.
 - AK5 (Unit): Gegeben Zahlungen zu einer anderen Buchung im Speicher. Dann zählen sie nicht zur gezahlten Summe dieser Buchung.
 - AK6 (Unit, Datenschutz NFR-7): Gegeben die Anfrage mit Zahlungen von `lea` und `tom`. Wenn `toOperatorRequestView` mit Zahlungsstand aufgerufen wird, dann enthält das Ergebnis nur `paymentState` und keine Felder `payerId`, `requesterId`, `checkoutSessionId`, `stripeEventId` oder Namen der Zahlenden.
@@ -89,3 +89,6 @@ Nicht blockierend:
 ## Änderungen
 - 2026-12-09: Nach Entscheidungen von Paulo: nur Demo-Modus; Supabase-RPC (alt AK9, AK10) und `mismatch` (alt AK5) entfernt; neu AK9 (fremde Halle lokal); Zielbetrag = Endpreis (F-71). E2E jetzt AK10.
 - 2026-12-09 (nach Freigabe, Auftrag Orchestrator): Signatur vereinheitlicht `describeBookingPaymentState(targetCents: number | null, paidCents: number)` (AK1, AK4, Entwurf); `listPaymentStatesForVenue` liest die angemeldete Person aus der geteilten `LocalSession` wie `LocalVenueRepository`, AK9 entsprechend als Integration präzisiert (Gast, fremde Halle, eigene Halle).
+- 09.12.2026: Demo-Treffen nur Lea und Tom wegen Überschneidung mit F-53 AK5, Alex/Kim/Sam/Nora/Emi sind morgen 17–19 im Fußball.
+  Geändert (alt → neu): Szenario („Lea und Alex noch nicht“ → „Lea noch nicht“); Werte-Kopf (Aufteilung 1667/1667/1666 → `lea 2500, tom 2500`);
+  AK2 (gezahlt 1667 → 2500); AK3 (Rechnung ergänzt: 500 + 500 = 1000, Ergebnis unverändert `partial`). Übrige AK unverändert.
