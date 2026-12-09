@@ -42,7 +42,11 @@ function useMapInstance(container: React.RefObject<HTMLDivElement | null>, onUna
       return;
     }
     instance.on('load', () => setMap(instance));
-    return () => instance.remove();
+    // Beim Verstecken der Seite (Activity, cacheComponents) bleibt der Zustand erhalten: die entfernte Karte nicht weiterverwenden (BUG-08).
+    return () => {
+      instance.remove();
+      setMap(null);
+    };
   }, [container]);
 
   return map;
@@ -96,6 +100,17 @@ function useMarkerElements(map: maplibregl.Map | null, items: MapDisplayItem[]) 
     });
     setElements([...current.entries()].map(([key, handle]) => [key, handle.element]));
   }, [map, items]);
+
+  // Marker gehören zu genau einer Karte; mit ihr verschwinden sie, damit die neue Karte alle neu erhält (BUG-08).
+  useEffect(() => {
+    if (!map) return;
+    const current = handles.current;
+    return () => {
+      current.forEach((handle) => handle.marker.remove());
+      current.clear();
+      setElements([]);
+    };
+  }, [map]);
 
   return elements;
 }
