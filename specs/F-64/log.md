@@ -14,3 +14,10 @@ Jeder Agent hängt nach seinem Schritt einen Eintrag an.
 ## 2026-12-09 · planner/architect (Nachbesserung, Auftrag Orchestrator)
 - Geänderte Dateien: `specs/F-64/spec.md` – in „Offene Fragen“ veralteten Verweis „Wert offen, F-71 O1“ gestrichen. Keine AK geändert.
 - Ausgeführte Befehle: keine.
+
+## 2026-12-09 · tester
+- **Zahlungen (Mensch liest selbst): Server-Routen, Schlüsselbehandlung, Betragsprüfung.** Tests zu AK1–AK27 geschrieben, AK28 bleibt manuell (M1).
+- Neue Dateien: `src/lib/payments/{stripe-settings,payment-offer,payment-rules,checkout-return}.test.ts`, `src/lib/data/local-payment-repository.test.ts`,
+  `tests/integration/stripe-routes.int.test.ts`, `src/components/payments/pay-booking-button.test.tsx`, `e2e/f-64-halle-bezahlen.spec.ts` (E2E noch nicht ausgeführt).
+- Stripe wird nie aufgerufen: Routen mit Fake-Gateway im Test, E2E fängt `/api/stripe/*` ab.
+- `make test`: 7 Testdateien rot (6 Dateien scheitern am fehlenden Modul, davon alle Unit-, Repository- und Routen-Tests; Komponenten-Datei: 4 Tests rot an fehlendem Zahlbereich), 1100 Tests grün, 2 übersprungen (schon vorher). Die 5 negativen Komponententests (AK3, AK4, Status requested/declined/cancelled) sind heute schon grün und schützen vor Regression.

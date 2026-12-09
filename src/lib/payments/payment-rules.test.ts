@@ -1,0 +1,97 @@
+import { describe, expect, it } from 'vitest';
+import { buildBooking } from '../../../tests/fixtures/sample-venues';
+import { checkPaymentAllowed } from './payment-rules';
+import type { PaymentRecord } from './payment-model';
+
+// Jetzt = 10.12.2026, 12:00 Uhr Berliner Zeit. Demo-Buchung demo-anfrage-lea: 11.12.2026 18:00–20:00, bestätigt, Endpreis 5000.
+const now = new Date('2026-12-10T11:00:00Z');
+const leaBooking = buildBooking({
+  id: 'demo-anfrage-lea',
+  status: 'confirmed',
+  requesterId: 'lea',
+  startsAt: '2026-12-11T17:00:00.000Z',
+  endsAt: '2026-12-11T19:00:00.000Z',
+  guidePriceCents: 5000,
+  finalPriceCents: 5000,
+});
+const leaPayment: PaymentRecord = { checkoutSessionId: 'cs_test_a1', bookingId: 'demo-anfrage-lea', payerId: 'lea', amountCents: 5000 };
+
+function check(overrides: Partial<typeof leaBooking>, viewerId = 'lea', payments: PaymentRecord[] = [], at: Date = now) {
+  return checkPaymentAllowed({ booking: { ...leaBooking, ...overrides }, payments, viewerId }, at);
+}
+
+describe('F-64 AK5: Zahlung erlaubt', () => {
+  it('F-64 AK5: Lea darf den Endpreis 5000 zahlen', () => {
+    expect(check({})).toEqual({ allowed: true, amountCents: 5000 });
+  });
+
+  it('F-64 AK5: bei Endpreis 4500 und Richtpreis 5000 zahlt sie 4500', () => {
+    expect(check({ finalPriceCents: 4500, guidePriceCents: 5000 })).toEqual({ allowed: true, amountCents: 4500 });
+  });
+});
+
+describe('F-64 AK6 bis AK10: Fehlerfälle', () => {
+  it('F-64 AK6: ohne Endpreis nicht erlaubt', () => {
+    expect(check({ finalPriceCents: null })).toEqual({ allowed: false, reason: 'Der Betreiber hat noch keinen Endpreis festgelegt.' });
+  });
+
+  it('F-64 AK7: angefragte Buchung erst nach Bestätigung', () => {
+    expect(check({ status: 'requested' })).toEqual({ allowed: false, reason: 'Bezahlen ist erst nach der Bestätigung durch den Betreiber möglich.' });
+  });
+
+  it.each(['declined', 'cancelled'] as const)('F-64 AK7: Status %s ist abgeschlossen', (status) => {
+    expect(check({ status })).toEqual({ allowed: false, reason: 'Diese Anfrage ist bereits abgeschlossen.' });
+  });
+
+  it('F-64 AK8: Tom ist nicht die anfragende Person', () => {
+    expect(check({}, 'tom')).toEqual({ allowed: false, reason: 'Nur die anfragende Person kann diese Buchung bezahlen.' });
+  });
+
+  it('F-64 AK9: bereits bezahlt (Zahlung über 5000 zu demo-anfrage-lea)', () => {
+    expect(check({}, 'lea', [leaPayment])).toEqual({ allowed: false, reason: 'Diese Buchung ist bereits bezahlt.' });
+  });
+
+  it('F-64 AK9: eine Zahlung zu einer anderen Buchung sperrt nicht', () => {
+    expect(check({}, 'lea', [{ ...leaPayment, bookingId: 'andere-buchung' }])).toEqual({ allowed: true, amountCents: 5000 });
+  });
+
+  it('F-64 AK10: ab Beginn (11.12. 18:00) „Der Termin hat bereits begonnen.“', () => {
+    expect(check({}, 'lea', [], new Date('2026-12-11T17:00:00Z'))).toEqual({ allowed: false, reason: 'Der Termin hat bereits begonnen.' });
+  });
+
+  it('F-64 AK10: eine Minute vor Beginn ist Bezahlen noch erlaubt', () => {
+    expect(check({}, 'lea', [], new Date('2026-12-11T16:59:00Z'))).toEqual({ allowed: true, amountCents: 5000 });
+  });
+});
+
+describe('F-64 AK11: Randwerte der Stripe-Grenzen', () => {
+  it('F-64 AK11: Endpreis 0 ist „Kostenlos – nichts zu bezahlen.“', () => {
+    expect(check({ finalPriceCents: 0 })).toEqual({ allowed: false, reason: 'Kostenlos – nichts zu bezahlen.' });
+  });
+
+  it('F-64 AK11: 49 Cent liegen unter der Stripe-Grenze', () => {
+    expect(check({ finalPriceCents: 49 })).toEqual({ allowed: false, reason: 'Beträge unter 0,50 € lassen sich nicht online bezahlen.' });
+  });
+
+  it('F-64 AK11: 50 Cent sind erlaubt', () => {
+    expect(check({ finalPriceCents: 50 })).toEqual({ allowed: true, amountCents: 50 });
+  });
+
+  it('F-64 AK11: 99 999 999 Cent sind erlaubt', () => {
+    expect(check({ finalPriceCents: 99_999_999 })).toEqual({ allowed: true, amountCents: 99_999_999 });
+  });
+
+  it('F-64 AK11: 100 000 000 Cent liegen über der Stripe-Grenze', () => {
+    expect(check({ finalPriceCents: 100_000_000 })).toEqual({ allowed: false, reason: 'Beträge über 999.999,99 € lassen sich nicht online bezahlen.' });
+  });
+});
+
+describe('F-64 AK11a: Überlauf', () => {
+  it('F-64 AK11a: Number.MAX_SAFE_INTEGER meldet die Obergrenze-Meldung', () => {
+    expect(check({ finalPriceCents: Number.MAX_SAFE_INTEGER })).toEqual({ allowed: false, reason: 'Beträge über 999.999,99 € lassen sich nicht online bezahlen.' });
+  });
+
+  it.each([9_007_199_254_740_992, Number.POSITIVE_INFINITY])('F-64 AK11a: %s ist „Dieser Betrag ist ungültig.“ und wirft nicht', (cents) => {
+    expect(check({ finalPriceCents: cents })).toEqual({ allowed: false, reason: 'Dieser Betrag ist ungültig.' });
+  });
+});

@@ -5,6 +5,7 @@ import type { EventRepository } from './event-repository';
 import { createMemoryStorage, type KeyValueStorage } from './key-value-storage';
 import { LocalAuthGateway } from './local-auth-gateway';
 import { LocalEventRepository } from './local-event-repository';
+import { LocalPaymentRepository } from './local-payment-repository';
 import { LocalSession } from './local-session';
 import { LocalVenueImageRepository } from './local-venue-image-repository';
 import { LocalVenueRepository } from './local-venue-repository';
@@ -17,6 +18,7 @@ import { getSupabaseBrowserClient, readSupabaseEnvironment, toSupabaseConfig, ty
 import { SupabaseEventRepository } from './supabase-event-repository';
 import { SupabaseVenueImageRepository } from './supabase-venue-image-repository';
 import { SupabaseVenueRepository } from './supabase-venue-repository';
+import type { PaymentRepository } from './payment-repository';
 import type { VenueImageRepository } from './venue-image-repository';
 import type { VenueRepository } from './venue-repository';
 
@@ -33,6 +35,8 @@ export interface DataServices {
   placeSearch: PlaceSearch;
   /** Zugang zu den Stripe-Routen des Servers (F-71: nur die Statusabfrage). */
   checkout: CheckoutClient;
+  /** Verbuchte Zahlungen (F-64); im Supabase-Modus `null`, dort wird nicht bezahlt. */
+  payments: PaymentRepository | null;
   mode: DataMode;
 }
 
@@ -63,6 +67,7 @@ export function buildLocalServices(storages: LocalStorages): DataServices {
     auth: new LocalAuthGateway({ session, storage: storages.persistent }),
     placeSearch: createDemoPlaceSearch(),
     checkout: new CheckoutClient(),
+    payments: new LocalPaymentRepository({ storage: storages.persistent }),
     mode: 'local',
   };
 }
@@ -107,6 +112,7 @@ export function buildDataServices(
     auth: new SupabaseAuthGateway(client),
     placeSearch: selectPlaceSearch(placeSearchSetting),
     checkout: new CheckoutClient(),
+    payments: null,
     mode: 'supabase',
   };
 }

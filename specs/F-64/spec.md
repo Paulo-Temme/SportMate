@@ -179,7 +179,7 @@ Nicht blockierend (Standard im Entwurf, beim Planen prüfen):
 | --- | --- | --- | --- |
 | AK1 | Unit | `F-64 AK1: …` | `src/lib/payments/stripe-settings.test.ts` |
 | AK2, AK12–AK16 | Integration | `F-64 AKn: …` | `tests/integration/stripe-routes.int.test.ts` |
-| AK3, AK4, AK23, AK24 | Integration | `F-64 AKn: …` | `src/components/payments/pay-booking-button.test.tsx` |
+| AK3, AK4, AK23, AK24 (und AK25 als Komponente) | Integration | `F-64 AKn: …` | `src/components/payments/pay-booking-button.test.tsx` (über `MyRequestsView`); AK3/AK4 zusätzlich `src/lib/payments/payment-offer.test.ts` |
 | AK5–AK11, AK11a | Unit | `F-64 AKn: …` | `src/lib/payments/payment-rules.test.ts` |
 | AK17–AK20 | Unit | `F-64 AKn: …` | `src/lib/payments/checkout-return.test.ts` |
 | AK21, AK22 | Integration | `F-64 AKn: …` | `src/lib/data/local-payment-repository.test.ts` |
