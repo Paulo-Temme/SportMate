@@ -44,3 +44,35 @@ describe('F-64 AK22: Zahlungen überleben das Neuladen', () => {
     expect(await reloaded.payments?.listPayments('demo-anfrage-lea')).toEqual([payment]);
   });
 });
+
+describe('F-65 AK9: Zahlungsart speichern', () => {
+  const deposit = { mode: 'deposit', depositPercent: 20 } as const;
+
+  it('F-65 AK9: ohne gespeicherten Plan liefert getPaymentPlan { mode: "full" }', async () => {
+    const repository = new LocalPaymentRepository({ storage: createMemoryStorage() });
+    expect(await repository.getPaymentPlan('demo-anfrage-lea')).toEqual({ mode: 'full' });
+  });
+
+  it('F-65 AK9: der gespeicherte Plan bleibt nach dem Neubau der Dienste erhalten', async () => {
+    const persistent = createMemoryStorage();
+    const first = buildLocalServices({ events: createMemoryStorage(), persistent });
+    expect(await first.payments?.savePaymentPlan('demo-anfrage-lea', deposit)).toEqual(deposit);
+    const reloaded = buildLocalServices({ events: createMemoryStorage(), persistent });
+    expect(await reloaded.payments?.getPaymentPlan('demo-anfrage-lea')).toEqual(deposit);
+    expect(await reloaded.payments?.getPaymentPlan('andere-buchung')).toEqual({ mode: 'full' });
+  });
+
+  it('F-65 AK9: ein ungültiger Prozentwert (100) wird mit der Meldung aus AK3 abgelehnt und nicht gespeichert', async () => {
+    const repository = new LocalPaymentRepository({ storage: createMemoryStorage() });
+    await expect(repository.savePaymentPlan('demo-anfrage-lea', { mode: 'deposit', depositPercent: 100 })).rejects.toThrow('Bitte eine Anzahlung zwischen 1 und 99 % angeben.');
+    expect(await repository.getPaymentPlan('demo-anfrage-lea')).toEqual({ mode: 'full' });
+  });
+
+  it('F-65 AK5: nach der ersten Zahlung lässt sich der Plan nicht mehr ändern', async () => {
+    const repository = new LocalPaymentRepository({ storage: createMemoryStorage() });
+    await repository.savePaymentPlan('demo-anfrage-lea', deposit);
+    await repository.recordPayment({ ...payment, amountCents: 1000 });
+    await expect(repository.savePaymentPlan('demo-anfrage-lea', { mode: 'full' })).rejects.toThrow('Die Zahlungsart lässt sich nach der ersten Zahlung nicht mehr ändern.');
+    expect(await repository.getPaymentPlan('demo-anfrage-lea')).toEqual(deposit);
+  });
+});

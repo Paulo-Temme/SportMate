@@ -1,4 +1,5 @@
 // Speichert verbuchte Zahlungen im dauerhaften Browser-Speicher des Demo-Modus (F-64, Ausnahme von ADR-0010 laut ADR-0015).
+import type { PaymentPlan } from '../payments/payment-plan';
 import type { PaymentRecord } from '../payments/payment-model';
 import { readJson, type KeyValueStorage } from './key-value-storage';
 import type { PaymentRepository } from './payment-repository';
@@ -44,6 +45,18 @@ export class LocalPaymentRepository implements PaymentRepository {
     if (existing) return existing;
     this.storage.setItem(paymentsKey, JSON.stringify([...all, payment]));
     return payment;
+  }
+
+  /** Stub, F-65. */
+  async getPaymentPlan(bookingId: string): Promise<PaymentPlan> {
+    void bookingId;
+    return { mode: 'full' };
+  }
+
+  /** Stub, F-65. */
+  async savePaymentPlan(bookingId: string, plan: PaymentPlan): Promise<PaymentPlan> {
+    void bookingId;
+    return plan;
   }
 
   private readAll(): PaymentRecord[] {

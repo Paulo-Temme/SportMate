@@ -95,3 +95,36 @@ describe('F-64 AK11a: Überlauf', () => {
     expect(check({ finalPriceCents: cents })).toEqual({ allowed: false, reason: 'Dieser Betrag ist ungültig.' });
   });
 });
+
+describe('F-65 AK7 und AK8: checkPaymentAllowed mit Zahlungsart', () => {
+  const deposit20 = { mode: 'deposit', depositPercent: 20 } as const;
+
+  it('F-65 AK8: Anzahlung 20 % von 5000 ergibt den zahlbaren Betrag 1000', () => {
+    expect(checkPaymentAllowed({ booking: leaBooking, payments: [], viewerId: 'lea', plan: deposit20 }, now)).toEqual({ allowed: true, amountCents: 1000 });
+  });
+
+  it('F-65 AK8: Anzahlung 20 % von 3334 ergibt 667 (kaufmännisch gerundet)', () => {
+    expect(checkPaymentAllowed({ booking: { ...leaBooking, finalPriceCents: 3334 }, payments: [], viewerId: 'lea', plan: deposit20 }, now)).toEqual({
+      allowed: true,
+      amountCents: 667,
+    });
+  });
+
+  it('F-65 AK8: ohne Plan gilt „voll“ und es bleibt beim Endpreis', () => {
+    expect(checkPaymentAllowed({ booking: leaBooking, payments: [], viewerId: 'lea', plan: { mode: 'full' } }, now)).toEqual({ allowed: true, amountCents: 5000 });
+  });
+
+  it('F-65 AK8: eine Anzahlung unter 50 Cent (1 % von 4000) wird mit der Stripe-Grenze abgelehnt', () => {
+    expect(
+      checkPaymentAllowed({ booking: { ...leaBooking, finalPriceCents: 4000 }, payments: [], viewerId: 'lea', plan: { mode: 'deposit', depositPercent: 1 } }, now),
+    ).toEqual({ allowed: false, reason: 'Beträge unter 0,50 € lassen sich nicht online bezahlen.' });
+  });
+
+  it('F-65 AK7: nach der Anzahlung über 1000 ist der App-Betrag erledigt: „Diese Buchung ist bereits bezahlt.“', () => {
+    const paid: PaymentRecord = { ...leaPayment, amountCents: 1000 };
+    expect(checkPaymentAllowed({ booking: leaBooking, payments: [paid], viewerId: 'lea', plan: deposit20 }, now)).toEqual({
+      allowed: false,
+      reason: 'Diese Buchung ist bereits bezahlt.',
+    });
+  });
+});

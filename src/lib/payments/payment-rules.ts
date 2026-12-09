@@ -4,6 +4,7 @@ import type { BookingRequest } from '../venues/venue-model';
 import { finalPriceMessages } from './final-price';
 import { paymentMessages } from './payment-messages';
 import { paymentLimits, type PaymentRecord } from './payment-model';
+import type { PaymentPlan } from './payment-plan';
 
 /** Ergebnis der Prüfung: zahlbarer Betrag in Cent oder der Grund, warum nicht gezahlt werden darf. */
 export type PaymentAllowance = { allowed: true; amountCents: number } | { allowed: false; reason: string };
@@ -35,7 +36,7 @@ function findBookingBlock(booking: BookingRequest, payments: readonly PaymentRec
  * Fehlerfälle: wirft nie; ungültige Beträge ergeben „Dieser Betrag ist ungültig.“
  * Feature: F-64 AK5 bis AK11a
  */
-export function checkPaymentAllowed(input: { booking: BookingRequest; payments: readonly PaymentRecord[]; viewerId: string }, now: Date): PaymentAllowance {
+export function checkPaymentAllowed(input: { booking: BookingRequest; payments: readonly PaymentRecord[]; viewerId: string; plan?: PaymentPlan }, now: Date): PaymentAllowance {
   const { booking, payments, viewerId } = input;
   const blocked = findBookingBlock(booking, payments, viewerId, now);
   if (blocked !== null) return { allowed: false, reason: blocked };

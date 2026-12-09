@@ -91,10 +91,11 @@ Nicht blockierend; der Entwurf nimmt den Standard an (Entscheidung 2026-12-09: E
 | Kriterium | Ebene | Test | Datei |
 | --- | --- | --- | --- |
 | AK1–AK4, AK4a | Unit | `F-65 AKn: …` | `src/lib/payments/payment-plan.test.ts` |
-| AK5, AK6, AK8 | Unit | `F-65 AKn: …` | `src/lib/payments/payment-rules.test.ts` |
+| AK5, AK6 | Unit | `F-65 AKn: …` | `src/lib/payments/payment-plan.test.ts` (ein Import von `payment-plan` in `payment-rules.test.ts` ließe die F-64-Tests am Importfehler scheitern) |
+| AK7 (Anrechnung, `checkPaymentAllowed`), AK8 | Unit | `F-65 AKn: …` | `src/lib/payments/payment-rules.test.ts` |
 | AK7 | Unit | `F-65 AK7: …` | `src/lib/payments/share-status.test.ts` |
-| AK9 | Integration | `F-65 AK9: …` | `src/lib/data/local-payment-repository.test.ts` |
-| AK10, AK11 | Integration | `F-65 AKn: …` | `src/components/payments/payment-plan-choice.test.tsx` |
+| AK9 (und AK5 am Repository) | Integration | `F-65 AKn: …` | `src/lib/data/local-payment-repository.test.ts` |
+| AK10, AK11 | Integration | `F-65 AKn: …` | `src/components/payments/payment-plan-choice.test.tsx` (über `MyRequestsView`) |
 | AK12 | E2E | `F-65 AK12: …` | `e2e/f-65-anzahlung.spec.ts` |
 
 ## Änderungen
