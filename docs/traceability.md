@@ -64,6 +64,15 @@ Erzeugt von `make trace`. Nicht von Hand ändern.
 | FB-56 | Will sehen, wer angemeldet ist, und eine Nachricht an alle schicken, sonst bleibt WhatsApp. **Widerspruch zu FB-40/FB-21.** | Teilnehmerliste Should; Nachricht an alle verworfen für Version 1 (Won't), weil andere Befragte WhatsApp behalten wollen und Chat Moderation/Datenschutz erfordert | F-20, F-30 | Vorschlag |
 | FB-57 | Wünscht übersichtliche Verwaltung eigener Treffen. | Meine Treffen, Bearbeiten | F-19, F-24 | Vorschlag |
 | FB-58 | Wusste nicht, worum es geht; wünscht Startseite mit Erklärung, „So funktioniert's“ in drei Schritten und zwei Buttons. Erster Eindruck 3/5. | Startseite; Gegenhinweis zu H-2 | F-31 | Vorschlag |
+| FB-59 | Endzeit bleibt bei 20 Uhr, wenn der Beginn auf 15 Uhr gestellt wird. | Story geändert: Endzeit folgt dem Beginn | F-57 | entschieden (Renat Schentler, 08.12.2026) |
+| FB-60 | Wünscht vor dem Veröffentlichen eine Zusammenfassung zur Kontrolle von Ort, Datum und Uhrzeit. | Story geändert: Zusammenfassung mit Ändern | F-57 | entschieden (Renat Schentler, 08.12.2026) |
+| FB-61 | Wäre bei der Ortswahl auf der Karte unsicher; genauer Treffpunkt nötig. | Story geändert: Treffpunkt bleibt Pflicht, klarerer Hinweistext, Treffpunkt in der Zusammenfassung | F-57 | entschieden (Renat Schentler, 08.12.2026) |
+| FB-62 | Beim Erstellen sind mehr Angaben nötig als erwartet. | Story geändert: fehlende Angaben sichtbar (Sprung zum Feld) statt Felder streichen; genaue Ortsangabe bleibt Pflicht | F-57 | entschieden (Renat Schentler, 08.12.2026) |
+| FB-63 | Bei „20–25 Jahre“ unklar, ob Ältere teilnehmen dürfen (hypothetische Frage, Person ist 22). | Story geändert: Altersangabe als Empfehlung | F-58 | entschieden (Renat Schentler, 08.12.2026) |
+| FB-64 | Karte und Angaben zu Niveau, freien Plätzen und Mitbringen vor der Zusage gefallen. | keine Änderung, bestätigt F-12, F-13 | F-12, F-13 | entschieden (Renat Schentler, 08.12.2026) |
+| FB-65 | Freie Plätze und Mindestteilnehmer helfen beim Koordinieren. | keine Änderung, bestätigt F-25 | F-25 | entschieden (Renat Schentler, 08.12.2026) |
+| FB-66 | Sportarten-Kachel auf der Startseite führt auf kurzem Weg zum Treffen. | keine Änderung, bestätigt F-31 (AK9) | F-31 | entschieden (Renat Schentler, 08.12.2026) |
+| FB-67 | Findet Mitspielende sonst meist über Freundeskreis und WhatsApp-Gruppen. | keine Änderung, stützt H-1 | – | entschieden (Renat Schentler, 08.12.2026) |
 
 ## Story → Kriterium → Test
 
@@ -126,6 +135,23 @@ Erzeugt von `make trace`. Nicht von Hand ändern.
 | F-53 | Annahme (Renat, 07.12.2026) | nein | AK7 | manuell, Migration | manueller Testfall in der Spec |
 | F-23 | DR-4.2.1, SM-R12, FB-34, FB-16 | ja | – | – | – |
 | F-24 | DR-4.1.2, FB-57, FB-37 | ja | – | – | – |
+| F-54 | Annahme (Julien, 08.12.2026), Vorbild Playtomic | nein | AK1 | Unit | src/lib/events/event-card-details.test.ts |
+| F-54 | Annahme (Julien, 08.12.2026), Vorbild Playtomic | nein | AK2 | Unit | src/lib/events/event-card-details.test.ts |
+| F-54 | Annahme (Julien, 08.12.2026), Vorbild Playtomic | nein | AK3 | Unit | src/lib/events/event-card-details.test.ts |
+| F-54 | Annahme (Julien, 08.12.2026), Vorbild Playtomic | nein | AK4 | Unit | src/lib/events/event-card-details.test.ts |
+| F-54 | Annahme (Julien, 08.12.2026), Vorbild Playtomic | nein | AK5 | Unit | src/lib/events/my-events-overview.test.ts |
+| F-54 | Annahme (Julien, 08.12.2026), Vorbild Playtomic | nein | AK6 | Unit | src/lib/events/my-events-overview.test.ts |
+| F-54 | Annahme (Julien, 08.12.2026), Vorbild Playtomic | nein | AK7 | Unit | src/lib/events/my-events-overview.test.ts |
+| F-54 | Annahme (Julien, 08.12.2026), Vorbild Playtomic | nein | AK8 | Unit | src/lib/events/my-events-overview.test.ts |
+| F-54 | Annahme (Julien, 08.12.2026), Vorbild Playtomic | nein | AK9 | Komponente | src/components/my-events/my-event-card.test.tsx |
+| F-54 | Annahme (Julien, 08.12.2026), Vorbild Playtomic | nein | AK10 | Komponente | src/components/my-events/next-event-tile.test.tsx |
+| F-54 | Annahme (Julien, 08.12.2026), Vorbild Playtomic | nein | AK11 | E2E | e2e/f-54-meine-treffen-karten.spec.ts |
+| F-56 | Annahme (Julien, 08.12.2026) | nein | AK1 | Unit | src/lib/events/my-events-overview.test.ts |
+| F-56 | Annahme (Julien, 08.12.2026) | nein | AK2 | Unit | src/lib/events/my-events-overview.test.ts |
+| F-56 | Annahme (Julien, 08.12.2026) | nein | AK3 | Unit | src/components/create-event/event-draft.test.ts |
+| F-56 | Annahme (Julien, 08.12.2026) | nein | AK4 | Unit | src/lib/events/demo-events.test.ts |
+| F-56 | Annahme (Julien, 08.12.2026) | nein | AK5 | Komponente | src/components/my-events/my-event-card.test.tsx |
+| F-56 | Annahme (Julien, 08.12.2026) | nein | AK6 | E2E | e2e/f-56-nochmal-organisieren.spec.ts |
 | F-25 | DR-3.2.1–2, FB-06, FB-41 | nein | – | – | – |
 | F-26 | SM-R14, DR-3.3.1–2, FB-20, FB-36, FB-16 | nein | – | – | – |
 | F-29 | FB-36, FB-20 | nein | – | – | – |
@@ -195,6 +221,13 @@ Erzeugt von `make trace`. Nicht von Hand ändern.
 | F-35 | DR-5.2.2, SM-R17–18, NFR-6, FB-24, FB-28 | nein | AK5 | manuell, Datenbank | manueller Testfall in der Spec |
 | F-35 | DR-5.2.2, SM-R17–18, NFR-6, FB-24, FB-28 | nein | AK6 | offen | – |
 | F-35 | DR-5.2.2, SM-R17–18, NFR-6, FB-24, FB-28 | nein | AK7 | Unit, Ergänzung aus der Umsetzung | src/lib/data/local-booking-decisions.test.ts<br>src/lib/data/supabase-venue-repository.test.ts<br>src/lib/venues/booking-decision.test.ts |
+| F-55 | Annahme (Julien, 08.12.2026), gleiche Kartenoptik wie F-54 | nein | AK1 | Unit, Komponente | src/components/venues/operator-cards.test.tsx<br>src/lib/venues/operator-overview.test.ts |
+| F-55 | Annahme (Julien, 08.12.2026), gleiche Kartenoptik wie F-54 | nein | AK2 | Komponente | – |
+| F-55 | Annahme (Julien, 08.12.2026), gleiche Kartenoptik wie F-54 | nein | AK3 | Unit, Komponente | src/components/venues/operator-cards.test.tsx<br>src/lib/venues/operator-overview.test.ts |
+| F-55 | Annahme (Julien, 08.12.2026), gleiche Kartenoptik wie F-54 | nein | AK4 | Unit, Komponente | src/components/venues/operator-cards.test.tsx<br>src/lib/events/event-presentation.test.ts<br>src/lib/venues/operator-overview.test.ts |
+| F-55 | Annahme (Julien, 08.12.2026), gleiche Kartenoptik wie F-54 | nein | AK5 | manuell | manueller Testfall in der Spec |
+| F-55 | Annahme (Julien, 08.12.2026), gleiche Kartenoptik wie F-54 | nein | AK6 | E2E | e2e/f-55-betreiber-karten.spec.ts |
+| F-55 | Annahme (Julien, 08.12.2026), gleiche Kartenoptik wie F-54 | nein | AK7 | E2E, bestehend | – |
 | F-49 | Teamentscheidung 07.12.2026 (ADR-0011) / Annahme (SIM-05 ist KI-Simulation, INT-03), FB-25, NFR-7; Änderung 07.12.2026: Annahme (Renat) | nein | AK1 | Unit | src/lib/venues/occupancy-calendar.test.ts |
 | F-49 | Teamentscheidung 07.12.2026 (ADR-0011) / Annahme (SIM-05 ist KI-Simulation, INT-03), FB-25, NFR-7; Änderung 07.12.2026: Annahme (Renat) | nein | AK2 | Unit | src/lib/venues/occupancy-calendar.test.ts |
 | F-49 | Teamentscheidung 07.12.2026 (ADR-0011) / Annahme (SIM-05 ist KI-Simulation, INT-03), FB-25, NFR-7; Änderung 07.12.2026: Annahme (Renat) | nein | AK3 | Unit | src/lib/venues/berlin-clock.test.ts<br>src/lib/venues/occupancy-calendar.test.ts |
