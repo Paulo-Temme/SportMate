@@ -46,4 +46,29 @@ describe('createDemoPlaceSearch', () => {
     const place = await createDemoPlaceSearch().findPlace({ postalCode: '', city: 'kiel', street: '' });
     expect(place).toMatchObject({ postalCode: '24103', city: 'Kiel' });
   });
+
+  it.each([
+    ['24939', 54.8034, 9.4187],
+    ['24941', 54.769, 9.4064],
+    ['24943', 54.7858, 9.473],
+    ['24944', 54.8113, 9.478],
+  ])('BUG-10 AK5: Flensburger PLZ %s mit Ort wird gefunden und liefert ihr Gebiet', async (postalCode, latitude, longitude) => {
+    const place = await createDemoPlaceSearch().findPlace({ postalCode, city: 'Flensburg', street: '' });
+    expect(place).toMatchObject({ postalCode, city: 'Flensburg' });
+    expect(place?.latitude).toBeCloseTo(latitude, 2);
+    expect(place?.longitude).toBeCloseTo(longitude, 2);
+  });
+
+  it.each([
+    ['Harrislee', '24955'],
+    ['Glücksburg', '24960'],
+    ['Handewitt', '24983'],
+  ])('BUG-10 AK5: Nachbarort %s wird über den Namen gefunden', async (city, postalCode) => {
+    expect(await createDemoPlaceSearch().findPlace({ postalCode: '', city, street: '' })).toMatchObject({ postalCode, city });
+  });
+
+  it('BUG-10 AK5: Groß-/Kleinschreibung und Rand-Leerzeichen im Ort sind egal', async () => {
+    expect(await createDemoPlaceSearch().findPlace({ postalCode: ' 24943 ', city: '  fLENSBURG ', street: '' })).toMatchObject({ postalCode: '24943' });
+  });
 });
+
