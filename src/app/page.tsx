@@ -1,4 +1,4 @@
-// Route "/": Startseite mit Sportzeile, Kartenvorschau kommender Treffen, drei Schritten, Sportarten und den Einstiegen (F-31).
+// Route "/": Startseite mit Sportzeile, Kartenvorschau kommender Treffen, Laufband, Scroll-Story und den Einstiegen (F-31).
 import type { Metadata } from 'next';
 import { LandingPage } from '@/components/landing/landing-page';
 

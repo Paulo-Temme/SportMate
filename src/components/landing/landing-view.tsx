@@ -1,5 +1,5 @@
 'use client';
-// Startseite: Hero mit Sportzeile und Kartenvorschau echter Treffen, drei Schritte, Sportarten, Abschluss, Fußzeile (F-31).
+// Startseite: Hero mit Sportzeile und Kartenvorschau echter Treffen, Laufband, Scroll-Story, dunkler Abschluss, Fußzeile (F-31).
 import { motion } from 'motion/react';
 import { Suspense, type CSSProperties } from 'react';
 import Link from 'next/link';
@@ -7,8 +7,8 @@ import type { EventListState } from '@/hooks/use-event-list';
 import { HeroSportLine } from './hero-sport-line';
 import { LandingFooter } from './landing-footer';
 import { LandingHeader, type LandingViewer } from './landing-header';
-import { LandingSports } from './landing-sports';
-import { LandingSteps } from './landing-steps';
+import { LandingStory } from './landing-story';
+import { LandingTicker } from './landing-ticker';
 import { PreviewMap } from './preview-map';
 import styles from './landing.module.css';
 
@@ -70,15 +70,22 @@ function Hero({ preview, now }: Pick<LandingViewProps, 'preview' | 'now'>) {
 
 function Closing() {
   return (
-    <section className={styles.closing} aria-labelledby="zusammen-titel">
-      <h2 id="zusammen-titel" className={styles.closingTitle}>
-        Zusammen geht mehr
+    <section className={styles.closing} aria-labelledby="stadt-wartet-titel">
+      <h2 id="stadt-wartet-titel" className={styles.closingTitle}>
+        Die Stadt wartet.
       </h2>
-      <motion.span whileTap={{ scale: 0.97 }} className={styles.actionWrap}>
-        <Link href="/entdecken" className={styles.primary}>
-          Jetzt Treffen entdecken
-        </Link>
-      </motion.span>
+      <div className={styles.closingActions}>
+        <motion.span whileTap={{ scale: 0.97 }} className={styles.actionWrap}>
+          <Link href="/entdecken" className={styles.closingPrimary}>
+            Treffen entdecken
+          </Link>
+        </motion.span>
+        <motion.span whileTap={{ scale: 0.97 }} className={styles.actionWrap}>
+          <Link href="/erstellen" className={styles.closingSecondary}>
+            Treffen erstellen
+          </Link>
+        </motion.span>
+      </div>
     </section>
   );
 }
@@ -92,10 +99,19 @@ export function LandingView({ preview, viewer, now }: LandingViewProps) {
   return (
     <div className={styles.page} data-page="startseite">
       <LandingHeader viewer={viewer} />
-      <main className={styles.main}>
-        <Hero preview={preview} now={now} />
-        <LandingSteps />
-        <LandingSports upcoming={preview} />
+      <main className={styles.content}>
+        <div className={styles.main}>
+          <Hero preview={preview} now={now} />
+        </div>
+        {/* Laufband und Scroll-Story hängen wie die Vorschau von der Uhrzeit ab und werden darum erst beim Aufruf gerendert. */}
+        <Suspense fallback={null}>
+          <LandingTicker upcoming={preview} now={now} />
+        </Suspense>
+        <div className={styles.main}>
+          <Suspense fallback={<LandingStory upcoming={loadingPreview} now={new Date(0)} />}>
+            <LandingStory upcoming={preview} now={now} />
+          </Suspense>
+        </div>
         <Closing />
       </main>
       <LandingFooter />

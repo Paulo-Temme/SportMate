@@ -151,6 +151,32 @@ function DetailFacts({ event }: { event: SportEvent }) {
   );
 }
 
+/**
+ * Kopf der Detailansicht ohne Daten- und Aktionslogik: Sportart, Titel, Plätze, Status und die übergebene Hauptaktion.
+ * Eingaben: Treffen, Zeitpunkt, Aktionsbereich, optional Kennung des Titels. Rückgabe: Fragment.
+ * Feature: F-12, F-31
+ */
+export function EventDetailSummary({ event, now, action, titleId }: { event: SportEvent; now: Date; action: ReactNode; titleId?: string }) {
+  return (
+    <>
+      <p className={styles.kicker}>
+        <span className={styles.sportBadge}>
+          <SportIcon sport={event.sport} size={16} />
+        </span>
+        <span>{event.sport}</span>
+        {event.isDemo && <span className={styles.demoTag}>Beispieltreffen</span>}
+      </p>
+      <h2 id={titleId} className={styles.title}>
+        {event.title}
+      </h2>
+      {event.status === 'cancelled' && <p className={styles.cancelled}>Abgesagt · Dieses Treffen findet nicht statt.</p>}
+      <PlacesBlock event={event} />
+      <StatusLine event={event} now={now} />
+      {action}
+    </>
+  );
+}
+
 function ReadyDetail({ event, participants, now }: { event: SportEvent; participants: ParticipantEntry[]; now: Date }) {
   const participation = useParticipation();
   const own = useEventList(mineFilters);
@@ -165,29 +191,23 @@ function ReadyDetail({ event, participants, now }: { event: SportEvent; particip
 
   return (
     <article className={styles.detail} data-testid="event-detail" aria-labelledby="treffen-titel">
-      <p className={styles.kicker}>
-        <span className={styles.sportBadge}>
-          <SportIcon sport={event.sport} size={16} />
-        </span>
-        <span>{event.sport}</span>
-        {event.isDemo && <span className={styles.demoTag}>Beispieltreffen</span>}
-      </p>
-      <h2 id="treffen-titel" className={styles.title}>
-        {event.title}
-      </h2>
-      {event.status === 'cancelled' && <p className={styles.cancelled}>Abgesagt · Dieses Treffen findet nicht statt.</p>}
-      <PlacesBlock event={event} />
-      <StatusLine event={event} now={now} />
-      <DetailAction
+      <EventDetailSummary
         event={event}
         now={now}
-        ownEvents={own.events}
-        // Beim Laden der eigenen Treffen aria-disabled (Fokus bleibt); bei Ladefehler bleibt der Knopf aktiv, die Prüfung im Repository/RPC greift ohnehin.
-        checking={own.status === 'loading'}
-        busy={busy}
-        onJoin={() => participation.join(event)}
-        onLeave={() => setConfirm('leave')}
-        onCancel={() => setConfirm('cancel')}
+        titleId="treffen-titel"
+        action={
+          <DetailAction
+            event={event}
+            now={now}
+            ownEvents={own.events}
+            // Beim Laden der eigenen Treffen aria-disabled (Fokus bleibt); bei Ladefehler bleibt der Knopf aktiv, die Prüfung im Repository/RPC greift ohnehin.
+            checking={own.status === 'loading'}
+            busy={busy}
+            onJoin={() => participation.join(event)}
+            onLeave={() => setConfirm('leave')}
+            onCancel={() => setConfirm('cancel')}
+          />
+        }
       />
       <DetailFacts event={event} />
       <section className={styles.section} aria-labelledby="erwartung">

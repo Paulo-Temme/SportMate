@@ -17,6 +17,8 @@ type EventCardProps = {
   onJoin: (event: SportEvent) => void;
   pending?: boolean;
   now?: Date;
+  /** Abweichende Test-Kennung, etwa für die nicht bedienbare Vorschau der Startseite (F-31). */
+  testId?: string;
 };
 
 function isPlainClick(event: React.MouseEvent): boolean {
@@ -58,12 +60,12 @@ function JoinControl({ event, now, pending, onJoin }: Pick<EventCardProps, 'even
  * Rückgabe: `<article>` mit Link und Button.
  * Feature: F-05, F-22
  */
-export function EventCard({ event, selected, onSelect, onJoin, pending = false, now = new Date() }: EventCardProps) {
+export function EventCard({ event, selected, onSelect, onJoin, pending = false, now = new Date(), testId = 'event-card' }: EventCardProps) {
   const places = summarizePlaces(event);
   const placeLabel = places.full ? 'Ausgebucht' : places.label;
   const city = findCity(event.meetingPoint);
   return (
-    <article className={styles.card} data-selected={selected} data-full={places.full} data-testid="event-card" data-event-id={event.id}>
+    <article className={styles.card} data-selected={selected} data-full={places.full} data-testid={testId} data-event-id={event.id}>
       <div className={styles.when}>
         <span className={styles.time}>{formatEventTime(event.startsAt)}</span>
         <span className={styles.day}>
