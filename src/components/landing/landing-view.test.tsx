@@ -114,12 +114,45 @@ describe('LandingView', () => {
     }
   });
 
-  it('F-31 AK2: Schritt 2 zeigt das nächste echte Treffen mit Uhrzeit und freien Plätzen', () => {
+  it('F-31 AK2: Schritt 1 zeigt Entdecken wie in der App mit gewählter Sportart und deren Treffen', () => {
+    renderLanding({ preview: { status: 'ready', events: upcoming } });
+    const appScreen = screen.getAllByTestId('story-screen-1')[0];
+    expect(appScreen.querySelector('[role="search"]')).not.toBeNull();
+    const pressed = [...appScreen.querySelectorAll('button[aria-pressed="true"]')].map((chip) => chip.textContent);
+    expect(pressed).toEqual(['Volleyball']);
+    expect(appScreen.querySelector('[role="tab"][aria-selected="true"]')?.textContent).toBe('Treffen');
+    const cards = [...appScreen.querySelectorAll('[data-testid="event-card"]')].map((card) => card.getAttribute('data-event-id'));
+    expect(cards).toEqual(['demo-volleyball-hafen']);
+  });
+
+  it('F-31 AK2: Schritt 2 zeigt das nächste echte Treffen als Treffen-Karte der App mit Uhrzeit und freien Plätzen', () => {
     renderLanding({ preview: { status: 'ready', events: upcoming } });
     const secondStep = screen.getByRole('heading', { name: 'Treffen finden' }).closest('li') as HTMLElement;
-    expect(secondStep.textContent).toMatch(/Volleyball an der Hafenspitze/);
-    expect(secondStep.textContent).toMatch(/Morgen 18:00/);
-    expect(secondStep.textContent).toMatch(/5 Plätze frei/);
+    const card = within(secondStep).getByTestId('event-card');
+    expect(card.getAttribute('data-selected')).toBe('true');
+    expect(card.textContent).toMatch(/Volleyball an der Hafenspitze/);
+    expect(card.textContent).toMatch(/18:00/);
+    expect(card.textContent).toMatch(/Morgen/);
+    expect(card.textContent).toMatch(/5 von 10 Plätzen frei/);
+  });
+
+  it('F-31 AK2: Schritt 3 zeigt dasselbe Treffen wie die Detailansicht nach der Zusage', () => {
+    renderLanding({ preview: { status: 'ready', events: upcoming } });
+    const appScreen = screen.getByTestId('story-screen-3');
+    expect(appScreen.textContent).toMatch(/Volleyball an der Hafenspitze/);
+    expect(appScreen.textContent).toMatch(/Du bist dabei/);
+    expect(appScreen.textContent).toMatch(/Findet statt/);
+    expect(appScreen.textContent).toMatch(/6\/10 dabei/);
+  });
+
+  it('F-31 AK2: der Inhalt der Bildschirme ist nicht bedienbar', () => {
+    renderLanding({ preview: { status: 'ready', events: upcoming } });
+    const screens = screen.getAllByTestId(/^story-screen-/);
+    expect(screens.length).toBeGreaterThanOrEqual(4);
+    for (const appScreen of screens) {
+      expect(appScreen.querySelector(':scope > [inert]')).not.toBeNull();
+      expect(appScreen.closest('[aria-hidden="true"]')).not.toBeNull();
+    }
   });
 
   it('F-31 AK2: ohne kommende Treffen zeigt Schritt 2 eine neutrale Karte ohne erfundene Zahlen', () => {
@@ -143,7 +176,7 @@ describe('LandingView', () => {
         disconnect() {}
       },
     );
-    renderLanding();
+    renderLanding({ preview: { status: 'ready', events: upcoming } });
     const phone = screen.getByTestId('story-phone');
     expect(phone.getAttribute('data-step')).toBe('1');
     const thirdStep = screen.getByRole('heading', { name: 'Mitspielen' }).closest('li') as HTMLElement;
