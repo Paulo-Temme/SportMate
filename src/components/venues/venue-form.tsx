@@ -1,5 +1,5 @@
 'use client';
-// Formular zum Anlegen und Bearbeiten einer Halle: Name, Adresse, Kartenpunkt, Sportarten, Ausstattung, Kapazität, Richtpreis, Regeln, Zeitfenster (F-43).
+// Formular zum Anlegen und Bearbeiten einer Halle: Name, Adresse, Kartenpunkt, Sportarten, Ausstattung, Kapazität, Richtpreis, Regeln, Zeitfenster (F-43); beim Bearbeiten die Bilder (F-61).
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useState } from 'react';
 import { useAppServices } from '@/components/app/app-services';
@@ -16,6 +16,7 @@ import type { Venue } from '@/lib/venues/venue-model';
 import { findVenueInputError } from '@/lib/venues/venue-validation';
 import { EquipmentChoice } from './equipment-choice';
 import { OpeningHoursEditor } from './opening-hours-editor';
+import { VenueImageManager } from './venue-image-manager';
 import { buildVenueInput, createEmptyVenueDraft, toVenueDraft, type VenueDraft } from './venue-draft';
 import formStyles from './venue-form.module.css';
 import styles from './venues.module.css';
@@ -139,7 +140,12 @@ function EditExisting({ venueId }: { venueId: string }) {
   if (state.status === 'error') return <p role="alert">Die Halle konnte nicht geladen werden. Bitte versuche es erneut.</p>;
   const venue: Venue | null = state.value;
   if (!venue || !venue.isViewerOperator) return <p className={styles.empty}>Diese Halle gibt es nicht oder sie gehört dir nicht.</p>;
-  return <VenueEditor initial={toVenueDraft(venue)} venueId={venue.id} />;
+  return (
+    <>
+      <VenueEditor initial={toVenueDraft(venue)} venueId={venue.id} />
+      <VenueImageManager venue={venue} />
+    </>
+  );
 }
 
 /**

@@ -1,5 +1,5 @@
-// Akzeptanztests F-39 Fassung 2: kompakte Anfrageseite mit „Auf einen Blick“, Regeln als Liste und Kartenausschnitt „Lage der Halle“.
-// Im E2E-Modus (NEXT_PUBLIC_MAP_MODE=offline) rendert keine MapLibre-Karte, sondern die Ersatzfläche „Karte offline“.
+// Akzeptanztests F-39 Fassung 2: kompakte Anfrageseite mit „Auf einen Blick“ und Regeln als Liste.
+// Die Seitenspalte zeigt seit F-61 die Bildergalerie „Bilder der Halle“ statt des Kartenausschnitts.
 import { expect, test, type Page } from '@playwright/test';
 import { signInAsDemo } from './support';
 
@@ -11,8 +11,8 @@ async function openVenue(page: Page) {
   await expect(page.getByRole('heading', { level: 1, name: 'Halle Demo (Testdaten)' })).toBeVisible();
 }
 
-function locationArea(page: Page) {
-  return page.getByRole('complementary', { name: 'Lage der Halle' });
+function galleryArea(page: Page) {
+  return page.getByRole('complementary', { name: 'Bilder der Halle' });
 }
 
 async function hasHorizontalScroll(page: Page): Promise<boolean> {
@@ -55,32 +55,11 @@ test.describe('F-39 Anfrageseite kompakt', () => {
     await expect(form.getByRole('checkbox', { name: 'Hallenregeln und Stornobedingungen gelesen' })).toBeVisible();
   });
 
-  test('F-39 AK9: „Lage der Halle“ hat genau eine Nadel der Halle, die Adresse und die Ersatzfläche „Karte offline“ (Adresse am Rechner)', async ({ page }) => {
+  // F-39 AK9 (Kartenausschnitt „Lage der Halle“) ist durch F-61 AK3 ersetzt: rechts steht jetzt die Bildergalerie.
+  test('F-39 AK10 (mit F-61 AK3): auf dem Rechner steht „Bilder der Halle“ rechts neben dem Inhalt und bleibt beim Scrollen zu „Halle anfragen“ sichtbar', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await openVenue(page);
-    const area = locationArea(page);
-    await expect(area).toBeVisible();
-    const pins = area.getByTestId('map-venue');
-    await expect(pins).toHaveCount(1);
-    await expect(pins).toHaveAttribute('data-venue-id', 'demo-halle');
-    await expect(area.getByLabel('Halle Halle Demo (Testdaten)')).toHaveCount(1);
-    await expect(area.getByText('Teststraße 1, 24937 Flensburg (Testdaten)')).toBeVisible();
-    await expect(area.getByText('Karte offline')).toBeVisible();
-    const areaBox = await area.boundingBox();
-    const pinBox = await pins.boundingBox();
-    expect(areaBox && pinBox && pinBox.x >= areaBox.x && pinBox.x + pinBox.width <= areaBox.x + areaBox.width).toBe(true);
-  });
-
-  test('F-39 AK9: der Kartenausschnitt nimmt keinen Tastaturfokus', async ({ page }) => {
-    await openVenue(page);
-    const focusable = await locationArea(page).evaluate((node) => node.querySelectorAll('a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])').length);
-    expect(focusable).toBe(0);
-  });
-
-  test('F-39 AK10: auf dem Rechner steht „Lage der Halle“ rechts neben dem Inhalt und bleibt beim Scrollen zu „Halle anfragen“ sichtbar', async ({ page }) => {
-    await page.setViewportSize({ width: 1280, height: 800 });
-    await openVenue(page);
-    const area = locationArea(page);
+    const area = galleryArea(page);
     const title = await page.getByRole('heading', { level: 1, name: 'Halle Demo (Testdaten)' }).boundingBox();
     const before = await area.boundingBox();
     expect(title && before && before.x >= title.x + title.width).toBe(true);
@@ -97,10 +76,10 @@ test.describe('F-39 Anfrageseite kompakt', () => {
   });
 
   for (const width of [360, 390]) {
-    test(`F-39 AK11: auf dem Handy (${width} px) liegt „Lage der Halle“ über der Überschrift, ist höchstens 180 px hoch, ohne horizontale Scrollleiste`, async ({ page }) => {
+    test(`F-39 AK11 (mit F-61 AK3): auf dem Handy (${width} px) liegt „Bilder der Halle“ über der Überschrift, ist höchstens 180 px hoch, ohne horizontale Scrollleiste`, async ({ page }) => {
       await page.setViewportSize({ width, height: 844 });
       await openVenue(page);
-      const area = await locationArea(page).boundingBox();
+      const area = await galleryArea(page).boundingBox();
       const title = await page.getByRole('heading', { level: 1, name: 'Halle Demo (Testdaten)' }).boundingBox();
       expect(area && title && area.y + area.height <= title.y).toBe(true);
       expect(area && area.height <= 180).toBe(true);

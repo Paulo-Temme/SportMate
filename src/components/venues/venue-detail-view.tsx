@@ -1,5 +1,5 @@
 'use client';
-// Seite einer Halle: Kartenausschnitt, Kopf mit Fakten, „Auf einen Blick“ (Ausstattung, Hallenregeln), Belegungskalender und Anfrage (F-39, F-33, F-34, F-49).
+// Seite einer Halle: Bildergalerie (F-61), Kopf mit Fakten, „Auf einen Blick“ (Ausstattung, Hallenregeln), Belegungskalender und Anfrage (F-39, F-33, F-34, F-49, F-61).
 import { ArrowLeft, Clock, Euro, MapPin, UserRound, Users } from 'lucide-react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
@@ -10,7 +10,7 @@ import type { Venue } from '@/lib/venues/venue-model';
 import { describeHourlyPrice, describeOpeningHours, listHouseRules } from '@/lib/venues/venue-presentation';
 import { BookingRequestSection } from './booking-request-form';
 import { OccupancyCalendar } from './occupancy-calendar';
-import { VenueLocationMap } from './venue-location-map';
+import { VenueGallery } from './venue-gallery';
 import styles from './venues.module.css';
 
 function Fact({ icon, label, children }: { icon: ReactNode; label: string; children: ReactNode }) {
@@ -121,7 +121,7 @@ export function VenueHeader({ venue }: { venue: Venue }) {
 }
 
 /**
- * Seite `/hallen/[id]`. Lädt die Halle und zeigt Kartenausschnitt, Kopf, „Auf einen Blick“, Belegung und Anfrage.
+ * Seite `/hallen/[id]`. Lädt die Halle und zeigt Bildergalerie, Kopf, „Auf einen Blick“, Belegung und Anfrage.
  * Eingaben: Kennung. Rückgabe: Ansicht mit Lade-, Fehler- und „nicht gefunden“-Zustand.
  * Feature: F-39
  */
@@ -146,7 +146,7 @@ export function VenueDetailView({ venueId }: { venueId: string }) {
     <div className={styles.venueView}>
       {back}
       <div className={styles.venueLayout}>
-        <VenueLocationMap venue={state.value} className={styles.sideColumn} />
+        <VenueGallery venue={state.value} className={styles.sideColumn} />
         <div className={styles.venueMain}>
           <VenueHeader venue={state.value} />
           <VenueOverview venue={state.value} />

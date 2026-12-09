@@ -5,12 +5,14 @@ import type { AuthGateway, AuthUser } from '@/lib/data/auth-gateway';
 import { createDataServices, type DataMode } from '@/lib/data/data-services';
 import type { EventRepository } from '@/lib/data/event-repository';
 import type { PlaceSearch } from '@/lib/geocoding/place-search';
+import type { VenueImageRepository } from '@/lib/data/venue-image-repository';
 import type { VenueRepository } from '@/lib/data/venue-repository';
 
 /** Was Komponenten über `useAppServices` erhalten. */
 export type AppServicesValue = {
   events: EventRepository;
   venues: VenueRepository;
+  venueImages: VenueImageRepository;
   auth: AuthGateway;
   placeSearch: PlaceSearch;
   mode: DataMode;

@@ -307,7 +307,7 @@
   font-weight: 700;
 }
 
-/* Hallenseite (F-39): Inhaltsspalte und Seitenspalte mit dem Kartenausschnitt. */
+/* Hallenseite (F-39): Inhaltsspalte und Seitenspalte mit der Bildergalerie (F-61). */
 .venueView {
   display: flex;
   flex-direction: column;
@@ -363,7 +363,7 @@
     grid-row: 1;
   }
 
-  /* Die Karte steht im DOM zuerst (Handy: über dem Namen), am Rechner rechts und klebt beim Scrollen. */
+  /* Die Galerie steht im DOM zuerst (Handy: über dem Namen), am Rechner rechts und klebt beim Scrollen. */
   .sideColumn {
     grid-column: 2;
     grid-row: 1;
