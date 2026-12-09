@@ -81,12 +81,11 @@ describe('F-65 AK9: Zahlungsart speichern', () => {
 
 describe('F-66 AK15 und AK16: Aufteilung speichern und anwenden', () => {
   const split: PaymentShare[] = [
-    { userId: 'lea', displayName: 'Lea', amountCents: 1667 },
-    { userId: 'tom', displayName: 'Tom', amountCents: 1667 },
-    { userId: 'alex', displayName: 'Alex', amountCents: 1666 },
+    { userId: 'lea', displayName: 'Lea', amountCents: 2500 },
+    { userId: 'tom', displayName: 'Tom', amountCents: 2500 },
   ];
 
-  /** Demo-Dienste mit angemeldeter Person; die Demo-Buchung demo-anfrage-lea (Endpreis 5000) und das Demo-Treffen mit Lea, Tom, Alex sind dabei. */
+  /** Demo-Dienste mit angemeldeter Person; die Demo-Buchung demo-anfrage-lea (Endpreis 5000) und das Demo-Treffen mit Lea und Tom sind dabei. */
   async function setup(userId = 'lea', persistent = createMemoryStorage()) {
     const services = buildLocalServices({ events: createMemoryStorage(), persistent });
     await services.auth.signInAsDemo(userId);
@@ -102,18 +101,18 @@ describe('F-66 AK15 und AK16: Aufteilung speichern und anwenden', () => {
     expect(await reloaded.payments?.listShares('andere-buchung')).toEqual([]);
   });
 
-  it('F-66 AK15: eine ungültige Aufteilung (Summe 30 € statt 50 €) wirft PaymentError mit der Meldung und speichert nichts', async () => {
+  it('F-66 AK15: eine ungültige Aufteilung (Summe 20 € statt 50 €) wirft PaymentError mit der Meldung und speichert nichts', async () => {
     const { services } = await setup();
     const invalid = split.map((share) => ({ ...share, amountCents: 1000 }));
     const attempt = services.payments?.saveShares('demo-anfrage-lea', invalid);
     await expect(attempt).rejects.toThrow(PaymentError);
-    await expect(attempt).rejects.toThrow('Die Anteile ergeben 30 €, die Buchung kostet 50 €. Es fehlen 20 €.');
+    await expect(attempt).rejects.toThrow('Die Anteile ergeben 20 €, die Buchung kostet 50 €. Es fehlen 30 €.');
     expect(await services.payments?.listShares('demo-anfrage-lea')).toEqual([]);
   });
 
   it('F-66 AK14: ein Anteil für Kim, die nicht teilnimmt, wird abgelehnt', async () => {
     const { services } = await setup();
-    const withKim = [split[0], split[1], { userId: 'kim', displayName: 'Kim', amountCents: 1666 }];
+    const withKim = [split[0], { userId: 'kim', displayName: 'Kim', amountCents: 2500 }];
     await expect(services.payments?.saveShares('demo-anfrage-lea', withKim)).rejects.toThrow('Kim nimmt nicht an diesem Treffen teil.');
   });
 
@@ -129,16 +128,15 @@ describe('F-66 AK15 und AK16: Aufteilung speichern und anwenden', () => {
     await expect(services.payments?.saveShares('demo-anfrage-lea', split)).rejects.toThrow('Die Aufteilung lässt sich nach der ersten Zahlung nicht mehr ändern.');
   });
 
-  it('F-66 AK16: mit gespeicherter Aufteilung zahlt Lea 1667 statt 5000 und Tom darf bezahlen', async () => {
+  it('F-66 AK16: mit gespeicherter Aufteilung zahlt Lea 2500 statt 5000 und Tom darf bezahlen', async () => {
     const { services } = await setup();
     await services.payments?.saveShares('demo-anfrage-lea', split);
     const shares = (await services.payments?.listShares('demo-anfrage-lea')) ?? [];
     const booking = (await services.venues.listMyRequests()).find((request) => request.id === 'demo-anfrage-lea');
     expect(booking).toBeDefined();
     const now = new Date();
-    expect(checkPaymentAllowed({ booking: booking!, payments: [], viewerId: 'lea', shares }, now)).toEqual({ allowed: true, amountCents: 1667 });
-    expect(checkPaymentAllowed({ booking: booking!, payments: [], viewerId: 'tom', shares }, now)).toEqual({ allowed: true, amountCents: 1667 });
-    expect(checkPaymentAllowed({ booking: booking!, payments: [], viewerId: 'alex', shares }, now)).toEqual({ allowed: true, amountCents: 1666 });
+    expect(checkPaymentAllowed({ booking: booking!, payments: [], viewerId: 'lea', shares }, now)).toEqual({ allowed: true, amountCents: 2500 });
+    expect(checkPaymentAllowed({ booking: booking!, payments: [], viewerId: 'tom', shares }, now)).toEqual({ allowed: true, amountCents: 2500 });
   });
 
   it('F-66 AK16: ohne Aufteilung gilt weiter F-64 (Lea 5000, Tom nicht)', async () => {

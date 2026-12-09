@@ -97,7 +97,7 @@ test('F-24 AK4: Profil zählt Treffen "dabei" und "organisiert" wie Meine Treffe
   await signInAsDemo(page, 'Lea');
   const summary = page.getByRole('region', { name: 'Deine Treffen' });
   await expect(summary.getByTestId('count-participating')).toHaveText('0');
-  await expect(summary.getByTestId('count-organizing')).toHaveText('2');
+  await expect(summary.getByTestId('count-organizing')).toHaveText('3');
   await page.goto('/entdecken');
   await openEventFromList(page, 'Basketball auf dem Exe');
   await page.getByTestId('event-detail').getByRole('button', { name: 'Jetzt teilnehmen' }).click();

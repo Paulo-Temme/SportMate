@@ -18,7 +18,6 @@ const services = vi.hoisted(() => {
   const participants = [
     { userId: 'lea', displayName: 'Lea', isOrganizer: true },
     { userId: 'tom', displayName: 'Tom', isOrganizer: false },
-    { userId: 'alex', displayName: 'Alex', isOrganizer: false },
   ];
   const saveShares = vi.fn(async (_bookingId: string, shares: unknown) => {
     state.shares = shares as unknown[];
@@ -110,27 +109,26 @@ async function openDialog(): Promise<HTMLElement> {
 }
 
 describe('F-66 AK17: Dialog „Kosten aufteilen“', () => {
-  it('F-66 AK17: zeigt drei Zeilen mit Namen und bei „Gleichmäßig“ die Vorschau „Lea 16,67 € · Tom 16,67 € · Alex 16,66 €“', async () => {
+  it('F-66 AK17: zeigt zwei Zeilen mit Namen und bei „Gleichmäßig“ die Vorschau „Lea 25 € · Tom 25 €“', async () => {
     await showMyRequests();
     const dialog = await openDialog();
     expect((within(dialog).getByRole('radio', { name: 'Gleichmäßig' }) as HTMLInputElement).checked).toBe(true);
-    expect(within(dialog).getByText('Lea 16,67 € · Tom 16,67 € · Alex 16,66 €')).toBeTruthy();
-    for (const name of ['Lea', 'Tom', 'Alex']) expect(within(dialog).getAllByText(new RegExp(name)).length).toBeGreaterThan(0);
+    expect(within(dialog).getByText('Lea 25 € · Tom 25 €')).toBeTruthy();
+    for (const name of ['Lea', 'Tom']) expect(within(dialog).getAllByText(new RegExp(name)).length).toBeGreaterThan(0);
   });
 
-  it('F-66 AK17: „Gleichmäßig“ und „Speichern“ speichert 1667, 1667, 1666 in Beitrittsreihenfolge und meldet „Kosten aufgeteilt“', async () => {
+  it('F-66 AK17: „Gleichmäßig“ und „Speichern“ speichert 2500, 2500 in Beitrittsreihenfolge und meldet „Kosten aufgeteilt“', async () => {
     await showMyRequests();
     const dialog = await openDialog();
     fireEvent.click(within(dialog).getByRole('button', { name: 'Speichern' }));
     await waitFor(() =>
       expect(services.saveShares).toHaveBeenCalledWith('demo-anfrage-lea', [
-        { userId: 'lea', displayName: 'Lea', amountCents: 1667 },
-        { userId: 'tom', displayName: 'Tom', amountCents: 1667 },
-        { userId: 'alex', displayName: 'Alex', amountCents: 1666 },
+        { userId: 'lea', displayName: 'Lea', amountCents: 2500 },
+        { userId: 'tom', displayName: 'Tom', amountCents: 2500 },
       ] satisfies PaymentShare[]),
     );
     await waitFor(() => expect(services.showToast).toHaveBeenCalledWith('Kosten aufgeteilt'));
-    expect(await screen.findByText('Aufgeteilt auf 3 Personen')).toBeTruthy();
+    expect(await screen.findByText('Aufgeteilt auf 2 Personen')).toBeTruthy();
   });
 
   it('F-66 AK17: „Eigene Beträge“ zeigt je Person ein Feld und die laufende Summe „Summe 50 € von 50 €“', async () => {
@@ -138,8 +136,7 @@ describe('F-66 AK17: Dialog „Kosten aufteilen“', () => {
     const dialog = await openDialog();
     fireEvent.click(within(dialog).getByRole('radio', { name: 'Eigene Beträge' }));
     fireEvent.change(within(dialog).getByLabelText('Lea'), { target: { value: '30' } });
-    fireEvent.change(within(dialog).getByLabelText('Tom'), { target: { value: '10' } });
-    fireEvent.change(within(dialog).getByLabelText('Alex'), { target: { value: '10' } });
+    fireEvent.change(within(dialog).getByLabelText('Tom'), { target: { value: '20' } });
     expect(within(dialog).getByText('Summe 50 € von 50 €')).toBeTruthy();
   });
 
@@ -148,8 +145,7 @@ describe('F-66 AK17: Dialog „Kosten aufteilen“', () => {
     const dialog = await openDialog();
     fireEvent.click(within(dialog).getByRole('radio', { name: 'Eigene Beträge' }));
     fireEvent.change(within(dialog).getByLabelText('Lea'), { target: { value: '30' } });
-    fireEvent.change(within(dialog).getByLabelText('Tom'), { target: { value: '10' } });
-    fireEvent.change(within(dialog).getByLabelText('Alex'), { target: { value: '5' } });
+    fireEvent.change(within(dialog).getByLabelText('Tom'), { target: { value: '15' } });
     expect(within(dialog).getByText('Summe 45 € von 50 €')).toBeTruthy();
     fireEvent.click(within(dialog).getByRole('button', { name: 'Speichern' }));
     const alert = await within(dialog).findByRole('alert');
@@ -201,15 +197,14 @@ describe('F-66: Einstieg und Sperren in der Zeile', () => {
     expect(screen.queryByRole('button', { name: 'Kosten aufteilen' })).toBeNull();
   });
 
-  it('F-66 AK18: mit gespeicherter Aufteilung steht „Aufgeteilt auf 3 Personen“ und Leas Knopf „Anteil bezahlen: 16,67 € (Testmodus)“', async () => {
+  it('F-66 AK18: mit gespeicherter Aufteilung steht „Aufgeteilt auf 2 Personen“ und Leas Knopf „Anteil bezahlen: 25 € (Testmodus)“', async () => {
     services.state.shares = [
-      { userId: 'lea', displayName: 'Lea', amountCents: 1667 },
-      { userId: 'tom', displayName: 'Tom', amountCents: 1667 },
-      { userId: 'alex', displayName: 'Alex', amountCents: 1666 },
+      { userId: 'lea', displayName: 'Lea', amountCents: 2500 },
+      { userId: 'tom', displayName: 'Tom', amountCents: 2500 },
     ];
     await showMyRequests();
-    expect(await screen.findByText('Aufgeteilt auf 3 Personen')).toBeTruthy();
-    expect(await screen.findByRole('button', { name: 'Anteil bezahlen: 16,67 € (Testmodus)' })).toBeTruthy();
+    expect(await screen.findByText('Aufgeteilt auf 2 Personen')).toBeTruthy();
+    expect(await screen.findByRole('button', { name: 'Anteil bezahlen: 25 € (Testmodus)' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Kosten aufteilen' })).toBeNull();
   });
 

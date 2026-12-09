@@ -1,6 +1,6 @@
 // Akzeptanztests F-50: Treffen erstellen mit Leas bestätigter Demobuchung (morgen 18–20 Uhr, Halle Demo); Treffen zeigt „Halle gebucht“.
 import { expect, test, type Page } from '@playwright/test';
-import { signInAsDemo } from './support';
+import { openEventFromList, signInAsDemo } from './support';
 
 async function openPlaceStep(page: Page, name: string) {
   await signInAsDemo(page, name);
@@ -13,7 +13,19 @@ async function openPlaceStep(page: Page, name: string) {
 
 test.describe('F-50 Treffen an bestätigte Hallenbuchung koppeln', () => {
   test('F-50 AK2/AK4: gebuchte Halle übernimmt Ort und Zeit, das Treffen zeigt "Halle gebucht"', async ({ page }) => {
-    await openPlaceStep(page, 'Lea');
+    // Seit F-66 organisiert Lea schon das Demo-Treffen an dieser Buchung (morgen 18–20); ein abgesagtes blockiert die Zeit nicht (F-53).
+    await signInAsDemo(page, 'Lea');
+    await page.goto('/entdecken');
+    await openEventFromList(page, 'Badminton in der Halle (Testdaten)');
+    await page.getByTestId('event-detail').getByRole('button', { name: 'Treffen absagen' }).click();
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Treffen absagen' }).click();
+    await expect(page.getByRole('status').getByText('Treffen abgesagt')).toBeVisible();
+    await page.getByRole('button', { name: 'Alle Treffen' }).click();
+    await page.getByRole('link', { name: 'Treffen erstellen' }).first().click();
+    await page.getByRole('radio', { name: 'Volleyball' }).check();
+    await page.getByLabel('Titel').fill('Volleyball in der Halle');
+    await page.getByRole('button', { name: 'Weiter' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Wo und wann?' })).toBeVisible();
     const choice = page.getByRole('group', { name: 'Gebuchte Halle verwenden' });
     await choice.getByRole('radio', { name: /Halle Demo \(Testdaten\)/ }).check();
     await expect(page.getByText('Ort und Zeit aus der Buchung übernommen')).toBeVisible();

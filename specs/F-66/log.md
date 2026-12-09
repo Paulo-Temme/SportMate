@@ -15,6 +15,24 @@ Jeder Agent hängt nach seinem Schritt einen Eintrag an.
 - Geänderte Dateien: `specs/F-66/spec.md` – AK-Reihenfolge geordnet (AK17, AK18 vor AK19–AK22); Nummern und Inhalte unverändert.
 - Ausgeführte Befehle: keine.
 
+## 2026-12-09 · planner/architect (Prüfung Ersatz für Alex, Auftrag Orchestrator)
+- Auftrag: Alex im Demo-Treffen (AK22, morgen 18–20 Uhr) durch eine Demo-Person ersetzen, die morgen 18–20 Uhr frei ist (F-53).
+- Geprüft in `src/lib/events/demo-events.ts` und `src/lib/events/demo-people.ts` (Demo-Personen: lea, tom, alex, kim, sam, nora, emi):
+  morgen 17–19 `demo-fussball-campus` mit alex, kim, sam, nora, emi; morgen 19–21 `demo-volleyball-hafen` mit alex, kim, sam, nora.
+  Außer Lea und Tom überschneidet sich **jede** Demo-Person mit 18–20 Uhr (alle fünf sind im Fußball 17–19).
+- Ergebnis: kein zulässiger Ersatz vorhanden. Spec **nicht geändert**; Entscheidung an den Orchestrator zurückgegeben.
+- Geänderte Dateien: nur dieses Protokoll.
+
+## 2026-12-09 · planner/architect (Demo-Treffen nur Lea und Tom, Entscheidung Orchestrator: Option 3)
+- Geänderte Dateien: `specs/F-66/spec.md`, `specs/F-67/spec.md`, `specs/F-70/spec.md` (je Vermerk unter „Änderungen“).
+- F-66: Szenario, AK15 (`[lea 2500, tom 2500]`), AK16 (2500), AK17 (zwei Zeilen, „Lea 25 € · Tom 25 €“), AK18 („Aufgeteilt auf 2 Personen“,
+  „Anteil bezahlen: 25 € (Testmodus)“), AK22 (Mitglieder `lea`, `tom`), Oberfläche, M1 (Lea 30 €, Tom 15 € → fehlen 5 €). Unit-AK mit eigenen
+  Drei-Personen-Daten (AK1–AK9, AK14, AK21) unverändert.
+- Nachgerechnet (ganzzahlig): 5000 / 2 = 2500, Rest 0 → `lea 2500, tom 2500`, Summe 5000. 20 % von 2500 = 500 (2500 = 100·25 + 0 → 25·20 = 500),
+  Rest vor Ort 2000. Anzahlung beider: 500 + 500 = 1000 von 5000 → `partial`. M1: 3000 + 1500 = 4500, fehlen 500 Cent = 5 €.
+- Ausgeführte Befehle: keine. Hinweis für den coder: `demo-events.ts` (`demo-badminton-halle-testdaten`) hat noch `participants: ['lea', 'tom', 'alex']`;
+  AK22 verlangt `['lea', 'tom']`.
+
 ## 2026-12-09 · tester
 - **Zahlungen (Mensch liest selbst): Rundung und Überlaufschutz der Aufteilung (`splitEvenly`, `findShareError`), wer welchen Betrag zahlt.** Tests zu AK1–AK22 (inkl. AK3a, AK3b).
 - Neu: `src/lib/payments/cost-split.test.ts`, `src/lib/payments/share-change.test.ts`, `src/components/payments/cost-split-dialog.test.tsx`, `e2e/f-66-kosten-aufteilen.spec.ts` (E2E nicht ausgeführt).
@@ -22,3 +40,5 @@ Jeder Agent hängt nach seinem Schritt einen Eintrag an.
 - Von der Spec erzwungene Anpassung eines früheren Tests: `src/lib/data/local-event-repository.test.ts` (F-20 AK1, `ParticipantEntry.userId` in den erwarteten Einträgen; Prüfaussage sonst gleich) – dadurch zunächst rot.
 - Ebenfalls erzwungen (Mock der Dienste, Prüfaussagen unverändert): `pay-booking-button.test.tsx` und `payment-plan-choice.test.tsx` bekommen `events.listEvents`/`listParticipants` und `payments.listShares` im Mock, weil „Meine Anfragen“ künftig beides lädt.
 - `make test`: 26 Tests rot (neu), 1216 grün, 2 übersprungen (schon vorher); 2 Dateien rot wegen fehlender Module.
+- 2026-12-09 · tester (Anpassung an geänderte Specs): Demo-Treffen nur Lea und Tom. Angepasst: `demo-events.test.ts` (AK22), `local-payment-repository.test.ts` (AK15/AK16: 2500/2500), `cost-split-dialog.test.tsx` und `e2e/f-66-kosten-aufteilen.spec.ts` (zwei Personen, 25 €).
+  Durch das neue Demo-Treffen gebrochene frühere Tests (Aussage unverändert): `local-event-repository.test.ts` (F-53 AK3/AK4: freie Ersatzpersonen statt Lea/Tom), `tests/integration/event-booking-link.int.test.ts` (F-50 AK4/AK5: Demo-Treffen vorher absagen; AK4 „ohne Buchung“ nimmt das Demo-Treffen aus), `e2e/f-50-treffen-mit-halle.spec.ts` (Demo-Treffen vorher absagen), `e2e/f-53-ueberschneidung.spec.ts` (16–18 statt 18–20), `e2e/f-22-teilnahme.spec.ts` (F-24 AK4: Lea organisiert 3 statt 2). E2E nicht ausgeführt.

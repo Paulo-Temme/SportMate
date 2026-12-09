@@ -20,8 +20,8 @@ Begründung: Das Team will zeigen, dass die Kosten einer gebuchten Halle in der 
 
 ## Szenario
 Lea hat die bestätigte Buchung mit Endpreis 50 € (F-71) und daran das Treffen „Badminton in der Halle (Testdaten)“ gekoppelt; dabei sind
-Lea, Tom und Alex. Unter „Meine Anfragen“ wählt sie bei der Buchung „Kosten aufteilen“ und „Gleichmäßig“. Die Vorschau zeigt
-Lea 16,67 €, Tom 16,67 €, Alex 16,66 €. Sie speichert; ab jetzt hat jede Person ihren Anteil (Zahlung in F-67).
+Lea und Tom. Unter „Meine Anfragen“ wählt sie bei der Buchung „Kosten aufteilen“ und „Gleichmäßig“. Die Vorschau zeigt
+Lea 25 €, Tom 25 €. Sie speichert; ab jetzt hat jede Person ihren Anteil (Zahlung in F-67).
 
 ## Akzeptanzkriterien (funktional)
 Begriffe, „jetzt“ und Demo-Buchung wie in F-64; Zielbetrag = Endpreis (F-71).
@@ -29,6 +29,8 @@ Reihenfolge der Personen (festgelegt): organisierende Person zuerst, dann die ü
 Treffens (Beitrittsreihenfolge, wie `members` im Demo-Speicher).
 Gleichmäßig (Entscheidung Paulo 2026-12-09): jeder Anteil = Zielbetrag ganzzahlig geteilt durch Anzahl; der Rest (r Cent, r < Anzahl)
 wird als je 1 Cent auf die ersten r Personen dieser Reihenfolge verteilt.
+Das Demo-Treffen (AK22) hat nur Lea und Tom; AK, die ausdrücklich die Demo-Buchung oder das Demo-Treffen betreffen (AK15–AK18, AK22),
+rechnen deshalb mit zwei Personen (5000 Cent gleichmäßig = `lea 2500, tom 2500`). Die übrigen Unit-AK nutzen eigene Testdaten mit drei Personen.
 - AK1 (Unit): Gegeben Zielbetrag 12 000 Cent und die Personen `lea` (organisiert), `tom`, `alex`. Wenn `splitEvenly` aufgerufen wird, dann ist das Ergebnis `lea 4000, tom 4000, alex 4000`.
 - AK2 (Unit, Rundung): Gegeben 10 001 Cent und dieselben drei Personen. Dann `lea 3334, tom 3334, alex 3333`. Gegeben 5000 Cent, dann `lea 1667, tom 1667, alex 1666`. Gegeben 10 002 Cent, dann `lea 3334, tom 3334, alex 3334`.
 - AK3 (Unit, Randwert): Gegeben 5000 Cent und nur `lea`. Dann `lea 5000`. Gegeben 2 Cent und drei Personen, dann `lea 1, tom 1, alex 0`.
@@ -45,14 +47,14 @@ wird als je 1 Cent auf die ersten r Personen dieser Reihenfolge verteilt.
 - AK12 (Unit, Fehlerfall): Gegeben keine Treffen mit `bookingId = demo-anfrage-lea`. Dann „Koppel zuerst ein Treffen an diese Buchung, dann kannst du die Kosten aufteilen.“
 - AK13 (Unit, Fehlerfall: schon bezahlt): Gegeben zur Buchung gibt es schon eine Zahlung (z. B. Lea hat über F-64 50 € gezahlt). Dann „Die Aufteilung lässt sich nach der ersten Zahlung nicht mehr ändern.“
 - AK14 (Unit, Fehlerfall): Gegeben die Aufteilung nennt `kim`, die nicht am gekoppelten Treffen teilnimmt. Dann „Kim nimmt nicht an diesem Treffen teil.“
-- AK15 (Integration): Gegeben `LocalPaymentRepository`. Wenn `saveShares("demo-anfrage-lea", [lea 1667, tom 1667, alex 1666])` gespeichert und die Dienste neu gebaut werden, dann liefert `listShares("demo-anfrage-lea")` dieselben drei Anteile in derselben Reihenfolge. Eine ungültige Aufteilung (AK5) wirft `PaymentError` mit der Meldung und speichert nichts.
-- AK16 (Integration): Gegeben eine gespeicherte Aufteilung. Dann liefert `checkPaymentAllowed` für `lea` 1667 Cent statt 5000 Cent (F-64 AK5 gilt nur ohne Aufteilung), und für `tom` ist Bezahlen nun erlaubt (F-64 AK8 gilt nur ohne Aufteilung).
-- AK17 (Integration, Komponente): Gegeben Lea, gekoppeltes Treffen mit Lea, Tom, Alex, keine Zahlung. Wenn sie „Kosten aufteilen“ öffnet, dann stehen drei Zeilen mit Namen; bei „Gleichmäßig“ zeigt die Vorschau „Lea 16,67 € · Tom 16,67 € · Alex 16,66 €“; bei „Eigene Beträge“ steht je Person ein Feld und darunter die laufende Summe „Summe 50 € von 50 €“; bei falscher Summe ist „Speichern“ möglich, zeigt aber die Meldung aus AK5 mit `role="alert"` und speichert nicht.
-- AK18 (E2E): Gegeben Demo-Modus, Zahlung eingeschaltet, Lea, das Demo-Treffen an `demo-anfrage-lea` mit Lea, Tom, Alex (AK22). Wenn Lea gleichmäßig aufteilt und speichert, dann zeigt „Meine Anfragen“ bei der Buchung „Aufgeteilt auf 3 Personen“ und ihren Knopf „Anteil bezahlen: 16,67 € (Testmodus)“.
+- AK15 (Integration): Gegeben `LocalPaymentRepository`. Wenn `saveShares("demo-anfrage-lea", [lea 2500, tom 2500])` gespeichert und die Dienste neu gebaut werden, dann liefert `listShares("demo-anfrage-lea")` dieselben zwei Anteile in derselben Reihenfolge. Eine ungültige Aufteilung (AK5) wirft `PaymentError` mit der Meldung und speichert nichts.
+- AK16 (Integration): Gegeben die gespeicherte Aufteilung aus AK15 (`lea 2500, tom 2500`). Dann liefert `checkPaymentAllowed` für `lea` 2500 Cent statt 5000 Cent (F-64 AK5 gilt nur ohne Aufteilung), und für `tom` ist Bezahlen nun erlaubt (F-64 AK8 gilt nur ohne Aufteilung).
+- AK17 (Integration, Komponente): Gegeben Lea, gekoppeltes Treffen mit Lea und Tom, Endpreis 5000 Cent, keine Zahlung. Wenn sie „Kosten aufteilen“ öffnet, dann stehen zwei Zeilen mit Namen; bei „Gleichmäßig“ zeigt die Vorschau „Lea 25 € · Tom 25 €“; bei „Eigene Beträge“ steht je Person ein Feld und darunter die laufende Summe „Summe 50 € von 50 €“; bei falscher Summe ist „Speichern“ möglich, zeigt aber die Meldung aus AK5 mit `role="alert"` und speichert nicht.
+- AK18 (E2E): Gegeben Demo-Modus, Zahlung eingeschaltet, Lea, das Demo-Treffen an `demo-anfrage-lea` mit Lea und Tom (AK22). Wenn Lea gleichmäßig aufteilt und speichert, dann zeigt „Meine Anfragen“ bei der Buchung „Aufgeteilt auf 2 Personen“ und ihren Knopf „Anteil bezahlen: 25 € (Testmodus)“.
 - AK19 (Unit, Fehlerfall): Gegeben zwei Treffen mit `bookingId = demo-anfrage-lea`. Dann liefert `checkShareChange` „An diese Buchung sind mehrere Treffen gekoppelt. Aufteilen geht nur bei genau einem Treffen.“
 - AK20 (Unit, Fehlerfall): Gegeben das gekoppelte Treffen ist abgesagt. Dann „Das Treffen ist abgesagt.“ (vorhandener Text) und Aufteilen ist gesperrt.
 - AK21 (Unit): Gegeben eine gespeicherte Aufteilung auf Lea, Tom, Alex, danach tritt Kim bei und Alex tritt aus. Dann hat Kim keinen Anteil, Alex behält 1666 Cent, und `describeSplitDrift` liefert für die organisierende Person „Die Teilnehmerliste hat sich seit der Aufteilung geändert.“; ohne Änderung `null`.
-- AK22 (Unit): Gegeben die Demo-Daten. Dann gibt es das Treffen „Badminton in der Halle (Testdaten)“ mit `bookingId: demo-anfrage-lea`, Zeit 2026-12-11 18:00–20:00 (relativ: morgen, wie die Buchung), organisiert von `lea`, Mitglieder in dieser Reihenfolge `lea`, `tom`, `alex`.
+- AK22 (Unit): Gegeben die Demo-Daten. Dann gibt es das Treffen „Badminton in der Halle (Testdaten)“ mit `bookingId: demo-anfrage-lea`, Zeit 2026-12-11 18:00–20:00 (relativ: morgen, wie die Buchung), organisiert von `lea`, Mitglieder in dieser Reihenfolge `lea`, `tom` (genau zwei). Keine der beiden Personen ist morgen 18:00–20:00 in einem anderen Demo-Treffen (F-53).
 
 ## Qualitätsanforderungen
 - Q1 (Bedienbarkeit): Jedes Betragsfeld hat ein sichtbares Label mit dem Namen der Person und ist per Tastatur erreichbar; Meldungen sind über `aria-describedby` verbunden (SM-R25). Ab 360 px kein horizontales Scrollen (NFR-3).
@@ -100,7 +102,7 @@ Neue oder geänderte Dateien (Vorschlag):
 - leer: kein gekoppeltes Treffen → Hinweis aus AK12 mit Link „Treffen erstellen“ (`/erstellen`).
 - lädt: Teilnehmende werden geladen → Platzhalter mit `aria-busy`.
 - Fehler: Laden schlägt fehl → „Die Teilnehmenden konnten nicht geladen werden. Bitte versuche es erneut.“; Prüffehler wie AK5–AK14.
-- Erfolg: Dialog schließt, Toast „Kosten aufgeteilt“, Zeile zeigt „Aufgeteilt auf 3 Personen“.
+- Erfolg: Dialog schließt, Toast „Kosten aufgeteilt“, Zeile zeigt „Aufgeteilt auf 2 Personen“ (Demo-Treffen).
 - Dialog mit Fokusfalle wie die vorhandenen Bestätigungsdialoge; Escape schließt ohne Speichern.
 
 ## Offene Fragen
@@ -111,7 +113,7 @@ abgesagtes Treffen sperrt (AK20). Beitrittsreihenfolge im Supabase-Modus entfäl
 ## Manuelle Testfälle
 | Nr. | Kriterium | Vorbedingung | Schritte und Eingaben | Erwartetes Ergebnis | Ergebnis (Datum, wer, bestanden?) |
 | --- | --- | --- | --- | --- | --- |
-| M1 | AK17 | Demo-Modus, Lea, Treffen mit Lea, Tom, Alex | „Kosten aufteilen“, „Eigene Beträge“ 30 / 10 / 5 € | Meldung „… ergeben 45 €, die Buchung kostet 50 €. Es fehlen 5 €.“, nichts gespeichert | offen |
+| M1 | AK17 | Demo-Modus, Lea, Demo-Treffen mit Lea und Tom | „Kosten aufteilen“, „Eigene Beträge“ Lea 30 €, Tom 15 € | Meldung „… ergeben 45 €, die Buchung kostet 50 €. Es fehlen 5 €.“, nichts gespeichert | offen |
 
 ## Zuordnung Kriterium → Ebene → Test → Datei
 | Kriterium | Ebene | Test | Datei |
@@ -127,3 +129,9 @@ abgesagtes Treffen sperrt (AK20). Beitrittsreihenfolge im Supabase-Modus entfäl
 - 2026-12-09: Nach Entscheidungen von Paulo: Rundungsregel festgelegt, Zielbetrag = Endpreis (F-71), nur Demo-Modus, Demo-Treffen (AK22), Standards als AK19–AK21, `parseEuroInput` aus F-71, Bezug auf F-68 entfernt.
 - 2026-12-09: AK3a/AK3b (große Beträge ganzzahlig, Überlauf) neu, AK9 als Stripe-Grenze formuliert; freigegeben von Paulo.
 - 2026-12-09 (nach Freigabe, Auftrag Orchestrator): AK-Reihenfolge geordnet (AK17, AK18 vor AK19–AK22); Nummern und Inhalte unverändert.
+- 09.12.2026: Demo-Treffen nur Lea und Tom wegen Überschneidung mit F-53 AK5, Alex/Kim/Sam/Nora/Emi sind morgen 17–19 im Fußball.
+  Geändert (alt → neu): Szenario (Lea, Tom, Alex; 16,67/16,67/16,66 € → Lea, Tom; 25/25 €); AK15 (`[lea 1667, tom 1667, alex 1666]`, „drei“ →
+  `[lea 2500, tom 2500]`, „zwei“); AK16 (`lea` 1667 → 2500 Cent); AK17 (drei Zeilen, „Lea 16,67 € · Tom 16,67 € · Alex 16,66 €“ → zwei Zeilen,
+  „Lea 25 € · Tom 25 €“); AK18 („Aufgeteilt auf 3 Personen“, „Anteil bezahlen: 16,67 €“ → „2 Personen“, „25 €“); AK22 (Mitglieder `lea, tom, alex`
+  → `lea, tom`); Oberfläche „Erfolg“; M1 (30/10/5 € → Lea 30 €, Tom 15 €; Meldung „45 € … fehlen 5 €“ unverändert). Unit-AK mit eigenen
+  Testdaten zu drei Personen (AK1–AK9, AK14, AK21) bleiben unverändert. Die Tests der geänderten AK werden angepasst, nicht gelöscht.

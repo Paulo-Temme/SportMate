@@ -142,7 +142,7 @@ describe('F-66 AK22: festes Demo-Treffen an der Demo-Buchung', () => {
     expect(event).toBeDefined();
     expect(event?.bookingId).toBe('demo-anfrage-lea');
     expect(event?.organizerId).toBe('lea');
-    expect(event?.participants.map((person) => person.id)).toEqual(['lea', 'tom', 'alex']);
+    expect(event?.participants.map((person) => person.id)).toEqual(['lea', 'tom']);
     expect(event?.startsAt).toBe(booking?.startsAt);
     expect(event?.endsAt).toBe(booking?.endsAt);
     expect(event?.status).toBe('published');
