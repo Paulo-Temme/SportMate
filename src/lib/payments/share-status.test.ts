@@ -32,3 +32,18 @@ describe('F-65 AK7: describeShareStatus', () => {
     expect(describeShareStatus({ shareCents: 0, plan: { mode: 'full' }, paidCents: 0 })).toEqual({ state: 'nothing_due', text: 'Nichts zu zahlen' });
   });
 });
+
+describe('F-67 AK8: stornierte Buchung', () => {
+  it('F-67 AK8: ein offener Anteil zeigt „Buchung storniert – nichts zu zahlen“', () => {
+    expect(describeShareStatus({ shareCents: 2500, plan: { mode: 'full' }, paidCents: 0, bookingStatus: 'cancelled' }).text).toBe('Buchung storniert – nichts zu zahlen');
+  });
+
+  it('F-67 AK8: ein bereits bezahlter Anteil bleibt „Bezahlt: 25 €“, auch wenn die Buchung storniert ist', () => {
+    expect(describeShareStatus({ shareCents: 2500, plan: { mode: 'full' }, paidCents: 2500, bookingStatus: 'cancelled' })).toEqual({ state: 'paid', text: 'Bezahlt: 25 €' });
+  });
+
+  it('F-67 AK8: ohne Status oder bei bestätigter Buchung bleibt der Text wie bisher', () => {
+    expect(describeShareStatus({ shareCents: 2500, plan: { mode: 'full' }, paidCents: 0, bookingStatus: 'confirmed' }).text).toBe('Offen: 25 €');
+    expect(describeShareStatus({ shareCents: 2500, plan: { mode: 'full' }, paidCents: 0 }).text).toBe('Offen: 25 €');
+  });
+});

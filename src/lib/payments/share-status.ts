@@ -1,6 +1,7 @@
 // Beschreibt den Zahlungsstand eines Anteils mit Zustand und Anzeigetext (F-65).
 import { formatEuro } from '../venues/venue-presentation';
 import { paymentMessages } from './payment-messages';
+import type { BookingStatus } from '../venues/venue-model';
 import { calculateAppAmount, type PaymentPlan } from './payment-plan';
 
 /** Zustand eines Anteils mit Text für die Anzeige. */
@@ -12,8 +13,8 @@ export type ShareStatus = { state: 'open' | 'deposit_paid' | 'paid' | 'nothing_d
  * Rückgabe: `nothing_due` (Anteil 0), `paid` (voll bezahlt), `deposit_paid` (Anzahlung bezahlt) oder `open`. Fehlerfälle: wirft nie.
  * Feature: F-65 AK7
  */
-export function describeShareStatus(input: { shareCents: number; plan: PaymentPlan; paidCents: number }): ShareStatus {
-  const { shareCents, plan, paidCents } = input;
+export function describeShareStatus(input: { shareCents: number; plan: PaymentPlan; paidCents: number; bookingStatus?: BookingStatus }): ShareStatus {
+  const { shareCents, plan, paidCents } = input; // bookingStatus: Stub, F-67
   if (shareCents === 0) return { state: 'nothing_due', text: paymentMessages.nothingDue };
   const { appCents, onSiteCents } = calculateAppAmount(shareCents, plan);
   const isDeposit = plan.mode === 'deposit';

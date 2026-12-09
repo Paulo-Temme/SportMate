@@ -128,3 +128,44 @@ describe('F-65 AK7 und AK8: checkPaymentAllowed mit Zahlungsart', () => {
     });
   });
 });
+
+describe('F-67 AK5 bis AK8: eigener Anteil bezahlen', () => {
+  // Aufteilung wie im Szenario: lea 2500, tom 2500 (Demo-Treffen nur Lea und Tom).
+  const split = [
+    { userId: 'lea', displayName: 'Lea', amountCents: 2500 },
+    { userId: 'tom', displayName: 'Tom', amountCents: 2500 },
+  ];
+  const tomPayment: PaymentRecord = { checkoutSessionId: 'cs_test_tom', bookingId: 'demo-anfrage-lea', payerId: 'tom', amountCents: 2500 };
+
+  it('F-67 AK5: Tom ohne Zahlung darf seinen Anteil 2500 zahlen', () => {
+    expect(checkPaymentAllowed({ booking: leaBooking, payments: [], viewerId: 'tom', shares: split }, now)).toEqual({ allowed: true, amountCents: 2500 });
+  });
+
+  it('F-67 AK6: nach Toms Zahlung ist für Tom „Dein Anteil ist bereits bezahlt.“, für Lea bleibt 2500 erlaubt', () => {
+    expect(checkPaymentAllowed({ booking: leaBooking, payments: [tomPayment], viewerId: 'tom', shares: split }, now)).toEqual({
+      allowed: false,
+      reason: 'Dein Anteil ist bereits bezahlt.',
+    });
+    expect(checkPaymentAllowed({ booking: leaBooking, payments: [tomPayment], viewerId: 'lea', shares: split }, now)).toEqual({ allowed: true, amountCents: 2500 });
+  });
+
+  it('F-67 AK7: Kim ohne Anteil bekommt „Für dich ist kein Anteil an dieser Halle eingetragen.“', () => {
+    expect(checkPaymentAllowed({ booking: leaBooking, payments: [], viewerId: 'kim', shares: split }, now)).toEqual({
+      allowed: false,
+      reason: 'Für dich ist kein Anteil an dieser Halle eingetragen.',
+    });
+  });
+
+  it.each(['lea', 'tom'])('F-67 AK8: bei stornierter Buchung ist für %s „Diese Anfrage ist bereits abgeschlossen.“', (viewerId) => {
+    expect(checkPaymentAllowed({ booking: { ...leaBooking, status: 'cancelled' }, payments: [], viewerId, shares: split }, now)).toEqual({
+      allowed: false,
+      reason: 'Diese Anfrage ist bereits abgeschlossen.',
+    });
+  });
+
+  it('F-67 AK5: bei Anzahlung 20 % zahlt Tom 500 Cent seines Anteils', () => {
+    expect(
+      checkPaymentAllowed({ booking: leaBooking, payments: [], viewerId: 'tom', shares: split, plan: { mode: 'deposit', depositPercent: 20 } }, now),
+    ).toEqual({ allowed: true, amountCents: 500 });
+  });
+});

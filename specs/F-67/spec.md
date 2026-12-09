@@ -92,10 +92,11 @@ Nicht blockierend:
 ## Zuordnung Kriterium → Ebene → Test → Datei
 | Kriterium | Ebene | Test | Datei |
 | --- | --- | --- | --- |
-| AK1–AK4 | Unit | `F-67 AKn: …` | `src/lib/payments/share-progress.test.ts` |
-| AK5–AK8 | Unit | `F-67 AKn: …` | `src/lib/payments/payment-rules.test.ts` |
-| AK9, AK10 | Unit | `F-67 AKn: …` | `src/lib/payments/checkout-return.test.ts` |
-| AK11, AK12 | Integration | `F-67 AKn: …` | `src/components/payments/share-payment-panel.test.tsx` |
+| AK1–AK4 (AK3/AK4: Zustand und Text zusätzlich über `describeShareStatus`) | Unit | `F-67 AKn: …` | `src/lib/payments/share-progress.test.ts` |
+| AK5–AK7 | Unit | `F-67 AKn: …` | `src/lib/payments/payment-rules.test.ts` |
+| AK8 (Text „Buchung storniert – nichts zu zahlen“) | Unit | `F-67 AK8: …` | `src/lib/payments/share-status.test.ts`; Sperre für alle in `payment-rules.test.ts` |
+| AK9, AK10 (zusätzlich AK5 `payerId`) | Unit | `F-67 AKn: …` | `src/lib/payments/checkout-return.test.ts` |
+| AK11, AK12, Q1 | Integration | `F-67 AKn: …` | `src/components/payments/share-payment-panel.test.tsx` (Karte über `MyEventsView`, Detail über `EventDetail`, Anfragen über `MyRequestsView`) |
 | AK13, AK14 | E2E | `F-67 AKn: …` | `e2e/f-67-anteil-bezahlen.spec.ts` |
 
 ## Änderungen
