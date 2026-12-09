@@ -93,7 +93,8 @@ export class SupabaseVenueRepository implements VenueRepository {
     return (data as unknown as BookingRow[]).map((row) => toOperatorRequestView(mapBookingRow(row)));
   }
 
-  async decideRequest(requestId: string, decision: BookingDecision): Promise<OperatorRequestView> {
+  async decideRequest(requestId: string, decision: BookingDecision, finalPriceCents?: number): Promise<OperatorRequestView> {
+    void finalPriceCents; // Stub, F-71
     await this.requireUserId();
     const { data, error } = await this.client.rpc('decide_booking_request', { p_request_id: requestId, p_decision: decision });
     if (error) throw translateVenueError(error, { NOT_VENUE_OPERATOR: bookingMessages.notOperator });

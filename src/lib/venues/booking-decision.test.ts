@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildBooking, testVenue } from '../../../tests/fixtures/sample-venues';
 import { cancelBooking, confirmBooking, declineBooking } from './booking-status';
+import { createDemoBookings } from './demo-bookings';
 import { VenueError } from './venue-error';
 
 // Jetzt = 07.12.2026, 10:00 Uhr Berliner Zeit. Halle von Nora (testVenue.operatorId = "nora").
@@ -59,5 +60,56 @@ describe('F-40 AK2: Stornieren durch die anfragende Person', () => {
     expect(() => cancelBooking({ ...leaConfirmed, status: 'declined' }, 'lea', now)).toThrow('Diese Anfrage ist bereits abgeschlossen.');
     expect(() => cancelBooking({ ...leaConfirmed, status: 'cancelled' }, 'lea', now)).toThrow('Diese Anfrage ist bereits abgeschlossen.');
     expect(() => cancelBooking(leaConfirmed, 'lea', new Date('2026-12-08T17:00:00Z'))).toThrow('Der Termin hat bereits begonnen.');
+  });
+});
+
+describe('F-71: Endpreis beim Bestätigen', () => {
+  const invalidMessage = 'Bitte einen Endpreis von 0 € oder mehr mit höchstens zwei Nachkommastellen angeben.';
+
+  it('F-71 AK3: Nora bestätigt Toms Anfrage mit Endpreis 4500, der Richtpreis 5000 bleibt', () => {
+    const confirmed = confirmBooking(tomRequest, testVenue, bookings, 'nora', now, 4500);
+    expect(confirmed.status).toBe('confirmed');
+    expect(confirmed.finalPriceCents).toBe(4500);
+    expect(confirmed.guidePriceCents).toBe(5000);
+  });
+
+  it('F-71 AK3: Endpreis 0 und 1 Cent werden angenommen', () => {
+    expect(confirmBooking(tomRequest, testVenue, bookings, 'nora', now, 0).finalPriceCents).toBe(0);
+    expect(confirmBooking(tomRequest, testVenue, bookings, 'nora', now, 1).finalPriceCents).toBe(1);
+  });
+
+  it('F-71 AK4: ohne Endpreis ist finalPriceCents null, alles andere wie bisher', () => {
+    const confirmed = confirmBooking(tomRequest, testVenue, bookings, 'nora', now);
+    expect(confirmed).toEqual({ ...tomRequest, status: 'confirmed', decidedAt: '2026-12-07T09:00:00.000Z', finalPriceCents: null });
+  });
+
+  it('F-71 AK5: Endpreis -1 wirft die Meldung aus AK2, die Anfrage bleibt angefragt', () => {
+    expect(() => confirmBooking(tomRequest, testVenue, bookings, 'nora', now, -1)).toThrow(VenueError);
+    expect(() => confirmBooking(tomRequest, testVenue, bookings, 'nora', now, -1)).toThrow(invalidMessage);
+    expect(tomRequest.status).toBe('requested');
+  });
+
+  it('F-71 AK5: Endpreis Number.MAX_SAFE_INTEGER + 1 wirft „Dieser Betrag ist zu groß.“', () => {
+    expect(() => confirmBooking(tomRequest, testVenue, bookings, 'nora', now, 9_007_199_254_740_992)).toThrow('Dieser Betrag ist zu groß.');
+    expect(tomRequest.status).toBe('requested');
+  });
+
+  it('F-71 AK5: Endpreis mit Nachkommastellen in Cent (4500.5) wird abgelehnt', () => {
+    expect(() => confirmBooking(tomRequest, testVenue, bookings, 'nora', now, 4500.5)).toThrow(invalidMessage);
+  });
+
+  it('F-71 AK6: eine abgelehnte Anfrage hat finalPriceCents null', () => {
+    expect(declineBooking(kimRequest, testVenue, 'nora', now).finalPriceCents).toBeNull();
+  });
+
+  it('F-71 AK6: eine neue Testanfrage (Fixture) hat finalPriceCents null', () => {
+    expect(tomRequest.finalPriceCents).toBeNull();
+    expect(createDemoBookings(new Date('2026-12-10T11:00:00Z')).find((request) => request.id === 'demo-anfrage-tom')?.finalPriceCents).toBeNull();
+  });
+
+  it('F-71 AK10: die bestätigte Demo-Buchung demo-anfrage-lea hat finalPriceCents 5000', () => {
+    const lea = createDemoBookings(new Date('2026-12-10T11:00:00Z')).find((request) => request.id === 'demo-anfrage-lea');
+    expect(lea?.status).toBe('confirmed');
+    expect(lea?.finalPriceCents).toBe(5000);
   });
 });

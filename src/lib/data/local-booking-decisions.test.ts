@@ -96,3 +96,48 @@ describe('F-35: Entscheidungen im Demo-Modus', () => {
     for (const request of await repository.listOperatorRequests()) expect(request).not.toHaveProperty('requesterId');
   });
 });
+
+describe('F-71: Endpreis im Demo-Modus', () => {
+  it('F-71 AK8: Nora bestätigt Toms Anfrage mit 4500, Betreiberliste und Toms Liste zeigen den Endpreis', async () => {
+    const { repository, as } = setup();
+    as('nora');
+    const tomId = await findRequestId(repository, 'Tom');
+    const decided = await repository.decideRequest(tomId, 'confirm', 4500);
+    expect(decided).toMatchObject({ id: tomId, status: 'confirmed', finalPriceCents: 4500, guidePriceCents: 5000 });
+    expect((await repository.listOperatorRequests()).find((request) => request.id === tomId)?.finalPriceCents).toBe(4500);
+    as('tom');
+    expect((await repository.listMyRequests()).find((request) => request.id === tomId)?.finalPriceCents).toBe(4500);
+  });
+
+  it('F-71 AK8: Bestätigen ohne Endpreis speichert null', async () => {
+    const { repository, as } = setup();
+    as('nora');
+    const tomId = await findRequestId(repository, 'Tom');
+    expect((await repository.decideRequest(tomId, 'confirm')).finalPriceCents).toBeNull();
+  });
+
+  it('F-71 AK8: Ablehnen mit übergebenem Endpreis 4500 speichert keinen Endpreis', async () => {
+    const { repository, as } = setup();
+    as('nora');
+    const kimId = await findRequestId(repository, 'Kim');
+    const declined = await repository.decideRequest(kimId, 'decline', 4500);
+    expect(declined.status).toBe('declined');
+    expect(declined.finalPriceCents).toBeNull();
+    expect((await repository.listOperatorRequests()).find((request) => request.id === kimId)?.finalPriceCents).toBeNull();
+  });
+
+  it('F-71 AK5: ungültiger Endpreis -1 wirft die Meldung, die Anfrage bleibt angefragt', async () => {
+    const { repository, as } = setup();
+    as('nora');
+    const tomId = await findRequestId(repository, 'Tom');
+    await expect(repository.decideRequest(tomId, 'confirm', -1)).rejects.toThrow('Bitte einen Endpreis von 0 € oder mehr mit höchstens zwei Nachkommastellen angeben.');
+    await expect(repository.decideRequest(tomId, 'confirm', 9_007_199_254_740_992)).rejects.toThrow('Dieser Betrag ist zu groß.');
+    expect((await repository.listOperatorRequests()).find((request) => request.id === tomId)).toMatchObject({ status: 'requested', finalPriceCents: null });
+  });
+
+  it('F-71 AK10: Leas bestätigte Demo-Buchung hat den Endpreis 5000', async () => {
+    const { repository, as } = setup();
+    as('lea');
+    expect((await repository.listMyRequests()).find((request) => request.status === 'confirmed')?.finalPriceCents).toBe(5000);
+  });
+});

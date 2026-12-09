@@ -261,6 +261,20 @@ describe('F-35: Entscheidung und Stornierung über Supabase ohne Netz', () => {
     expect(decided).not.toHaveProperty('requesterId');
   });
 
+  it('F-71 AK9: bestätigen mit Endpreis 4500 sendet keinen Endpreis an die RPC, gelesene Anfragen haben finalPriceCents null', async () => {
+    const { client, rpc } = createFakeClient({ userId: 'konto-sam', rpcResult: { data: decidedRow, error: null } });
+    const decided = await new SupabaseVenueRepository(client).decideRequest('b1', 'confirm', 4500);
+    expect(rpc).toHaveBeenCalledTimes(1);
+    expect(rpc).toHaveBeenCalledWith('decide_booking_request', { p_request_id: 'b1', p_decision: 'confirm' });
+    expect(decided.finalPriceCents).toBeNull();
+    const { client: readClient } = createFakeClient({
+      userId: 'konto-lea',
+      tables: { booking_requests: { data: [decidedRow], error: null } },
+    });
+    const mine = await new SupabaseVenueRepository(readClient).listMyRequests();
+    expect(mine.map((request) => request.finalPriceCents)).toEqual([null]);
+  });
+
   it.each([
     ['BOOKING_CONFLICT', 'In dieser Zeit ist die Halle bereits bestätigt vergeben.'],
     ['REQUEST_DECIDED', 'Diese Anfrage wurde bereits entschieden.'],

@@ -96,9 +96,9 @@ Keine. O1 (Obergrenze Endpreis) geschlossen am 2026-12-09 (Paulo): keine fachlic
 | AK1 | Unit | `F-71 AK1: …` | `src/lib/payments/euro-input.test.ts` |
 | AK2, AK2a, AK7 | Unit | `F-71 AKn: …` | `src/lib/payments/final-price.test.ts` |
 | AK3–AK6, AK10 | Unit | `F-71 AKn: …` | `src/lib/venues/booking-decision.test.ts` |
-| AK8 | Integration | `F-71 AK8: …` | `src/lib/data/local-venue-repository.test.ts` |
+| AK8 (zusätzlich AK5, AK10 am Repository) | Integration | `F-71 AK8: …` | `src/lib/data/local-booking-decisions.test.ts` |
 | AK9 | Integration | `F-71 AK9: …` | `src/lib/data/supabase-venue-repository.test.ts` |
-| AK11–AK13 | Integration | `F-71 AKn: …` | `src/components/venues/operator-cards.test.tsx` |
+| AK11–AK13 | Integration | `F-71 AKn: …` | `src/components/venues/operator-cards.test.tsx` (Dialog über `OperatorRequests`, Anzeige über `BookingRequestRow` und `OperatorRequestCard`) |
 | AK14 | E2E | `F-71 AK14: …` | `e2e/f-71-endpreis.spec.ts` |
 
 ## Änderungen

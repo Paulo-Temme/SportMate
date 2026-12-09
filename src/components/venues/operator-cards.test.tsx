@@ -1,13 +1,44 @@
 // @vitest-environment jsdom
 // Komponententests des Betreiberbereichs: Kacheln, Hallen- und Anfragekarten (F-55).
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { OperatorRequestView, Venue } from '@/lib/venues/venue-model';
 import { OperatorOverviewTiles } from './operator-overview-tiles';
+import { BookingRequestRow } from './my-requests-view';
 import { OperatorRequestCard } from './operator-request-card';
+import { OperatorRequests } from './operator-requests';
 import { OperatorVenueCard } from './operator-venue-card';
 
-afterEach(cleanup);
+// Nur Datenzugriff und Hinweisanzeige werden ersetzt; Karten und Dialog laufen echt (F-71).
+const services = vi.hoisted(() => ({
+  decideRequest: vi.fn(),
+  showToast: vi.fn(),
+  notifyDataChanged: vi.fn(),
+  mode: 'local' as 'local' | 'supabase',
+  stripeEnabled: true,
+}));
+vi.mock('@/components/app/app-services', () => ({
+  useAppServices: () => ({
+    venues: { decideRequest: services.decideRequest },
+    mode: services.mode,
+    checkout: { isEnabled: () => Promise.resolve(services.stripeEnabled) },
+    notifyDataChanged: services.notifyDataChanged,
+    dataVersion: 0,
+    authReady: true,
+    user: { id: 'nora', displayName: 'Nora', email: null },
+  }),
+}));
+vi.mock('@/components/app/toast-provider', () => ({ useToast: () => services.showToast }));
+vi.mock('next/link', () => ({ default: ({ href, children, ...rest }: { href: string; children: React.ReactNode }) => <a href={href} {...rest}>{children}</a> }));
+
+afterEach(() => {
+  cleanup();
+  services.decideRequest.mockReset();
+  services.showToast.mockReset();
+  services.notifyDataChanged.mockReset();
+  services.mode = 'local';
+  services.stripeEnabled = true;
+});
 
 function buildVenue(overrides: Partial<Venue> = {}): Venue {
   return {
@@ -45,6 +76,7 @@ function buildRequest(overrides: Partial<OperatorRequestView> = {}): OperatorReq
     guidePriceCents: 2400,
     status: 'requested',
     decidedAt: null,
+    finalPriceCents: null,
     ...overrides,
   };
 }
@@ -133,5 +165,138 @@ describe('OperatorRequestCard', () => {
   it('F-55 AK4: ohne Sportart steht nur die Gruppengröße (NFR-7, keine erfundenen Angaben)', () => {
     render(<OperatorRequestCard request={buildRequest({ sport: null })} busy={false} onDecide={vi.fn()} />);
     expect(screen.getByText('8 Personen')).toBeTruthy();
+  });
+});
+
+const tomRequest = buildRequest({ id: 'demo-anfrage-tom', guidePriceCents: 5000 });
+const invalidMessage = 'Bitte einen Endpreis von 0 € oder mehr mit höchstens zwei Nachkommastellen angeben.';
+
+/** Rendert die Anfragen der Betreiberin und wartet, bis feststeht, ob Bezahlen angeboten wird. */
+async function renderOperatorRequests(requests: OperatorRequestView[] = [tomRequest]) {
+  render(<OperatorRequests requests={requests} />);
+  await act(async () => {});
+}
+
+describe('F-71: Bestätigen-Dialog mit Endpreis', () => {
+  it('F-71 AK11: „Bestätigen“ öffnet einen Dialog mit Feld „Endpreis (€)“, vorbelegt mit 50', async () => {
+    await renderOperatorRequests();
+    fireEvent.click(screen.getByRole('button', { name: /Bestätigen/ }));
+    const field = (await screen.findByLabelText('Endpreis (€)')) as HTMLInputElement;
+    expect(field.value).toBe('50');
+    expect(services.decideRequest).not.toHaveBeenCalled();
+  });
+
+  it('F-71 AK11: Eingabe „45“ und „Bestätigen“ ruft decideRequest(…, "confirm", 4500) auf', async () => {
+    services.decideRequest.mockResolvedValue({ ...tomRequest, status: 'confirmed', finalPriceCents: 4500 });
+    await renderOperatorRequests();
+    fireEvent.click(screen.getByRole('button', { name: /Bestätigen/ }));
+    const field = await screen.findByLabelText('Endpreis (€)');
+    fireEvent.change(field, { target: { value: '45' } });
+    const dialog = field.closest('[role="dialog"], [role="alertdialog"]') as HTMLElement;
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Bestätigen' }));
+    await waitFor(() => expect(services.decideRequest).toHaveBeenCalledWith('demo-anfrage-tom', 'confirm', 4500));
+    expect(services.decideRequest).toHaveBeenCalledTimes(1);
+  });
+
+  it('F-71 AK11: Eingabe „-5“ zeigt die Meldung am Feld (aria-describedby) und bestätigt nicht', async () => {
+    await renderOperatorRequests();
+    fireEvent.click(screen.getByRole('button', { name: /Bestätigen/ }));
+    const field = await screen.findByLabelText('Endpreis (€)');
+    fireEvent.change(field, { target: { value: '-5' } });
+    const dialog = field.closest('[role="dialog"], [role="alertdialog"]') as HTMLElement;
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Bestätigen' }));
+    const message = await within(dialog).findByText(invalidMessage);
+    expect(field.getAttribute('aria-describedby')?.split(' ')).toContain(message.id);
+    expect(message.id).not.toBe('');
+    expect(services.decideRequest).not.toHaveBeenCalled();
+  });
+
+  it('F-71 AK11: Eingabe „2500000“ wird angenommen (Endpreis 2 500 000 €)', async () => {
+    services.decideRequest.mockResolvedValue({ ...tomRequest, status: 'confirmed', finalPriceCents: 250_000_000 });
+    await renderOperatorRequests();
+    fireEvent.click(screen.getByRole('button', { name: /Bestätigen/ }));
+    const field = await screen.findByLabelText('Endpreis (€)');
+    fireEvent.change(field, { target: { value: '2500000' } });
+    const dialog = field.closest('[role="dialog"], [role="alertdialog"]') as HTMLElement;
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Bestätigen' }));
+    await waitFor(() => expect(services.decideRequest).toHaveBeenCalledWith('demo-anfrage-tom', 'confirm', 250_000_000));
+  });
+
+  it('F-71 AK11: nicht lesbare Eingabe „abc“ bestätigt nicht und zeigt die Meldung', async () => {
+    await renderOperatorRequests();
+    fireEvent.click(screen.getByRole('button', { name: /Bestätigen/ }));
+    const field = await screen.findByLabelText('Endpreis (€)');
+    fireEvent.change(field, { target: { value: 'abc' } });
+    const dialog = field.closest('[role="dialog"], [role="alertdialog"]') as HTMLElement;
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Bestätigen' }));
+    expect(await within(dialog).findByText(invalidMessage)).toBeTruthy();
+    expect(services.decideRequest).not.toHaveBeenCalled();
+  });
+
+  it('F-71 AK11: „Ablehnen“ fragt keinen Endpreis ab', async () => {
+    services.decideRequest.mockResolvedValue({ ...tomRequest, status: 'declined' });
+    await renderOperatorRequests();
+    fireEvent.click(screen.getByRole('button', { name: /Ablehnen/ }));
+    await waitFor(() => expect(services.decideRequest).toHaveBeenCalled());
+    expect(services.decideRequest.mock.calls[0][1]).toBe('decline');
+    expect(services.decideRequest.mock.calls[0][2]).toBeUndefined();
+    expect(screen.queryByLabelText('Endpreis (€)')).toBeNull();
+  });
+
+  it('F-71 AK12: Stripe aus – „Bestätigen“ bestätigt sofort ohne Feld Endpreis', async () => {
+    services.stripeEnabled = false;
+    services.decideRequest.mockResolvedValue({ ...tomRequest, status: 'confirmed' });
+    await renderOperatorRequests();
+    fireEvent.click(screen.getByRole('button', { name: /Bestätigen/ }));
+    await waitFor(() => expect(services.decideRequest).toHaveBeenCalled());
+    expect(services.decideRequest.mock.calls[0][0]).toBe('demo-anfrage-tom');
+    expect(services.decideRequest.mock.calls[0][1]).toBe('confirm');
+    expect(services.decideRequest.mock.calls[0][2]).toBeUndefined();
+    expect(screen.queryByLabelText('Endpreis (€)')).toBeNull();
+  });
+
+  it('F-71 AK12: Supabase-Modus – auch bei aktivem Stripe-Status kein Feld Endpreis', async () => {
+    services.mode = 'supabase';
+    services.stripeEnabled = true;
+    services.decideRequest.mockResolvedValue({ ...tomRequest, status: 'confirmed' });
+    await renderOperatorRequests();
+    fireEvent.click(screen.getByRole('button', { name: /Bestätigen/ }));
+    await waitFor(() => expect(services.decideRequest).toHaveBeenCalled());
+    expect(services.decideRequest.mock.calls[0][2]).toBeUndefined();
+    expect(screen.queryByLabelText('Endpreis (€)')).toBeNull();
+  });
+});
+
+describe('F-71: Anzeige des Endpreises', () => {
+  const confirmedTom = buildRequest({ status: 'confirmed', guidePriceCents: 5000, finalPriceCents: 4500 });
+
+  it('F-71 AK13: „Meine Anfragen“ zeigt „Richtpreis 50 € · Endpreis 45 €“', () => {
+    render(
+      <ul>
+        <BookingRequestRow request={{ ...confirmedTom, requesterId: 'tom' }} index={0} />
+      </ul>,
+    );
+    expect(screen.getByTestId('booking-request').textContent).toContain('Richtpreis 50 € · Endpreis 45 €');
+  });
+
+  it('F-71 AK13: ohne Endpreis steht in „Meine Anfragen“ kein „Endpreis“', () => {
+    render(
+      <ul>
+        <BookingRequestRow request={{ ...confirmedTom, requesterId: 'tom', finalPriceCents: null }} index={0} />
+      </ul>,
+    );
+    const text = screen.getByTestId('booking-request').textContent ?? '';
+    expect(text).toContain('Richtpreis 50 €');
+    expect(text).not.toContain('Endpreis');
+  });
+
+  it('F-71 AK13: die Anfragekarte der Betreiberin zeigt „Endpreis 45 €“', () => {
+    render(<OperatorRequestCard request={confirmedTom} busy={false} onDecide={vi.fn()} />);
+    expect(screen.getByTestId('operator-request').textContent).toContain('Endpreis 45 €');
+  });
+
+  it('F-71 AK13: die Karte einer offenen Anfrage zeigt keinen Endpreis', () => {
+    render(<OperatorRequestCard request={buildRequest()} busy={false} onDecide={vi.fn()} />);
+    expect(screen.getByTestId('operator-request').textContent).not.toContain('Endpreis');
   });
 });

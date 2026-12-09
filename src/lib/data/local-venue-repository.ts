@@ -149,7 +149,8 @@ export class LocalVenueRepository implements VenueRepository {
       .map(toOperatorRequestView);
   }
 
-  async decideRequest(requestId: string, decision: BookingDecision): Promise<OperatorRequestView> {
+  async decideRequest(requestId: string, decision: BookingDecision, finalPriceCents?: number): Promise<OperatorRequestView> {
+    void finalPriceCents; // Stub, F-71
     const viewer = this.requireViewer();
     const state = this.readState();
     const request = this.findRequest(state, requestId);

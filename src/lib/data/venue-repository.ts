@@ -38,7 +38,7 @@ export interface VenueRepository {
   listOperatorRequests(): Promise<OperatorRequestView[]>;
 
   /** Bestätigt oder lehnt eine Anfrage zu einer eigenen Halle ab. Fehler: Gast, fremde Halle, bereits entschieden, begonnen, Konflikt (F-35). */
-  decideRequest(requestId: string, decision: BookingDecision): Promise<OperatorRequestView>;
+  decideRequest(requestId: string, decision: BookingDecision, finalPriceCents?: number): Promise<OperatorRequestView>;
 
   /** Storniert eine eigene Anfrage oder Buchung vor Beginn. Fehler: Gast, fremde Anfrage, abgeschlossen, begonnen (F-40). */
   cancelRequest(requestId: string): Promise<BookingRequest>;

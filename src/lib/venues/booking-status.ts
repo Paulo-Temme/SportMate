@@ -49,7 +49,9 @@ export function confirmBooking(
   bookings: readonly BookingRequest[],
   actorId: string,
   now: Date,
+  finalPriceCents?: number,
 ): BookingRequest {
+  void finalPriceCents; // Stub, F-71
   requireOpenDecision(request, venue, actorId);
   if (Date.parse(request.startsAt) <= now.getTime()) throw new VenueError(bookingMessages.started);
   if (findConfirmedConflict(request, bookings)) throw new VenueError(bookingMessages.conflict);
