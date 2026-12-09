@@ -37,7 +37,11 @@ export interface VenueRepository {
   /** Anfragen zu eigenen Hallen, ohne Konto-Kennung der anfragenden Person (F-35, NFR-7). Gäste/ohne Hallen: leer. */
   listOperatorRequests(): Promise<OperatorRequestView[]>;
 
-  /** Bestätigt oder lehnt eine Anfrage zu einer eigenen Halle ab. Fehler: Gast, fremde Halle, bereits entschieden, begonnen, Konflikt (F-35). */
+  /**
+   * Bestätigt oder lehnt eine Anfrage zu einer eigenen Halle ab. Beim Bestätigen legt der optionale Endpreis (Cent) den zu
+   * zahlenden Betrag fest (F-71); beim Ablehnen und im Supabase-Modus wird er nicht gespeichert.
+   * Fehler: Gast, fremde Halle, bereits entschieden, begonnen, Konflikt (F-35), ungültiger Endpreis (F-71).
+   */
   decideRequest(requestId: string, decision: BookingDecision, finalPriceCents?: number): Promise<OperatorRequestView>;
 
   /** Storniert eine eigene Anfrage oder Buchung vor Beginn. Fehler: Gast, fremde Anfrage, abgeschlossen, begonnen (F-40). */

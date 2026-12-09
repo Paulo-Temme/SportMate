@@ -1,5 +1,6 @@
 // Stellt der Oberfläche Datenzugriff, Hallen, Hallenbilder und Anmeldung bereit: Supabase, wenn konfiguriert, sonst lokal (F-01, F-32, F-43, F-61).
 import type { AuthGateway } from './auth-gateway';
+import { CheckoutClient } from './checkout-client';
 import type { EventRepository } from './event-repository';
 import { createMemoryStorage, type KeyValueStorage } from './key-value-storage';
 import { LocalAuthGateway } from './local-auth-gateway';
@@ -30,6 +31,8 @@ export interface DataServices {
   venueImages: VenueImageRepository;
   auth: AuthGateway;
   placeSearch: PlaceSearch;
+  /** Zugang zu den Stripe-Routen des Servers (F-71: nur die Statusabfrage). */
+  checkout: CheckoutClient;
   mode: DataMode;
 }
 
@@ -59,6 +62,7 @@ export function buildLocalServices(storages: LocalStorages): DataServices {
     venueImages: new LocalVenueImageRepository({ session, findVenue: (venueId) => venues.getVenue(venueId) }),
     auth: new LocalAuthGateway({ session, storage: storages.persistent }),
     placeSearch: createDemoPlaceSearch(),
+    checkout: new CheckoutClient(),
     mode: 'local',
   };
 }
@@ -102,6 +106,7 @@ export function buildDataServices(
     venueImages: new SupabaseVenueImageRepository(client),
     auth: new SupabaseAuthGateway(client),
     placeSearch: selectPlaceSearch(placeSearchSetting),
+    checkout: new CheckoutClient(),
     mode: 'supabase',
   };
 }

@@ -21,6 +21,7 @@ export function toOperatorRequestView(request: BookingRequest): OperatorRequestV
     guidePriceCents: request.guidePriceCents,
     status: request.status,
     decidedAt: request.decidedAt,
+    finalPriceCents: request.finalPriceCents,
   };
 }
 

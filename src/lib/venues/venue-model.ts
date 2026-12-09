@@ -78,8 +78,8 @@ export type BookingRequest = Omit<BookingRequestInput, 'rulesAccepted'> & {
   /** Konto der anfragenden Person. Geht nie an die Betreiberin (NFR-7). */
   requesterId: string;
   decidedAt: string | null;
-  /** Von der Betreiberin beim Bestätigen festgelegter Endpreis in Cent, sonst `null` (Stub, F-71). */
-  finalPriceCents?: number | null;
+  /** Von der Betreiberin beim Bestätigen festgelegter Endpreis in Cent, sonst `null` (F-71). */
+  finalPriceCents: number | null;
 };
 
 /** Was die Betreiberin von einer Anfrage sieht: alles außer der Konto-Kennung (F-33 AK3, NFR-7). */

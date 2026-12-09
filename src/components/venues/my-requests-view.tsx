@@ -1,5 +1,5 @@
 'use client';
-// „Meine Anfragen“: eigene Hallenanfragen mit Termin, Personen, Richtpreis und Status; Stornieren mit Bestätigung (F-33, F-40).
+// „Meine Anfragen“: eigene Hallenanfragen mit Termin, Personen, Richtpreis, Endpreis und Status; Stornieren mit Bestätigung (F-33, F-40).
 import { motion, useReducedMotion } from 'motion/react';
 import Link from 'next/link';
 import { useState, type ReactNode } from 'react';
@@ -9,6 +9,7 @@ import { ConfirmDialog } from '@/components/event/confirm-dialog';
 import { useVenueQuery } from '@/hooks/use-venue-query';
 import { formatEventSchedule } from '@/lib/events/event-presentation';
 import { describeActionFailure } from '@/lib/events/failure-message';
+import { describeFinalPrice } from '@/lib/payments/final-price';
 import { describeBookingStatus } from '@/lib/venues/booking-status';
 import type { BookingRequest } from '@/lib/venues/venue-model';
 import { formatEuro } from '@/lib/venues/venue-presentation';
@@ -40,6 +41,7 @@ export function BookingRequestRow({ request, index, children }: { request: Booki
       <p className={styles.meta}>{formatEventSchedule(request.startsAt, request.endsAt)}</p>
       <p className={styles.meta}>
         {request.sport && `${request.sport} · `}{request.groupSize} Personen · Richtpreis {formatEuro(request.guidePriceCents)}
+        {request.finalPriceCents !== null && ` · ${describeFinalPrice(request.finalPriceCents)}`}
       </p>
       {children}
     </motion.li>

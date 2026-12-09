@@ -1,0 +1,79 @@
+/* Dialog „Endpreis festlegen“ (F-71). Aufbau wie der Bestätigungsdialog. */
+.layer {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  padding: var(--space-4);
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(21, 23, 26, 0.36);
+}
+
+.dialog {
+  position: relative;
+  width: min(100%, 380px);
+  padding: var(--space-6);
+  border-radius: var(--radius-sheet);
+  background: var(--surface);
+  box-shadow: var(--shadow-float);
+}
+
+.title {
+  font-size: var(--text-m);
+}
+
+.description {
+  margin-top: var(--space-2);
+  color: var(--ink-2);
+}
+
+.label {
+  display: grid;
+  gap: var(--space-1);
+  margin-top: var(--space-4);
+  font-weight: 600;
+}
+
+.input {
+  min-height: 48px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+}
+
+.error {
+  margin-top: var(--space-2);
+  color: var(--danger);
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+  margin-top: var(--space-6);
+}
+
+.cancel,
+.confirm {
+  min-height: 48px;
+  border-radius: var(--radius-pill);
+  font-weight: 600;
+}
+
+.cancel {
+  border: 1px solid var(--line);
+}
+
+.confirm {
+  background: var(--ink);
+  color: var(--on-accent);
+}
+
+.confirm:disabled {
+  opacity: 0.6;
+}

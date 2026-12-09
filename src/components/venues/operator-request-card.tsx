@@ -6,6 +6,7 @@ import styles from '@/components/card/card.module.css';
 import { SportIcon } from '@/components/event/sport-icon';
 import { formatCardSchedule } from '@/lib/events/event-card-details';
 import { formatTimeRange } from '@/lib/events/event-presentation';
+import { describeFinalPrice } from '@/lib/payments/final-price';
 import { describeRequestBadge } from '@/lib/venues/operator-overview';
 import type { BookingDecision, OperatorRequestView } from '@/lib/venues/venue-model';
 import { formatEuro } from '@/lib/venues/venue-presentation';
@@ -78,6 +79,7 @@ export function OperatorRequestCard({ request, busy, onDecide }: OperatorRequest
           <span className={styles.priceLabel}>Richtpreis</span>
           <span>{formatEuro(request.guidePriceCents)}</span>
         </p>
+        {request.finalPriceCents !== null && <p className={styles.price}>{describeFinalPrice(request.finalPriceCents)}</p>}
       </div>
     </article>
   );

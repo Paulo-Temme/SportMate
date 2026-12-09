@@ -94,7 +94,7 @@ export class SupabaseVenueRepository implements VenueRepository {
   }
 
   async decideRequest(requestId: string, decision: BookingDecision, finalPriceCents?: number): Promise<OperatorRequestView> {
-    void finalPriceCents; // Stub, F-71
+    void finalPriceCents; // Im Supabase-Modus gibt es keinen Endpreis und keine Migration; er wird bewusst nicht gesendet (F-71 AK9).
     await this.requireUserId();
     const { data, error } = await this.client.rpc('decide_booking_request', { p_request_id: requestId, p_decision: decision });
     if (error) throw translateVenueError(error, { NOT_VENUE_OPERATOR: bookingMessages.notOperator });

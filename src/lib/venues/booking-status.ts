@@ -1,4 +1,5 @@
 // Zustände einer Hallenanfrage, ihre Anzeigetexte und die erlaubten Übergänge (F-33, F-35; Zustandsdiagramm in docs/architecture.md).
+import { findFinalPriceError } from '../payments/final-price';
 import { findConfirmedConflict } from './booking-conflict';
 import { VenueError, venueAccessMessages } from './venue-error';
 import type { BookingRequest, BookingStatus, Venue } from './venue-model';
@@ -36,12 +37,18 @@ function requireOpenDecision(request: BookingRequest, venue: Pick<Venue, 'operat
   if (request.status !== 'requested') throw new VenueError(bookingMessages.alreadyDecided);
 }
 
+function requireValidFinalPrice(finalPriceCents: number): void {
+  const message = findFinalPriceError(finalPriceCents);
+  if (message !== null) throw new VenueError(message);
+}
+
 /**
  * Bestätigt eine Anfrage. Nur die Betreiberin der Halle, nur „Angefragt“, nur vor Beginn, nie überlappend mit einer
  * anderen bestätigten Buchung (NFR-6).
- * Eingaben: Anfrage, Halle, alle Anfragen der Halle, handelnde Person, aktueller Zeitpunkt.
- * Rückgabe: neue Anfrage mit Status `confirmed`. Fehler: `VenueError` mit Meldung aus `bookingMessages`.
- * Feature: F-35
+ * Eingaben: Anfrage, Halle, alle Anfragen der Halle, handelnde Person, aktueller Zeitpunkt, optional Endpreis in Cent.
+ * Rückgabe: neue Anfrage mit Status `confirmed` und Endpreis (ohne Angabe `null`). Fehler: `VenueError` mit Meldung aus
+ * `bookingMessages` oder, bei ungültigem Endpreis, aus `finalPriceMessages` (die Anfrage bleibt dann unverändert).
+ * Feature: F-35, F-71
  */
 export function confirmBooking(
   request: BookingRequest,
@@ -51,11 +58,11 @@ export function confirmBooking(
   now: Date,
   finalPriceCents?: number,
 ): BookingRequest {
-  void finalPriceCents; // Stub, F-71
+  if (finalPriceCents !== undefined) requireValidFinalPrice(finalPriceCents);
   requireOpenDecision(request, venue, actorId);
   if (Date.parse(request.startsAt) <= now.getTime()) throw new VenueError(bookingMessages.started);
   if (findConfirmedConflict(request, bookings)) throw new VenueError(bookingMessages.conflict);
-  return { ...request, status: 'confirmed', decidedAt: now.toISOString() };
+  return { ...request, status: 'confirmed', decidedAt: now.toISOString(), finalPriceCents: finalPriceCents ?? null };
 }
 
 /**

@@ -17,7 +17,7 @@ function tomorrowAt(now: Date, clock: string): string {
  * Feature: F-35
  */
 export function createDemoBookings(now: Date): BookingRequest[] {
-  const base = { venueId: demoVenueId, venueName, decidedAt: null };
+  const base = { venueId: demoVenueId, venueName, decidedAt: null, finalPriceCents: null };
   return [
     {
       ...base,
@@ -32,6 +32,7 @@ export function createDemoBookings(now: Date): BookingRequest[] {
       status: 'confirmed',
       requesterId: 'lea',
       decidedAt: now.toISOString(),
+      finalPriceCents: 5000,
     },
     {
       ...base,

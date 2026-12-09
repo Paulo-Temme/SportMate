@@ -150,7 +150,6 @@ export class LocalVenueRepository implements VenueRepository {
   }
 
   async decideRequest(requestId: string, decision: BookingDecision, finalPriceCents?: number): Promise<OperatorRequestView> {
-    void finalPriceCents; // Stub, F-71
     const viewer = this.requireViewer();
     const state = this.readState();
     const request = this.findRequest(state, requestId);
@@ -158,7 +157,7 @@ export class LocalVenueRepository implements VenueRepository {
     if (!venue) throw new VenueError(venueAccessMessages.venueNotFound);
     const decided =
       decision === 'confirm'
-        ? confirmBooking(request, venue, state.requests, viewer.id, this.now())
+        ? confirmBooking(request, venue, state.requests, viewer.id, this.now(), finalPriceCents)
         : declineBooking(request, venue, viewer.id, this.now());
     this.replaceRequest(state, decided);
     return toOperatorRequestView(decided);
