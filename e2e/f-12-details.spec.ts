@@ -1,4 +1,4 @@
-// Akzeptanztests F-12/F-13/F-14/F-15/F-25: Detailansicht mit Plätzen, Niveau, Alter, Kosten, Mitbringen, Organisator und Status.
+// Akzeptanztests F-12/F-13/F-14/F-15/F-25: Detailansicht mit Plätzen, Niveau, Alter, ohne Kosten, Mitbringen, Organisator und Status.
 import { expect, test } from '@playwright/test';
 import { openDiscover, openEventFromList } from './support';
 
@@ -48,19 +48,19 @@ test.describe('F-12 Detailansicht', () => {
 });
 
 test.describe('F-13 Kosten, Mitbringen, Was erwartet dich', () => {
-  test('F-13 AK1/AK3: kostenloses Treffen zeigt "Kostenlos" und was mitzubringen ist', async ({ page }) => {
+  test('F-13 AK2 (geändert, Issue #41) / AK3: Details zeigen keine Kosten, aber was mitzubringen ist', async ({ page }) => {
     await openDiscover(page);
     await openEventFromList(page, 'Fußball am Campus – Anfänger willkommen');
     const detail = page.getByTestId('event-detail');
-    await expect(detail.getByText('Kostenlos')).toBeVisible();
     await expect(detail.getByText('Mitbringen: Sportschuhe, Getränk')).toBeVisible();
+    await expect(detail.getByText(/Kostenlos|pro Person/)).toHaveCount(0);
     await expect(detail.getByRole('heading', { name: 'Was erwartet dich?' })).toBeVisible();
   });
 
-  test('F-13 AK2: kostenpflichtiges Treffen zeigt den Preis pro Person', async ({ page }) => {
+  test('F-13 AK2 (geändert, Issue #41): das Treffen in der Halle zeigt keinen Preis', async ({ page }) => {
     await openDiscover(page);
     await openEventFromList(page, 'Badminton zu zweit');
-    await expect(page.getByTestId('event-detail').getByText(/3,50 € pro Person/)).toBeVisible();
+    await expect(page.getByTestId('event-detail').getByText(/€/)).toHaveCount(0);
   });
 
   test('F-13 AK3: ohne Angabe steht "Mitbringen: nichts Besonderes"', async ({ page }) => {

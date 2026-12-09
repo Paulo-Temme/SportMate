@@ -15,23 +15,22 @@ function validDraft(overrides: Partial<EventDraft> = {}): EventDraft {
     capacity: '8',
     minParticipants: '2',
     level: 'Alle Niveaus',
-    cost: '0',
     meetingPoint: 'Halle Sandberg, Eingang Nord',
     ...overrides,
   };
 }
 
 describe('buildEventInput', () => {
-  it('F-17 AK1: wandelt Datum, Uhrzeit, Zahlen und Kosten in die Eingabe der Kernlogik um', () => {
-    const input = buildEventInput(validDraft({ cost: '3,50' }));
+  it('F-17 AK1: wandelt Datum, Uhrzeit und Zahlen in die Eingabe der Kernlogik um', () => {
+    const input = buildEventInput(validDraft());
     expect(input.startsAt).toBe(new Date('2026-11-26T18:00').toISOString());
     expect(input.endsAt).toBe(new Date('2026-11-26T20:00').toISOString());
     expect(input.capacity).toBe(8);
-    expect(input.costCents).toBe(350);
   });
 
-  it('F-13 AK1: leere Kosten bedeuten kostenlos', () => {
-    expect(buildEventInput(validDraft({ cost: '' })).costCents).toBe(0);
+  it('F-13 AK3 (geändert, Issue #41): der Entwurf hat kein Kostenfeld, neue Treffen werden mit Kosten 0 gespeichert', () => {
+    expect(createEmptyDraft(now)).not.toHaveProperty('cost');
+    expect(buildEventInput(validDraft()).costCents).toBe(0);
   });
 });
 
@@ -118,7 +117,6 @@ describe('createDraftFromEvent', () => {
       minParticipants: '4',
       level: 'Anfänger',
       ageGroup: '20–25',
-      cost: '3,50',
       bringAlong: 'Hallenschuhe',
       description: 'Lockeres Spiel',
     });
@@ -129,11 +127,11 @@ describe('createDraftFromEvent', () => {
     expect(createDraftFromEvent({ ...template }, new Date('2026-11-26T08:00:00')).date).toBe('2026-12-03');
   });
 
-  it('F-56 AK3: übernimmt keine Hallenbuchung, kostenlose Treffen haben leeres Kostenfeld', () => {
-    const draft = createDraftFromEvent({ ...template, costCents: 0 }, now);
+  it('F-56 AK3 / F-13 AK3 (geändert, Issue #41): übernimmt weder Hallenbuchung noch Kosten, das neue Treffen kostet 0', () => {
+    const draft = createDraftFromEvent({ ...template, costCents: 500 }, now);
     expect(draft.bookingId).toBeUndefined();
-    expect(draft.cost).toBe('');
-    expect(createDraftFromEvent({ ...template, costCents: 500 }, now).cost).toBe('5');
+    expect(draft).not.toHaveProperty('cost');
+    expect(buildEventInput(draft).costCents).toBe(0);
   });
 
   it('F-56 AK3: der vorausgefüllte Entwurf ist ohne Änderung gültig', () => {

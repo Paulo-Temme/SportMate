@@ -1,4 +1,4 @@
-// Anzeigetexte einer Treffen-Karte: Termin, Niveau und Dauer, Plätze als Kreise, Preisfeld (F-54).
+// Anzeigetexte einer Treffen-Karte: Termin, Niveau und Dauer, Plätze als Kreise (F-54).
 import type { SportEvent } from './event-model';
 
 /** Plätze als Kreise: gefüllte, freie mit „+“, Rest als „+n“ und Text wie „3/8“. */
@@ -55,14 +55,3 @@ export function buildPlaceDots(event: Pick<SportEvent, 'participantCount' | 'cap
   return { filled, open: shown - filled, more: capacity - shown, label: `${taken}/${capacity}` };
 }
 
-/**
- * Beschreibt den Preis pro Person kurz für das Preisfeld, zum Beispiel „Kostenlos“, „5 €“ oder „3,50 €“.
- * Eingaben: Kosten in Cent. Rückgabe: Text; ungültige Werte ergeben „Preis offen“.
- * Feature: F-54
- */
-export function describeCardPrice(costCents: unknown): string {
-  if (typeof costCents !== 'number' || !Number.isInteger(costCents) || costCents < 0) return 'Preis offen';
-  if (costCents === 0) return 'Kostenlos';
-  const euros = costCents % 100 === 0 ? String(costCents / 100) : (costCents / 100).toFixed(2).replace('.', ',');
-  return `${euros} €`;
-}

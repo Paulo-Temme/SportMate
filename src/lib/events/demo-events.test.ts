@@ -65,7 +65,7 @@ describe('F-00 AK6: Demodaten relativ zum aktuellen Datum', () => {
   });
 });
 
-describe('F-32 AK2: Demotreffen mit Kosten, Mitbringen und Ortsnamen', () => {
+describe('F-32 AK2: Demotreffen mit Mitbringen und Ortsnamen', () => {
   const events = createDemoEvents(moments[0]);
 
   it('F-32 AK2: hat alle Sportarten, ein ausgebuchtes und eines ohne Altersgruppe', () => {
@@ -74,10 +74,9 @@ describe('F-32 AK2: Demotreffen mit Kosten, Mitbringen und Ortsnamen', () => {
     expect(events.some((event) => event.ageGroup === '')).toBe(true);
   });
 
-  it('F-13 AK1: jedes Demotreffen hat einen Ortsnamen, mindestens eines kostet etwas und eines ist kostenlos', () => {
+  it('F-13 AK3 (geändert, Issue #41): jedes Demotreffen hat einen Ortsnamen und ist kostenlos (Kosten 0)', () => {
     expect(events.every((event) => event.locationName.length > 0)).toBe(true);
-    expect(events.some((event) => event.costCents > 0)).toBe(true);
-    expect(events.some((event) => event.costCents === 0)).toBe(true);
+    expect(events.every((event) => event.costCents === 0)).toBe(true);
     expect(events.some((event) => event.bringAlong.length > 0)).toBe(true);
   });
 

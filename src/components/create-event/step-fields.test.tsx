@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // Komponententests der Assistenten-Schritte: Fehlermeldungen erscheinen direkt am Feld und sind verknüpft (F-17),
-// Altersgruppe als Empfehlung mit verknüpftem Hinweis (F-58), Hinweis am Treffpunkt und verknüpfte Gruppenfehler (F-57).
+// Altersgruppe als Empfehlung mit verknüpftem Hinweis (F-58), Hinweis am Treffpunkt und verknüpfte Gruppenfehler (F-57), kein Kostenfeld (F-13).
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -22,6 +22,13 @@ describe('Erstellen-Assistent, Validierung am Feld', () => {
     expect(field.getAttribute('aria-invalid')).toBe('true');
     const message = document.getElementById(field.getAttribute('aria-describedby') ?? '');
     expect(message?.textContent).toMatch(/Bitte den Treffpunkt/);
+  });
+
+  it('F-13 AK1 (geändert, Issue #41): Schritt 3 hat kein Feld „Kosten pro Person“', () => {
+    render(<StepDetails draft={createEmptyDraft(now)} errors={{}} onChange={vi.fn()} />);
+    expect(screen.getByLabelText('Treffpunkt')).toBeTruthy();
+    expect(screen.queryByLabelText(/Kosten/)).toBeNull();
+    expect(screen.queryByText(/Kosten pro Person|kostenlos/i)).toBeNull();
   });
 
   it('F-17 AK4: Kapazität 51 zeigt die Grenze am Feld "Plätze insgesamt"', () => {

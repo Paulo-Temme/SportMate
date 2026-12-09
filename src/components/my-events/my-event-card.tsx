@@ -1,12 +1,12 @@
 'use client';
-// Karte unter "Meine Treffen": Schilder, Termin, Titel, Niveau und Dauer, Plätze, Organisator, Ort, Preis und Aktion (F-54, F-18, F-23).
+// Karte unter "Meine Treffen": Schilder, Termin, Titel, Niveau und Dauer, Plätze, Organisator, Ort und Aktion, ohne Preis (F-54, F-18, F-23, F-13).
 import { MapPin, RotateCcw, Signal } from 'lucide-react';
 import Link from 'next/link';
 import { CardBadges } from '@/components/card/card-badges';
 import styles from '@/components/card/card.module.css';
 import { PlaceDotsView } from '@/components/card/place-dots';
 import { SportIcon } from '@/components/event/sport-icon';
-import { buildPlaceDots, describeCardPrice, describeLevelAndDuration, formatCardSchedule } from '@/lib/events/event-card-details';
+import { buildPlaceDots, describeLevelAndDuration, formatCardSchedule } from '@/lib/events/event-card-details';
 import type { SportEvent } from '@/lib/events/event-model';
 import { describeMyEventBadges, isPastEvent } from '@/lib/events/my-events-overview';
 
@@ -100,7 +100,6 @@ export function MyEventCard({ event, now, busy, onLeave, onCancel }: MyEventCard
       </div>
       <div className={styles.footer}>
         <EventPlace event={event} />
-        <p className={styles.price}>{describeCardPrice(event.costCents)}</p>
       </div>
     </article>
   );

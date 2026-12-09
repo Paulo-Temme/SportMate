@@ -130,7 +130,7 @@ function buildTemplates(now: Date): DemoTemplate[] {
     {
       id: 'demo-badminton-halle',
       locationName: 'Sporthalle Campus',
-      costCents: 350,
+      costCents: 0,
       bringAlong: 'Hallenschuhe, eigener Schläger falls vorhanden',
       title: 'Badminton zu zweit',
       sport: 'Badminton',
@@ -190,7 +190,7 @@ function buildTemplates(now: Date): DemoTemplate[] {
     {
       id: 'demo-volleyball-ostseebad',
       locationName: 'Ostseebad',
-      costCents: 200,
+      costCents: 0,
       bringAlong: 'Sonnencreme, Wasser',
       title: 'Beachvolleyball am Ostseebad',
       sport: 'Volleyball',

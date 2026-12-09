@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 import { signInAsDemo } from './support';
 
 test.describe('F-54 Meine Treffen als Karten', () => {
-  test('F-54 AK11: organisierte Treffen erscheinen als Karten mit Schild, Plätzen, Preis und "Absagen"', async ({ page }) => {
+  test('F-54 AK11: organisierte Treffen erscheinen als Karten mit Schild, Plätzen und "Absagen", ohne Preis', async ({ page }) => {
     await signInAsDemo(page, 'Lea');
     await page.getByRole('link', { name: 'Meine Treffen' }).click();
     await page.getByRole('tab', { name: 'Ich organisiere' }).click();
@@ -11,6 +11,8 @@ test.describe('F-54 Meine Treffen als Karten', () => {
     await expect(card).toContainText('Ich organisiere');
     await expect(card).toContainText('Erfahren · 60 min');
     await expect(card).toContainText('2/12');
+    await expect(card).not.toContainText('€');
+    await expect(card).not.toContainText('Kostenlos');
     await expect(card.getByRole('button', { name: /Absagen/ })).toBeVisible();
   });
 
