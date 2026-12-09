@@ -20,6 +20,7 @@ function request(id: string, status: BookingStatus, startsAt: string, venueId = 
     guidePriceCents: 2400,
     status,
     decidedAt: null,
+    finalPriceCents: null,
   };
 }
 
