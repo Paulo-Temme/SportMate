@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
-// Komponententest der Hallenseite: Abschnitt „Auf einen Blick“ mit Listen und Reihenfolge der Abschnitte (F-39 AK7).
+// Komponententest der Hallenseite: Abschnitt „Auf einen Blick“ mit Listen und Reihenfolge der Abschnitte (F-39 AK7);
+// Bildergalerie statt Standortkarte in der Seitenspalte (F-61 AK3, AK4).
 import { cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { weekdays, type Venue } from '@/lib/venues/venue-model';
@@ -11,6 +12,7 @@ let currentVenue: Venue;
 vi.mock('@/components/app/app-services', () => ({
   useAppServices: () => ({
     venues: { getVenue: () => Promise.resolve(currentVenue), listOccupancy: () => Promise.resolve([]) },
+    venueImages: { listImages: () => Promise.resolve([]) },
     dataVersion: 0,
     authReady: true,
     user: null,
@@ -81,5 +83,13 @@ describe('VenueDetailView', () => {
     const overview = screen.getByRole('heading', { level: 2, name: 'Auf einen Blick' }).closest('section');
     expect(overview).not.toBeNull();
     expect(within(overview as HTMLElement).getAllByText('Keine Angabe')).toHaveLength(2);
+  });
+
+  it('F-61 AK3: rechts steht die Bildergalerie statt der Standortkarte „Lage der Halle“', async () => {
+    currentVenue = demoVenue;
+    render(<VenueDetailView venueId="halle-demo" />);
+    const gallery = await screen.findByRole('complementary', { name: 'Bilder der Halle' });
+    expect(screen.queryByRole('complementary', { name: 'Lage der Halle' })).toBeNull();
+    expect(await within(gallery).findByText('Noch keine Bilder')).toBeTruthy();
   });
 });
