@@ -17,6 +17,13 @@ describe('F-00 AK3: Treffen suchen und filtern', () => {
     expect(searchEvents([{ ...football, locationName: 'Volkspark' }], { ...emptyFilters, query: 'volkspark' }, fixedNow)).toHaveLength(1);
   });
 
+  it('BUG-09: findet Treffen über die Stadt im Treffpunkt, z. B. „Kiel“', () => {
+    const [football, volleyball] = createSampleEvents();
+    const inKiel = { ...football, title: 'Kick am Abend', locationName: 'Wiese', meetingPoint: 'Haupteingang, 24103 Kiel' };
+    const inFlensburg = { ...volleyball, meetingPoint: 'Halle, 24937 Flensburg' };
+    expect(searchEvents([inKiel, inFlensburg], { ...emptyFilters, query: 'Kiel' }, fixedNow).map((event) => event.id)).toEqual([football.id]);
+  });
+
   it('F-00 AK3: zeigt ohne Filter alle kommenden Treffen aufsteigend nach Beginn', () => {
     const events = createSampleEvents().reverse();
     expect(ids(searchEvents(events, emptyFilters, fixedNow))).toEqual(['fussball', 'volleyball', 'badminton']);

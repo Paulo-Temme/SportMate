@@ -25,6 +25,8 @@ export type EventDraft = {
   bringAlong: string;
   meetingPoint: string;
   description: string;
+  /** PLZ und Stadt aus der Ortssuche, z. B. „24103 Kiel“; wird an den Treffpunkt angehängt (BUG-09). */
+  placeAddress?: string;
   /** Gewählte bestätigte Hallenbuchung (F-50); fehlt ohne Halle. */
   bookingId?: string;
 };

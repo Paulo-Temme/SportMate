@@ -19,6 +19,8 @@ export type PlaceSearchFieldsProps = {
   placeSearch: PlaceSearch;
   /** Wird mit dem gefundenen Punkt aufgerufen, damit die Karte dorthin springt. */
   onPlaceFound: (point: GeoPoint) => void;
+  /** Wird nach einem Treffer mit „PLZ Stadt“ aufgerufen, leer, wenn PLZ oder Stadt fehlt (BUG-09). */
+  onAddressFound?: (address: string) => void;
 };
 
 const emptyQuery: PlaceQuery = { postalCode: '', city: '', street: '' };
