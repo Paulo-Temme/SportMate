@@ -1,9 +1,10 @@
 'use client';
-// Eigenes Profil: Kopf, Über mich, Sportarten, Kennzahlen, Hallen (Betreiberrolle) und Abmelden; als Gast Anmelden und Registrieren (F-01, F-03, F-24, F-42).
+// Eigenes Profil: Kopf, Über mich, Sportarten, Kennzahlen, Hallen (Betreiberrolle), blockierte Personen, Sperrhinweis und Abmelden; als Gast Anmelden und Registrieren (F-01, F-03, F-24, F-42, F-63).
 import { LogOut, Pencil } from 'lucide-react';
 import Link from 'next/link';
 import { useAppServices } from '@/components/app/app-services';
 import { useToast } from '@/components/app/toast-provider';
+import { BannedNotice, BlockedUsersSection } from '@/components/moderation/blocked-users-section';
 import { OperatorRoleSection } from '@/components/venues/operator-role-section';
 import { useProfile } from '@/hooks/use-profile';
 import { describeActionFailure } from '@/lib/events/failure-message';
@@ -58,6 +59,7 @@ export function ProfileView() {
 
   return (
     <div className={styles.view}>
+      <BannedNotice />
       <ProfileHero
         profile={profile}
         detail={user.email ?? 'Demo-Person ohne E-Mail'}
@@ -73,6 +75,7 @@ export function ProfileView() {
       <ProfileCompletionCard profile={profile} />
       <ProfileDetails profile={profile} own />
       <OperatorRoleSection />
+      <BlockedUsersSection />
       {mode === 'local' && <p className={styles.note}>Demo-Modus: Konto und Anmeldung liegen nur in diesem Browser.</p>}
       <button type="button" className={styles.signOut} onClick={signOut}>
         <LogOut size={18} aria-hidden="true" />

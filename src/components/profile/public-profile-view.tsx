@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { useAppServices } from '@/components/app/app-services';
+import { ModerationActions } from '@/components/moderation/moderation-actions';
 import { useProfile } from '@/hooks/use-profile';
 import type { UserProfile } from '@/lib/profile/profile-model';
 import { ProfileDetails } from './profile-details';
@@ -62,11 +63,11 @@ export function PublicProfileView({ userId, extra }: { userId: string; extra?: (
 }
 
 /**
- * Liest die Kennung aus der Adresse und zeigt das öffentliche Profil.
- * Rückgabe: Profilansicht. Feature: F-03 AK8
+ * Liest die Kennung aus der Adresse und zeigt das öffentliche Profil mit „Melden“ und „Blockieren“.
+ * Rückgabe: Profilansicht. Feature: F-03 AK8, F-63
  */
 export function PublicProfileRoute() {
   const params = useParams<{ id: string }>();
   const userId = decodeURIComponent(params.id ?? '');
-  return <PublicProfileView userId={userId} />;
+  return <PublicProfileView userId={userId} extra={(profile) => <ModerationActions userId={profile.id} displayName={profile.displayName} />} />;
 }

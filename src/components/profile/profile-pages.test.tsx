@@ -17,6 +17,7 @@ let currentUser: { id: string; displayName: string; email: string | null } | nul
 vi.mock('@/components/app/app-services', () => ({
   useAppServices: () => ({
     profiles: { getProfile, updateOwnProfile },
+    moderation: { listBlockedUsers: async () => [], isOwnAccountBanned: async () => false },
     auth: { signOut: vi.fn() },
     refreshUser,
     dataVersion: 0,

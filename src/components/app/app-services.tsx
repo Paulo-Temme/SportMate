@@ -5,6 +5,7 @@ import type { AuthGateway, AuthUser } from '@/lib/data/auth-gateway';
 import { createDataServices, type DataMode } from '@/lib/data/data-services';
 import type { EventRepository } from '@/lib/data/event-repository';
 import type { PlaceSearch } from '@/lib/geocoding/place-search';
+import type { ModerationRepository } from '@/lib/data/moderation-repository';
 import type { ProfileRepository } from '@/lib/data/profile-repository';
 import type { VenueImageRepository } from '@/lib/data/venue-image-repository';
 import type { VenueRepository } from '@/lib/data/venue-repository';
@@ -16,6 +17,7 @@ export type AppServicesValue = {
   venueImages: VenueImageRepository;
   auth: AuthGateway;
   profiles: ProfileRepository;
+  moderation: ModerationRepository;
   placeSearch: PlaceSearch;
   mode: DataMode;
   /** Angemeldete Person, `null` für Gäste. */

@@ -1,9 +1,11 @@
-// Stellt der Oberfläche Datenzugriff, Hallen, Hallenbilder, Profile und Anmeldung bereit: Supabase, wenn konfiguriert, sonst lokal (F-01, F-32, F-43, F-61, F-03).
+// Stellt der Oberfläche Datenzugriff, Hallen, Hallenbilder, Profile und Anmeldung bereit: Supabase, wenn konfiguriert, sonst lokal (F-01, F-32, F-43, F-61, F-03, F-63).
 import type { AuthGateway } from './auth-gateway';
 import type { EventRepository } from './event-repository';
 import { createMemoryStorage, type KeyValueStorage } from './key-value-storage';
 import { LocalAuthGateway } from './local-auth-gateway';
 import { LocalEventRepository } from './local-event-repository';
+import { LocalModerationRepository } from './local-moderation-repository';
+import { LocalModerationStore } from './local-moderation-store';
 import { LocalProfileRepository } from './local-profile-repository';
 import { LocalSession } from './local-session';
 import { LocalVenueImageRepository } from './local-venue-image-repository';
@@ -15,9 +17,11 @@ import { createUnavailablePlaceSearch } from '@/lib/geocoding/unavailable-place-
 import { SupabaseAuthGateway } from './supabase-auth-gateway';
 import { getSupabaseBrowserClient, readSupabaseEnvironment, toSupabaseConfig, type SupabaseEnvironment } from './supabase-client';
 import { SupabaseEventRepository } from './supabase-event-repository';
+import { SupabaseModerationRepository } from './supabase-moderation-repository';
 import { SupabaseProfileRepository } from './supabase-profile-repository';
 import { SupabaseVenueImageRepository } from './supabase-venue-image-repository';
 import { SupabaseVenueRepository } from './supabase-venue-repository';
+import type { ModerationRepository } from './moderation-repository';
 import type { ProfileRepository } from './profile-repository';
 import type { VenueImageRepository } from './venue-image-repository';
 import type { VenueRepository } from './venue-repository';
@@ -34,6 +38,8 @@ export interface DataServices {
   auth: AuthGateway;
   /** Öffentliche Profile und eigenes Profil (F-03). */
   profiles: ProfileRepository;
+  /** Melden, Blockieren, eigene Sperre (F-63). */
+  moderation: ModerationRepository;
   placeSearch: PlaceSearch;
   mode: DataMode;
 }
@@ -58,12 +64,23 @@ function findBrowserStorage(): KeyValueStorage | undefined {
 export function buildLocalServices(storages: LocalStorages): DataServices {
   const session = new LocalSession(storages.persistent);
   const venues = new LocalVenueRepository({ storage: storages.events, persistent: storages.persistent, session });
+  const moderationStore = new LocalModerationStore(storages.persistent);
+  const events = new LocalEventRepository({ storage: storages.events, session, findBooking: (bookingId) => venues.findBooking(bookingId), moderation: moderationStore });
+  const profiles = new LocalProfileRepository({ session, storage: storages.persistent });
+  const moderation = new LocalModerationRepository({
+    session,
+    store: moderationStore,
+    findDisplayName: async (userId) => (await profiles.getProfile(userId))?.displayName ?? null,
+    haveSharedEvent: (firstId, secondId) => events.hasSharedEvent(firstId, secondId),
+    removeFromUpcomingEvents: (blockerId, blockedId) => events.removeFromUpcomingEvents(blockerId, blockedId),
+  });
   return {
-    events: new LocalEventRepository({ storage: storages.events, session, findBooking: (bookingId) => venues.findBooking(bookingId) }),
+    events,
     venues,
     venueImages: new LocalVenueImageRepository({ session, findVenue: (venueId) => venues.getVenue(venueId) }),
     auth: new LocalAuthGateway({ session, storage: storages.persistent }),
-    profiles: new LocalProfileRepository({ session, storage: storages.persistent }),
+    profiles,
+    moderation,
     placeSearch: createDemoPlaceSearch(),
     mode: 'local',
   };
@@ -108,6 +125,7 @@ export function buildDataServices(
     venueImages: new SupabaseVenueImageRepository(client),
     auth: new SupabaseAuthGateway(client),
     profiles: new SupabaseProfileRepository(client),
+    moderation: new SupabaseModerationRepository(client),
     placeSearch: selectPlaceSearch(placeSearchSetting),
     mode: 'supabase',
   };
