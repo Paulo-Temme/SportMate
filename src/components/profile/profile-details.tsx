@@ -1,5 +1,5 @@
 'use client';
-// Inhalt eines Profils: Über mich, Sportarten als Kacheln mit Niveau-Balken, Altersgruppe; Hinweise statt leerer Flächen (F-03 AK1, AK3, AK10).
+// Inhalt eines Profils: Sportarten als Kacheln mit Niveau-Balken, Über mich (Altersgruppe steht im Kopf); Hinweise statt leerer Flächen (F-03 AK1, AK3, AK10).
 import { Plus } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
 import Link from 'next/link';
@@ -30,7 +30,7 @@ function LevelBar({ level, delay }: { level: SkillLevel; delay: number }) {
 }
 
 /**
- * Zeigt Über mich, Sportarten und Altersgruppe. Für die eigene Person mit Aufforderung, für andere mit „Noch keine Angaben.“.
+ * Zeigt Sportarten und Über mich; die Altersgruppe steht im Kopf (`ProfileHero`). Für die eigene Person mit Aufforderung, für andere mit „Noch keine Angaben.“.
  * Eingaben: Profil, `own` = eigenes Profil. Rückgabe: Abschnitte. Fehler: keine.
  * Feature: F-03 AK1, AK3, AK10
  */
@@ -72,12 +72,6 @@ export function ProfileDetails({ profile, own }: { profile: UserProfile; own: bo
         </h2>
         {profile.bio ? <p className={styles.bio}>{profile.bio}</p> : <p className={styles.empty}>{emptyText}</p>}
       </section>
-      <dl className={styles.facts}>
-        <div className={styles.fact}>
-          <dt>Altersgruppe</dt>
-          <dd>{profile.ageGroup ?? 'keine Angabe'}</dd>
-        </div>
-      </dl>
     </>
   );
 }

@@ -15,3 +15,9 @@ Freigabe: Auftrag im Chat vom 09.12.2026 (nife1060), Details der AK5–AK10 vom 
 - Änderung: Kopf als dunkle Kachel (`profile-hero.tsx`, wie „Nächstes Treffen“ F-54) mit Spielfeldlinien, Avatar in Akzentfarbe, Kennzahlen zählen hoch (`count-up.tsx`) und stehen mit „Deine Treffen ansehen“ in der Region „Deine Treffen“; Sportarten als Kacheln mit animiertem Niveau-Balken und Kachel „Sportart hinzufügen“; neu AK11 Fortschritt (`src/lib/profile/profile-completion.ts`, `profile-completion-card.tsx`). `profile-header.tsx` entfällt.
 - Test angepasst: `profile-pages.test.tsx` wartet auf den hochgezählten Wert; neue Tests zu AK11.
 - Ausgeführte Befehle und Ergebnis: `make check` grün (1087 bestanden, 2 übersprungen); Playwright smoke, f-01, f-02, f-22, f-43: 60 bestanden; Sichtprüfung 375 px und Desktop.
+
+## 2026-12-09 (3) · coder (Orchestrator im Auftrag) – Korrektur nach Sichtprüfung des Menschen
+- Fehler: „Fortgeschritten“ lief aus der Sportart-Kachel (Desktop und mobil). Behoben: Kacheln mindestens 200 px breit (mobil eine Spalte), Textspalte `minmax(0, 1fr)` mit Abschneiden als Rückfall.
+- Wunsch: Altersgruppe steht jetzt im dunklen Kopf neben dem Ort („20–25 Jahre“), der Abschnitt darunter entfällt.
+- Test angepasst: `profile-pages.test.tsx` prüft die Altersgruppe im Kopf (`profile-age-group`).
+- Ausgeführte Befehle und Ergebnis: `make check` grün; Sichtprüfung 375 px und Desktop (Lea, Tom).

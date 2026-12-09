@@ -1,5 +1,5 @@
-// Kopf eines Profils als dunkle Kachel: Initiale, Name, Ort, „Mitglied seit“, optional Kennzahlen und Handlung (F-03 AK5, AK7).
-import { CalendarDays, MapPin } from 'lucide-react';
+// Kopf eines Profils als dunkle Kachel: Initiale, Name, Ort, Altersgruppe, „Mitglied seit“, optional Kennzahlen und Handlung (F-03 AK5, AK7).
+import { CalendarDays, MapPin, UserRound } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { formatMemberSince, type UserProfile } from '@/lib/profile/profile-model';
 import styles from './profile-hero.module.css';
@@ -41,6 +41,12 @@ export function ProfileHero({ profile, detail, action, stats }: { profile: UserP
             <li>
               <MapPin size={15} aria-hidden="true" />
               {profile.homeArea}
+            </li>
+          )}
+          {profile.ageGroup && (
+            <li data-testid="profile-age-group">
+              <UserRound size={15} aria-hidden="true" />
+              <span>{profile.ageGroup}</span> Jahre
             </li>
           )}
           {memberSince && (

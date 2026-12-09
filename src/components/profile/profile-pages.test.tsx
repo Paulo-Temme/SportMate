@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // Komponententests der Profilseiten: eigenes Profil (AK5, AK7, AK10), Bearbeiten (AK2, AK6), öffentliches Profil (AK3, AK8) (F-03).
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { UserProfile } from '@/lib/profile/profile-model';
 import { ProfileEditForm } from './profile-edit-form';
@@ -64,7 +64,7 @@ describe('ProfileView (eigenes Profil)', () => {
     await screen.findByRole('heading', { level: 1, name: 'Lea' });
     expect(screen.getByText('Volleyball')).toBeTruthy();
     expect(screen.getByText('Fortgeschritten')).toBeTruthy();
-    expect(screen.getByText('20–25')).toBeTruthy();
+    expect(within(screen.getByRole('banner')).getByTestId('profile-age-group').textContent).toBe('20–25 Jahre');
     await waitFor(() => expect(screen.getByTestId('count-sports').textContent).toBe('1'));
     expect(screen.getByText('Treffen dabei')).toBeTruthy();
     expect(screen.getByText('organisiert')).toBeTruthy();
