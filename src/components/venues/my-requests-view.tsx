@@ -1,11 +1,14 @@
 'use client';
-// „Meine Anfragen“: eigene Hallenanfragen mit Termin, Personen, Richtpreis, Endpreis und Status; Stornieren mit Bestätigung (F-33, F-40).
+// „Meine Anfragen“: eigene Hallenanfragen mit Termin, Personen, Richtpreis, Endpreis und Status; Stornieren mit Bestätigung (F-33, F-40), bei eingeschaltetem Bezahlen mit Zahlbereich (F-64).
 import { motion, useReducedMotion } from 'motion/react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { useState, type ReactNode } from 'react';
 import { useAppServices } from '@/components/app/app-services';
 import { useToast } from '@/components/app/toast-provider';
 import { ConfirmDialog } from '@/components/event/confirm-dialog';
+import { PayBookingSection, PaymentCancelledNotice } from '@/components/payments/pay-booking-button';
+import { usePaymentOffered } from '@/components/payments/use-payment-offered';
 import { useVenueQuery } from '@/hooks/use-venue-query';
 import { formatEventSchedule } from '@/lib/events/event-presentation';
 import { describeActionFailure } from '@/lib/events/failure-message';
@@ -59,6 +62,8 @@ function RequestList() {
   const [pending, setPending] = useState<BookingRequest | null>(null);
   const [busy, setBusy] = useState(false);
   const [now] = useState(() => new Date());
+  const paymentOffered = usePaymentOffered();
+  const paymentCancelled = useSearchParams().get('zahlung') === 'abgebrochen';
 
   const cancel = async () => {
     if (!pending) return;
@@ -89,6 +94,7 @@ function RequestList() {
   }
   return (
     <>
+      {paymentOffered && paymentCancelled && <PaymentCancelledNotice />}
       <ul className={styles.list}>
         {state.value.map((request, index) => (
           <BookingRequestRow key={request.id} request={request} index={index}>
@@ -99,6 +105,7 @@ function RequestList() {
                 </button>
               </div>
             )}
+            {paymentOffered && <PayBookingSection request={request} now={now} />}
           </BookingRequestRow>
         ))}
       </ul>
