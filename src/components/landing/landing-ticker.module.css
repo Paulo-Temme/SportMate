@@ -1,0 +1,68 @@
+/* Dunkles Laufband der nächsten Treffen unter dem Hero (F-31). Farben, Rundungen und Schrift aus den App-Variablen. */
+
+.ticker {
+  overflow: hidden;
+  padding: var(--space-5) 0;
+  background: var(--ink);
+  color: var(--on-accent);
+}
+
+.tickerTrack {
+  display: flex;
+  width: max-content;
+  animation: ticker var(--ticker-duration, 40s) linear infinite;
+}
+
+.ticker:hover .tickerTrack,
+.ticker:focus-within .tickerTrack {
+  animation-play-state: paused;
+}
+
+/* Jede Kopie trägt den Abstand am Ende selbst, damit -50 % genau eine Kopie weiterschiebt. */
+.tickerCopy {
+  display: flex;
+  flex: none;
+  gap: var(--space-3);
+  padding-right: var(--space-3);
+  list-style: none;
+}
+
+.tickerItem {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: var(--radius-pill);
+  background: #24272b;
+  color: inherit;
+  font-size: var(--text-s);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+
+.tickerItem:hover {
+  background: #33373c;
+}
+
+.tickerItem:focus-visible {
+  outline: 2px solid var(--on-accent);
+  outline-offset: 2px;
+}
+
+.tickerTime {
+  color: var(--accent);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.tickerSpots {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+@keyframes ticker {
+  to {
+    transform: translateX(-50%);
+  }
+}

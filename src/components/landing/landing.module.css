@@ -134,22 +134,67 @@
   }
 }
 
-/* Abschluss */
+/* Abschluss: dunkles Band über die volle Breite */
 .closing {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-6);
-  margin: var(--space-6) 0 56px;
-  padding: 40px var(--space-6);
-  border-radius: var(--radius-sheet);
-  background: var(--surface);
+  align-items: center;
+  gap: var(--space-8);
+  padding: 72px var(--space-4);
+  background: var(--ink);
+  color: var(--on-accent);
+  text-align: center;
 }
 
 .closingTitle {
-  font-size: clamp(32px, 8.6vw, 56px);
-  line-height: 1.02;
+  font-size: clamp(40px, 10vw, 80px);
+  line-height: 1;
   letter-spacing: -0.03em;
+}
+
+.closingActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+}
+
+.closingPrimary,
+.closingSecondary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+  padding: 0 var(--space-8);
+  border-radius: var(--radius-pill);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color var(--duration-fast) var(--ease-out), border-color var(--duration-fast) var(--ease-out);
+}
+
+.closingPrimary {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.closingPrimary:hover {
+  background: var(--accent-strong);
+}
+
+.closingSecondary {
+  border: 1px solid rgb(255 255 255 / 0.35);
+  color: var(--on-accent);
+}
+
+.closingSecondary:hover {
+  border-color: var(--on-accent);
+}
+
+.closingPrimary:focus-visible,
+.closingSecondary:focus-visible {
+  outline: 2px solid var(--on-accent);
+  outline-offset: 3px;
 }
 
 /* Fußzeile */
@@ -216,15 +261,15 @@
     display: flex;
     flex-wrap: wrap;
   }
-
-  .closing {
-    padding: 56px 48px;
-  }
 }
 
 @media (min-width: 1024px) {
   .main {
     padding: 0 var(--space-8);
+  }
+
+  .closing {
+    padding: 112px var(--space-8);
   }
 
   .hero {
@@ -239,13 +284,6 @@
     max-height: none;
   }
 
-  .closing {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 88px;
-    padding: 72px 64px;
-  }
 
   .footerInner {
     padding: 0 var(--space-8);

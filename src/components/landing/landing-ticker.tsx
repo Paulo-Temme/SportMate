@@ -7,7 +7,7 @@ import type { SportEvent } from '@/lib/events/event-model';
 import { describeDayLabel, formatEventTime } from '@/lib/events/event-presentation';
 import { sportEmoji } from '@/lib/events/sport-emoji';
 import { describeFreeSpots, selectNextEvents } from '@/lib/events/upcoming-highlights';
-import styles from './landing-bento.module.css';
+import styles from './landing-ticker.module.css';
 
 /** Höchstzahl der Treffen im Laufband. */
 const tickerLimit = 8;
