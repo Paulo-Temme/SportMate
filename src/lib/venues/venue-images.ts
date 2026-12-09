@@ -14,6 +14,12 @@ export const venueImageLimits = {
   mimeTypes: ['image/jpeg', 'image/png', 'image/webp'],
 } as const;
 
+const imageExtensions: Readonly<Record<string, 'jpg' | 'png' | 'webp'>> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
+
+function isAllowedImageType(type: string): boolean {
+  return (venueImageLimits.mimeTypes as readonly string[]).includes(type);
+}
+
 /** Meldungen zu Hallenbildern. Einzige Stelle für diese Texte (auch für die Übersetzung von Datenbank- und Speicherfehlern). */
 export const venueImageMessages = {
   wrongType: 'Nur Bilder im Format JPEG, PNG oder WebP.',
@@ -31,9 +37,11 @@ export const venueImageMessages = {
  * Feature: F-61 AK1
  */
 export function findVenueImageError(file: VenueImageFile, existingCount: number): string | null {
-  void file;
-  void existingCount;
-  throw new Error('nicht umgesetzt');
+  if (existingCount >= venueImageLimits.maxCount) return venueImageMessages.tooMany;
+  if (!isAllowedImageType(file.type)) return venueImageMessages.wrongType;
+  if (file.size <= 0) return venueImageMessages.empty;
+  if (file.size > venueImageLimits.maxBytes) return venueImageMessages.tooLarge;
+  return null;
 }
 
 /**
@@ -52,8 +60,9 @@ export function validateVenueImageFile(file: VenueImageFile, existingCount: numb
  * Feature: F-61 AK2
  */
 export function sortVenueImages(images: readonly VenueImage[]): VenueImage[] {
-  void images;
-  throw new Error('nicht umgesetzt');
+  const byPosition = [...images].sort((first, second) => first.position - second.position);
+  const cover = byPosition.find((image) => image.isCover);
+  return cover ? [cover, ...byPosition.filter((image) => image !== cover)] : byPosition;
 }
 
 /**
@@ -61,8 +70,7 @@ export function sortVenueImages(images: readonly VenueImage[]): VenueImage[] {
  * Eingaben: vorhandene Bilder. Rückgabe: ganze Zahl ≥ 0. Feature: F-61 AK2
  */
 export function nextVenueImagePosition(images: readonly VenueImage[]): number {
-  void images;
-  throw new Error('nicht umgesetzt');
+  return images.reduce((next, image) => Math.max(next, image.position + 1), 0);
 }
 
 /**
@@ -71,8 +79,9 @@ export function nextVenueImagePosition(images: readonly VenueImage[]): number {
  * Feature: F-61 AK1
  */
 export function describeImageExtension(type: string): 'jpg' | 'png' | 'webp' {
-  void type;
-  throw new Error('nicht umgesetzt');
+  const extension = imageExtensions[type];
+  if (!extension) throw new VenueError(venueImageMessages.wrongType);
+  return extension;
 }
 
 /**
@@ -80,18 +89,14 @@ export function describeImageExtension(type: string): 'jpg' | 'png' | 'webp' {
  * Eingaben: Hallenname, Index ab 0. Rückgabe: z. B. „Halle Demo, Bild 2“. Feature: F-61 AK3
  */
 export function describeVenueImageAlt(venueName: string, index: number): string {
-  void venueName;
-  void index;
-  throw new Error('nicht umgesetzt');
+  return `${venueName}, Bild ${index + 1}`;
 }
 
 /**
  * Zähler der Galerie. Eingaben: Index ab 0, Anzahl. Rückgabe: z. B. „2 / 5“. Feature: F-61 AK3
  */
 export function describeGalleryPosition(index: number, total: number): string {
-  void index;
-  void total;
-  throw new Error('nicht umgesetzt');
+  return `${index + 1} / ${total}`;
 }
 
 /**
@@ -99,16 +104,13 @@ export function describeGalleryPosition(index: number, total: number): string {
  * Eingaben: aktueller Index, Schritt (±1), Anzahl. Rückgabe: neuer Index; bei 0 Bildern 0. Feature: F-61 AK3
  */
 export function stepGalleryIndex(index: number, step: number, total: number): number {
-  void index;
-  void step;
-  void total;
-  throw new Error('nicht umgesetzt');
+  if (total <= 0) return 0;
+  return (((index + step) % total) + total) % total;
 }
 
 /**
  * Anzahl für den Betreiberbereich. Eingaben: Anzahl Bilder. Rückgabe: z. B. „3 von 8 Bildern“. Feature: F-61 AK1
  */
 export function describeVenueImageCount(count: number): string {
-  void count;
-  throw new Error('nicht umgesetzt');
+  return `${count} von ${venueImageLimits.maxCount} Bildern`;
 }
