@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
-// Komponententests der Startseite: Hero mit Sportzeile, Laufband, Kachelraster, Abschluss, Vorschau echter Treffen, Zustände (F-31).
-import { cleanup, render, screen, within } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+// Komponententests der Startseite: Hero mit Sportzeile, Laufband, Scroll-Story, Abschluss, Vorschau echter Treffen, Zustände (F-31).
+import { act, cleanup, render, screen, within } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { buildViewerEvent, componentTestNow } from '@/components/test-support/sample-viewer-event';
 import { sports, type SportEvent } from '@/lib/events/event-model';
 import { LandingView, type LandingViewProps } from './landing-view';
@@ -97,48 +97,80 @@ describe('LandingView', () => {
     }
   });
 
-  it('F-31 AK2: Sportart-Kacheln nennen die echte Zahl kommender Treffen und führen nach Entdecken mit Sportart', () => {
-    renderLanding({ preview: { status: 'ready', events: [...upcoming, buildViewerEvent({ id: 'zweites-volleyball' })] } });
-    const grid = screen.getByRole('region', { name: 'Alles auf einen Blick.' });
-    for (const sport of sports) {
-      expect(within(grid).getByRole('link', { name: new RegExp(sport) }).getAttribute('href')).toBe(`/entdecken?sport=${encodeURIComponent(sport)}`);
-    }
-    expect(within(grid).getByRole('link', { name: /Volleyball/ }).textContent).toMatch(/2 Treffen/);
-    expect(within(grid).getByRole('link', { name: /Basketball/ }).textContent).toMatch(/1 Treffen/);
-    expect(within(grid).getByRole('link', { name: /Fußball/ }).textContent).toMatch(/Noch keine Treffen/);
-  });
-
-  it('F-31 AK2: beim Laden zeigen die Sportart-Kacheln noch keine Zahl', () => {
-    renderLanding({ preview: { status: 'loading', events: [] } });
-    const grid = screen.getByRole('region', { name: 'Alles auf einen Blick.' });
-    expect(grid.textContent).not.toMatch(/Noch keine Treffen|\d Treffen/);
-  });
-
-  it('F-31 AK2: Kacheln zu Nähe, drei Schritten, Mindestzahl, eigener Sportart und Hallenbetreibern, ohne Zitat', () => {
+  it('F-31 AK2: Scroll-Story "Wählen. Finden. Mitspielen." mit drei Schritten in Reihenfolge und den Ankern der Navigation', () => {
     renderLanding({ preview: { status: 'ready', events: upcoming } });
-    const grid = screen.getByRole('region', { name: 'Alles auf einen Blick.' });
-    expect(within(grid).getByRole('heading', { name: 'Treffen in deiner Nähe' })).toBeTruthy();
-    expect(within(grid).getByRole('heading', { name: 'Wählen. Finden. Mitspielen.' })).toBeTruthy();
-    expect(grid.textContent).toMatch(/Findet statt, sobald genug dabei sind/);
-    expect(within(grid).getByRole('heading', { name: /Eigene Sportart/ })).toBeTruthy();
-    const operator = within(grid).getByRole('heading', { name: 'Für Hallenbetreiber' }).closest('li');
-    expect(operator).not.toBeNull();
-    expect(within(operator as HTMLElement).getByRole('link').getAttribute('href')).toBe('/betreiber');
-    expect(grid.querySelector('blockquote')).toBeNull();
-    expect(grid.textContent).not.toMatch(/Testperson|Nutzertest/);
+    const story = screen.getByRole('region', { name: 'Wählen. Finden. Mitspielen.' });
+    expect(story.id).toBe('so-funktionierts');
+    const steps = within(story).getAllByRole('heading', { level: 3 });
+    expect(steps.map((step) => step.textContent)).toEqual(['Sport wählen', 'Treffen finden', 'Mitspielen']);
+    expect(steps[0].closest('li')?.id).toBe('sportarten');
   });
 
-  it('F-31 AK4: ohne Beobachter (kein JS-Einblenden) sind alle Kacheln sofort sichtbar', () => {
-    renderLanding({ preview: { status: 'ready', events: upcoming } });
-    const grid = screen.getByRole('region', { name: 'Alles auf einen Blick.' });
-    expect(grid.querySelector('[data-reveal]')).toBeNull();
-    expect(grid.querySelectorAll('li').length).toBeGreaterThanOrEqual(11);
-  });
-
-  it('F-31 AK5: Abschluss "Jetzt Treffen entdecken" führt nach /entdecken', () => {
+  it('F-31 AK2: Schritt 1 führt je Sportart nach Entdecken mit dieser Sportart', () => {
     renderLanding();
-    const section = screen.getByRole('region', { name: 'Zusammen geht mehr' });
-    expect(within(section).getByRole('link', { name: 'Jetzt Treffen entdecken' }).getAttribute('href')).toBe('/entdecken');
+    const firstStep = document.getElementById('sportarten') as HTMLElement;
+    for (const sport of sports) {
+      expect(within(firstStep).getByRole('link', { name: new RegExp(sport) }).getAttribute('href')).toBe(`/entdecken?sport=${encodeURIComponent(sport)}`);
+    }
+  });
+
+  it('F-31 AK2: Schritt 2 zeigt das nächste echte Treffen mit Uhrzeit und freien Plätzen', () => {
+    renderLanding({ preview: { status: 'ready', events: upcoming } });
+    const secondStep = screen.getByRole('heading', { name: 'Treffen finden' }).closest('li') as HTMLElement;
+    expect(secondStep.textContent).toMatch(/Volleyball an der Hafenspitze/);
+    expect(secondStep.textContent).toMatch(/Morgen 18:00/);
+    expect(secondStep.textContent).toMatch(/5 Plätze frei/);
+  });
+
+  it('F-31 AK2: ohne kommende Treffen zeigt Schritt 2 eine neutrale Karte ohne erfundene Zahlen', () => {
+    renderLanding({ preview: { status: 'ready', events: [] } });
+    const secondStep = screen.getByRole('heading', { name: 'Treffen finden' }).closest('li') as HTMLElement;
+    const screenText = within(secondStep).getByTestId('story-screen-2').textContent ?? '';
+    expect(screenText).toMatch(/Dein nächstes Treffen/);
+    expect(screenText).not.toMatch(/\d/);
+  });
+
+  it('F-31 AK2: das Handy zeigt den Schritt, der gerade im Bild ist, und hebt ihn hervor', () => {
+    const callbacks: IntersectionObserverCallback[] = [];
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        constructor(callback: IntersectionObserverCallback) {
+          callbacks.push(callback);
+        }
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+      },
+    );
+    renderLanding();
+    const phone = screen.getByTestId('story-phone');
+    expect(phone.getAttribute('data-step')).toBe('1');
+    const thirdStep = screen.getByRole('heading', { name: 'Mitspielen' }).closest('li') as HTMLElement;
+    const entry = { isIntersecting: true, target: thirdStep } as unknown as IntersectionObserverEntry;
+    act(() => {
+      for (const callback of callbacks) callback([entry], {} as IntersectionObserver);
+    });
+    expect(phone.getAttribute('data-step')).toBe('3');
+    expect(phone.textContent).toMatch(/Du bist dabei/);
+    expect(phone.textContent).toMatch(/Findet statt/);
+    expect(thirdStep.getAttribute('aria-current')).toBe('step');
+    expect(screen.getByRole('heading', { name: 'Sport wählen' }).closest('li')?.getAttribute('aria-current')).toBeNull();
+    vi.unstubAllGlobals();
+  });
+
+  it('F-31 AK4: ohne Beobachter (kein JS) ist nichts ausgeblendet oder abgeschwächt', () => {
+    renderLanding({ preview: { status: 'ready', events: upcoming } });
+    const story = screen.getByRole('region', { name: 'Wählen. Finden. Mitspielen.' });
+    expect(story.querySelector('[data-reveal]')).toBeNull();
+    expect(story.hasAttribute('data-tracking')).toBe(false);
+  });
+
+  it('F-31 AK5: Abschluss "Die Stadt wartet." führt nach /entdecken und /erstellen', () => {
+    renderLanding();
+    const section = screen.getByRole('region', { name: 'Die Stadt wartet.' });
+    expect(within(section).getByRole('link', { name: 'Treffen entdecken' }).getAttribute('href')).toBe('/entdecken');
+    expect(within(section).getByRole('link', { name: 'Treffen erstellen' }).getAttribute('href')).toBe('/erstellen');
   });
 
   it('F-31 AK8: Fußzeile nennt Hochschulprojekt, Kartendaten-Lizenz und fiktive Demo-Daten', () => {

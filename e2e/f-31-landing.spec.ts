@@ -1,4 +1,4 @@
-// Akzeptanztests F-31: Startseite unter "/" mit Sportzeile, Laufband, Kachelraster, Kartenvorschau echter Treffen und Einstiegen.
+// Akzeptanztests F-31: Startseite unter "/" mit Sportzeile, Laufband, Scroll-Story, Kartenvorschau echter Treffen und Einstiegen.
 import { expect, test, type Page } from '@playwright/test';
 import { eventCards, expectNoHorizontalOverflow, signInAsDemo } from './support';
 
@@ -9,7 +9,7 @@ function hero(page: Page) {
 }
 
 test.describe('F-31 Startseite', () => {
-  test('F-31 AK1: "/" zeigt Überschrift mit Sportzeile, Kachel mit drei Schritten und beide Einstiege, ohne Tab-Leiste', async ({ page }) => {
+  test('F-31 AK1: "/" zeigt Überschrift mit Sportzeile, Scroll-Story mit drei Schritten und beide Einstiege, ohne Tab-Leiste', async ({ page }) => {
     await page.goto('/');
     await expect(page).toHaveTitle('SportMate – Sporttreffen in deiner Nähe');
     await expect(page.getByRole('heading', { level: 1, name: 'Die Stadt ist das Spielfeld.' })).toBeVisible();
@@ -17,6 +17,7 @@ test.describe('F-31 Startseite', () => {
     await expect(line).toBeVisible();
     expect(sportLines).toContain((await line.textContent())?.trim());
     await expect(page.getByRole('heading', { name: 'Wählen. Finden. Mitspielen.' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 3, name: 'Sport wählen' })).toBeVisible();
     await expect(hero(page).getByRole('link', { name: 'Treffen entdecken', exact: true })).toBeVisible();
     await expect(hero(page).getByRole('link', { name: 'Treffen erstellen', exact: true })).toBeVisible();
     await expect(page.getByRole('navigation', { name: 'Hauptnavigation' })).toHaveCount(0);
@@ -86,9 +87,9 @@ test.describe('F-31 Startseite', () => {
     await expect(page.getByTestId('event-detail')).toBeVisible();
   });
 
-  test('F-31 AK2: eine Sportart-Kachel unter "Alles auf einen Blick." öffnet Entdecken mit dieser Sportart', async ({ page }) => {
+  test('F-31 AK2: die Sportart Volleyball in Schritt 1 der Scroll-Story öffnet Entdecken mit dieser Sportart', async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('region', { name: 'Alles auf einen Blick.' }).getByRole('link', { name: /Volleyball/ }).click();
+    await page.locator('#sportarten').getByRole('link', { name: /Volleyball/ }).click();
     await expect(page).toHaveURL(/\/entdecken\?sport=Volleyball$/);
     await expect(page.getByRole('group', { name: 'Sportarten' }).first().getByRole('button', { name: 'Volleyball' })).toHaveAttribute('aria-pressed', 'true');
     await expect(eventCards(page).first()).toBeVisible();
@@ -96,10 +97,10 @@ test.describe('F-31 Startseite', () => {
     expect(sportsShown.every((text) => text.includes('Volleyball'))).toBe(true);
   });
 
-  test('F-31 AK5: Abschluss "Jetzt Treffen entdecken" führt nach Entdecken', async ({ page }) => {
+  test('F-31 AK5: Abschluss "Die Stadt wartet." führt über "Treffen entdecken" nach Entdecken', async ({ page }) => {
     await page.goto('/');
-    const closing = page.getByRole('region', { name: 'Zusammen geht mehr' });
-    await closing.getByRole('link', { name: 'Jetzt Treffen entdecken' }).click();
+    const closing = page.getByRole('region', { name: 'Die Stadt wartet.' });
+    await closing.getByRole('link', { name: 'Treffen entdecken' }).click();
     await expect(page).toHaveURL(/\/entdecken$/);
   });
 

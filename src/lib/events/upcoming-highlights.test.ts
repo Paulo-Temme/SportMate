@@ -1,7 +1,7 @@
-// Unit-Tests der Auswahl und Zählung kommender Treffen für Laufband und Kacheln der Startseite (F-31).
+// Unit-Tests der Auswahl kommender Treffen für Laufband und Scroll-Story der Startseite (F-31).
 import { describe, expect, it } from 'vitest';
 import { buildViewerEvent } from '@/components/test-support/sample-viewer-event';
-import { countUpcomingBySport, describeFreeSpots, describeMeetupCount, selectNextEvents } from './upcoming-highlights';
+import { describeFreeSpots, selectNextEvents } from './upcoming-highlights';
 
 const now = new Date('2026-11-25T10:00:00+01:00');
 
@@ -37,19 +37,5 @@ describe('F-31 AK1: nächste kommende Treffen für das Laufband', () => {
     expect(describeFreeSpots(buildViewerEvent({ capacity: 10, participantCount: 9 }))).toBe('1 Platz frei');
     expect(describeFreeSpots(buildViewerEvent({ capacity: 10, participantCount: 10 }))).toBe('Ausgebucht');
     expect(describeFreeSpots(buildViewerEvent({ capacity: 0, participantCount: 0 }))).toBe('');
-  });
-});
-
-describe('F-31 AK2: Anzahl kommender Treffen je Sportart', () => {
-  it('F-31 AK2: zählt je feste Sportart nur kommende, veröffentlichte Treffen; Sportarten ohne Treffen haben 0', () => {
-    const second = buildViewerEvent({ id: 'later-2', startsAt: '2026-11-29T17:00:00.000Z' });
-    const counts = countUpcomingBySport([later, second, soon, past, cancelled, middle, custom], now);
-    expect(counts).toEqual({ Fußball: 1, Volleyball: 2, Badminton: 0, Basketball: 0, Laufen: 1, Tischtennis: 0 });
-  });
-
-  it('F-31 AK2: Text "3 Treffen", "1 Treffen", "Noch keine Treffen"', () => {
-    expect(describeMeetupCount(3)).toBe('3 Treffen');
-    expect(describeMeetupCount(1)).toBe('1 Treffen');
-    expect(describeMeetupCount(0)).toBe('Noch keine Treffen');
   });
 });
