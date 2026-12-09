@@ -1,5 +1,6 @@
 'use client';
 // Belegungsraster auf der Hallen-Seite: nächste 7 Tage als Tage × Stunden, blätterbar; Gruppen sehen frei/belegt, die Betreiberin Anfragen mit Details (F-49, F-33 AK4).
+// Kopfzeile mit „Belegung“ links und Legende rechts; das Raster passt ohne eigenes Scrollen in die Breite (F-39 Änderung).
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useState } from 'react';
@@ -64,7 +65,7 @@ function GridRowView({ row }: { row: GridRow }) {
 
 function GridTable({ grid }: { grid: OccupancyGrid }) {
   return (
-    <div className={styles.scroll} data-testid="occupancy-scroll" tabIndex={0} role="group" aria-label="Belegungsraster, seitlich scrollbar">
+    <div className={styles.frame} data-testid="occupancy-frame">
       <table className={styles.table}>
         <caption className={styles.visuallyHidden}>Belegung nach Tag und Stunde</caption>
         <thead>
@@ -114,7 +115,7 @@ function GridPanel({ grid }: { grid: OccupancyGrid }) {
 
 /**
  * Raster der nächsten 7 Tage (Tage × Stunden) mit Blättern. Die Sicht ergibt sich aus `venue.isViewerOperator`.
- * Eingaben: Halle. Rückgabe: Abschnitt „Belegung“ mit Legende, Raster, Lade- und Fehlerzustand und dem Hinweis zur Verfügbarkeit.
+ * Eingaben: Halle. Rückgabe: Abschnitt „Belegung“ mit Kopfzeile (Titel, Legende), Blättern, Raster, Lade- und Fehlerzustand und dem Hinweis zur Verfügbarkeit.
  * Feature: F-49
  */
 export function OccupancyCalendar({ venue }: { venue: Venue }) {
@@ -138,20 +139,20 @@ export function OccupancyCalendar({ venue }: { venue: Venue }) {
         <h2 id="belegung-titel" className={styles.title}>
           Belegung
         </h2>
-        <div className={styles.pager}>
-          <button type="button" className={styles.pageButton} aria-label="Vorherige 7 Tage" disabled={startDay <= today} onClick={() => changeStartDay(-dayCount)}>
-            <ChevronLeft size={18} aria-hidden="true" />
-          </button>
-          <span className={styles.range} data-testid="occupancy-range">
-            {describeDayRange(startDay, dayCount)}
-          </span>
-          <button type="button" className={styles.pageButton} aria-label="Nächste 7 Tage" onClick={() => changeStartDay(dayCount)}>
-            <ChevronRight size={18} aria-hidden="true" />
-          </button>
-        </div>
+        <Legend perspective={perspective} />
+      </div>
+      <div className={styles.pager}>
+        <button type="button" className={styles.pageButton} aria-label="Vorherige 7 Tage" disabled={startDay <= today} onClick={() => changeStartDay(-dayCount)}>
+          <ChevronLeft size={18} aria-hidden="true" />
+        </button>
+        <span className={styles.range} data-testid="occupancy-range">
+          {describeDayRange(startDay, dayCount)}
+        </span>
+        <button type="button" className={styles.pageButton} aria-label="Nächste 7 Tage" onClick={() => changeStartDay(dayCount)}>
+          <ChevronRight size={18} aria-hidden="true" />
+        </button>
       </div>
       {perspective === 'operator' && <p className={styles.hint}>Deine Sicht als Betreiber: mit angefragten Zeiten und verantwortlicher Person.</p>}
-      <Legend perspective={perspective} />
       {state.status === 'loading' && <div className={styles.skeleton} aria-busy="true" aria-label="Belegung wird geladen" />}
       {state.status === 'error' && <p role="alert">Belegung konnte nicht geladen werden.</p>}
       <AnimatePresence mode="wait" initial={false}>

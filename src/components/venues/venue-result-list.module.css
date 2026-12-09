@@ -1,4 +1,4 @@
-/* Hallen-Liste im Sheet von Entdecken (F-37). */
+/* Hallen-Liste im Sheet von Entdecken (F-37). Seitlicher Abstand wie der Kopf des Sheets (F-39 Änderung). */
 .list {
   display: flex;
   flex-direction: column;
@@ -12,7 +12,7 @@
   align-items: center;
   gap: var(--space-3);
   min-height: 72px;
-  padding: var(--space-3) 0;
+  padding: var(--space-3) var(--space-4);
   border-bottom: 1px solid var(--line);
   transition: background-color var(--duration-fast) var(--ease-out);
 }
@@ -76,7 +76,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  padding: var(--space-3) 0 var(--space-4);
+  padding: var(--space-3) var(--space-4) var(--space-4);
   font-size: var(--text-s);
 }
 
@@ -107,7 +107,7 @@
 }
 
 .message {
-  padding: var(--space-6) 0;
+  padding: var(--space-6) var(--space-4);
   color: var(--ink-2);
 }
 

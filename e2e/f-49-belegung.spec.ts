@@ -3,8 +3,8 @@
 // Oberflächenvertrag (Fassung 2, für den coder): Im Bereich "Belegung" (region) steht eine <table> (role table) mit Zeilenköpfen
 // für die Tage (th scope=row) und Spaltenköpfen für die Stunden. Jede Stundenzelle ist ein <td> (role cell), dessen zugänglicher Name
 // der Zellbeschriftung `cell.label` entspricht (z. B. "Di 18:00–19:00 belegt"). Die Legende (data-testid="occupancy-legend") nennt
-// "Frei", "Belegt", "Geschlossen", für die Betreiberin zusätzlich "Angefragt", "Bestätigt". Der Kasten mit eigenem seitlichem
-// Scrollen trägt data-testid="occupancy-scroll". Der Zeitraum steht weiter in data-testid="occupancy-range".
+// "Frei", "Belegt", "Geschlossen", für die Betreiberin zusätzlich "Angefragt", "Bestätigt". Der Rahmen um das Raster (ohne eigenes
+// Scrollen, F-39 AK1) trägt data-testid="occupancy-frame". Der Zeitraum steht weiter in data-testid="occupancy-range".
 // Liste der Betreiberin (AK11, Fassung 2 nach Review): Im Bereich "Belegung" (region) steht unter dem Raster nur in der Betreibersicht ein Bereich mit
 // data-testid="operator-entries" und der sichtbaren Überschrift (heading) "Anfragen und Buchungen in diesen 7 Tagen". Jeder
 // Eintrag ist ein listitem mit sichtbarem Text, z. B. "Di, 08.12. 20:00–22:00 angefragt · Tom · 6 Personen · Volleyball".
@@ -78,26 +78,20 @@ test.describe('F-49 Belegungskalender', () => {
     await expect(calendar.getByRole('table').getByRole('rowheader')).toHaveCount(7);
   });
 
-  test('F-49 AK10: bei 360 px scrollt die Seite nicht seitlich, das Raster im eigenen Kasten, die Tagesspalte bleibt sichtbar', async ({ page }) => {
+  test('F-49 AK10 (geändert durch F-39 AK1): bei 360 px passt das ganze Raster ohne inneres Scrollen, die Seite scrollt nicht seitlich', async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 800 });
     const calendar = await openCalendar(page);
     const pageFits = await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
     expect(pageFits).toBe(true);
-    const scrollBox = calendar.getByTestId('occupancy-scroll');
-    const overflows = await scrollBox.evaluate((node) => node.scrollWidth > node.clientWidth);
-    expect(overflows).toBe(true);
-    await scrollBox.evaluate((node) => {
-      node.scrollLeft = node.scrollWidth;
-    });
-    const boxBounds = await scrollBox.boundingBox();
-    const dayHeader = await calendar.getByRole('rowheader').first().boundingBox();
-    expect(boxBounds).not.toBeNull();
-    expect(dayHeader).not.toBeNull();
-    if (!boxBounds || !dayHeader) return;
-    expect(dayHeader.x).toBeGreaterThanOrEqual(boxBounds.x - 1);
-    expect(dayHeader.x + dayHeader.width).toBeLessThanOrEqual(boxBounds.x + boxBounds.width + 1);
-    const pageStillFits = await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
-    expect(pageStillFits).toBe(true);
+    const frame = calendar.getByTestId('occupancy-frame');
+    const overflows = await frame.evaluate((node) => node.scrollWidth > node.clientWidth + 1 || node.scrollHeight > node.clientHeight + 1);
+    expect(overflows).toBe(false);
+    const frameBounds = await frame.boundingBox();
+    const lastHour = await calendar.getByRole('columnheader').last().boundingBox();
+    expect(frameBounds).not.toBeNull();
+    expect(lastHour).not.toBeNull();
+    if (!frameBounds || !lastHour) return;
+    expect(lastHour.x + lastHour.width).toBeLessThanOrEqual(frameBounds.x + frameBounds.width + 1);
   });
 
   test('F-49 AK11: Nora sieht unter dem Raster die sichtbare Liste mit dem Eintrag "angefragt · Tom"', async ({ page }) => {

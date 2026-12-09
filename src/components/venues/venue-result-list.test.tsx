@@ -1,5 +1,7 @@
 // @vitest-environment jsdom
 // Komponententest der Hallenliste: Escape aus der offenen Zeile setzt den Fokus auf die Zeilen-Schaltfläche (F-37 AK2h, BUG-05).
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Venue } from '@/lib/venues/venue-model';
@@ -63,5 +65,25 @@ describe('VenueResultList', () => {
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(onClose).toHaveBeenCalledTimes(1);
     expect(document.activeElement).toBe(outside);
+  });
+});
+
+// F-39 Änderung (Issue #42): Zeilen und aufgeklappte Details stehen mit demselben seitlichen Abstand wie der Kopf des Sheets
+// (`var(--space-4)`), statt am Rand zu kleben. jsdom berechnet kein Layout, deshalb prüft der Test die Regeln im CSS-Modul.
+const listCss = readFileSync(join(process.cwd(), 'src/components/venues/venue-result-list.module.css'), 'utf8');
+
+function listRule(selector: string): string {
+  const match = new RegExp(`(^|\\n)${selector.replace('.', '\\.')}\\s*\\{([^}]*)\\}`).exec(listCss);
+  return match ? match[2] : '';
+}
+
+describe('VenueResultList Ausrichtung (F-39 Änderung)', () => {
+  it('F-39 AK2: Zeile und Details haben links und rechts den Abstand var(--space-4) wie der Kopf des Sheets', () => {
+    expect(listRule('.card')).toMatch(/padding:\s*var\(--space-3\) var\(--space-4\);/);
+    expect(listRule('.details')).toMatch(/padding:\s*var\(--space-3\) var\(--space-4\) var\(--space-4\);/);
+  });
+
+  it('F-39 AK1: der aufgeklappte Bereich hat keine feste Höhe, er wächst mit dem Kalender', () => {
+    expect(listRule('.details')).not.toMatch(/(^|[^-])height\s*:|overflow/);
   });
 });
