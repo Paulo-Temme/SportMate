@@ -2,12 +2,12 @@
 import type { GeoPoint } from '@/lib/events/event-model';
 import type { PlaceQuery, PlaceSearch } from './place-search';
 
-type DemoPlace = { postalCode: string; city: string; point: GeoPoint };
+type DemoPlace = { postalCode: string; city: string; name: string; point: GeoPoint };
 
 // Ortsmitten laut OpenStreetMap, gerundet.
 const demoPlaces: DemoPlace[] = [
-  { postalCode: '24937', city: 'flensburg', point: { latitude: 54.7937, longitude: 9.4469 } },
-  { postalCode: '24103', city: 'kiel', point: { latitude: 54.3233, longitude: 10.1228 } },
+  { postalCode: '24937', city: 'flensburg', name: 'Flensburg', point: { latitude: 54.7937, longitude: 9.4469 } },
+  { postalCode: '24103', city: 'kiel', name: 'Kiel', point: { latitude: 54.3233, longitude: 10.1228 } },
 ];
 
 function matches(place: DemoPlace, query: PlaceQuery): boolean {
@@ -19,11 +19,14 @@ function matches(place: DemoPlace, query: PlaceQuery): boolean {
 
 /**
  * Erzeugt die Demo-Suche mit mindestens „24937 Flensburg“ und „24103 Kiel“.
- * Eingaben: keine. Rückgabe: `PlaceSearch`; `findPlace` gibt `null` für alles außerhalb der Liste. Fehler: keine.
- * Feature: F-52 AK8
+ * Eingaben: keine. Rückgabe: `PlaceSearch`; `findPlace` liefert Punkt, PLZ und Stadt, `null` für alles außerhalb der Liste. Fehler: keine.
+ * Feature: F-52 AK8, BUG-09
  */
 export function createDemoPlaceSearch(): PlaceSearch {
   return {
-    findPlace: async (query) => demoPlaces.find((place) => matches(place, query))?.point ?? null,
+    findPlace: async (query) => {
+      const place = demoPlaces.find((candidate) => matches(candidate, query));
+      return place ? { ...place.point, postalCode: place.postalCode, city: place.name } : null;
+    },
   };
 }

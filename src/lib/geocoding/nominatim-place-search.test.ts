@@ -8,7 +8,7 @@ afterEach(() => vi.useRealTimers());
 const kiel: PlaceQuery = { postalCode: '24103', city: 'Kiel', street: '' };
 
 describe('buildNominatimUrl', () => {
-  it('F-52 AK3: ohne Straße enthält die Anfrage genau die festen Parameter, PLZ und Ort', () => {
+  it('F-52 AK3 (BUG-09: mit addressdetails): ohne Straße enthält die Anfrage genau die festen Parameter, PLZ und Ort', () => {
     const url = new URL(buildNominatimUrl(kiel));
     expect(url.origin + url.pathname).toBe('https://nominatim.openstreetmap.org/search');
     expect(Object.fromEntries(url.searchParams)).toEqual({
@@ -16,6 +16,7 @@ describe('buildNominatimUrl', () => {
       limit: '1',
       countrycodes: 'de',
       'accept-language': 'de',
+      addressdetails: '1',
       postalcode: '24103',
       city: 'Kiel',
     });
@@ -63,6 +64,13 @@ function jsonResponse(body: unknown, status = 200): Response {
 }
 
 describe('createNominatimPlaceSearch', () => {
+  it('BUG-09: liest PLZ und Stadt aus address (city, sonst town, sonst village)', async () => {
+    const answer = (address: Record<string, string>) => createNominatimPlaceSearch({ fetchImpl: async () => jsonResponse([{ lat: '54.3', lon: '10.1', address }]) });
+    expect(await answer({ city: 'Kiel', postcode: '24103' }).findPlace(kiel)).toEqual({ latitude: 54.3, longitude: 10.1, city: 'Kiel', postalCode: '24103' });
+    expect(await answer({ town: 'Husum', postcode: '25813' }).findPlace(kiel)).toMatchObject({ city: 'Husum', postalCode: '25813' });
+    expect(await answer({ village: 'Glücksburg' }).findPlace(kiel)).toEqual({ latitude: 54.3, longitude: 10.1, city: 'Glücksburg' });
+  });
+
   it('F-52 AK1: ein Treffer wird zum Punkt, lat und lon kommen als Text', async () => {
     const fetchImpl = vi.fn(async () => jsonResponse([{ lat: '54.3213', lon: '10.1349', display_name: 'Kiel' }]));
     const search = createNominatimPlaceSearch({ fetchImpl });

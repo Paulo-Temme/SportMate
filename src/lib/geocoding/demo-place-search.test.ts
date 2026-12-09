@@ -41,4 +41,9 @@ describe('createDemoPlaceSearch', () => {
     expect(await search.findPlace({ postalCode: '', city: 'Nirgendwo', street: '' })).toBeNull();
     expect(await search.findPlace({ postalCode: '99999', city: '', street: '' })).toBeNull();
   });
+
+  it('BUG-09: liefert PLZ und Stadt des gefundenen Orts mit, auch wenn nur der Ort getippt wurde', async () => {
+    const place = await createDemoPlaceSearch().findPlace({ postalCode: '', city: 'kiel', street: '' });
+    expect(place).toMatchObject({ postalCode: '24103', city: 'Kiel' });
+  });
 });

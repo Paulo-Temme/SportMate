@@ -13,8 +13,9 @@ const kielPoint: GeoPoint = { latitude: 54.3213, longitude: 10.1349 };
 function setup(findPlace: PlaceSearch['findPlace'] = async () => kielPoint) {
   const search = vi.fn(findPlace);
   const onPlaceFound = vi.fn();
-  render(<PlaceSearchFields placeSearch={{ findPlace: search }} onPlaceFound={onPlaceFound} />);
-  return { search, onPlaceFound };
+  const onAddressFound = vi.fn();
+  render(<PlaceSearchFields placeSearch={{ findPlace: search }} onPlaceFound={onPlaceFound} onAddressFound={onAddressFound} />);
+  return { search, onPlaceFound, onAddressFound };
 }
 
 function typeInto(label: string, value: string) {
@@ -233,5 +234,27 @@ describe('PlaceSearchFields', () => {
     expect(onPlaceFound).not.toHaveBeenCalled();
     expect(errors).not.toHaveBeenCalled();
     errors.mockRestore();
+  });
+
+  it('BUG-09: meldet PLZ und Stadt des Treffers, die Karte bekommt nur den Punkt', async () => {
+    const { onPlaceFound, onAddressFound } = setup(async () => ({ ...kielPoint, postalCode: '24103', city: 'Kiel' }));
+    typeInto('Ort', 'kiel');
+    await act(async () => pressSearch());
+    expect(onPlaceFound).toHaveBeenCalledWith(kielPoint);
+    expect(onAddressFound).toHaveBeenCalledWith('24103 Kiel');
+  });
+
+  it('BUG-09: ohne Angaben des Dienstes gilt die getippte PLZ und der getippte Ort', async () => {
+    const { onAddressFound } = setup();
+    fillKiel();
+    await act(async () => pressSearch());
+    expect(onAddressFound).toHaveBeenCalledWith('24103 Kiel');
+  });
+
+  it('BUG-09: ohne PLZ gibt es keine Adresse', async () => {
+    const { onAddressFound } = setup();
+    typeInto('Ort', 'Kiel');
+    await act(async () => pressSearch());
+    expect(onAddressFound).toHaveBeenCalledWith('');
   });
 });

@@ -19,14 +19,17 @@ export const placeSearchUnavailableMessage = 'Suche gerade nicht möglich – ve
 /** Quellenangabe neben dem Knopf „Suchen“ (ODbL, ADR-0014). Feature: F-52 */
 export const placeSearchAttribution = 'Suche: © OpenStreetMap-Mitwirkende';
 
+/** Gefundener Ort: Kartenpunkt, dazu PLZ und Stadt, wenn der Dienst sie kennt. Feature: F-52, BUG-09 */
+export type FoundPlace = GeoPoint & { postalCode?: string; city?: string };
+
 /** Übersetzt eine Anfrage in einen Kartenpunkt. Feature: F-52 */
 export interface PlaceSearch {
   /**
    * Sucht den Ort zur Anfrage.
-   * Eingaben: geprüfte Anfrage. Rückgabe: Punkt oder `null`, wenn nichts gefunden wurde.
+   * Eingaben: geprüfte Anfrage. Rückgabe: Ort (Punkt, ggf. PLZ und Stadt) oder `null`, wenn nichts gefunden wurde.
    * Fehler: wirft `PlaceSearchUnavailable` bei Netzwerkfehler, Zeitüberschreitung oder abgeschalteter Suche.
    */
-  findPlace(query: PlaceQuery): Promise<GeoPoint | null>;
+  findPlace(query: PlaceQuery): Promise<FoundPlace | null>;
 }
 
 /** Fehler: Der Suchdienst ist nicht erreichbar (Netz, Zeitüberschreitung, abgeschaltet). Feature: F-52 */
@@ -35,6 +38,18 @@ export class PlaceSearchUnavailable extends Error {
     super(message);
     this.name = 'PlaceSearchUnavailable';
   }
+}
+
+/**
+ * Bildet die Adresse „PLZ Stadt“ eines Treffers; Angaben des Dienstes gehen vor, sonst gilt das Getippte.
+ * Eingaben: Treffer, Anfrage. Rückgabe: z. B. „24103 Kiel“, leer, wenn PLZ oder Stadt fehlt.
+ * Fehler: keine.
+ * Feature: BUG-09
+ */
+export function describePlaceAddress(place: FoundPlace, query: PlaceQuery): string {
+  const postalCode = place.postalCode ?? query.postalCode.trim();
+  const city = place.city ?? query.city.trim();
+  return postalCode !== '' && city !== '' ? `${postalCode} ${city}` : '';
 }
 
 /**
@@ -78,11 +93,11 @@ export function createThrottledPlaceSearch(inner: PlaceSearch, options: Throttle
   const minIntervalMs = options.minIntervalMs ?? 1000;
   const now = options.now ?? Date.now;
   const wait = options.wait ?? ((ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms)));
-  const cache = new Map<string, Promise<GeoPoint | null>>();
+  const cache = new Map<string, Promise<FoundPlace | null>>();
   let lastStart: number | null = null;
   let queue: Promise<unknown> = Promise.resolve();
 
-  const run = async (query: PlaceQuery): Promise<GeoPoint | null> => {
+  const run = async (query: PlaceQuery): Promise<FoundPlace | null> => {
     if (lastStart !== null) {
       const remaining = minIntervalMs - (now() - lastStart);
       if (remaining > 0) await wait(remaining);

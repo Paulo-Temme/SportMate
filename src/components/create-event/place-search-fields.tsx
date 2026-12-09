@@ -3,10 +3,12 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import type { GeoPoint } from '@/lib/events/event-model';
 import {
+  describePlaceAddress,
   placeNotFoundMessage,
   placeSearchAttribution,
   placeSearchUnavailableMessage,
   validatePlaceQuery,
+  type FoundPlace,
   type PlaceQuery,
   type PlaceSearch,
 } from '@/lib/geocoding/place-search';
@@ -19,24 +21,27 @@ export type PlaceSearchFieldsProps = {
   placeSearch: PlaceSearch;
   /** Wird mit dem gefundenen Punkt aufgerufen, damit die Karte dorthin springt. */
   onPlaceFound: (point: GeoPoint) => void;
+  /** Wird nach einem Treffer mit „PLZ Stadt“ aufgerufen, leer, wenn PLZ oder Stadt fehlt (BUG-09). */
+  onAddressFound?: (address: string) => void;
 };
 
 const emptyQuery: PlaceQuery = { postalCode: '', city: '', street: '' };
 
 /** Ergebnis einer Suche: gefundener Punkt oder Meldung für die Person. */
-type SearchOutcome = { point: GeoPoint } | { message: string };
+type SearchOutcome = { place: FoundPlace } | { message: string };
 
 async function searchPlace(placeSearch: PlaceSearch, query: PlaceQuery): Promise<SearchOutcome> {
   try {
-    const point = await placeSearch.findPlace(query);
-    return point ? { point } : { message: placeNotFoundMessage };
+    const place = await placeSearch.findPlace(query);
+    return place ? { place } : { message: placeNotFoundMessage };
   } catch {
     return { message: placeSearchUnavailableMessage };
   }
 }
 
 /**
- * Suchfelder für den Treffpunkt: Suche nur auf Knopfdruck oder Enter, nie beim Tippen. Die Straße wird nicht gespeichert.
+ * Suchfelder für den Treffpunkt: Suche nur auf Knopfdruck oder Enter, nie beim Tippen. Die Straße wird nicht gespeichert;
+ * PLZ und Stadt des Treffers gehen an `onAddressFound` (BUG-09).
  * Das Formular stoppt das Absende-Ereignis, damit es einen umgebenden Assistenten nicht absendet (React reicht Ereignisse
  * auch durch Portale nach oben).
  * Läuft die Suche noch, wenn die Felder verschwinden, wird das Ergebnis verworfen.
@@ -44,7 +49,7 @@ async function searchPlace(placeSearch: PlaceSearch, query: PlaceQuery): Promise
  * Fehler: keine; Fehler der Suche erscheinen als Meldung.
  * Feature: F-52
  */
-export function PlaceSearchFields({ placeSearch, onPlaceFound }: PlaceSearchFieldsProps) {
+export function PlaceSearchFields({ placeSearch, onPlaceFound, onAddressFound }: PlaceSearchFieldsProps) {
   const [query, setQuery] = useState<PlaceQuery>(emptyQuery);
   const [message, setMessage] = useState<string | null>(null);
   const [searching, setSearching] = useState(false);
@@ -72,8 +77,13 @@ export function PlaceSearchFields({ placeSearch, onPlaceFound }: PlaceSearchFiel
     running.current = false;
     if (!mounted.current) return;
     setSearching(false);
-    if ('point' in outcome) onPlaceFound(outcome.point);
-    else setMessage(outcome.message);
+    if ('message' in outcome) {
+      setMessage(outcome.message);
+      return;
+    }
+    const { latitude, longitude } = outcome.place;
+    onPlaceFound({ latitude, longitude });
+    onAddressFound?.(describePlaceAddress(outcome.place, query));
   };
 
   return (

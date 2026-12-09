@@ -1,4 +1,5 @@
 // Formularwerte des Erstellen-Assistenten, Umwandlung in die Eingabe der Kernlogik, Prüfung je Schritt, Übernahme einer Hallenbuchung (F-17, F-50).
+import { addPlaceAddress } from '@/lib/events/event-city';
 import { EventError } from '@/lib/events/event-error';
 import type { AgeGroup, EventInput, EventSport, Level } from '@/lib/events/event-model';
 import { findEventInputError } from '@/lib/events/event-validation';
@@ -25,6 +26,8 @@ export type EventDraft = {
   bringAlong: string;
   meetingPoint: string;
   description: string;
+  /** PLZ und Stadt aus der Ortssuche, z. B. „24103 Kiel“; wird an den Treffpunkt angehängt (BUG-09). */
+  placeAddress?: string;
   /** Gewählte bestätigte Hallenbuchung (F-50); fehlt ohne Halle. */
   bookingId?: string;
 };
@@ -101,7 +104,7 @@ function toIso(date: string, time: string): string {
 
 /**
  * Wandelt die Formularwerte in die Eingabe der Kernlogik um. Datum und Uhrzeit gelten in der Zeitzone des Geräts.
- * Jedes Treffen ist kostenlos: Kosten immer 0 (F-13, Issue #41).
+ * Jedes Treffen ist kostenlos: Kosten immer 0 (F-13, Issue #41). PLZ und Stadt der Ortssuche hängen am Treffpunkt (BUG-09).
  * Eingaben: Entwurf. Rückgabe: `EventInput`; Unlesbares wird zu leerem Text bzw. `NaN`, damit die Prüfung es meldet.
  * Feature: F-17
  */
@@ -110,7 +113,7 @@ export function buildEventInput(draft: EventDraft): EventInput {
     title: draft.title,
     sport: draft.sport,
     locationName: draft.locationName,
-    meetingPoint: draft.meetingPoint,
+    meetingPoint: addPlaceAddress(draft.meetingPoint, draft.placeAddress),
     latitude: draft.latitude,
     longitude: draft.longitude,
     startsAt: toIso(draft.date, draft.startTime),

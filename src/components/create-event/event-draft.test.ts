@@ -34,6 +34,16 @@ describe('buildEventInput', () => {
   });
 });
 
+describe('BUG-09: Stadt aus der Ortssuche', () => {
+  it('BUG-09: die gefundene Adresse der Ortssuche landet im gespeicherten Treffpunkt', () => {
+    expect(buildEventInput(validDraft({ placeAddress: '24103 Kiel' })).meetingPoint).toBe('Halle Sandberg, Eingang Nord, 24103 Kiel');
+  });
+
+  it('BUG-09: ohne Ortssuche bleibt der Treffpunkt wie eingegeben', () => {
+    expect(buildEventInput(validDraft()).meetingPoint).toBe('Halle Sandberg, Eingang Nord');
+  });
+});
+
 describe('findStepErrors', () => {
   it('F-17 AK1: ein gültiger Entwurf hat in keinem Schritt Fehler', () => {
     expect(findStepErrors(validDraft(), 1, now)).toEqual({});
