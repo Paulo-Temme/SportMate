@@ -1,0 +1,177 @@
+/* Kartenvorschau der Startseite (F-31): randloses Panel mit großem Radius, Karte nicht bedienbar, eine Treffen-Karte darüber. */
+.panel {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 360px;
+  overflow: hidden;
+  border-radius: var(--radius-sheet);
+  background: var(--map-bg);
+  /* Eigene Ebene, damit der Radius auch die WebGL-Fläche sauber beschneidet. */
+  isolation: isolate;
+}
+
+/* MapLibre setzt `position: relative` auf den Container; die Größe kommt darum über width/height. */
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* MapLibre-Bedienelemente bleiben aus; nur die Pflicht-Attribution, klein oben rechts (unten liegt die Treffen-Karte). */
+.canvas :global(.maplibregl-ctrl-bottom-right),
+.canvas :global(.maplibregl-ctrl-bottom-left) {
+  top: 0;
+  bottom: auto;
+}
+
+.canvas :global(.maplibregl-ctrl-attrib) {
+  margin: 10px 10px 0 0;
+  background: rgba(255, 255, 255, 0.8);
+}
+
+/* Ersatzfläche ohne Karte (Testmodus, kein WebGL, kein Netz): ruhig, ohne Raster und ohne gezeichnete Landschaft. */
+.plane {
+  position: absolute;
+  inset: 0;
+}
+
+.planeMarker {
+  position: absolute;
+  transform: translate(-50%, -100%);
+}
+
+.markerLink {
+  text-decoration: none;
+}
+
+.markerBody {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform-origin: 50% 100%;
+}
+
+.caption {
+  position: absolute;
+  left: var(--space-3);
+  right: var(--space-3);
+  bottom: var(--space-3);
+  z-index: 3;
+  /* Alte und neue Karte liegen beim Wechsel übereinander und blenden ineinander über. */
+  display: grid;
+  align-items: center;
+  min-height: 72px;
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: var(--shadow-float);
+}
+
+.captionInner {
+  grid-area: 1 / 1;
+  display: block;
+  width: 100%;
+}
+
+.captionLink {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 72px;
+  padding: var(--space-3) var(--space-4) var(--space-3) var(--space-3);
+  border-radius: 16px;
+  text-decoration: none;
+  color: var(--ink);
+}
+
+.captionLink:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.captionIcon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--bg);
+}
+
+.captionText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.captionTitle {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.captionMeta {
+  color: var(--ink-2);
+  font-size: var(--text-xs);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.captionPlaces {
+  color: var(--ok-ink);
+  font-weight: 500;
+}
+
+.captionEmpty {
+  display: block;
+  padding: var(--space-3) var(--space-4);
+  color: var(--ink-2);
+  font-size: var(--text-xs);
+  line-height: 1.5;
+}
+
+.captionLoading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+}
+
+.skeleton {
+  display: block;
+  height: 12px;
+  border-radius: 6px;
+  background: var(--surface-muted);
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@media (min-width: 600px) {
+  .caption {
+    left: var(--space-4);
+    bottom: var(--space-4);
+    right: auto;
+    width: min(380px, calc(100% - 2 * var(--space-4)));
+  }
+}
+
+@media (min-width: 1024px) {
+  .panel {
+    border-radius: 32px;
+  }
+
+  .caption {
+    left: var(--space-6);
+    bottom: var(--space-6);
+  }
+}

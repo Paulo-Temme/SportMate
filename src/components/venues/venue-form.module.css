@@ -1,0 +1,156 @@
+/* Hallenformular und Anfrageformular des Buchungspilots (F-33, F-34, F-43). */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.map > [role='group'] {
+  height: 280px;
+  margin: 0 calc(-1 * var(--space-4));
+}
+
+.slots {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  list-style: none;
+}
+
+.slot {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr) 44px;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.slot > * {
+  min-width: 0;
+}
+
+.slot input,
+.slot select {
+  padding: 0 var(--space-2);
+}
+
+.removeSlot,
+.addSlot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  border-radius: var(--radius-pill);
+  color: var(--ink-2);
+}
+
+.addSlot {
+  align-self: flex-start;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.removeSlot:hover,
+.addSlot:hover {
+  background: var(--surface-muted);
+}
+
+.checkbox {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.checkbox input {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin-top: 1px;
+  accent-color: var(--ink);
+}
+
+.checkbox[data-invalid='true'] {
+  color: var(--danger);
+}
+
+.terms {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-element);
+  background: var(--surface);
+}
+
+.termsTitle {
+  font-size: var(--text-label);
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.price {
+  font-size: var(--text-m);
+  font-weight: 600;
+}
+
+.priceNote {
+  font-size: var(--text-xs);
+  color: var(--ink-2);
+}
+
+.customRow {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.customInput {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.customInput > input {
+  flex: 1;
+  min-width: 0;
+}
+
+.customInput > button {
+  flex: none;
+}
+
+.customItems {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+  list-style: none;
+}
+
+.customItem {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 0 0 0 var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  overflow-wrap: anywhere;
+}
+
+.customItem .removeSlot {
+  flex: none;
+  width: 44px;
+}
+
+/* Gruppe „Ausstattung“ mit Fehler: roter Rand links, wie die Fehlerfarbe der Meldung. */
+.fieldsetInvalid {
+  padding-left: var(--space-3);
+  border-left: 3px solid var(--danger);
+}

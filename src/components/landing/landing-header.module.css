@@ -1,0 +1,106 @@
+/* Kopf der Startseite (F-31). */
+.header {
+  padding-top: calc(var(--safe-top) + var(--banner-height));
+}
+
+.inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  max-width: 1280px;
+  height: 64px;
+  margin: 0 auto;
+  padding: 0 var(--space-4);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  text-decoration: none;
+  border-radius: var(--radius-element);
+}
+
+.wordmark {
+  font-size: var(--text-m);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.signIn,
+.profile {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color var(--duration-fast) var(--ease-out);
+}
+
+.profile {
+  padding-left: 6px;
+}
+
+.signIn:hover,
+.profile:hover {
+  border-color: var(--line-strong);
+}
+
+.initial {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--on-accent);
+  font-size: var(--text-xs);
+}
+
+.placeholder {
+  width: 104px;
+  height: 44px;
+}
+
+.end {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+}
+
+.nav {
+  display: none;
+}
+
+.nav a {
+  color: var(--ink-2);
+  font-size: var(--text-s);
+  font-weight: 500;
+  text-decoration: none;
+  transition: color var(--duration-fast) var(--ease-out);
+}
+
+.nav a:hover {
+  color: var(--ink);
+}
+
+@media (min-width: 768px) {
+  .nav {
+    display: flex;
+    gap: var(--space-6);
+  }
+}
+
+@media (min-width: 1024px) {
+  .inner {
+    height: 80px;
+    padding: 0 var(--space-8);
+  }
+}
