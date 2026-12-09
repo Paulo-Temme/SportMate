@@ -5,6 +5,7 @@ import type { AuthGateway, AuthUser } from '@/lib/data/auth-gateway';
 import { createDataServices, type DataMode } from '@/lib/data/data-services';
 import type { EventRepository } from '@/lib/data/event-repository';
 import type { PlaceSearch } from '@/lib/geocoding/place-search';
+import type { ProfileRepository } from '@/lib/data/profile-repository';
 import type { VenueImageRepository } from '@/lib/data/venue-image-repository';
 import type { VenueRepository } from '@/lib/data/venue-repository';
 
@@ -14,6 +15,7 @@ export type AppServicesValue = {
   venues: VenueRepository;
   venueImages: VenueImageRepository;
   auth: AuthGateway;
+  profiles: ProfileRepository;
   placeSearch: PlaceSearch;
   mode: DataMode;
   /** Angemeldete Person, `null` für Gäste. */
@@ -23,6 +25,8 @@ export type AppServicesValue = {
   /** Zählt Datenänderungen (Teilnahme, Absage, neues Treffen), damit Listen neu laden. */
   dataVersion: number;
   notifyDataChanged: () => void;
+  /** Liest die angemeldete Person neu, z. B. nach geändertem Anzeigenamen (F-03). */
+  refreshUser: () => Promise<void>;
 };
 
 const AppServicesContext = createContext<AppServicesValue | null>(null);
@@ -60,10 +64,14 @@ export function AppServicesProvider({ children }: { children: ReactNode }) {
   }, [services]);
 
   const notifyDataChanged = useCallback(() => setDataVersion((version) => version + 1), []);
+  const refreshUser = useCallback(async () => {
+    setUser(await services.auth.getCurrentUser());
+    setDataVersion((version) => version + 1);
+  }, [services]);
 
   const value = useMemo<AppServicesValue>(
-    () => ({ ...services, user, authReady, dataVersion, notifyDataChanged }),
-    [services, user, authReady, dataVersion, notifyDataChanged],
+    () => ({ ...services, user, authReady, dataVersion, notifyDataChanged, refreshUser }),
+    [services, user, authReady, dataVersion, notifyDataChanged, refreshUser],
   );
   return <AppServicesContext.Provider value={value}>{children}</AppServicesContext.Provider>;
 }

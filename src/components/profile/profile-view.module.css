@@ -1,4 +1,4 @@
-/* Profil (F-01). */
+/* Profil (F-01, F-03). */
 .view {
   display: flex;
   flex-direction: column;
@@ -108,8 +108,12 @@
 
 .stats {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(3, 1fr);
   gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-element);
+  background: var(--surface);
 }
 
 .stat {

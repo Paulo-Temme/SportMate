@@ -1,0 +1,378 @@
+/* Profilseiten: Abschnitte, Sportarten, Fortschritt, Formular (F-03). Stil laut docs/design.md: hell, ein Akzent, keine Verläufe. */
+.editButton,
+.quietButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--text-s);
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    border-color var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
+}
+
+.editButton:active,
+.quietButton:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) {
+  .editButton:hover,
+  .quietButton:hover {
+    border-color: var(--line-strong);
+  }
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.sectionTitle {
+  font-size: var(--text-label);
+  font-weight: 500;
+  color: var(--ink-2);
+}
+
+.bio {
+  padding-left: var(--space-3);
+  border-left: 3px solid var(--accent);
+  font-size: var(--text-m);
+  line-height: 1.45;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.empty {
+  color: var(--ink-3);
+}
+
+.skills {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+  gap: var(--space-2);
+  list-style: none;
+}
+
+.skill {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  min-width: 0;
+  grid-template-rows: auto auto;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-element);
+  background: var(--surface);
+}
+
+.skillIcon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+
+.skillText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.skillName,
+.skillLevel {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.skillName {
+  font-weight: 600;
+}
+
+.skillLevel {
+  color: var(--ink-2);
+  font-size: var(--text-xs);
+}
+
+.levelBar {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+}
+
+.levelSegment {
+  height: 6px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--surface-muted);
+}
+
+.levelFill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transform-origin: left center;
+}
+
+.addSkill {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  height: 100%;
+  min-height: 72px;
+  padding: var(--space-3);
+  border: 1.5px dashed var(--line-strong);
+  border-radius: var(--radius-element);
+  color: var(--ink-2);
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  transition: border-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .addSkill:hover {
+    border-color: var(--ink);
+    color: var(--ink);
+  }
+}
+
+.heroButton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 40px;
+  padding: 0 var(--space-4);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: var(--radius-pill);
+  color: var(--on-accent);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out);
+}
+
+.heroButton:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) {
+  .heroButton:hover {
+    background: rgba(255, 255, 255, 0.1);
+  }
+}
+
+.completion {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-element);
+  background: var(--surface);
+}
+
+.completionTop {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.completionTitle {
+  font-size: var(--text-m);
+}
+
+.completionHint {
+  color: var(--ink-2);
+  font-size: var(--text-xs);
+}
+
+.progress {
+  height: 8px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--surface-muted);
+}
+
+.progressFill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+}
+
+.missing {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  list-style: none;
+}
+
+.missingChip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 36px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  color: var(--ink);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  .missingChip:hover {
+    border-color: var(--ink);
+  }
+}
+
+
+.message {
+  color: var(--ink-2);
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  align-self: flex-start;
+  min-height: 44px;
+  color: var(--ink-2);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* Formular „Profil bearbeiten“ */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.textarea {
+  min-height: 112px;
+  resize: vertical;
+  line-height: 1.45;
+}
+
+.counter {
+  align-self: flex-end;
+  color: var(--ink-3);
+  font-size: var(--text-xs);
+}
+
+.sportGrid {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.sportRow {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 52px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-element);
+  background: var(--surface);
+}
+
+.sportRow[data-selected='true'] {
+  border-color: var(--ink);
+}
+
+.sportToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sportToggle input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--ink);
+}
+
+.levelSelect {
+  min-height: 40px;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-element);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--text-s);
+}
+
+.formActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.saveButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 var(--space-6);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--ink);
+  color: var(--on-accent);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.saveButton[aria-disabled='true'] {
+  opacity: 0.6;
+}
+
+.groupError {
+  color: var(--danger);
+  font-size: var(--text-xs);
+}
+
+button.back {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+fieldset.section {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+
+fieldset.section legend {
+  margin-bottom: var(--space-2);
+}

@@ -1,9 +1,10 @@
-// Stellt der Oberfläche Datenzugriff, Hallen, Hallenbilder und Anmeldung bereit: Supabase, wenn konfiguriert, sonst lokal (F-01, F-32, F-43, F-61).
+// Stellt der Oberfläche Datenzugriff, Hallen, Hallenbilder, Profile und Anmeldung bereit: Supabase, wenn konfiguriert, sonst lokal (F-01, F-32, F-43, F-61, F-03).
 import type { AuthGateway } from './auth-gateway';
 import type { EventRepository } from './event-repository';
 import { createMemoryStorage, type KeyValueStorage } from './key-value-storage';
 import { LocalAuthGateway } from './local-auth-gateway';
 import { LocalEventRepository } from './local-event-repository';
+import { LocalProfileRepository } from './local-profile-repository';
 import { LocalSession } from './local-session';
 import { LocalVenueImageRepository } from './local-venue-image-repository';
 import { LocalVenueRepository } from './local-venue-repository';
@@ -15,8 +16,10 @@ import { createUnavailablePlaceSearch } from '@/lib/geocoding/unavailable-place-
 import { SupabaseAuthGateway } from './supabase-auth-gateway';
 import { getSupabaseBrowserClient, readSupabaseEnvironment, toSupabaseConfig, type SupabaseEnvironment } from './supabase-client';
 import { SupabaseEventRepository } from './supabase-event-repository';
+import { SupabaseProfileRepository } from './supabase-profile-repository';
 import { SupabaseVenueImageRepository } from './supabase-venue-image-repository';
 import { SupabaseVenueRepository } from './supabase-venue-repository';
+import type { ProfileRepository } from './profile-repository';
 import type { VenueImageRepository } from './venue-image-repository';
 import type { VenueRepository } from './venue-repository';
 
@@ -30,6 +33,8 @@ export interface DataServices {
   /** Bilder der Hallen (F-61). */
   venueImages: VenueImageRepository;
   auth: AuthGateway;
+  /** Öffentliche Profile und eigenes Profil (F-03). */
+  profiles: ProfileRepository;
   placeSearch: PlaceSearch;
   mode: DataMode;
 }
@@ -59,6 +64,7 @@ export function buildLocalServices(storages: LocalStorages): DataServices {
     venues,
     venueImages: new LocalVenueImageRepository({ session, findVenue: (venueId) => venues.getVenue(venueId) }),
     auth: new LocalAuthGateway({ session, storage: storages.persistent }),
+    profiles: new LocalProfileRepository({ session, storage: storages.persistent }),
     placeSearch: createDemoPlaceSearch(),
     mode: 'local',
   };
@@ -103,6 +109,7 @@ export function buildDataServices(
     venues: new SupabaseVenueRepository(client),
     venueImages: new SupabaseVenueImageRepository(client),
     auth: new SupabaseAuthGateway(client),
+    profiles: new SupabaseProfileRepository(client),
     placeSearch: selectPlaceSearch(placeSearchSetting),
     mode: 'supabase',
   };

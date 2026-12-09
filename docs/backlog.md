@@ -33,7 +33,7 @@ Gemeinsame Begriffe für alle Akzeptanzkriterien:
 | E-1 Konto und Profil | F-01 | Registrieren, anmelden, abmelden | DR-1.1.1–3, SM-R01, FB-35 | M | Must | ja | umgesetzt |  |  |
 | E-1 | F-02 | Ohne Konto stöbern, Anmeldung erst beim Mitmachen | DR-1.1.4, SM-R27, FB-35 | S | Must | ja | umgesetzt |  |  |
 | E-1 | F-36 | Passwort vergessen und zurücksetzen | Annahme | M | Should | nein | offen |  |  |
-| E-1 | F-03 | Profil mit Anzeigename, Sportarten, Niveau, Altersgruppe | DR-1.2.1–3, SM-R02, FB-38 | M | Should | nein | offen |  |  |
+| E-1 | F-03 | Profil mit Anzeigename, Sportarten, Niveau, Altersgruppe | DR-1.2.1–3, SM-R02, FB-38 | M | Should | nein | teilweise |  |  |
 | E-1 | F-04 | Konto und eigene Daten löschen | C-1 DSGVO | S | Could | nein | offen |  |  |
 | E-2 Treffen entdecken | F-05 | Liste kommender Treffen | SM-R03, DR-2.1.3–4, FB-33, FB-46, FB-47 | M | Must | ja | umgesetzt |  |  |
 | E-2 | F-09 | Freitextsuche | Annahme | S | Could | nein | umgesetzt |  |  |
@@ -147,7 +147,7 @@ Teilziele:
 #### F-03 Profil mit Anzeigename, Sportarten, Niveau, Altersgruppe
 - **User Story:** Als Sportinteressierte möchte ich einen Anzeigenamen sowie meine Sportarten mit Niveau und meine Altersgruppe angeben, damit andere sehen, wer ich bin, ohne private Daten preiszugeben.
 - **Quelle:** DR-1.2.1, DR-1.2.2, DR-1.2.3, SM-R02 (Konflikt F07: Umfang öffentlicher Felder); FB-38, FB-35 (kein Pflicht-Langprofil).
-- **Priorität / Größe / Release 1:** Should / M / nein · **Status:** offen
+- **Priorität / Größe / Release 1:** Should / M / nein · **Status:** teilweise (Demo-Modus: AK1–AK10 grün; Supabase-Modus erst nach Migration `0009`; geändert am 09.12.2026: AK5–AK10 ergänzt, `specs/F-03/spec.md`, Issue #61)
 - **Akzeptanzkriterien:**
   - AK1: Gegeben eine angemeldete Person. Wenn sie Anzeigename `Lea`, Sportart Volleyball mit Niveau „Anfänger“ und Altersgruppe „20–25“ speichert, dann zeigt ihr Profil genau diese Werte.
   - AK2: Gegeben das Profilformular. Wenn der Anzeigename `L` (1 Zeichen) lautet, dann wird nicht gespeichert und „2–40 Zeichen“ erscheint.

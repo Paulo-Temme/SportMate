@@ -105,12 +105,14 @@ function ParticipantsBlock({ event, participants }: { event: SportEvent; partici
       ) : (
         <ul className={styles.people}>
           {participants.map((person, index) => (
-            <li key={`${person.displayName}-${index}`} className={styles.person}>
-              <span className={styles.avatar} aria-hidden="true">
-                {initialsOf(person.displayName)}
-              </span>
-              {person.displayName}
-              {person.isOrganizer && <span className={styles.organizerTag}>Organisiert</span>}
+            <li key={`${person.userId}-${index}`}>
+              <Link href={`/profil/${encodeURIComponent(person.userId)}`} className={styles.person}>
+                <span className={styles.avatar} aria-hidden="true">
+                  {initialsOf(person.displayName)}
+                </span>
+                {person.displayName}
+                {person.isOrganizer && <span className={styles.organizerTag}>Organisiert</span>}
+              </Link>
             </li>
           ))}
         </ul>

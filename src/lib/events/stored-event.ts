@@ -44,6 +44,7 @@ export function listVisibleParticipants(event: StoredEvent, viewerId: string | n
   const allowed = isMember(event, viewerId) || (viewerId !== null && viewerId !== '' && event.organizerId === viewerId);
   if (!allowed) return [];
   const entries = event.participants.map((member) => ({
+    userId: member.id,
     displayName: member.displayName,
     isOrganizer: member.id === event.organizerId,
   }));
