@@ -1,13 +1,25 @@
 'use client';
 // Scroll-Story "Wählen. Finden. Mitspielen.": drei Schritte ziehen am stehenden Handy vorbei, dessen Bildschirm mitwechselt (F-31).
+import { ArrowLeft } from 'lucide-react';
+import { LayoutGroup } from 'motion/react';
 import Link from 'next/link';
-import { useState, type CSSProperties } from 'react';
+import { useId, useMemo, useState, type CSSProperties } from 'react';
+import { DiscoverAreaTabs } from '@/components/discover/discover-area-tabs';
+import { SearchBar } from '@/components/discover/search-bar';
+import { SportChips } from '@/components/discover/sport-chips';
+import { DetailAction } from '@/components/event/detail-action';
+import { EventCard } from '@/components/event/event-card';
+import { EventDetailSummary } from '@/components/event/event-detail';
+import { MarkerPillFace } from '@/components/map/marker-pill';
 import type { EventListState } from '@/hooks/use-event-list';
 import { buildDiscoverHref } from '@/lib/events/discover-link';
-import { sports, type SportEvent } from '@/lib/events/event-model';
-import { describeDayLabel, formatEventTime } from '@/lib/events/event-presentation';
+import { emptyFilters, otherSportsFilter, sports, type EventFilters, type EventSport, type SportEvent, type SportFilterValue } from '@/lib/events/event-model';
+import { formatEventTime } from '@/lib/events/event-presentation';
 import { sportEmoji } from '@/lib/events/sport-emoji';
-import { describeFreeSpots, selectNextEvents } from '@/lib/events/upcoming-highlights';
+import { selectNextEvents } from '@/lib/events/upcoming-highlights';
+import { findMarkerBounds } from '@/lib/map/marker-grouping';
+import { placeInPreview } from '@/lib/map/preview-frame';
+import pillStyles from '@/components/map/marker-pill.module.css';
 import { useScrollStory } from './use-scroll-story';
 import styles from './landing-story.module.css';
 
@@ -25,67 +37,147 @@ const floatingSymbols = [
   { symbol: '🏃', left: '84%', top: '82%', depth: 140 },
 ];
 
-type ScreenProps = { step: number; nextEvent: SportEvent | undefined; now: Date };
+type StoryData = {
+  /** Gezeigtes Treffen: das nächste, dem man beitreten kann und das danach stattfindet; sonst das nächste. */
+  featured: SportEvent | undefined;
+  /** Nächste Treffen der Sportart des gezeigten Treffens (Liste in Schritt 1, Marker in Schritt 2). */
+  sportEvents: SportEvent[];
+  sport: EventSport;
+  now: Date;
+};
 
-function SportScreen() {
+const noop = () => {};
+
+function wouldTakePlace(event: SportEvent): boolean {
+  return !event.isViewerOrganizer && event.participantCount < event.capacity && event.participantCount + 1 >= event.minParticipants;
+}
+
+function buildStoryData(upcoming: EventListState, now: Date): StoryData {
+  const next = upcoming.status === 'ready' ? selectNextEvents(upcoming.events, now, 50) : [];
+  const featured = next.find(wouldTakePlace) ?? next[0];
+  const sport = featured?.sport ?? sports[0];
+  const sameSport = next.filter((event) => event.sport === sport).slice(0, 3);
+  const sportEvents = featured && !sameSport.includes(featured) ? [featured, ...sameSport.slice(0, 2)] : sameSport;
+  return { featured, sportEvents, sport, now };
+}
+
+// Zustand nach der eigenen Zusage: ein Platz mehr belegt, sofern man nicht ohnehin schon dabei ist.
+function asJoined(event: SportEvent): SportEvent {
+  if (event.isViewerParticipant) return event;
+  return { ...event, isViewerParticipant: true, participantCount: event.participantCount + 1 };
+}
+
+// Kartenfläche wie die Ersatzkarte in Entdecken, mit denselben Marker-Pillen.
+function MapPlane({ events, selectedId }: { events: SportEvent[]; selectedId?: string }) {
+  const bounds = events.length > 0 ? findMarkerBounds(events) : null;
+  return (
+    <div className={styles.mapPlane}>
+      {bounds &&
+        events.map((event) => {
+          const position = placeInPreview(event, bounds);
+          return (
+            <div key={event.id} className={`${styles.mapMarker} ${pillStyles.host}`} style={{ left: `${position.x * 100}%`, top: `${position.y * 100}%` }}>
+              <span className={pillStyles.marker} data-state={event.id === selectedId ? 'selected' : 'default'}>
+                <MarkerPillFace sport={event.sport} timeLabel={formatEventTime(event.startsAt)} />
+              </span>
+            </div>
+          );
+        })}
+    </div>
+  );
+}
+
+function toChipValue(sport: EventSport): SportFilterValue {
+  return sports.find((fixed) => fixed === sport) ?? otherSportsFilter;
+}
+
+function DiscoverControls({ sport }: { sport: EventSport }) {
+  const filters: EventFilters = { ...emptyFilters, sports: [toChipValue(sport)] };
+  return (
+    <div className={styles.appControls}>
+      <SearchBar filters={filters} onChange={noop} onOpenFilters={noop} />
+      <SportChips filters={filters} onChange={noop} />
+    </div>
+  );
+}
+
+function SportScreen({ sportEvents, sport, now }: StoryData) {
   return (
     <>
-      <p className={styles.screenTitle}>Entdecken</p>
-      <div className={styles.chips}>
-        {sports.map((sport, index) => (
-          <span key={sport} className={index === 0 ? `${styles.chip} ${styles.chipActive}` : styles.chip}>
-            {sportEmoji(sport)} {sport}
-          </span>
+      <MapPlane events={sportEvents} />
+      <DiscoverControls sport={sport} />
+      <div className={styles.appSheet} data-height="tall">
+        <span className={styles.appGrip} />
+        <DiscoverAreaTabs area="treffen" onChange={noop} />
+        <p className={styles.appCount}>{sportEvents.length > 0 ? `${sportEvents.length} Treffen` : 'Keine kommenden Treffen'}</p>
+        {sportEvents.map((event) => (
+          <EventCard key={event.id} event={event} selected={false} onSelect={noop} onJoin={noop} now={now} />
         ))}
       </div>
     </>
   );
 }
 
-function MeetupScreen({ nextEvent, now }: Omit<ScreenProps, 'step'>) {
+function MeetupScreen({ featured, sportEvents, sport, now }: StoryData) {
   return (
     <>
-      <p className={styles.screenTitle}>Nächstes Treffen</p>
-      {nextEvent ? (
-        <div className={styles.card}>
-          <strong>
-            {sportEmoji(nextEvent.sport)} {nextEvent.title}
-          </strong>
-          <span className="tabular">
-            {describeDayLabel(nextEvent.startsAt, now)} {formatEventTime(nextEvent.startsAt)}
-          </span>
-          <span>{describeFreeSpots(nextEvent)}</span>
-          <span className={styles.cardAction}>Ansehen</span>
-        </div>
-      ) : (
-        <div className={styles.card}>
-          <strong>Dein nächstes Treffen</strong>
-          <span>Uhrzeit, Ort und freie Plätze stehen hier.</span>
-        </div>
-      )}
-    </>
-  );
-}
-
-function JoinedScreen() {
-  return (
-    <>
-      <p className={styles.screenTitle}>Dein Treffen</p>
-      <div className={styles.card}>
-        <span className={styles.joined}>✓ Du bist dabei</span>
-        <span className={styles.confirmed}>Findet statt</span>
+      <MapPlane events={sportEvents} selectedId={featured?.id} />
+      <DiscoverControls sport={sport} />
+      <div className={styles.appSheet} data-height="low">
+        <span className={styles.appGrip} />
+        {featured ? (
+          <EventCard event={featured} selected onSelect={noop} onJoin={noop} now={now} />
+        ) : (
+          <div className={styles.placeholder}>
+            <strong>Dein nächstes Treffen</strong>
+            <span>Uhrzeit, Ort und freie Plätze stehen hier.</span>
+          </div>
+        )}
       </div>
     </>
   );
 }
 
-// Inhalt des Handy-Bildschirms zu einem Schritt; dient auch als Mini-Bildschirm der mobilen Ansicht.
-function StepScreen({ step, nextEvent, now }: ScreenProps) {
+function JoinedScreen({ featured, sportEvents, now }: StoryData) {
+  return (
+    <>
+      <MapPlane events={sportEvents} selectedId={featured?.id} />
+      <div className={styles.appSheet} data-height="full">
+        <span className={styles.appGrip} />
+        <p className={styles.appBack}>
+          <ArrowLeft size={18} aria-hidden="true" />
+          Alle Treffen
+        </p>
+        {featured ? (
+          <EventDetailSummary
+            event={asJoined(featured)}
+            now={now}
+            action={<DetailAction event={asJoined(featured)} now={now} busy={false} onJoin={noop} onLeave={noop} onCancel={noop} />}
+          />
+        ) : (
+          <div className={styles.placeholder}>
+            <strong>Du bist dabei</strong>
+            <span>Findet statt</span>
+          </div>
+        )}
+      </div>
+    </>
+  );
+}
+
+// Bildschirm eines Schritts in echter App-Breite (390 px), per CSS in den Rahmen verkleinert; nicht bedienbar.
+// Eigene LayoutGroup, damit die gleitenden Reiter mehrerer Bildschirme sich nicht gegenseitig animieren.
+function StepScreen({ step, data }: { step: number; data: StoryData }) {
+  const groupId = useId();
   return (
     <div className={styles.screen} data-testid={`story-screen-${step}`}>
-      {step === 1 && <SportScreen />}
-      {step === 2 && <MeetupScreen nextEvent={nextEvent} now={now} />}
-      {step === 3 && <JoinedScreen />}
+      <div className={styles.app} inert>
+        <LayoutGroup id={groupId}>
+          {step === 1 && <SportScreen {...data} />}
+          {step === 2 && <MeetupScreen {...data} />}
+          {step === 3 && <JoinedScreen {...data} />}
+        </LayoutGroup>
+      </div>
     </div>
   );
 }
@@ -106,14 +198,14 @@ function SportLinks() {
 
 /**
  * Scroll-Story der Startseite: ab 1024 px ein stehendes Handy zwischen den Schritten, mobil Schritte mit Mini-Bildschirm.
- * Eingaben: Ladezustand der kommenden Treffen (Schritt 2 zeigt das nächste), optional fester Bezugszeitpunkt (Tests).
+ * Eingaben: Ladezustand der kommenden Treffen (die Bildschirme zeigen echte Treffen in App-Optik), optional fester Bezugszeitpunkt (Tests).
  * Rückgabe: `<section id="so-funktionierts">`; Schritt 1 trägt den Anker `sportarten` und verlinkt jede Sportart.
  * Feature: F-31 (AK2, AK4)
  */
 export function LandingStory({ upcoming, now: fixedNow }: { upcoming: EventListState; now?: Date }) {
   const [now] = useState(() => fixedNow ?? new Date());
   const { ref, activeStep } = useScrollStory<HTMLElement>();
-  const nextEvent = upcoming.status === 'ready' ? selectNextEvents(upcoming.events, now, 1)[0] : undefined;
+  const data = useMemo(() => buildStoryData(upcoming, now), [upcoming, now]);
 
   return (
     <section ref={ref} id="so-funktionierts" className={styles.story} aria-labelledby="story-titel">
@@ -146,7 +238,7 @@ export function LandingStory({ upcoming, now: fixedNow }: { upcoming: EventListS
               <p className={styles.stepText}>{step.text}</p>
               {step.number === 1 && <SportLinks />}
               <div className={styles.miniScreen} aria-hidden="true">
-                <StepScreen step={step.number} nextEvent={nextEvent} now={now} />
+                <StepScreen step={step.number} data={data} />
               </div>
             </li>
           ))}
@@ -159,7 +251,7 @@ export function LandingStory({ upcoming, now: fixedNow }: { upcoming: EventListS
               ))}
             </div>
             <div className={styles.phoneScreen}>
-              <StepScreen key={activeStep} step={activeStep} nextEvent={nextEvent} now={now} />
+              <StepScreen key={activeStep} step={activeStep} data={data} />
             </div>
           </div>
         </div>

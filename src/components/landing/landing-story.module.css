@@ -126,84 +126,121 @@
   }
 }
 
-/* Bildschirm (Handy und Mini-Bildschirm) */
+/* Bildschirm (Handy und Mini-Bildschirm): die App in echter Breite von 390 px, per transform in den Rahmen verkleinert. */
 .miniScreen {
-  max-width: 340px;
+  --app-scale: 0.7;
+  --app-height: 640px;
+
+  width: fit-content;
   margin-top: var(--space-4);
-  padding: var(--space-4);
   border: 6px solid var(--ink);
   border-radius: 28px;
-  background: var(--bg);
+  overflow: hidden;
 }
 
 .screen {
+  width: calc(390px * var(--app-scale));
+  height: calc(var(--app-height) * var(--app-scale));
+  overflow: hidden;
+}
+
+.app {
+  position: relative;
+  width: 390px;
+  height: var(--app-height);
+  overflow: hidden;
+  background: var(--map-bg);
+  text-align: left;
+  transform: scale(var(--app-scale));
+  transform-origin: 0 0;
+}
+
+.mapPlane {
+  position: absolute;
+  inset: 140px 0 40%;
+}
+
+.mapMarker {
+  position: absolute;
+  transform: translate(-50%, -100%);
+}
+
+.appControls {
+  position: absolute;
+  top: 44px;
+  left: var(--space-4);
+  right: var(--space-4);
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* Die App-Bausteine richten sich nach der Fensterbreite; im Handy gilt immer die mobile Chip-Leiste. */
+.appControls [role='group'] {
+  flex-wrap: nowrap;
+  overflow: hidden;
+  margin: 0 calc(-1 * var(--space-4));
+  padding: 4px var(--space-4);
+}
+
+.appSheet {
+  position: absolute;
+  inset: 220px 0 0;
+  z-index: 2;
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-}
-
-.screenTitle {
-  font-size: var(--text-l);
-  font-weight: 700;
-}
-
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1);
-}
-
-.chip {
-  padding: 6px 12px;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-pill);
+  padding: 0 var(--space-4) var(--space-4);
+  border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
   background: var(--surface);
-  font-size: var(--text-xs);
+  box-shadow: 0 -1px 0 var(--line), 0 -8px 24px rgba(21, 23, 26, 0.08);
 }
 
-.chipActive {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-  color: var(--accent-ink);
+.appSheet[data-height='low'] {
+  top: 58%;
+}
+
+.appSheet[data-height='full'] {
+  top: 64px;
+}
+
+.appGrip {
+  flex: none;
+  align-self: center;
+  width: 36px;
+  height: 4px;
+  margin: 12px 0 4px;
+  border-radius: var(--radius-pill);
+  background: var(--line-strong);
+}
+
+.appCount {
+  font-size: var(--text-m);
   font-weight: 600;
 }
 
-.card {
+.appBack {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  font-weight: 600;
+}
+
+.placeholder {
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
   padding: var(--space-4);
   border: 1px solid var(--line);
   border-radius: var(--radius-sheet);
-  background: var(--surface);
   color: var(--ink-2);
-  font-size: var(--text-s);
 }
 
-.card strong {
+.placeholder strong {
   color: var(--ink);
   font-size: var(--text-m);
-}
-
-.cardAction,
-.joined {
-  margin-top: var(--space-2);
-  padding: var(--space-3);
-  border-radius: var(--radius-pill);
-  background: var(--accent);
-  color: var(--on-accent);
-  font-weight: 600;
-  text-align: center;
-}
-
-.confirmed {
-  align-self: center;
-  margin-top: var(--space-2);
-  padding: var(--space-1) var(--space-3);
-  border-radius: var(--radius-pill);
-  background: var(--ok-soft);
-  color: var(--ok-ink);
-  font-weight: 600;
 }
 
 .phoneColumn {
@@ -272,11 +309,14 @@
     box-shadow: var(--shadow-float);
   }
 
+  /* 296 × 576 px Innenfläche: 390 px App-Breite × 0,759. */
   .phoneScreen {
+    --app-scale: 0.759;
+    --app-height: 759px;
+
     height: 100%;
-    padding: 48px var(--space-4) var(--space-4);
     border-radius: 36px;
-    background: var(--bg);
+    background: var(--map-bg);
     overflow: hidden;
   }
 
