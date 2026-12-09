@@ -66,6 +66,23 @@ describe('VenueResultList', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
     expect(document.activeElement).toBe(outside);
   });
+
+  it('F-62 AK2: Klicks im Fenster über der Halle auf der Karte schließen die Details nicht, Klicks daneben schon', () => {
+    const onClose = vi.fn();
+    render(
+      <>
+        <div data-venue-popup>
+          <button type="button">Nächstes Bild</button>
+        </div>
+        <button type="button">Außerhalb</button>
+        <VenueResultList state={{ status: 'ready', value: [venue] }} openId={venue.id} onToggle={() => undefined} onClose={onClose} />
+      </>,
+    );
+    fireEvent.pointerDown(screen.getByRole('button', { name: 'Nächstes Bild' }));
+    expect(onClose).not.toHaveBeenCalled();
+    fireEvent.pointerDown(screen.getByRole('button', { name: 'Außerhalb' }));
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
 });
 
 // F-39 Änderung (Issue #42): Zeilen und aufgeklappte Details stehen mit demselben seitlichen Abstand wie der Kopf des Sheets
