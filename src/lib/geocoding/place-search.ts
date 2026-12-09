@@ -41,6 +41,18 @@ export class PlaceSearchUnavailable extends Error {
 }
 
 /**
+ * Bildet die Adresse „PLZ Stadt“ eines Treffers; Angaben des Dienstes gehen vor, sonst gilt das Getippte.
+ * Eingaben: Treffer, Anfrage. Rückgabe: z. B. „24103 Kiel“, leer, wenn PLZ oder Stadt fehlt.
+ * Fehler: keine.
+ * Feature: BUG-09
+ */
+export function describePlaceAddress(place: FoundPlace, query: PlaceQuery): string {
+  const postalCode = place.postalCode ?? query.postalCode.trim();
+  const city = place.city ?? query.city.trim();
+  return postalCode !== '' && city !== '' ? `${postalCode} ${city}` : '';
+}
+
+/**
  * Prüft die Eingabe vor der Suche.
  * Eingaben: Anfrage. Rückgabe: `placeQueryErrorMessage`, wenn PLZ und Ort leer sind oder die PLZ nicht 5 Ziffern hat, sonst `null`.
  * Fehler: keine.

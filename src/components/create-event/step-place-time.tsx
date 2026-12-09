@@ -22,16 +22,17 @@ type StepProps = {
 
 /**
  * Ortswahl und Termin. Die Ortssuche (eigenes Formular) wird per Portal in `searchSlot` über dem Assistenten-Formular
- * gezeigt; der gefundene Punkt wird zum Entwurfspunkt, die Karte springt dorthin. Ändert sich der Beginn, wandert das Ende mit (F-57).
+ * gezeigt; der gefundene Punkt wird zum Entwurfspunkt, die Karte springt dorthin, PLZ und Stadt merkt sich der Entwurf (BUG-09). Ändert sich der Beginn, wandert das Ende mit (F-57).
  * Eingaben: Entwurf, Fehler, Änderungs-Callback, Platz für die Ortssuche. Rückgabe: Formularabschnitt mit großer Karte.
  * Feature: F-17, F-52, F-57
  */
 export function StepPlaceTime({ draft, errors, onChange, searchSlot }: StepProps) {
   const { placeSearch } = useAppServices();
   const moveTo = useCallback((point: GeoPoint) => onChange(point), [onChange]);
+  const keepAddress = useCallback((placeAddress: string) => onChange({ placeAddress }), [onChange]);
   return (
     <div className={styles.placeStep}>
-      {searchSlot && createPortal(<PlaceSearchFields placeSearch={placeSearch} onPlaceFound={moveTo} />, searchSlot)}
+      {searchSlot && createPortal(<PlaceSearchFields placeSearch={placeSearch} onPlaceFound={moveTo} onAddressFound={keepAddress} />, searchSlot)}
       <BookingChoice bookingId={draft.bookingId} onChange={onChange} />
       <LocationPicker key={draft.bookingId ?? 'ohne-halle'} value={{ latitude: draft.latitude, longitude: draft.longitude }} onChange={moveTo} error={errors.latitude ?? errors.longitude} />
       <div className={styles.stepBody}>

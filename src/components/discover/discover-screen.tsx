@@ -136,7 +136,7 @@ function SheetHeader({ count, ready, selected, onBack }: { count: number; ready:
           'Treffen werden geladen'
         )}
       </h1>
-      <p className={styles.countHint}>kommend in Flensburg</p>
+      <p className={styles.countHint}>kommend</p>
     </div>
   );
 }
