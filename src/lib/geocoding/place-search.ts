@@ -41,13 +41,15 @@ export class PlaceSearchUnavailable extends Error {
 }
 
 /**
- * Bildet die Adresse „PLZ Stadt“ eines Treffers; Angaben des Dienstes gehen vor, sonst gilt das Getippte.
+ * Bildet die Adresse „PLZ Stadt“ eines Treffers. Eine gültige getippte PLZ (5 Ziffern) geht vor, sonst gilt die PLZ des
+ * Dienstes (BUG-10: Nominatim liefert für Flensburg sonst „24891“); bei der Stadt geht die Angabe des Dienstes vor.
  * Eingaben: Treffer, Anfrage. Rückgabe: z. B. „24103 Kiel“, leer, wenn PLZ oder Stadt fehlt.
  * Fehler: keine.
- * Feature: BUG-09
+ * Feature: BUG-09, BUG-10 AK2
  */
 export function describePlaceAddress(place: FoundPlace, query: PlaceQuery): string {
-  const postalCode = place.postalCode ?? query.postalCode.trim();
+  const typedPostalCode = query.postalCode.trim();
+  const postalCode = /^\d{5}$/.test(typedPostalCode) ? typedPostalCode : (place.postalCode ?? typedPostalCode);
   const city = place.city ?? query.city.trim();
   return postalCode !== '' && city !== '' ? `${postalCode} ${city}` : '';
 }

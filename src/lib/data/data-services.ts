@@ -9,6 +9,7 @@ import { LocalVenueImageRepository } from './local-venue-image-repository';
 import { LocalVenueRepository } from './local-venue-repository';
 import { createDemoPlaceSearch } from '@/lib/geocoding/demo-place-search';
 import { createNominatimPlaceSearch } from '@/lib/geocoding/nominatim-place-search';
+import { createPostalCodeFirstPlaceSearch } from '@/lib/geocoding/postal-code-first-place-search';
 import { createThrottledPlaceSearch, type PlaceSearch } from '@/lib/geocoding/place-search';
 import { createUnavailablePlaceSearch } from '@/lib/geocoding/unavailable-place-search';
 import { SupabaseAuthGateway } from './supabase-auth-gateway';
@@ -64,13 +65,14 @@ export function buildLocalServices(storages: LocalStorages): DataServices {
 }
 
 /**
- * Wählt die Ortssuche für den Betrieb mit Supabase: `off` ergibt die abgeschaltete Suche, sonst Nominatim mit Drossel.
+ * Wählt die Ortssuche für den Betrieb mit Supabase: `off` ergibt die abgeschaltete Suche, sonst Nominatim mit Drossel,
+ * davor die Reihenfolge „PLZ vor Ort“ (BUG-10; die Drossel gilt so für jede einzelne Anfrage).
  * Eingaben: Wert von `NEXT_PUBLIC_PLACE_SEARCH`. Rückgabe: `PlaceSearch`. Fehler: keine.
- * Feature: F-52 AK9
+ * Feature: F-52 AK9, BUG-10
  */
 export function selectPlaceSearch(setting: string | undefined): PlaceSearch {
   if (isPlaceSearchOff(setting)) return createUnavailablePlaceSearch();
-  return createThrottledPlaceSearch(createNominatimPlaceSearch());
+  return createPostalCodeFirstPlaceSearch(createThrottledPlaceSearch(createNominatimPlaceSearch()));
 }
 
 /** `off` schaltet die Ortssuche ab, egal ob groß oder klein geschrieben und mit Rand-Leerzeichen (F-52 AK9). */
