@@ -24,30 +24,7 @@ describe('F-58: Altersangabe als Empfehlung', () => {
     expect(describeAgeGroup(ageGroup)).toBe(expected);
   });
 
-  // Nachtrag 08.12.2026: Kurzform für die Liste über den zweiten Wert 'short', Langform 'long' ist der Standard.
-  // Die breitere Funktionsart hält `make typecheck` grün, solange der zweite Parameter noch fehlt.
-  const describeAgeGroupInForm: (ageGroup: unknown, form: 'short' | 'long') => string = describeAgeGroup;
-
-  it.each([
-    ['20–25', 'Empfohlen: 20–25'],
-    ['unter 20', 'Empfohlen: unter 20'],
-    ['über 40', 'Empfohlen: über 40'],
-  ])('F-58 AK1: Kurzform für die Liste: Altersgruppe „%s“ ergibt „%s“ ohne „Jahre“', (ageGroup, expected) => {
-    expect(describeAgeGroupInForm(ageGroup, 'short')).toBe(expected);
-  });
-
-  it.each([
-    ['20–25', 'Empfohlen: 20–25 Jahre'],
-    ['unter 20', 'Empfohlen: unter 20 Jahre'],
-    ['über 40', 'Empfohlen: über 40 Jahre'],
-  ])('F-58 AK1: Langform für die Details: Altersgruppe „%s“ ergibt mit „long“ „%s“', (ageGroup, expected) => {
-    expect(describeAgeGroupInForm(ageGroup, 'long')).toBe(expected);
-  });
-
-  it('F-58 AK2: Kurzform lässt „Alter: offen für alle“ und „Alter: nicht angegeben“ unverändert', () => {
-    expect(describeAgeGroupInForm('', 'short')).toBe('Alter: offen für alle');
-    for (const age of [undefined, null, 'unbekannt', 22]) expect(describeAgeGroupInForm(age, 'short')).toBe('Alter: nicht angegeben');
-  });
+  // Geändert (Issue #52): die Kurzform ohne „Jahre“ entfällt, auch die Liste zeigt die Langform.
 
   it('F-58 AK1: kein Text einer Altersgruppe beginnt mehr mit „Alter:“', () => {
     expect(describeAgeGroup('20–25')).not.toContain('Alter:');

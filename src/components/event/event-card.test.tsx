@@ -18,16 +18,15 @@ describe('EventCard', () => {
     expect(screen.getByText('5 von 10 Plätzen frei')).toBeTruthy();
   });
 
-  // Erwarteter Text geändert durch F-58 (FB-63): vorher „Alter: 20–25 Jahre“; Nachtrag 08.12.2026: Kurzform in der Liste.
-  it('F-12 AK2 (geändert durch F-58): beschriftet die Altersangabe in der Liste als Empfehlung in Kurzform', () => {
+  // Erwarteter Text geändert durch F-58 (FB-63): vorher „Alter: 20–25 Jahre“; geändert durch Issue #52: Langform mit „Jahre“ auch in der Liste.
+  it('F-12 AK2 (geändert durch F-58): beschriftet die Altersangabe in der Liste als Empfehlung', () => {
     renderCard();
-    expect(screen.getByText('Empfohlen: 20–25')).toBeTruthy();
+    expect(screen.getByText('Empfohlen: 20–25 Jahre')).toBeTruthy();
   });
 
-  it('F-58 AK3: Karte mit Altersgruppe „20–25“ zeigt „Empfohlen: 20–25“, weder „Empfohlen: 20–25 Jahre“ noch „Alter: 20–25 Jahre“', () => {
+  it('F-58 AK3 (geändert, Issue #52): Karte mit Altersgruppe „20–25“ zeigt „Empfohlen: 20–25 Jahre“, nicht „Alter: 20–25 Jahre“', () => {
     renderCard({ ageGroup: '20–25' });
-    expect(screen.getByText('Empfohlen: 20–25')).toBeTruthy();
-    expect(screen.queryByText(/Empfohlen: 20–25 Jahre/)).toBeNull();
+    expect(screen.getByText('Empfohlen: 20–25 Jahre')).toBeTruthy();
     expect(screen.queryByText(/Alter: 20–25 Jahre/)).toBeNull();
   });
 
@@ -39,7 +38,7 @@ describe('EventCard', () => {
 
   it('F-13 AK2 (geändert, Issue #41): zeigt weder Kosten noch „Kostenlos“, auch wenn alte Daten Kosten tragen', () => {
     renderCard({ costCents: 350 });
-    const facts = screen.getByText('Empfohlen: 20–25').closest('p');
+    const facts = screen.getByText('Empfohlen: 20–25 Jahre').closest('p');
     expect(facts?.querySelectorAll('span').length).toBe(2);
     expect(screen.queryByText(/Kostenlos/)).toBeNull();
     expect(screen.queryByText(/€/)).toBeNull();

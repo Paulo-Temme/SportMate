@@ -114,6 +114,20 @@
   text-overflow: ellipsis;
 }
 
+/* Niveau und Altersempfehlung bleiben in einer Zeile; wird es zu eng, kürzt nur die Altersempfehlung mit "…" (F-58). */
+.facts {
+  flex-wrap: nowrap;
+}
+
+.facts > span {
+  flex-shrink: 0;
+}
+
+.facts > span:last-child {
+  flex-shrink: 1;
+  min-width: 0;
+}
+
 .meta > span::before,
 .facts > span::before {
   content: '·';
