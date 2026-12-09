@@ -67,11 +67,12 @@ function GallerySlides({ images, venueName }: { images: readonly VenueImage[]; v
 
 /**
  * Galerie der Hallenbilder in der Seitenspalte. Ohne Bilder ein neutraler Hinweis „Noch keine Bilder“.
- * Eingaben: Halle, optional Klasse für die Platzierung. Rückgabe: Bereich (complementary) „Bilder der Halle“.
+ * Eingaben: Halle, optional Klasse für die Platzierung, `compact` für das Fenster auf der Karte (F-62).
+ * Rückgabe: Bereich (complementary) „Bilder der Halle“.
  * Fehlerfälle: Ladefehler zeigt einen Hinweis statt der Bilder.
- * Feature: F-61
+ * Feature: F-61, F-62 AK2
  */
-export function VenueGallery({ venue, className }: { venue: Venue; className?: string }) {
+export function VenueGallery({ venue, className, compact = false }: { venue: Venue; className?: string; compact?: boolean }) {
   const state = useVenueImageQuery((images) => images.listImages(venue.id), `bilder:${venue.id}`);
   let content;
   if (state.status === 'loading') content = <div className={styles.frame} aria-busy="true" aria-label="Bilder werden geladen" />;
@@ -85,7 +86,7 @@ export function VenueGallery({ venue, className }: { venue: Venue; className?: s
     );
   } else content = <GallerySlides images={state.value} venueName={venue.name} />;
   return (
-    <aside className={className ? `${styles.area} ${className}` : styles.area} aria-label="Bilder der Halle">
+    <aside className={[styles.area, compact && styles.compact, className].filter(Boolean).join(' ')} aria-label="Bilder der Halle">
       {content}
     </aside>
   );

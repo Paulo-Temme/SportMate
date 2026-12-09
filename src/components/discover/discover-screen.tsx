@@ -1,13 +1,14 @@
 'use client';
-// Entdecken: vollflächige Karte, schwebende Suche und Chips, Bottom Sheet mit Trefferliste oder Details; Bereich „Hallen“ mit Hallen-Markern (F-05–F-09, F-12, F-37).
+// Entdecken: vollflächige Karte, schwebende Suche und Chips, Bottom Sheet mit Trefferliste oder Details; Bereich „Hallen“ mit Hallen-Markern, Zoom und Bilderfenster zur geöffneten Halle (F-05–F-09, F-12, F-37, F-62).
 import { ArrowLeft, LocateFixed } from 'lucide-react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useAppServices } from '@/components/app/app-services';
 import { EventDetail } from '@/components/event/event-detail';
 import { EventMap } from '@/components/map/event-map';
-import type { CameraRequest, MapMarkerItem } from '@/components/map/map-marker-item';
+import type { CameraRequest, MapMarkerItem, MapPopup } from '@/components/map/map-marker-item';
 import { BottomSheet } from '@/components/sheet/bottom-sheet';
+import { VenueMapPopup } from '@/components/venues/venue-map-popup';
 import { VenueResultList } from '@/components/venues/venue-result-list';
 import { computeSnapHeights, type SnapHeights, type SnapPoint } from '@/lib/ui/sheet-snap';
 import { useEventList } from '@/hooks/use-event-list';
@@ -15,6 +16,7 @@ import { useMediaQuery } from '@/hooks/use-media-query';
 import { useParticipation } from '@/hooks/use-participation';
 import { useVenueQuery } from '@/hooks/use-venue-query';
 import { toggleVenueRow } from '@/lib/venues/venue-list-expansion';
+import { findOpenVenue } from '@/lib/venues/venue-map-focus';
 import { readSportParam } from '@/lib/events/discover-link';
 import { emptyFilters, type EventFilters, type SportEvent } from '@/lib/events/event-model';
 import { describeDayLabel, formatEventTime, summarizePlaces } from '@/lib/events/event-presentation';
@@ -57,7 +59,7 @@ function toMarker(event: SportEvent, selectedId: string | null, now: Date): MapM
   };
 }
 
-function toVenueMarker(venue: Venue): MapMarkerItem {
+function toVenueMarker(venue: Venue, openId: string | null): MapMarkerItem {
   return {
     id: venue.id,
     kind: 'venue',
@@ -66,7 +68,7 @@ function toVenueMarker(venue: Venue): MapMarkerItem {
     accessibleLabel: `Halle ${venue.name}`,
     latitude: venue.latitude,
     longitude: venue.longitude,
-    state: 'default',
+    state: venue.id === openId ? 'selected' : 'default',
   };
 }
 
@@ -167,9 +169,16 @@ export function DiscoverScreen() {
   const bottomInset = isDesktop ? 0 : heights[snap === 'full' ? 'half' : snap] + tabBarHeight;
 
   const venues = useMemo(() => (venueList.status === 'ready' ? venueList.value : []), [venueList]);
+  const [openVenueId, setOpenVenueId] = useState<string | null>(null);
+  const openVenue = showVenues ? findOpenVenue(venues, openVenueId) : null;
   const markers = useMemo(
-    () => (showVenues ? venues.map(toVenueMarker) : list.events.map((event) => toMarker(event, selectedId, now))),
-    [showVenues, venues, list.events, selectedId, now],
+    () => (showVenues ? venues.map((venue) => toVenueMarker(venue, openVenueId)) : list.events.map((event) => toMarker(event, selectedId, now))),
+    [showVenues, venues, openVenueId, list.events, selectedId, now],
+  );
+  // F-62 AK2–AK4: Fenster mit den Bildern über der geöffneten Halle; es schließt sich mit den Details.
+  const popup = useMemo<MapPopup | null>(
+    () => (openVenue ? { key: openVenue.id, latitude: openVenue.latitude, longitude: openVenue.longitude, content: <VenueMapPopup venue={openVenue} /> } : null),
+    [openVenue],
   );
 
   const selectEvent = useCallback(
@@ -181,7 +190,6 @@ export function DiscoverScreen() {
   );
 
   // Hallen-Marker verhalten sich wie die Zeile (F-37 AK2f); ein eingeklapptes Sheet wird dafür auf halbe Höhe gebracht.
-  const [openVenueId, setOpenVenueId] = useState<string | null>(null);
   const toggleVenue = useCallback((id: string) => setOpenVenueId((current) => toggleVenueRow(current, id)), []);
   const selectVenueMarker = useCallback(
     (id: string) => {
@@ -216,6 +224,14 @@ export function DiscoverScreen() {
     setCameraRequest({ kind: 'fit', points, bottomInset: insetRef.current, key: Date.now() });
   }, [showVenues, venues]);
 
+  // F-62 AK1: Die geöffnete Halle wird angeflogen wie ein gewähltes Treffen (derselbe Kamerawunsch).
+  const venueLatitude = openVenue?.latitude;
+  const venueLongitude = openVenue?.longitude;
+  useEffect(() => {
+    if (venueLatitude === undefined || venueLongitude === undefined) return;
+    setCameraRequest({ kind: 'event', latitude: venueLatitude, longitude: venueLongitude, bottomInset: insetRef.current, key: Date.now() });
+  }, [venueLatitude, venueLongitude, openVenueId]);
+
   const latitude = coordinates?.latitude;
   const longitude = coordinates?.longitude;
   useEffect(() => {
@@ -234,7 +250,7 @@ export function DiscoverScreen() {
   return (
     <div className={styles.screen}>
       <div className={styles.mapArea}>
-        <EventMap markers={markers} cameraRequest={cameraRequest} onSelectMarker={showVenues ? selectVenueMarker : selectEvent} />
+        <EventMap markers={markers} cameraRequest={cameraRequest} onSelectMarker={showVenues ? selectVenueMarker : selectEvent} popup={popup} />
       </div>
       <div className={styles.floating}>{showVenues ? null : controls}</div>
       <button type="button" className={styles.centerButton} onClick={centerOnFlensburg} aria-label="Auf Flensburg zentrieren">

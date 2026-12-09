@@ -25,6 +25,8 @@ type MaplibreMapProps = {
 type MarkerHandle = { marker: maplibregl.Marker; element: HTMLDivElement };
 
 const bottomPaddingFallback = 24;
+// Abstand des Fensters über dem Kartenpunkt, damit der Marker sichtbar bleibt (F-62).
+const popupOffset = 52;
 
 function useMapInstance(container: React.RefObject<HTMLDivElement | null>, onUnavailable: () => void) {
   const [map, setMap] = useState<maplibregl.Map | null>(null);
@@ -101,6 +103,26 @@ function useMarkerElements(map: maplibregl.Map | null, items: MapDisplayItem[]) 
   return elements;
 }
 
+// Fenster über einem Kartenpunkt (F-62): eigener Marker über dem Hallen-Marker; wird entfernt, sobald `popup` null ist.
+function usePopupElement(map: maplibregl.Map | null, popup: MapPopup | null): HTMLDivElement {
+  const [element] = useState(() => {
+    const node = document.createElement('div');
+    node.style.zIndex = '3';
+    return node;
+  });
+  const key = popup?.key;
+  const latitude = popup?.latitude;
+  const longitude = popup?.longitude;
+  useEffect(() => {
+    if (!map || key === undefined || latitude === undefined || longitude === undefined) return;
+    const marker = new maplibregl.Marker({ element, anchor: 'bottom', offset: [0, -popupOffset] }).setLngLat([longitude, latitude]).addTo(map);
+    return () => {
+      marker.remove();
+    };
+  }, [map, element, key, latitude, longitude]);
+  return element;
+}
+
 function flyToRequest(map: maplibregl.Map, request: CameraRequest): void {
   const padding = { top: 150, bottom: request.bottomInset + 24, left: 40, right: 40 };
   const duration = prefersReducedMotion() ? 0 : 900;
@@ -137,14 +159,16 @@ function zoomToCluster(map: maplibregl.Map, cluster: MapClusterItem, bottomInset
 
 /**
  * Vollflächige Vektorkarte mit eigenen Markern. Meldet über `onUnavailable`, wenn Stil oder WebGL fehlen.
- * Eingaben: Marker, Kamerawunsch, Auswahl-Callback, Fehler-Callback. Rückgabe: Kartenfläche.
- * Feature: F-08
+ * Eingaben: Marker, Kamerawunsch, Auswahl-Callback, Fehler-Callback, optional ein Fenster über einem Kartenpunkt (F-62).
+ * Rückgabe: Kartenfläche.
+ * Feature: F-08, F-62
  */
-export default function MaplibreMap({ markers, cameraRequest, onSelectMarker, onUnavailable }: MaplibreMapProps) {
+export default function MaplibreMap({ markers, cameraRequest, onSelectMarker, onUnavailable, popup = null }: MaplibreMapProps) {
   const container = useRef<HTMLDivElement>(null);
   const map = useMapInstance(container, onUnavailable);
   const items = useDisplayItems(map, markers);
   const elements = useMarkerElements(map, items);
+  const popupElement = usePopupElement(map, popup);
   useCamera(map, cameraRequest);
   const byKey = new Map(items.map((entry) => [entry.key, entry]));
   const bottomInset = cameraRequest?.bottomInset ?? 0;
@@ -168,6 +192,7 @@ export default function MaplibreMap({ markers, cameraRequest, onSelectMarker, on
             );
           return createPortal(pill, element, key);
         })}
+        {popup && createPortal(popup.content, popupElement, `fenster-${popup.key}`)}
       </div>
       <MapPlaceholder ready={Boolean(map)} />
     </>

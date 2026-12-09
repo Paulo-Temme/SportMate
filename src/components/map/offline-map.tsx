@@ -47,10 +47,10 @@ function selectVisibleMarkers(markers: MapMarkerItem[], focusIds: string[] | nul
 /**
  * Zeigt die Marker ohne Kartenkacheln, deutlich als "Karte offline" gekennzeichnet. Überlappende Marker werden
  * zu Gruppen; ein Klick auf eine Gruppe vergrößert auf ihre Treffen.
- * Eingaben: Marker, Auswahl-Callback. Rückgabe: Ersatzfläche; die Liste bleibt die vollständige Alternative.
- * Feature: F-08
+ * Eingaben: Marker, Auswahl-Callback, optional ein Fenster über einem Kartenpunkt (F-62). Rückgabe: Ersatzfläche; die Liste bleibt die vollständige Alternative.
+ * Feature: F-08, F-62
  */
-export function OfflineMap({ markers, onSelectMarker }: OfflineMapProps) {
+export function OfflineMap({ markers, onSelectMarker, popup = null }: OfflineMapProps) {
   const plane = useRef<HTMLDivElement>(null);
   const size = usePlaneSize(plane);
   const [focusIds, setFocusIds] = useState<string[] | null>(null);
@@ -103,6 +103,11 @@ export function OfflineMap({ markers, onSelectMarker }: OfflineMapProps) {
           </div>
         );
       })}
+      {popup && (
+        <div className={styles.popup} style={size && bounds ? { left: place(popup).x, top: place(popup).y } : { left: '50%', top: '50%' }}>
+          {popup.content}
+        </div>
+      )}
     </div>
   );
 }
