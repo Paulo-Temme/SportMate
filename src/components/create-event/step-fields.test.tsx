@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
-// Komponententests der Assistenten-Schritte: Fehlermeldungen erscheinen direkt am Feld und sind verknüpft (F-17).
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+// Komponententests der Assistenten-Schritte: Fehlermeldungen erscheinen direkt am Feld und sind verknüpft (F-17),
+// Altersgruppe als Empfehlung mit verknüpftem Hinweis (F-58).
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createEmptyDraft, findStepErrors } from './event-draft';
@@ -61,5 +62,39 @@ describe('Erstellen-Assistent, Schritt 1: eigene Sportart (F-51)', () => {
     const field = screen.getByLabelText('Deine Sportart');
     const hint = document.getElementById(field.getAttribute('aria-describedby') ?? '');
     expect(hint?.textContent).toContain('2–30 Zeichen');
+  });
+});
+
+describe('Erstellen-Assistent, Schritt 3: Altersgruppe als Empfehlung (F-58)', () => {
+  it('F-58 AK4: die Radiogruppe heißt „Altersgruppe (Empfehlung)“ statt „Alter“', () => {
+    render(<StepDetails draft={createEmptyDraft(now)} errors={{}} onChange={vi.fn()} />);
+    expect(screen.getByRole('group', { name: 'Altersgruppe (Empfehlung)' })).toBeTruthy();
+    expect(screen.queryByRole('group', { name: 'Alter' })).toBeNull();
+  });
+
+  it('F-58 AK4: die Optionen bleiben „Offen für alle“, „unter 20“, „20–25“, „26–30“, „31–40“, „über 40“', () => {
+    render(<StepDetails draft={createEmptyDraft(now)} errors={{}} onChange={vi.fn()} />);
+    const group = screen.getByRole('group', { name: 'Altersgruppe (Empfehlung)' });
+    const labels = within(group)
+      .getAllByRole('radio')
+      .map((radio) => radio.closest('label')?.textContent);
+    expect(labels).toEqual(['Offen für alle', 'unter 20', '20–25', '26–30', '31–40', 'über 40']);
+  });
+
+  it('F-58 AK4 (Q1): der Hinweis „Nur eine Empfehlung – teilnehmen können alle.“ ist per aria-describedby verknüpft', () => {
+    render(<StepDetails draft={createEmptyDraft(now)} errors={{}} onChange={vi.fn()} />);
+    const group = screen.getByRole('group', { name: 'Altersgruppe (Empfehlung)' });
+    const describedBy = group.getAttribute('aria-describedby') ?? '';
+    expect(describedBy).not.toBe('');
+    const hintTexts = describedBy.split(' ').map((id) => document.getElementById(id)?.textContent);
+    expect(hintTexts).toContain('Nur eine Empfehlung – teilnehmen können alle.');
+  });
+
+  it('F-58 AK4: die Wahl „20–25“ meldet weiter die Altersgruppe „20–25“', () => {
+    const onChange = vi.fn();
+    render(<StepDetails draft={createEmptyDraft(now)} errors={{}} onChange={onChange} />);
+    const group = screen.getByRole('group', { name: 'Altersgruppe (Empfehlung)' });
+    fireEvent.click(within(group).getByRole('radio', { name: '20–25' }));
+    expect(onChange).toHaveBeenCalledWith({ ageGroup: '20–25' });
   });
 });

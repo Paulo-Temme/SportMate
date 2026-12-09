@@ -1,9 +1,11 @@
 // @vitest-environment jsdom
 // Komponententests der Filterleiste: Sportarten-Chips (Mehrfachauswahl), Zeitraum, Niveau, Alter und Zurücksetzen (F-06, F-07, F-09).
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { useState } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { emptyFilters, type EventFilters } from '@/lib/events/event-model';
+import { searchEvents } from '@/lib/events/event-search';
+import { createSampleEvents, fixedNow } from '../../../tests/fixtures/sample-events';
 import { FilterPanel } from './filter-panel';
 import { SearchBar } from './search-bar';
 import { SportChips } from './sport-chips';
@@ -84,3 +86,24 @@ describe('Filterleiste', () => {
   });
 });
 
+
+describe('Filter Altersgruppe bleibt unverändert (F-58)', () => {
+  it('F-58 AK5: Gruppe heißt weiter „Altersgruppe“ mit „Beliebig“, „unter 20“ … „über 40“', () => {
+    render(<Harness />);
+    const group = screen.getByRole('group', { name: 'Altersgruppe' });
+    const labels = within(group)
+      .getAllByRole('radio')
+      .map((radio) => radio.closest('label')?.textContent);
+    expect(labels).toEqual(['Beliebig', 'unter 20', '20–25', '26–30', '31–40', 'über 40']);
+    expect(screen.queryByRole('group', { name: 'Altersgruppe (Empfehlung)' })).toBeNull();
+  });
+
+  it('F-58 AK5: „20–25“ im Filter liefert wie F-07 AK2 passende Treffen und solche ohne Altersgruppe', () => {
+    render(<Harness />);
+    fireEvent.click(within(screen.getByRole('group', { name: 'Altersgruppe' })).getByRole('radio', { name: '20–25' }));
+    const filters = readState();
+    expect(filters.ageGroup).toBe('20–25');
+    const ids = searchEvents(createSampleEvents(), filters, fixedNow).map((event) => event.id);
+    expect(ids).toEqual(['fussball', 'volleyball', 'badminton']);
+  });
+});

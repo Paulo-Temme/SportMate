@@ -14,11 +14,64 @@ import {
   summarizePlaces,
 } from './event-presentation';
 
+describe('F-58: Altersangabe als Empfehlung', () => {
+  it.each([
+    ['20–25', 'Empfohlen: 20–25 Jahre'],
+    ['unter 20', 'Empfohlen: unter 20 Jahre'],
+    ['über 40', 'Empfohlen: über 40 Jahre'],
+    ['26–30', 'Empfohlen: 26–30 Jahre'],
+    ['31–40', 'Empfohlen: 31–40 Jahre'],
+  ])('F-58 AK1: Altersgruppe „%s“ ergibt „%s“', (ageGroup, expected) => {
+    expect(describeAgeGroup(ageGroup)).toBe(expected);
+  });
+
+  // Nachtrag 08.12.2026: Kurzform für die Liste über den zweiten Wert 'short', Langform 'long' ist der Standard.
+  // Die breitere Funktionsart hält `make typecheck` grün, solange der zweite Parameter noch fehlt.
+  const describeAgeGroupInForm: (ageGroup: unknown, form: 'short' | 'long') => string = describeAgeGroup;
+
+  it.each([
+    ['20–25', 'Empfohlen: 20–25'],
+    ['unter 20', 'Empfohlen: unter 20'],
+    ['über 40', 'Empfohlen: über 40'],
+  ])('F-58 AK1: Kurzform für die Liste: Altersgruppe „%s“ ergibt „%s“ ohne „Jahre“', (ageGroup, expected) => {
+    expect(describeAgeGroupInForm(ageGroup, 'short')).toBe(expected);
+  });
+
+  it.each([
+    ['20–25', 'Empfohlen: 20–25 Jahre'],
+    ['unter 20', 'Empfohlen: unter 20 Jahre'],
+    ['über 40', 'Empfohlen: über 40 Jahre'],
+  ])('F-58 AK1: Langform für die Details: Altersgruppe „%s“ ergibt mit „long“ „%s“', (ageGroup, expected) => {
+    expect(describeAgeGroupInForm(ageGroup, 'long')).toBe(expected);
+  });
+
+  it('F-58 AK2: Kurzform lässt „Alter: offen für alle“ und „Alter: nicht angegeben“ unverändert', () => {
+    expect(describeAgeGroupInForm('', 'short')).toBe('Alter: offen für alle');
+    for (const age of [undefined, null, 'unbekannt', 22]) expect(describeAgeGroupInForm(age, 'short')).toBe('Alter: nicht angegeben');
+  });
+
+  it('F-58 AK1: kein Text einer Altersgruppe beginnt mehr mit „Alter:“', () => {
+    expect(describeAgeGroup('20–25')).not.toContain('Alter:');
+  });
+
+  it('F-58 AK2: leere Altersgruppe bleibt „Alter: offen für alle“', () => {
+    expect(describeAgeGroup('')).toBe('Alter: offen für alle');
+  });
+
+  it.each([[undefined], [null], ['unbekannt'], [22], [' 20–25 '], ['Empfohlen: 20–25 Jahre']])(
+    'F-58 AK2: ungültige Altersgruppe %j bleibt „Alter: nicht angegeben“',
+    (ageGroup) => {
+      expect(describeAgeGroup(ageGroup)).toBe('Alter: nicht angegeben');
+    },
+  );
+});
+
 describe('F-00 AK4: Alters-, Platz- und Statusangaben', () => {
-  it('F-00 AK4: unterscheidet Altersgruppe, offene Gruppe und fehlende Daten', () => {
-    expect(describeAgeGroup('20–25')).toBe('Alter: 20–25 Jahre');
-    expect(describeAgeGroup('unter 20')).toBe('Alter: unter 20 Jahre');
-    expect(describeAgeGroup('über 40')).toBe('Alter: über 40 Jahre');
+  // Erwarteter Text geändert durch F-58 (Altersangabe als Empfehlung, FB-63): vorher „Alter: 20–25 Jahre“.
+  it('F-00 AK4 (geändert durch F-58): unterscheidet Altersgruppe, offene Gruppe und fehlende Daten', () => {
+    expect(describeAgeGroup('20–25')).toBe('Empfohlen: 20–25 Jahre');
+    expect(describeAgeGroup('unter 20')).toBe('Empfohlen: unter 20 Jahre');
+    expect(describeAgeGroup('über 40')).toBe('Empfohlen: über 40 Jahre');
     for (const age of [undefined, null, 'unbekannt', 22]) expect(describeAgeGroup(age)).toBe('Alter: nicht angegeben');
   });
 
