@@ -2,7 +2,7 @@
 import { PaymentError } from '../payments/payment-error';
 import { paymentMessages } from '../payments/payment-messages';
 import { findPaymentPlanError, type PaymentPlan } from '../payments/payment-plan';
-import type { PaymentRecord } from '../payments/payment-model';
+import type { PaymentRecord, PaymentShare } from '../payments/payment-model';
 import { readJson, type KeyValueStorage } from './key-value-storage';
 import type { PaymentRepository } from './payment-repository';
 
@@ -75,6 +75,18 @@ export class LocalPaymentRepository implements PaymentRepository {
     if (message !== null) throw new PaymentError(message);
     this.storage.setItem(plansKey, JSON.stringify({ ...this.readPlans(), [bookingId]: plan }));
     return plan;
+  }
+
+  /** Stub, F-66. */
+  async listShares(bookingId: string): Promise<PaymentShare[]> {
+    void bookingId;
+    return [];
+  }
+
+  /** Stub, F-66. */
+  async saveShares(bookingId: string, shares: PaymentShare[]): Promise<PaymentShare[]> {
+    void bookingId;
+    return shares;
   }
 
   private readPlans(): Record<string, unknown> {

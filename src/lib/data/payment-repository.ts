@@ -1,6 +1,6 @@
 // Vertrag für verbuchte Zahlungen (F-64).
 import type { PaymentPlan } from '../payments/payment-plan';
-import type { PaymentRecord } from '../payments/payment-model';
+import type { PaymentRecord, PaymentShare } from '../payments/payment-model';
 
 /** Zugriff auf verbuchte Zahlungen. Alle Methoden asynchron. */
 export interface PaymentRepository {
@@ -12,4 +12,8 @@ export interface PaymentRepository {
   getPaymentPlan(bookingId: string): Promise<PaymentPlan>;
   /** Speichert die Zahlungsart. Fehler: `PaymentError` bei ungültigem Prozentwert oder nach der ersten Zahlung (F-65). */
   savePaymentPlan(bookingId: string, plan: PaymentPlan): Promise<PaymentPlan>;
+  /** Gespeicherte Anteile der Buchung in Beitrittsreihenfolge; leer, wenn nicht aufgeteilt (F-66). */
+  listShares(bookingId: string): Promise<PaymentShare[]>;
+  /** Speichert die Aufteilung. Fehler: `PaymentError` mit der Meldung der Prüfung (F-66). */
+  saveShares(bookingId: string, shares: PaymentShare[]): Promise<PaymentShare[]>;
 }

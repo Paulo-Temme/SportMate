@@ -11,8 +11,10 @@ const services = vi.hoisted(() => {
   const state = { requests: [] as unknown[], payments: [] as unknown[], mode: 'local' as 'local' | 'supabase', stripeEnabled: true };
   const value = {
     venues: { listMyRequests: () => Promise.resolve(state.requests), cancelRequest: () => Promise.resolve() },
+    events: { listEvents: () => Promise.resolve([]), listParticipants: () => Promise.resolve([]) },
     payments: {
       listPayments: () => Promise.resolve(state.payments),
+      listShares: () => Promise.resolve([]),
       getPaymentPlan: () => Promise.resolve({ mode: 'full' }),
       savePaymentPlan: (_bookingId: string, plan: unknown) => Promise.resolve(plan),
     },

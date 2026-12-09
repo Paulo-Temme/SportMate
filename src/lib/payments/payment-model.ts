@@ -46,3 +46,10 @@ export type CheckoutSessionResult = {
   bookingId: string;
   payerId: string;
 };
+
+/** Anteil einer Person an einer Buchung in Cent (F-66). */
+export type PaymentShare = {
+  userId: string;
+  displayName: string;
+  amountCents: number;
+};

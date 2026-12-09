@@ -16,8 +16,10 @@ const services = vi.hoisted(() => {
   });
   const value = {
     venues: { listMyRequests: () => Promise.resolve(state.requests), cancelRequest: () => Promise.resolve() },
+    events: { listEvents: () => Promise.resolve([]), listParticipants: () => Promise.resolve([]) },
     payments: {
       listPayments: () => Promise.resolve(state.payments),
+      listShares: () => Promise.resolve([]),
       getPaymentPlan: () => Promise.resolve(state.plan),
       savePaymentPlan,
     },

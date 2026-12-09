@@ -76,7 +76,7 @@ export type SportEvent = EventInput & {
 };
 
 /** Eintrag der Teilnehmerliste. Enthält bewusst keine Kennung und keine E-Mail-Adresse. */
-export type ParticipantEntry = { displayName: string; isOrganizer: boolean };
+export type ParticipantEntry = { userId: string; displayName: string; isOrganizer: boolean };
 
 /** Zeitraumfilter der Suche. "date" nutzt das Feld `date` (YYYY-MM-DD, Europe/Berlin). */
 export type PeriodFilter = '' | 'today' | 'tomorrow' | 'week' | 'date';

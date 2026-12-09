@@ -86,7 +86,7 @@ export class SupabaseEventRepository implements EventRepository {
       if (hiddenListCodes.has(error.message)) return [];
       throw translateEventError(error);
     }
-    return (data as ParticipantRow[]).map((row) => ({ displayName: row.display_name, isOrganizer: row.is_organizer }));
+    return (data as ParticipantRow[]).map((row) => ({ userId: '', displayName: row.display_name, isOrganizer: row.is_organizer }));
   }
 
   /** Ruft eine Datenbankfunktion mit `p_event_id` auf und liest das Treffen danach neu (mit Organisatorname und Sicht). */

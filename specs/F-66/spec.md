@@ -116,11 +116,11 @@ abgesagtes Treffen sperrt (AK20). Beitrittsreihenfolge im Supabase-Modus entfäl
 ## Zuordnung Kriterium → Ebene → Test → Datei
 | Kriterium | Ebene | Test | Datei |
 | --- | --- | --- | --- |
-| AK1–AK9 (mit AK3a, AK3b), AK14, AK21 | Unit | `F-66 AKn: …` | `src/lib/payments/cost-split.test.ts` |
+| AK1–AK9 (mit AK3a, AK3b), AK14, AK21 | Unit | `F-66 AKn: …` | `src/lib/payments/cost-split.test.ts`; AK8 (Text „Nichts zu zahlen“) in `src/lib/payments/share-status.test.ts` |
 | AK10–AK13, AK19, AK20 | Unit | `F-66 AKn: …` | `src/lib/payments/share-change.test.ts` |
 | AK22 | Unit | `F-66 AK22: …` | `src/lib/events/demo-events.test.ts` |
-| AK15, AK16 | Integration | `F-66 AKn: …` | `src/lib/data/local-payment-repository.test.ts` |
-| AK17 | Integration | `F-66 AK17: …` | `src/components/payments/cost-split-dialog.test.tsx` |
+| AK15, AK16 (zusätzlich AK11, AK13, AK14 am Repository; `ParticipantEntry.userId` in `local-event-repository.test.ts`, `supabase-gateways.test.ts`) | Integration | `F-66 AKn: …` | `src/lib/data/local-payment-repository.test.ts` |
+| AK17 (zusätzlich AK12, AK13, AK18, AK21 in der Zeile) | Integration | `F-66 AKn: …` | `src/components/payments/cost-split-dialog.test.tsx` (über `MyRequestsView`) |
 | AK18 | E2E | `F-66 AK18: …` | `e2e/f-66-kosten-aufteilen.spec.ts` |
 
 ## Änderungen

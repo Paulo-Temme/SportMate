@@ -96,11 +96,11 @@ describe('F-32: lokaler Datenzugriff', () => {
   it('F-20 AK1: Teilnehmende sehen die Anzeigenamen, Organisator zuerst', async () => {
     const { repository } = signedIn(now, { id: 'kim', displayName: 'Kim', email: null });
     expect(await repository.listParticipants('demo-fussball-campus')).toEqual([
-      { displayName: 'Alex', isOrganizer: true },
-      { displayName: 'Kim', isOrganizer: false },
-      { displayName: 'Sam', isOrganizer: false },
-      { displayName: 'Nora', isOrganizer: false },
-      { displayName: 'Emi', isOrganizer: false },
+      { userId: 'alex', displayName: 'Alex', isOrganizer: true },
+      { userId: 'kim', displayName: 'Kim', isOrganizer: false },
+      { userId: 'sam', displayName: 'Sam', isOrganizer: false },
+      { userId: 'nora', displayName: 'Nora', isOrganizer: false },
+      { userId: 'emi', displayName: 'Emi', isOrganizer: false },
     ]);
   });
 
