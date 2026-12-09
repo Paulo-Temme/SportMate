@@ -9,7 +9,7 @@ test.describe('F-12 Detailansicht', () => {
     const detail = page.getByTestId('event-detail');
     await expect(detail.getByText('Fußball', { exact: true })).toBeVisible();
     await expect(detail.getByText(/^[A-Z][a-z], \d{2}\.\d{2}\., 17:00–19:00 Uhr · 2 Std\.$/)).toBeVisible();
-    await expect(detail.getByText('Campus Flensburg, Sportplatz (Beispiel)')).toBeVisible();
+    await expect(detail.getByText('Campus, Sportplatz, 24937 Flensburg (Beispiel)')).toBeVisible();
     await expect(detail.getByText('Niveau: Anfänger')).toBeVisible();
     await expect(detail.getByText('Anfänger willkommen', { exact: true })).toBeVisible();
     await expect(detail.getByText('5 von 10 Plätzen frei')).toBeVisible();
