@@ -1,6 +1,6 @@
 'use client';
-// Hallenkarte im Betreiberbereich: Name, Adresse, Kapazität, Richtpreis, offene Anfragen, Bearbeiten und Belegung (F-55, F-43, F-49).
-import { Building2, CalendarDays, MapPin, Pencil, Users } from 'lucide-react';
+// Hallenkarte im Betreiberbereich: Name, Adresse, Kapazität, Richtpreis, offene Anfragen, Bearbeiten, Bilder und Belegung (F-55, F-43, F-49, F-61).
+import { Building2, CalendarDays, Images, MapPin, Pencil, Users } from 'lucide-react';
 import Link from 'next/link';
 import { CardBadges } from '@/components/card/card-badges';
 import styles from '@/components/card/card.module.css';
@@ -46,6 +46,10 @@ export function OperatorVenueCard({ venue, openRequests }: { venue: Venue; openR
           <Link href={`/betreiber/halle?id=${id}`} className={styles.action} aria-label={`${venue.name} bearbeiten`}>
             <Pencil size={15} aria-hidden="true" />
             Bearbeiten
+          </Link>
+          <Link href={`/betreiber/halle?id=${id}#bilder-titel`} className={styles.action} aria-label={`Bilder von ${venue.name} pflegen`}>
+            <Images size={15} aria-hidden="true" />
+            Bilder
           </Link>
           <Link href={`/hallen/${id}#belegung-titel`} className={styles.action} data-tone="primary" aria-label={`Belegung ansehen: ${venue.name}`}>
             <CalendarDays size={15} aria-hidden="true" />

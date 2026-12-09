@@ -3,7 +3,7 @@
 import { Star, Trash2 } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useState, type ChangeEvent } from 'react';
+import { useEffect, useState, type ChangeEvent } from 'react';
 import { useAppServices } from '@/components/app/app-services';
 import { useToast } from '@/components/app/toast-provider';
 import { useVenueImageQuery } from '@/hooks/use-venue-query';
@@ -13,32 +13,43 @@ import type { Venue } from '@/lib/venues/venue-model';
 import styles from './venue-image-manager.module.css';
 import venueStyles from './venues.module.css';
 
-const acceptedTypes = venueImageLimits.mimeTypes.join(',');
+/** Für die Dateiwahl erlaubte Typen. Feature: F-61 AK1 */
+export const acceptedImageTypes = venueImageLimits.mimeTypes.join(',');
+
+/** Anker des Abschnitts „Bilder“ (Link „Bilder“ der Hallenkarte, F-61 AK8). */
+export const imageSectionId = 'bilder-titel';
 
 type ImageActions = { onCover: (image: VenueImage) => void; onDelete: (image: VenueImage) => void; busy: boolean };
 
-function ImageTile({ image, index, venueName, actions }: { image: VenueImage; index: number; venueName: string; actions: ImageActions }) {
+/** Was eine Bildkachel zeigt und anbietet; `removeVerb` unterscheidet Löschen (gespeichert) und Entfernen (nur vorgemerkt). */
+export type ImageTileProps = { url: string; alt: string; index: number; isCover: boolean; busy: boolean; removeVerb: 'Löschen' | 'Entfernen'; onCover: () => void; onRemove: () => void };
+
+/**
+ * Kachel eines Hallenbilds mit „Titelbild“ bzw. „Als Titelbild“ und Löschen/Entfernen.
+ * Eingaben: siehe `ImageTileProps`. Rückgabe: `<li>`. Feature: F-61 AK1, AK2, AK6
+ */
+export function ImageTile({ url, alt, index, isCover, busy, removeVerb, onCover, onRemove }: ImageTileProps) {
   const number = index + 1;
   return (
     <li className={styles.tile}>
       <div className={styles.thumb}>
-        <Image src={image.url} alt={describeVenueImageAlt(venueName, index)} fill unoptimized sizes="160px" className={styles.image} />
+        <Image src={url} alt={alt} fill unoptimized sizes="160px" className={styles.image} />
       </div>
       <div className={styles.tileActions}>
-        {index === 0 ? (
+        {isCover ? (
           <span className={styles.cover}>
             <Star size={14} aria-hidden="true" />
             Titelbild
           </span>
         ) : (
-          <button type="button" className={styles.action} disabled={actions.busy} aria-label={`Bild ${number} als Titelbild festlegen`} onClick={() => actions.onCover(image)}>
+          <button type="button" className={styles.action} disabled={busy} aria-label={`Bild ${number} als Titelbild festlegen`} onClick={onCover}>
             <Star size={14} aria-hidden="true" />
             Als Titelbild
           </button>
         )}
-        <button type="button" className={styles.action} disabled={actions.busy} aria-label={`Bild ${number} löschen`} onClick={() => actions.onDelete(image)}>
+        <button type="button" className={styles.action} disabled={busy} aria-label={`Bild ${number} ${removeVerb.toLowerCase()}`} onClick={onRemove}>
           <Trash2 size={14} aria-hidden="true" />
-          Löschen
+          {removeVerb}
         </button>
       </div>
     </li>
@@ -84,6 +95,10 @@ export function VenueImageManager({ venue }: { venue: Venue }) {
   const showToast = useToast();
   const state = useVenueImageQuery((images) => images.listImages(venue.id), `bilder:${venue.id}`);
   const images = state.status === 'ready' ? state.value : [];
+  // Die Seite lädt die Halle erst nach der Navigation; deshalb springt der Anker hier statt durch den Browser.
+  useEffect(() => {
+    if (window.location.hash === `#${imageSectionId}`) document.getElementById(imageSectionId)?.scrollIntoView?.();
+  }, []);
   const { upload, errors, busy, setBusy } = useImageUpload(venue, images.length);
 
   const run = async (action: () => Promise<void>, success: string) => {
@@ -110,8 +125,8 @@ export function VenueImageManager({ venue }: { venue: Venue }) {
   };
 
   return (
-    <section className={venueStyles.section} aria-labelledby="bilder-titel">
-      <h2 id="bilder-titel" className={venueStyles.sectionTitle}>
+    <section className={venueStyles.section} aria-labelledby={imageSectionId}>
+      <h2 id={imageSectionId} className={venueStyles.sectionTitle}>
         Bilder
       </h2>
       <p className={venueStyles.meta}>JPEG, PNG oder WebP, höchstens 5 MB je Bild. Das erste Bild ist das Titelbild auf der Hallenseite.</p>
@@ -120,7 +135,17 @@ export function VenueImageManager({ venue }: { venue: Venue }) {
       {images.length > 0 && (
         <ul className={styles.tiles} aria-label="Hochgeladene Bilder">
           {images.map((image, index) => (
-            <ImageTile key={image.id} image={image} index={index} venueName={venue.name} actions={actions} />
+            <ImageTile
+              key={image.id}
+              url={image.url}
+              alt={describeVenueImageAlt(venue.name, index)}
+              index={index}
+              isCover={index === 0}
+              busy={actions.busy}
+              removeVerb="Löschen"
+              onCover={() => actions.onCover(image)}
+              onRemove={() => actions.onDelete(image)}
+            />
           ))}
         </ul>
       )}
@@ -129,7 +154,7 @@ export function VenueImageManager({ venue }: { venue: Venue }) {
         <input
           type="file"
           className="visually-hidden"
-          accept={acceptedTypes}
+          accept={acceptedImageTypes}
           multiple
           disabled={busy || state.status !== 'ready' || images.length >= venueImageLimits.maxCount}
           onChange={onChoose}
