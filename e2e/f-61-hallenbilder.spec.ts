@@ -44,7 +44,9 @@ test.describe('F-61 Hallenbilder', () => {
   test('F-61 AK1: eine GIF-Datei wird mit Meldung abgelehnt', async ({ page }) => {
     await openImageManager(page);
     await page.getByLabel('Bilder hinzufügen').setInputFiles([{ name: 'bewegt.gif', mimeType: 'image/gif', buffer: Buffer.from('GIF89a') }]);
-    await expect(page.getByRole('alert')).toContainText('bewegt.gif: Nur Bilder im Format JPEG, PNG oder WebP.');
+    // Auf den Abschnitt „Bilder“ begrenzt: Next.js hat einen eigenen role=alert (Routenansage).
+    const images = page.getByRole('region', { name: 'Bilder' });
+    await expect(images.getByRole('alert')).toContainText('bewegt.gif: Nur Bilder im Format JPEG, PNG oder WebP.');
     await expect(page.getByText('0 von 8 Bildern')).toBeVisible();
   });
 

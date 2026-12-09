@@ -1,4 +1,4 @@
-/* Bildergalerie der Halle (F-61): Handy 180 px hoch über dem Namen, ab 1024 px 4:3 in der Seitenspalte. */
+/* Bildergalerie der Halle (F-61): Handy 176 px hoch über dem Namen (unter der Grenze 180 px aus F-39 AK11, mit Luft für Rundung bei hoher Pixeldichte), ab 1024 px 4:3 in der Seitenspalte. */
 .area {
   display: flex;
   flex-direction: column;
@@ -7,7 +7,7 @@
 .frame,
 .empty {
   position: relative;
-  height: 180px;
+  height: 176px;
   overflow: hidden;
   border-radius: var(--radius-element);
   background: var(--surface-muted);
