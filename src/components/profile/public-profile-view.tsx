@@ -8,7 +8,7 @@ import { useAppServices } from '@/components/app/app-services';
 import { useProfile } from '@/hooks/use-profile';
 import type { UserProfile } from '@/lib/profile/profile-model';
 import { ProfileDetails } from './profile-details';
-import { ProfileHeader } from './profile-header';
+import { ProfileHero } from './profile-hero';
 import styles from './profile-page.module.css';
 import viewStyles from './profile-view.module.css';
 
@@ -45,11 +45,11 @@ export function PublicProfileView({ userId, extra }: { userId: string; extra?: (
   return (
     <div className={viewStyles.view}>
       <BackLink />
-      <ProfileHeader
+      <ProfileHero
         profile={state.profile}
         action={
           own ? (
-            <Link href="/profil" className={styles.editButton}>
+            <Link href="/profil" className={styles.heroButton}>
               Zu meinem Profil
             </Link>
           ) : undefined

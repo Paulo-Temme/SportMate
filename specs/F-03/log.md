@@ -9,3 +9,9 @@ Freigabe: Auftrag im Chat vom 09.12.2026 (nife1060), Details der AK5–AK10 vom 
 - Abweichung vom Ablauf: Tests und Code wurden in einer Sitzung gemeinsam geschrieben und zusammen committet (kein eigener roter Test-Commit). Reviewer-Agent nicht gelaufen; Review durch einen Menschen offen.
 - Ausgeführte Befehle und Ergebnis: `make check` grün (1080 bestanden, 2 übersprungen); `npx playwright test` smoke, f-01, f-02, f-22, f-43: 60 bestanden; Sichtprüfung im Demo-Modus (375 px) Profil und Formular.
 - Versuche: 1
+
+## 2026-12-09 (2) · coder (Orchestrator im Auftrag) – Gestaltung Fassung 2
+- Anlass: Rückmeldung des Menschen „Funktionen gut, wirkt aber langweilig und leblos“.
+- Änderung: Kopf als dunkle Kachel (`profile-hero.tsx`, wie „Nächstes Treffen“ F-54) mit Spielfeldlinien, Avatar in Akzentfarbe, Kennzahlen zählen hoch (`count-up.tsx`) und stehen mit „Deine Treffen ansehen“ in der Region „Deine Treffen“; Sportarten als Kacheln mit animiertem Niveau-Balken und Kachel „Sportart hinzufügen“; neu AK11 Fortschritt (`src/lib/profile/profile-completion.ts`, `profile-completion-card.tsx`). `profile-header.tsx` entfällt.
+- Test angepasst: `profile-pages.test.tsx` wartet auf den hochgezählten Wert; neue Tests zu AK11.
+- Ausgeführte Befehle und Ergebnis: `make check` grün (1087 bestanden, 2 übersprungen); Playwright smoke, f-01, f-02, f-22, f-43: 60 bestanden; Sichtprüfung 375 px und Desktop.

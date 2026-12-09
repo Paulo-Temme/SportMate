@@ -6,7 +6,8 @@ Status: freigegeben am 09.12.2026 von nife1060 (Auftrag im Chat: „Nutzer Profi
 
 ## Änderung oder Entfernung
 - Anlass: Wunsch des Teams vom 09.12.2026.
-- Bisherige AKs → neue AKs: AK1–AK4 bleiben unverändert; AK5–AK10 kommen dazu.
+- Bisherige AKs → neue AKs: AK1–AK4 bleiben unverändert; AK5–AK11 kommen dazu.
+- Gestaltung (Fassung 2, 09.12.2026): Kopf als dunkle Kachel wie „Nächstes Treffen“ mit Spielfeldlinien, Avatar in Akzentfarbe, Kennzahlen zählen hoch, Sportarten als Kacheln mit Niveau-Balken.
 - Wegfallende Tests: keine.
 - Geänderter Code: `src/components/profile/*` (Profilansicht neu gestaltet), `ParticipantEntry` bekommt `userId`, Teilnehmerliste verlinkt Namen.
 - Betroffene Doku und Diagramme: `docs/backlog.md` (F-03), ER-Diagramm (`profiles`) beim nächsten `/sync`.
@@ -32,6 +33,7 @@ Lea öffnet „Profil“, tippt „Profil bearbeiten“, wählt Volleyball (Fort
 - AK7 (Komponente): Kennzahlen „Treffen dabei“, „organisiert“, „Sportarten“.
 - AK8 (Komponente): `/profil/<id>` zeigt das öffentliche Profil; unbekannte Kennung zeigt „Profil nicht gefunden“.
 - AK9 (Komponente): Namen in der Teilnehmerliste sind Links zu `/profil/<id>`.
+- AK11 (Unit + Komponente, ergänzt 09.12.2026 nach Feedback „wirkt langweilig und leblos“): Das eigene Profil zeigt „Profil zu x % ausgefüllt“ (Sportart, Über mich, Ort, Altersgruppe je 25 %) mit Fortschrittsbalken und Links zu den fehlenden Angaben; bei 100 % entfällt die Anzeige.
 - AK10 (Komponente): Leeres Profil zeigt Hinweise statt leerer Flächen (eigenes Profil: „Erzähl kurz, was du gern spielst.“; fremdes: „Noch keine Angaben.“).
 
 ## Randbedingungen

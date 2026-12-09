@@ -58,14 +58,14 @@ describe('ProfileView (eigenes Profil)', () => {
     expect(screen.getByRole('link', { name: 'Profil bearbeiten' }).getAttribute('href')).toBe('/profil/bearbeiten');
   });
 
-  it('F-03 AK1/AK7: Sportart mit Niveau, Altersgruppe und drei Kennzahlen', async () => {
+  it('F-03 AK1/AK7: Sportart mit Niveau, Altersgruppe und drei Kennzahlen (zählen hoch)', async () => {
     getProfile.mockResolvedValue(lea);
     render(<ProfileView />);
     await screen.findByRole('heading', { level: 1, name: 'Lea' });
     expect(screen.getByText('Volleyball')).toBeTruthy();
     expect(screen.getByText('Fortgeschritten')).toBeTruthy();
     expect(screen.getByText('20–25')).toBeTruthy();
-    expect(screen.getByTestId('count-sports').textContent).toBe('1');
+    await waitFor(() => expect(screen.getByTestId('count-sports').textContent).toBe('1'));
     expect(screen.getByText('Treffen dabei')).toBeTruthy();
     expect(screen.getByText('organisiert')).toBeTruthy();
   });
@@ -75,6 +75,24 @@ describe('ProfileView (eigenes Profil)', () => {
     render(<ProfileView />);
     expect(await screen.findByText('Erzähl kurz, was du gern spielst.')).toBeTruthy();
     expect(screen.getByText('Noch keine Sportart gewählt.')).toBeTruthy();
+  });
+});
+
+describe('ProfileCompletionCard (eigenes Profil)', () => {
+  it('F-03 AK11: Profil ohne Ort und Altersgruppe zeigt „Profil zu 50 % ausgefüllt“ und Links zu den fehlenden Angaben', async () => {
+    getProfile.mockResolvedValue({ ...lea, homeArea: '', ageGroup: null });
+    render(<ProfileView />);
+    expect(await screen.findByRole('heading', { name: 'Profil zu 50 % ausgefüllt' })).toBeTruthy();
+    expect(screen.getByRole('progressbar').getAttribute('aria-valuenow')).toBe('50');
+    expect(screen.getByRole('link', { name: 'Ort' }).getAttribute('href')).toBe('/profil/bearbeiten');
+    expect(screen.getByRole('link', { name: 'Altersgruppe' })).toBeTruthy();
+  });
+
+  it('F-03 AK11: vollständiges Profil zeigt keine Fortschrittsanzeige', async () => {
+    getProfile.mockResolvedValue(lea);
+    render(<ProfileView />);
+    await screen.findByRole('heading', { level: 1, name: 'Lea' });
+    expect(screen.queryByRole('progressbar')).toBeNull();
   });
 });
 

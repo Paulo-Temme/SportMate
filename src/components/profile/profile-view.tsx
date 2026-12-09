@@ -9,8 +9,9 @@ import { useProfile } from '@/hooks/use-profile';
 import { describeActionFailure } from '@/lib/events/failure-message';
 import { createEmptyProfile } from '@/lib/profile/profile-model';
 import { ProfileDetails } from './profile-details';
-import { ProfileHeader } from './profile-header';
-import { ProfileSummary } from './profile-summary';
+import { ProfileCompletionCard } from './profile-completion-card';
+import { ProfileHero } from './profile-hero';
+import { ProfileStats } from './profile-summary';
 import styles from './profile-view.module.css';
 import pageStyles from './profile-page.module.css';
 
@@ -57,19 +58,20 @@ export function ProfileView() {
 
   return (
     <div className={styles.view}>
-      <ProfileHeader
+      <ProfileHero
         profile={profile}
         detail={user.email ?? 'Demo-Person ohne E-Mail'}
         action={
-          <Link href="/profil/bearbeiten" className={pageStyles.editButton}>
+          <Link href="/profil/bearbeiten" className={pageStyles.heroButton}>
             <Pencil size={16} aria-hidden="true" />
             Profil bearbeiten
           </Link>
         }
+        stats={<ProfileStats sportsCount={profile.sports.length} />}
       />
       {state.status === 'error' && <p className={styles.note}>Die Profilangaben konnten gerade nicht geladen werden.</p>}
+      <ProfileCompletionCard profile={profile} />
       <ProfileDetails profile={profile} own />
-      <ProfileSummary sportsCount={profile.sports.length} />
       <OperatorRoleSection />
       {mode === 'local' && <p className={styles.note}>Demo-Modus: Konto und Anmeldung liegen nur in diesem Browser.</p>}
       <button type="button" className={styles.signOut} onClick={signOut}>
