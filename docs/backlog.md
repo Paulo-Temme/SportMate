@@ -89,6 +89,7 @@ Gemeinsame Begriffe für alle Akzeptanzkriterien:
 | E-9 | F-46 | Fehlerseiten mit Weg zurück | Annahme | S | Should | nein | offen |  |  |
 | E-9 | F-47 | Einheitliche Lade-, Leer- und Fehlerzustände | Annahme, NFR-1 | M | Should | nein | offen |  |  |
 | E-9 | F-48 | Barrierearme Bedienung der Kernabläufe | SM-R25, NFR-3 | M | Could | nein | offen |  |  |
+| E-9 | F-63 | Teilnehmende melden und blockieren, Sperre ab 3 Meldungen | Annahme (Team, 09.12.2026), FB-55 | M | Should | nein | teilweise |  |  |
 
 Release 1: 14 Stories (13 Must, 1 Should). Stand Endlauf: 11 umgesetzt, 3 teilweise (F-12, F-13, F-22). Außerhalb
 von Release 1 vorgezogen: F-09, F-25 umgesetzt; F-31 umgesetzt (Landing); F-14, F-15, F-20 teilweise. Vorgeschlagene Reihenfolge der Umsetzung:
@@ -817,3 +818,11 @@ Teilziele:
   - AK2: Gegeben Startseite, Entdecken, Treffendetails, Treffen erstellen und Anmelden. Wenn eine automatische Prüfung mit axe läuft, dann meldet sie keine Verstöße der Stufen „serious“ oder „critical“.
   - AK3: Gegeben Fließtext und Schaltflächen. Wenn ihr Kontrast gemessen wird, dann beträgt er mindestens 4,5:1.
   - AK4: Gegeben die Karte. Wenn ein Screenreader sie erreicht, dann verweist sie auf die gleichwertige Liste der Treffen.
+
+### Teilziel 9.4 Vertrauen unter Teilnehmenden
+
+#### F-63 Teilnehmende melden und blockieren, Sperre ab 3 Meldungen
+- **User Story:** Als Organisatorin möchte ich Personen, die sich wiederholt eintragen und nicht erscheinen, melden und blockieren, damit sie meine Treffen nicht mehr belegen.
+- **Quelle:** Wunsch des Teams vom 09.12.2026 (Annahme, nicht validiert); Bezug FB-55.
+- **Priorität / Größe / Release 1:** Should / M / nein · **Status:** teilweise (Demo-Modus: AK1–AK8 grün; Supabase-Modus erst nach Migration `0010`, manueller Test gegen die Datenbank offen; `specs/F-63/spec.md`, Issue #62)
+- **Akzeptanzkriterien:** vollständig in `specs/F-63/spec.md` (Kernpunkte: Blockieren verhindert Beitritt zu eigenen Treffen und entfernt aus kommenden; Liste mit „Freigeben“; Melden mit Grund nur bei gemeinsamem Treffen, einmal je Person; automatische Sperre ab 3 verschiedenen Meldenden).
