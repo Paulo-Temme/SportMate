@@ -138,3 +138,10 @@
     left: var(--space-6);
   }
 }
+
+/* Fenster über einem Kartenpunkt in der Ersatzkarte (F-62), oberhalb des Markers wie in der MapLibre-Karte. */
+.popup {
+  position: absolute;
+  z-index: 3;
+  transform: translate(-50%, calc(-100% - 52px));
+}

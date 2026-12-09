@@ -5,12 +5,12 @@ import { useEffect, useRef, useState } from 'react';
 import { canSpreadGroup, findMarkerBounds, placeOnOfflinePlane, type MarkerBounds } from '@/lib/map/marker-grouping';
 import { ClusterPill } from './cluster-pill';
 import { buildDisplayItems } from './map-display-items';
-import type { MapClusterItem, MapMarkerItem } from './map-marker-item';
+import type { MapClusterItem, MapMarkerItem, MapPopup } from './map-marker-item';
 import { MarkerPill } from './marker-pill';
 import styles from './event-map.module.css';
 import pillStyles from './marker-pill.module.css';
 
-type OfflineMapProps = { markers: MapMarkerItem[]; onSelectMarker: (id: string) => void };
+type OfflineMapProps = { markers: MapMarkerItem[]; onSelectMarker: (id: string) => void; popup?: MapPopup | null };
 
 type PlaneSize = { width: number; height: number };
 
@@ -47,10 +47,10 @@ function selectVisibleMarkers(markers: MapMarkerItem[], focusIds: string[] | nul
 /**
  * Zeigt die Marker ohne Kartenkacheln, deutlich als "Karte offline" gekennzeichnet. Überlappende Marker werden
  * zu Gruppen; ein Klick auf eine Gruppe vergrößert auf ihre Treffen.
- * Eingaben: Marker, Auswahl-Callback. Rückgabe: Ersatzfläche; die Liste bleibt die vollständige Alternative.
- * Feature: F-08
+ * Eingaben: Marker, Auswahl-Callback, optional ein Fenster über einem Kartenpunkt (F-62). Rückgabe: Ersatzfläche; die Liste bleibt die vollständige Alternative.
+ * Feature: F-08, F-62
  */
-export function OfflineMap({ markers, onSelectMarker }: OfflineMapProps) {
+export function OfflineMap({ markers, onSelectMarker, popup = null }: OfflineMapProps) {
   const plane = useRef<HTMLDivElement>(null);
   const size = usePlaneSize(plane);
   const [focusIds, setFocusIds] = useState<string[] | null>(null);
@@ -103,6 +103,11 @@ export function OfflineMap({ markers, onSelectMarker }: OfflineMapProps) {
           </div>
         );
       })}
+      {popup && (
+        <div className={styles.popup} style={size && bounds ? { left: place(popup).x, top: place(popup).y } : { left: '50%', top: '50%' }}>
+          {popup.content}
+        </div>
+      )}
     </div>
   );
 }

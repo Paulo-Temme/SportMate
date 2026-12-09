@@ -1,4 +1,5 @@
 // Darstellungsdaten eines Kartenmarkers, gemeinsam für die MapLibre-Karte und die Offline-Karte (F-08, F-37).
+import type { ReactNode } from 'react';
 import type { EventSport } from '@/lib/events/event-model';
 
 /** Zustand eines Markers: normal, ausgewählt (Akzent) oder ausgebucht (gedämpft). */
@@ -24,6 +25,9 @@ export type CameraRequest =
   | { kind: 'event'; latitude: number; longitude: number; bottomInset: number; key: number }
   | { kind: 'home'; bottomInset: number; key: number }
   | { kind: 'fit'; points: Array<{ latitude: number; longitude: number }>; bottomInset: number; key: number };
+
+/** Kleines Fenster über einem Kartenpunkt (F-62 AK2): Inhalt steht über dem Marker an dieser Stelle. */
+export type MapPopup = { key: string; latitude: number; longitude: number; content: ReactNode };
 
 /** Mittelpunkt von Flensburg (Innenstadt am Hafen) und Start-Zoom. */
 export const flensburgCenter = { latitude: 54.7856, longitude: 9.4366, zoom: 12.6 } as const;

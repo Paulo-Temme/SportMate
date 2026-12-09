@@ -83,3 +83,10 @@
     aspect-ratio: 4 / 3;
   }
 }
+
+/* Kompakte Variante im Fenster über der Halle auf der Karte (F-62 AK2), auf allen Breiten gleich hoch. */
+.compact .frame,
+.compact .empty {
+  height: 124px;
+  aspect-ratio: auto;
+}

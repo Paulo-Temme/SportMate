@@ -72,14 +72,14 @@ function VenueRow({ venue, open, onToggle }: { venue: Venue; open: boolean; onTo
   );
 }
 
-// Schließt die offene Zeile bei Klick außerhalb der Liste und bei Escape; Hallen-Marker (sie schalten selbst um)
-// und der Griff des Sheets (er ändert nur dessen Höhe) zählen nicht als außen.
+// Schließt die offene Zeile bei Klick außerhalb der Liste und bei Escape; Hallen-Marker (sie schalten selbst um),
+// das Fenster über der Halle auf der Karte (F-62) und der Griff des Sheets (er ändert nur dessen Höhe) zählen nicht als außen.
 function useCloseOnOutside(listRef: React.RefObject<HTMLUListElement | null>, active: boolean, onClose: () => void) {
   useEffect(() => {
     if (!active) return;
     const onPointerDown = (event: PointerEvent) => {
       const target = event.target instanceof Element ? event.target : null;
-      if (target?.closest('[data-venue-id], [data-sheet-handle]') || listRef.current?.contains(target)) return;
+      if (target?.closest('[data-venue-id], [data-venue-popup], [data-sheet-handle]') || listRef.current?.contains(target)) return;
       onClose();
     };
     const onKeyDown = (event: KeyboardEvent) => {
