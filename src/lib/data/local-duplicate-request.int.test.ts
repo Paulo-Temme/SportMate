@@ -12,17 +12,18 @@ describe('F-75: doppelte Anfrage im lokalen Modus (Integration)', () => {
   it('F-75 AK3: dieselbe Anfrage zweimal wird abgelehnt, nach Ablehnen durch die Betreiberin ist sie wieder erlaubt', async () => {
     const services = buildLocalServices({ events: createMemoryStorage(), persistent: createMemoryStorage() });
     await services.auth.signInAsDemo('tom');
+    const before = (await services.venues.listMyRequests()).length;
     const first = await services.venues.requestBooking(request);
     const second = services.venues.requestBooking(request);
     await expect(second).rejects.toBeInstanceOf(VenueError);
     await expect(second).rejects.toThrow('Diese Anfrage hast du schon gestellt.');
     expect(bookingInputMessages.duplicateRequest).toBe('Diese Anfrage hast du schon gestellt.');
-    expect(await services.venues.listMyRequests()).toHaveLength(1);
+    expect(await services.venues.listMyRequests()).toHaveLength(before + 1);
 
     await services.auth.signInAsDemo('hallenbetreiber');
     await services.venues.decideRequest(first.id, 'decline');
     await services.auth.signInAsDemo('tom');
     await services.venues.requestBooking(request);
-    expect(await services.venues.listMyRequests()).toHaveLength(2);
+    expect(await services.venues.listMyRequests()).toHaveLength(before + 2);
   });
 });
