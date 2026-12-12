@@ -11,6 +11,8 @@ const statusLabels: Readonly<Record<BookingStatus, string>> = {
   cancelled: 'Storniert',
 };
 
+const venueDeletedLabel = 'Storniert – Halle wurde gelöscht';
+
 /** Meldungen zu Entscheidung und Stornierung. Einzige Stelle für diese Texte (auch für Datenbankcodes). */
 export const bookingMessages = {
   notOperator: 'Nur der Betreiber dieser Halle darf Anfragen bestätigen oder ablehnen.',
@@ -24,12 +26,11 @@ export const bookingMessages = {
 
 /**
  * Beschreibt den Zustand einer Anfrage. „Angefragt“ sagt ausdrücklich, dass noch nichts gebucht ist (FB-24).
- * Eingaben: gespeicherter Zustand. Rückgabe: Anzeigetext.
- * Feature: F-33
+ * Eingaben: gespeicherter Zustand, optional der Grund einer Stornierung. Rückgabe: Anzeigetext.
+ * Feature: F-33, F-77
  */
 export function describeBookingStatus(status: BookingStatus, cancelReason?: BookingCancelReason): string {
-  void cancelReason;
-  return statusLabels[status];
+  return status === 'cancelled' && cancelReason === 'venue_deleted' ? venueDeletedLabel : statusLabels[status];
 }
 
 function requireOpenDecision(request: BookingRequest, venue: Pick<Venue, 'operatorId'>, actorId: string): void {

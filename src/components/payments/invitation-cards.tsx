@@ -11,6 +11,7 @@ import type { PaymentPlan } from '@/lib/payments/payment-plan';
 import { checkSharePayable } from '@/lib/payments/payment-rules';
 import { isFullyPaid } from '@/lib/payments/share-progress';
 import { describeShareStatus } from '@/lib/payments/share-status';
+import { describeBookingStatus } from '@/lib/venues/booking-status';
 import { formatEuro } from '@/lib/venues/venue-presentation';
 
 /**
@@ -69,12 +70,13 @@ function InvitationCard({ invitation }: { invitation: ShareInvitation }) {
   const paidCents = state.records.filter((record) => record.payerId === user.id).reduce((sum, record) => sum + record.amountCents, 0);
   const status = describeShareStatus({ shareCents: share.amountCents, plan: state.plan, paidCents });
   const allowance = checkSharePayable(share.amountCents, state.plan);
-  const canPay = paidCents === 0 && allowance.allowed && Date.parse(booking.startsAt) > now.getTime();
+  const canPay = invitation.cancelReason === undefined && paidCents === 0 && allowance.allowed && Date.parse(booking.startsAt) > now.getTime();
   const description = `${booking.venueName}, ${formatEventSchedule(booking.startsAt, booking.endsAt)}`;
   return (
     <li className={styles.row} data-testid="booking-invitation">
       <p className={styles.rowTitle}>{`Einladung von ${booking.organizerName} · ${booking.venueName} · Dein Anteil ${formatEuro(share.amountCents)}`}</p>
       <p className={styles.meta}>{formatEventSchedule(booking.startsAt, booking.endsAt)}</p>
+      {invitation.cancelReason && <p className={styles.meta}>{describeBookingStatus('cancelled', invitation.cancelReason)}</p>}
       {paidCents > 0 && <p className={styles.meta}>{status.text}</p>}
       {isFullyPaid(state.shares, state.records, state.plan) && <p className={styles.meta}>Komplett bezahlt</p>}
       {canPay && (

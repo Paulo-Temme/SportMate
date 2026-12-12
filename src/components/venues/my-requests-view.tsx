@@ -3,7 +3,7 @@
 import { motion, useReducedMotion } from 'motion/react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useAppServices } from '@/components/app/app-services';
 import { useToast } from '@/components/app/toast-provider';
 import { ConfirmDialog } from '@/components/event/confirm-dialog';
@@ -18,6 +18,23 @@ import { describeBookingStatus } from '@/lib/venues/booking-status';
 import type { BookingRequest } from '@/lib/venues/venue-model';
 import { formatEuro } from '@/lib/venues/venue-presentation';
 import styles from './venues.module.css';
+
+/** Hinweis auf Erstattung, wenn zur Buchung einer gelöschten Halle schon gezahlt wurde (F-77). */
+function RefundNotice({ bookingId }: { bookingId: string }) {
+  const { payments, dataVersion } = useAppServices();
+  const [paid, setPaid] = useState(false);
+  useEffect(() => {
+    let active = true;
+    payments
+      ?.listPayments(bookingId)
+      .then((records) => active && setPaid(records.length > 0))
+      .catch(() => active && setPaid(false));
+    return () => {
+      active = false;
+    };
+  }, [payments, bookingId, dataVersion]);
+  return paid ? <p className={styles.meta}>Bereits gezahlte Beträge bitte im Stripe-Dashboard erstatten (Testmodus).</p> : null;
+}
 
 /**
  * Eine Anfrage als Listenzeile. Zusätzliche Aktionen (z. B. Stornieren) kommen als Kinder.
@@ -39,7 +56,7 @@ export function BookingRequestRow({ request, index, children }: { request: Booki
           {request.venueName}
         </Link>
         <span className={styles.status} data-status={request.status}>
-          {describeBookingStatus(request.status)}
+          {describeBookingStatus(request.status, request.cancelReason)}
         </span>
       </div>
       <p className={styles.meta}>{formatEventSchedule(request.startsAt, request.endsAt)}</p>
@@ -47,6 +64,7 @@ export function BookingRequestRow({ request, index, children }: { request: Booki
         {request.sport && `${request.sport} · `}{request.groupSize} Personen · Richtpreis {formatEuro(request.guidePriceCents)}
         {request.finalPriceCents !== null && ` · ${describeFinalPrice(request.finalPriceCents)}`}
       </p>
+      {request.cancelReason === 'venue_deleted' && <RefundNotice bookingId={request.id} />}
       {children}
     </motion.li>
   );

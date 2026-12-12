@@ -156,7 +156,9 @@ export class LocalPaymentRepository implements PaymentRepository {
     for (const [bookingId, stored] of Object.entries(this.readInvitations())) {
       const share = (await this.listShares(bookingId)).find((entry) => entry.userId === viewerId);
       if (!share || stored.organizerId === viewerId) continue;
-      invitations.push({ bookingId, share, booking: { venueName: stored.venueName, startsAt: stored.startsAt, endsAt: stored.endsAt, organizerName: stored.organizerName } });
+      const booking = { venueName: stored.venueName, startsAt: stored.startsAt, endsAt: stored.endsAt, organizerName: stored.organizerName };
+      const cancelReason = this.context?.findBooking(bookingId)?.cancelReason;
+      invitations.push(cancelReason ? { bookingId, share, booking, cancelReason } : { bookingId, share, booking });
     }
     return invitations;
   }

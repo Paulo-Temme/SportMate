@@ -49,6 +49,11 @@ function byName(first: Venue, second: Venue): number {
   return first.name.localeCompare(second.name, 'de');
 }
 
+function cancelForDeletedVenue(request: BookingRequest): BookingRequest {
+  const isOpen = request.status === 'requested' || request.status === 'confirmed';
+  return isOpen ? { ...request, status: 'cancelled', cancelReason: 'venue_deleted' } : request;
+}
+
 function trimVenueInput(input: VenueInput): VenueInput {
   return {
     ...input,
@@ -121,8 +126,18 @@ export class LocalVenueRepository implements VenueRepository {
     return toViewerVenue(saved, viewer.id);
   }
 
+  /**
+   * Demo-Modus: löscht eine eigene Halle. Offene Anfragen (angefragt, bestätigt) werden storniert mit Grund `venue_deleted`;
+   * abgelehnte und stornierte bleiben. Fehler: Gast, unbekannte oder fremde Halle. Feature: F-77
+   */
   async deleteVenue(venueId: string): Promise<void> {
-    void venueId;
+    const viewer = this.requireViewer();
+    const state = this.readState();
+    const venue = state.venues.find((candidate) => candidate.id === venueId);
+    if (!venue) throw new VenueError(venueAccessMessages.venueNotFound);
+    if (venue.operatorId !== viewer.id) throw new VenueError(venueAccessMessages.notVenueOperatorDelete);
+    const requests = state.requests.map((request) => (request.venueId === venueId ? cancelForDeletedVenue(request) : request));
+    this.writeState({ ...state, venues: state.venues.filter((candidate) => candidate.id !== venueId), requests });
   }
 
   async requestBooking(input: BookingRequestInput): Promise<BookingRequest> {
