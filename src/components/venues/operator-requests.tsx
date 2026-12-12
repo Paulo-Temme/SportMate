@@ -5,7 +5,8 @@ import { useAppServices } from '@/components/app/app-services';
 import { useToast } from '@/components/app/toast-provider';
 import cardStyles from '@/components/card/card.module.css';
 import { describeActionFailure } from '@/lib/events/failure-message';
-import { describeBookingPaymentState, unknownPaymentState } from '@/lib/payments/booking-payment-state';
+import type { BookingPaymentState } from '@/lib/payments/booking-payment-state';
+import { describeBookingPaymentAmount, describeBookingPaymentState, unknownPaymentState } from '@/lib/payments/booking-payment-state';
 import type { BookingDecision, OperatorRequestView } from '@/lib/venues/venue-model';
 import styles from './operator.module.css';
 import { FinalPriceDialog } from './final-price-dialog';
@@ -34,6 +35,12 @@ function keepIfEqual<Value>(previous: Value, next: Value): Value {
   return JSON.stringify(previous) === JSON.stringify(next) ? previous : next;
 }
 
+function describePaymentWithAmount(targetCents: number | null, paidCents: number): BookingPaymentState | undefined {
+  const state = describeBookingPaymentState(targetCents, paidCents);
+  const amountText = describeBookingPaymentAmount(targetCents, paidCents);
+  return state && amountText ? { ...state, amountText } : undefined;
+}
+
 /** Lädt den Zahlungsstand der bestätigten Buchungen je Halle und hängt ihn an die Anfragen; bei Ladefehler „unbekannt“ (F-70). */
 function usePaymentStates(requests: readonly OperatorRequestView[], offersPayment: boolean): OperatorRequestView[] {
   const { payments } = useAppServices();
@@ -45,7 +52,7 @@ function usePaymentStates(requests: readonly OperatorRequestView[], offersPaymen
     const loadVenue = async (venueId: string): Promise<Record<string, OperatorRequestView['paymentState']>> => {
       try {
         const summaries = await payments.listPaymentStatesForVenue(venueId);
-        return Object.fromEntries(summaries.map((entry) => [entry.bookingId, describeBookingPaymentState(entry.targetCents, entry.paidCents) ?? undefined]));
+        return Object.fromEntries(summaries.map((entry) => [entry.bookingId, describePaymentWithAmount(entry.targetCents, entry.paidCents)]));
       } catch {
         return Object.fromEntries(requests.filter((request) => request.venueId === venueId).map((request) => [request.id, unknownPaymentState]));
       }

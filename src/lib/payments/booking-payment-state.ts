@@ -1,7 +1,8 @@
-// Leitet den Zahlungsstand einer Buchung aus Zielbetrag und gezahlter Summe ab (F-70).
+// Leitet den Zahlungsstand einer Buchung aus Zielbetrag und gezahlter Summe ab (F-70, F-74).
+import { formatEuro } from '../venues/venue-presentation';
 
 /** Zahlungsstand einer Buchung mit Anzeigetext. */
-export type BookingPaymentState = { state: 'open' | 'partial' | 'paid'; text: string };
+export type BookingPaymentState = { state: 'open' | 'partial' | 'paid'; text: string; amountText?: string };
 
 /** Anzeige, wenn der Zahlungsstand nicht geladen werden konnte (F-70, Oberfläche „Fehler“). */
 export type UnknownPaymentState = { state: 'unknown'; text: string };
@@ -28,5 +29,8 @@ export function describeBookingPaymentState(targetCents: number | null, paidCent
  * Feature: F-74 AK5
  */
 export function describeBookingPaymentAmount(targetCents: number | null, paidCents: number): string | null {
-  return targetCents === null || paidCents < 0 ? null : null;
+  if (targetCents === null || targetCents <= 0) return null;
+  if (paidCents >= targetCents) return `Bezahlt: ${formatEuro(targetCents)}`;
+  if (paidCents > 0) return `Teilweise bezahlt: ${formatEuro(paidCents)} von ${formatEuro(targetCents)}`;
+  return `Offen: ${formatEuro(0)} von ${formatEuro(targetCents)}`;
 }

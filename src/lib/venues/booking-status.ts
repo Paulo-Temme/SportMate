@@ -6,7 +6,7 @@ import type { BookingRequest, BookingStatus, Venue } from './venue-model';
 
 const statusLabels: Readonly<Record<BookingStatus, string>> = {
   requested: 'Angefragt – noch keine verbindliche Buchung',
-  confirmed: 'Bestätigt – verbindlich gebucht',
+  confirmed: 'Bestätigt',
   declined: 'Abgelehnt',
   cancelled: 'Storniert',
 };

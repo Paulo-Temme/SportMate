@@ -48,6 +48,11 @@ export function OperatorRequestCard({ request, busy, onDecide }: OperatorRequest
               {request.paymentState.text}
             </li>
           )}
+          {request.paymentState && 'amountText' in request.paymentState && (
+            <li className={styles.badge} data-tone="info" data-testid="payment-amount">
+              {request.paymentState.amountText}
+            </li>
+          )}
         </ul>
         <p className={styles.facts}>
           <span className={styles.fact}>

@@ -121,6 +121,15 @@ function PayModeChoice({ mode, onChange }: { mode: 'alone' | 'friends'; onChange
   );
 }
 
+/** Knopf „Jetzt bezahlen“, der den Bereich „Verbindlich buchen“ auf- und zuklappt (F-74). */
+function PayEntry({ open, onToggle }: { open: boolean; onToggle: () => void }) {
+  return (
+    <button type="button" className={styles.primary} aria-expanded={open} onClick={onToggle}>
+      Jetzt bezahlen
+    </button>
+  );
+}
+
 /** Zeile „Aufgeteilt auf n Personen“ mit Hinweis, wenn sich die Teilnehmerliste geändert hat. */
 function SplitSummary({ state }: { state: PaymentState }) {
   const drift = state.participantIds === null ? null : describeSplitDrift(state.shares, state.participantIds);
@@ -137,7 +146,7 @@ function SplitSummary({ state }: { state: PaymentState }) {
  * Aufteilen auf die Teilnehmenden (F-66), den Knopf „Halle bezahlen: 50 € (Testmodus)“ bzw. „Anteil bezahlen“ oder den Grund,
  * warum nicht bezahlt werden kann (z. B. noch kein Endpreis). Nur rendern, wenn Bezahlen angeboten wird (`usePaymentOffered`).
  * Eingaben: Buchung der angemeldeten Person, aktueller Zeitpunkt. Fehlerfälle: Fehler beim Starten erscheinen mit `role="alert"` unter dem Knopf.
- * Feature: F-64 AK23 bis AK25, F-65 AK10, AK11, F-66 AK12, AK17, AK18, AK21, F-73 AK4, AK6, AK7
+ * Feature: F-64 AK23 bis AK25, F-65 AK10, AK11, F-66 AK12, AK17, AK18, AK21, F-73 AK4, AK6, AK7, F-74 AK2 bis AK4
  */
 export function PayBookingSection({ request, now }: { request: BookingRequest; now: Date }) {
   const { payments, user } = useAppServices();
@@ -146,6 +155,7 @@ export function PayBookingSection({ request, now }: { request: BookingRequest; n
   const payment = useStartPayment();
   const [splitOpen, setSplitOpen] = useState(false);
   const [payMode, setPayMode] = useState<'alone' | 'friends'>('alone');
+  const [payOpen, setPayOpen] = useState(false);
 
   if (!user || !payments || paymentState === null || request.status !== 'confirmed') return null;
   const { records, plan, shares, linkedEvents } = paymentState;
@@ -199,9 +209,12 @@ export function PayBookingSection({ request, now }: { request: BookingRequest; n
   };
 
   const isChoosing = shares.length === 0 && records.length === 0;
+  const entry = isChoosing ? <PayEntry open={payOpen} onToggle={() => setPayOpen(!payOpen)} /> : null;
+  if (isChoosing && !payOpen) return <div className={styles.actions}>{entry}</div>;
   if (isChoosing && payMode === 'friends' && request.finalPriceCents !== null) {
     return (
       <div className={styles.actions}>
+        {entry}
         <PayModeChoice mode={payMode} onChange={setPayMode} />
         <FriendSplitForm targetCents={request.finalPriceCents} organizerId={user.id} onSave={saveFriendShares} />
       </div>
@@ -210,6 +223,7 @@ export function PayBookingSection({ request, now }: { request: BookingRequest; n
   const splitBlock = shares.length > 0 ? null : checkShareChange({ booking: request, payments: records, viewerId: user.id, linkedEvents });
   return (
     <div className={styles.actions}>
+      {entry}
       {isChoosing && <PayModeChoice mode={payMode} onChange={setPayMode} />}
       {shares.length > 0 ? <SplitSummary state={paymentState} /> : <SplitEntry blockedReason={splitBlock} onOpen={() => setSplitOpen(true)} />}
       {records.length > 0 ? <p className={styles.meta}>{describePlan(plan)}</p> : <PaymentPlanChoice key={JSON.stringify(plan)} plan={plan} shareCents={shareCents} onSave={savePlan} />}
