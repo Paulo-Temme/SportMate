@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { clearDemoState } from './clear-demo-state';
 import { createMemoryStorage } from './key-value-storage';
 
-const demoKeys = ['sportmate.booking-requests.v1', 'sportmate.payments', 'sportmate.payment-plans', 'sportmate.payment-shares', 'sportmate.checkout-intents'];
+const demoKeys = ['sportmate.booking-requests.v1', 'sportmate.payments', 'sportmate.payment-plans', 'sportmate.payment-shares', 'sportmate.checkout-intents', 'sportmate.payment-invitations'];
 const keptKeys = ['sportmate.accounts.v1', 'sportmate.session.v1', 'sportmate.operators.v1'];
 
 describe('F-81 AK5: clearDemoState', () => {

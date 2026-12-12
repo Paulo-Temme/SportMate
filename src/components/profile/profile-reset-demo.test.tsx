@@ -55,6 +55,7 @@ describe('F-81 AK6: Demo zurücksetzen', () => {
     const dialog = openDialog();
     fireEvent.click(within(dialog).getByRole('button', { name: 'Abbrechen' }));
     expect(screen.queryByRole('dialog')).toBeNull();
+    cleanup();
     openDialog();
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(screen.queryByRole('dialog')).toBeNull();
