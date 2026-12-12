@@ -71,6 +71,7 @@ describe('F-77: Halle löschen in der Oberfläche', () => {
     const dialog = openDialog();
     fireEvent.click(within(dialog).getByRole('button', { name: 'Abbrechen' }));
     expect(screen.queryByRole('dialog')).toBeNull();
+    cleanup();
     openDialog();
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(screen.queryByRole('dialog')).toBeNull();
