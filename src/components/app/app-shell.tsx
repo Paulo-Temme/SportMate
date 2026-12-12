@@ -20,7 +20,7 @@ function ShellFrame({ children }: { children: ReactNode }) {
     <div className={styles.shell} data-demo={demo}>
       {demo && (
         <p className={styles.demoBanner} data-testid="demo-banner">
-          Demo-Modus – Beispieldaten, Änderungen gehen beim Neuladen verloren
+          Demo-Modus – Anfragen und Zahlungen bleiben in diesem Browser, Treffen und Hallen springen beim Neuladen zurück
         </p>
       )}
       {children}

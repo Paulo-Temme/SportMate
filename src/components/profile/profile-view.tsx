@@ -1,12 +1,15 @@
 'use client';
 // Profil: angemeldet Name, E-Mail, eigene Treffen, Hallen (Betreiberrolle) und Abmelden; als Gast Anmelden und Registrieren (F-01, F-24, F-42).
-import { LogOut } from 'lucide-react';
+import { LogOut, RotateCcw } from 'lucide-react';
 import Link from 'next/link';
+import { useState } from 'react';
 import { useAppServices } from '@/components/app/app-services';
 import { useToast } from '@/components/app/toast-provider';
+import { clearDemoState } from '@/lib/data/clear-demo-state';
 import { describeActionFailure } from '@/lib/events/failure-message';
 import { OperatorRoleSection } from '@/components/venues/operator-role-section';
 import { ProfileSummary } from './profile-summary';
+import { ResetDemoDialog } from './reset-demo-dialog';
 import styles from './profile-view.module.css';
 
 /**
@@ -15,8 +18,9 @@ import styles from './profile-view.module.css';
  * Feature: F-01
  */
 export function ProfileView() {
-  const { auth, user, authReady, mode } = useAppServices();
+  const { auth, user, authReady, mode, notifyDataChanged } = useAppServices();
   const showToast = useToast();
+  const [resetting, setResetting] = useState(false);
 
   if (!authReady) return <div className={styles.skeleton} aria-busy="true" aria-label="Profil wird geladen" />;
 
@@ -46,6 +50,13 @@ export function ProfileView() {
     }
   };
 
+  const resetDemo = () => {
+    clearDemoState(window.localStorage);
+    setResetting(false);
+    notifyDataChanged();
+    showToast('Demo zurückgesetzt');
+  };
+
   return (
     <div className={styles.view}>
       <h1 className={styles.title}>Profil</h1>
@@ -60,7 +71,14 @@ export function ProfileView() {
       </div>
       <ProfileSummary />
       <OperatorRoleSection />
-      {mode === 'local' && <p className={styles.note}>Demo-Modus: Konto und Anmeldung liegen nur in diesem Browser.</p>}
+      {mode === 'local' && <p className={styles.note}>Demo-Modus: Konto, Anmeldung, Anfragen und Zahlungen liegen nur in diesem Browser.</p>}
+      {mode === 'local' && (
+        <button type="button" className={styles.signOut} onClick={() => setResetting(true)}>
+          <RotateCcw size={18} aria-hidden="true" />
+          Demo zurücksetzen
+        </button>
+      )}
+      {resetting && <ResetDemoDialog onConfirm={resetDemo} onCancel={() => setResetting(false)} />}
       <button type="button" className={styles.signOut} onClick={signOut}>
         <LogOut size={18} aria-hidden="true" />
         Abmelden
