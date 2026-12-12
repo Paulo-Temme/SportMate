@@ -53,3 +53,18 @@ export type PaymentShare = {
   displayName: string;
   amountCents: number;
 };
+
+/** Kurzinfo zur Buchung, die eine eingeladene Person sieht, ohne die Buchung selbst zu lesen (F-73, NFR-7). */
+export type BookingInfo = {
+  venueName: string;
+  startsAt: string;
+  endsAt: string;
+  organizerName: string;
+};
+
+/** Eine Einladung: der eigene Anteil der betrachtenden Person mit der Kurzinfo der Buchung (F-73). */
+export type ShareInvitation = {
+  bookingId: string;
+  share: PaymentShare;
+  booking: BookingInfo;
+};

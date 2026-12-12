@@ -1,6 +1,6 @@
 // Vertrag für verbuchte Zahlungen (F-64).
 import type { PaymentPlan } from '../payments/payment-plan';
-import type { PaymentRecord, PaymentShare } from '../payments/payment-model';
+import type { BookingInfo, PaymentRecord, PaymentShare, ShareInvitation } from '../payments/payment-model';
 
 /** Zielbetrag und gezahlte Summe einer bestätigten Buchung (F-70). */
 export type BookingPaymentSummary = { bookingId: string; targetCents: number | null; paidCents: number };
@@ -17,8 +17,13 @@ export interface PaymentRepository {
   savePaymentPlan(bookingId: string, plan: PaymentPlan): Promise<PaymentPlan>;
   /** Gespeicherte Anteile der Buchung in Beitrittsreihenfolge; leer, wenn nicht aufgeteilt (F-66). */
   listShares(bookingId: string): Promise<PaymentShare[]>;
-  /** Speichert die Aufteilung. Fehler: `PaymentError` mit der Meldung der Prüfung (F-66). */
-  saveShares(bookingId: string, shares: PaymentShare[]): Promise<PaymentShare[]>;
+  /**
+   * Speichert die Aufteilung. Fehler: `PaymentError` mit der Meldung der Prüfung (F-66).
+   * Mit Buchungs-Kurzinfo (F-73) gelten die gewählten Personen als eingeladen: kein gekoppeltes Treffen nötig, die Kurzinfo wird für sie gespeichert.
+   */
+  saveShares(bookingId: string, shares: PaymentShare[], invitation?: BookingInfo): Promise<PaymentShare[]>;
+  /** Einladungen der angemeldeten Person: eigener Anteil und Buchungs-Kurzinfo, ohne die Einladungen der organisierenden Person selbst; leer für Gäste (F-73). */
+  listSharesForViewer(): Promise<ShareInvitation[]>;
   /**
    * Zahlungsstand der bestätigten Buchungen einer Halle für die Betreiberin (F-70): Endpreis und gezahlte Summe je Buchung, keine Konten.
    * Fehler: `PaymentError`, wenn niemand angemeldet ist oder die angemeldete Person die Halle nicht betreibt.

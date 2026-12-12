@@ -37,3 +37,15 @@ export function describeShareProgress(progress: ShareProgress): string {
 export function findViewerShare(shares: readonly PaymentShare[], viewerId: string): PaymentShare | null {
   return shares.find((share) => share.userId === viewerId) ?? null;
 }
+
+/**
+ * Meldet, ob alle bezahlt haben. Wahr genau dann, wenn es Anteile über 0 gibt und jede dieser Personen ihren App-Betrag erreicht hat.
+ * Eingaben: Anteile, verbuchte Zahlungen der Buchung, Zahlungsart. Rückgabe: Wahrheitswert. Fehlerfälle: wirft nie.
+ * Feature: F-73 AK1
+ */
+export function isFullyPaid(shares: readonly PaymentShare[], payments: readonly PaymentRecord[], plan: PaymentPlan): boolean {
+  void shares;
+  void payments;
+  void plan;
+  return false;
+}

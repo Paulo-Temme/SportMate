@@ -33,6 +33,7 @@ export const paymentMessages = {
   splitSeveralEvents: 'An diese Buchung sind mehrere Treffen gekoppelt. Aufteilen geht nur bei genau einem Treffen.',
   eventCancelled: 'Das Treffen ist abgesagt.',
   splitDrift: 'Die Teilnehmerliste hat sich seit der Aufteilung geändert.',
+  chooseFriend: 'Wähle mindestens eine Person.',
   participantsLoadFailed: 'Die Teilnehmenden konnten nicht geladen werden. Bitte versuche es erneut.',
 } as const;
 
@@ -41,5 +42,8 @@ export const paymentMessageBuilders = {
   sumMismatch: (sumLabel: string, targetLabel: string, differenceLabel: string, isMissing: boolean): string =>
     `Die Anteile ergeben ${sumLabel}, die Buchung kostet ${targetLabel}. ${isMissing ? `Es fehlen ${differenceLabel}.` : `Es sind ${differenceLabel} zu viel.`}`,
   shareBelowMinimum: (name: string): string => `Der Anteil von ${name} liegt unter 0,50 € und lässt sich nicht online bezahlen.`,
+  friendDuplicate: (name: string): string => `${name} ist mehrfach gewählt.`,
+  friendIsOrganizer: (name: string): string => `${name} organisiert die Buchung und zahlt ohnehin mit.`,
+  friendUnknown: (userId: string): string => `Die Person „${userId}“ ist nicht bekannt.`,
   notParticipant: (name: string): string => `${name} nimmt nicht an diesem Treffen teil.`,
 } as const;

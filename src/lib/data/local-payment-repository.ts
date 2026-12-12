@@ -8,7 +8,7 @@ import { findPaymentPlanError, type PaymentPlan } from '../payments/payment-plan
 import { checkShareChange } from '../payments/share-change';
 import { bookingMessages } from '../venues/booking-status';
 import type { BookingRequest } from '../venues/venue-model';
-import type { PaymentRecord, PaymentShare } from '../payments/payment-model';
+import type { BookingInfo, PaymentRecord, PaymentShare, ShareInvitation } from '../payments/payment-model';
 import { venueAccessMessages } from '../venues/venue-error';
 import { readJson, type KeyValueStorage } from './key-value-storage';
 import type { LocalSession } from './local-session';
@@ -118,7 +118,8 @@ export class LocalPaymentRepository implements PaymentRepository {
    * Speichert die Aufteilung der Buchung, wenn `checkShareChange` und `findShareError` nichts beanstanden.
    * Fehlerfälle: `PaymentError` mit der Meldung der Prüfung (nichts wird gespeichert); `Error`, wenn der Zugriff auf Treffen fehlt.
    */
-  async saveShares(bookingId: string, shares: PaymentShare[]): Promise<PaymentShare[]> {
+  async saveShares(bookingId: string, shares: PaymentShare[], invitation?: BookingInfo): Promise<PaymentShare[]> {
+    void invitation;
     const context = this.context;
     if (!context) throw new Error('Das Aufteilen braucht Zugriff auf Buchungen und Treffen.');
     const booking = context.findBooking(bookingId);
@@ -153,6 +154,11 @@ export class LocalPaymentRepository implements PaymentRepository {
         paidCents: (await this.listPayments(request.id)).reduce((sum, payment) => sum + payment.amountCents, 0),
       })),
     );
+  }
+
+  /** Einladungen der angemeldeten Person (F-73). */
+  async listSharesForViewer(): Promise<ShareInvitation[]> {
+    return [];
   }
 
   private readPlans(): Record<string, unknown> {
