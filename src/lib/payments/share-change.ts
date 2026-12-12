@@ -21,3 +21,15 @@ export function checkShareChange(input: { booking: BookingRequest; payments: rea
   if (linked.length > 1) return paymentMessages.splitSeveralEvents;
   return linked[0].status === 'cancelled' ? paymentMessages.eventCancelled : null;
 }
+
+/**
+ * Prüft die Voraussetzungen zum Einladen von Freunden: wie `checkShareChange`, aber ohne gekoppeltes Treffen.
+ * Eingaben: Buchung, verbuchte Zahlungen, Konto der betrachtenden Person. Rückgabe: Meldung oder `null`, wenn erlaubt. Fehlerfälle: wirft nie.
+ * Feature: F-73 AK3
+ */
+export function checkInvitationChange(input: { booking: BookingRequest; payments: readonly PaymentRecord[]; viewerId: string }): string | null {
+  const { booking, payments, viewerId } = input;
+  if (booking.status !== 'confirmed') return paymentMessages.splitNotConfirmed;
+  if (booking.requesterId !== viewerId) return paymentMessages.splitNotRequester;
+  return payments.some((payment) => payment.bookingId === booking.id) ? paymentMessages.splitLocked : null;
+}

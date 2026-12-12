@@ -6,6 +6,7 @@ import { useAppServices, type AppServicesValue } from '@/components/app/app-serv
 import { useToast } from '@/components/app/toast-provider';
 import { describePayLabel, PayButton } from '@/components/payments/pay-button';
 import { useStartPayment } from '@/components/payments/use-start-payment';
+import { FriendSplitForm } from '@/components/payments/friend-split-form';
 import { CostSplitDialog } from '@/components/payments/cost-split-dialog';
 import styles from '@/components/venues/venues.module.css';
 import { emptyFilters, type SportEvent } from '@/lib/events/event-model';
@@ -17,7 +18,7 @@ import type { PaymentRecord, PaymentShare } from '@/lib/payments/payment-model';
 import type { PaymentPlan } from '@/lib/payments/payment-plan';
 import { checkPaymentAllowed } from '@/lib/payments/payment-rules';
 import { checkShareChange } from '@/lib/payments/share-change';
-import { describeShareProgress, findViewerShare, summarizeShareProgress } from '@/lib/payments/share-progress';
+import { describeShareProgress, findViewerShare, isFullyPaid, summarizeShareProgress } from '@/lib/payments/share-progress';
 import { describeShareStatus } from '@/lib/payments/share-status';
 import { bookingMessages } from '@/lib/venues/booking-status';
 import type { BookingRequest } from '@/lib/venues/venue-model';
@@ -91,6 +92,35 @@ function SplitEntry({ blockedReason, onOpen }: { blockedReason: string | null; o
   );
 }
 
+/** Zeile „1 von 2 bezahlt“, bei allen bezahlt zusätzlich „Komplett bezahlt“ (F-73). */
+function SplitProgress({ shares, records, plan }: { shares: PaymentShare[]; records: PaymentRecord[]; plan: PaymentPlan }) {
+  return (
+    <>
+      <p className={styles.meta}>{describeShareProgress(summarizeShareProgress(shares, records, plan))}</p>
+      {isFullyPaid(shares, records, plan) && <p className={styles.meta}>Komplett bezahlt</p>}
+    </>
+  );
+}
+
+/** Wahl im Bereich „Verbindlich buchen“: allein zahlen oder mit Freunden (F-73). */
+function PayModeChoice({ mode, onChange }: { mode: 'alone' | 'friends'; onChange: (mode: 'alone' | 'friends') => void }) {
+  return (
+    <>
+      <h3 className={styles.rowTitle}>Verbindlich buchen</h3>
+      <div role="radiogroup" aria-label="Verbindlich buchen">
+        <label>
+          <input type="radio" name="verbindlich-buchen" checked={mode === 'alone'} onChange={() => onChange('alone')} />
+          Allein zahlen
+        </label>
+        <label>
+          <input type="radio" name="verbindlich-buchen" checked={mode === 'friends'} onChange={() => onChange('friends')} />
+          Mit Freunden
+        </label>
+      </div>
+    </>
+  );
+}
+
 /** Zeile „Aufgeteilt auf n Personen“ mit Hinweis, wenn sich die Teilnehmerliste geändert hat. */
 function SplitSummary({ state }: { state: PaymentState }) {
   const drift = state.participantIds === null ? null : describeSplitDrift(state.shares, state.participantIds);
@@ -107,7 +137,7 @@ function SplitSummary({ state }: { state: PaymentState }) {
  * Aufteilen auf die Teilnehmenden (F-66), den Knopf „Halle bezahlen: 50 € (Testmodus)“ bzw. „Anteil bezahlen“ oder den Grund,
  * warum nicht bezahlt werden kann (z. B. noch kein Endpreis). Nur rendern, wenn Bezahlen angeboten wird (`usePaymentOffered`).
  * Eingaben: Buchung der angemeldeten Person, aktueller Zeitpunkt. Fehlerfälle: Fehler beim Starten erscheinen mit `role="alert"` unter dem Knopf.
- * Feature: F-64 AK23 bis AK25, F-65 AK10, AK11, F-66 AK12, AK17, AK18, AK21
+ * Feature: F-64 AK23 bis AK25, F-65 AK10, AK11, F-66 AK12, AK17, AK18, AK21, F-73 AK4, AK6, AK7
  */
 export function PayBookingSection({ request, now }: { request: BookingRequest; now: Date }) {
   const { payments, user } = useAppServices();
@@ -115,6 +145,7 @@ export function PayBookingSection({ request, now }: { request: BookingRequest; n
   const [paymentState, patchState] = usePaymentState(request.id);
   const payment = useStartPayment();
   const [splitOpen, setSplitOpen] = useState(false);
+  const [payMode, setPayMode] = useState<'alone' | 'friends'>('alone');
 
   if (!user || !payments || paymentState === null || request.status !== 'confirmed') return null;
   const { records, plan, shares, linkedEvents } = paymentState;
@@ -122,7 +153,7 @@ export function PayBookingSection({ request, now }: { request: BookingRequest; n
   const ownShare = findViewerShare(shares, user.id);
   const shareCents = ownShare ? ownShare.amountCents : (request.finalPriceCents ?? 0);
   const ownRecords = isSplit ? records.filter((record) => record.payerId === user.id) : records;
-  const progress = isSplit ? <p className={styles.meta}>{describeShareProgress(summarizeShareProgress(shares, records, plan))}</p> : null;
+  const progress = isSplit ? <SplitProgress shares={shares} records={records} plan={plan} /> : null;
   if (ownRecords.length > 0) {
     const paidCents = ownRecords.reduce((sum, record) => sum + record.amountCents, 0);
     const status = describeShareStatus({ shareCents: ownShare ? shareCents : (request.finalPriceCents ?? paidCents), plan, paidCents });
@@ -150,15 +181,36 @@ export function PayBookingSection({ request, now }: { request: BookingRequest; n
     showToast('Kosten aufgeteilt');
   };
 
+  const saveFriendShares = async (chosen: PaymentShare[]) => {
+    const saved = await payments.saveShares(request.id, chosen, {
+      venueName: request.venueName,
+      startsAt: request.startsAt,
+      endsAt: request.endsAt,
+      organizerName: user.displayName,
+    });
+    patchState({ shares: saved });
+    showToast('Kosten aufgeteilt');
+  };
+
   const startPayment = () => {
     if (!allowance.allowed) return;
     const description = `${request.venueName}, ${formatEventSchedule(request.startsAt, request.endsAt)}`;
     void payment.start({ bookingId: request.id, payerId: user.id, amountCents: allowance.amountCents, description });
   };
 
+  const isChoosing = shares.length === 0 && records.length === 0;
+  if (isChoosing && payMode === 'friends' && request.finalPriceCents !== null) {
+    return (
+      <div className={styles.actions}>
+        <PayModeChoice mode={payMode} onChange={setPayMode} />
+        <FriendSplitForm targetCents={request.finalPriceCents} organizerId={user.id} onSave={saveFriendShares} />
+      </div>
+    );
+  }
   const splitBlock = shares.length > 0 ? null : checkShareChange({ booking: request, payments: records, viewerId: user.id, linkedEvents });
   return (
     <div className={styles.actions}>
+      {isChoosing && <PayModeChoice mode={payMode} onChange={setPayMode} />}
       {shares.length > 0 ? <SplitSummary state={paymentState} /> : <SplitEntry blockedReason={splitBlock} onOpen={() => setSplitOpen(true)} />}
       {records.length > 0 ? <p className={styles.meta}>{describePlan(plan)}</p> : <PaymentPlanChoice key={JSON.stringify(plan)} plan={plan} shareCents={shareCents} onSave={savePlan} />}
       {progress}

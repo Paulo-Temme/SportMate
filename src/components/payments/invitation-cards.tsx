@@ -1,0 +1,109 @@
+'use client';
+// Einladungen unter „Meine Anfragen“: Karte mit eigenem Anteil, Zahlknopf, Stand „Bezahlt“ und „Komplett bezahlt“ (F-73).
+import { useEffect, useState } from 'react';
+import { useAppServices } from '@/components/app/app-services';
+import { PayButton } from '@/components/payments/pay-button';
+import { useStartPayment } from '@/components/payments/use-start-payment';
+import styles from '@/components/venues/venues.module.css';
+import { formatEventSchedule } from '@/lib/events/event-presentation';
+import type { PaymentRecord, PaymentShare, ShareInvitation } from '@/lib/payments/payment-model';
+import type { PaymentPlan } from '@/lib/payments/payment-plan';
+import { checkSharePayable } from '@/lib/payments/payment-rules';
+import { isFullyPaid } from '@/lib/payments/share-progress';
+import { describeShareStatus } from '@/lib/payments/share-status';
+import { formatEuro } from '@/lib/venues/venue-presentation';
+
+/**
+ * Lädt die Einladungen der angemeldeten Person; leer ohne Zahlungsspeicher, solange `enabled` falsch ist und bei Fehlern.
+ * Eingaben: ob Bezahlen angeboten wird. Rückgabe: Einladungen. Fehlerfälle: wirft nie.
+ * Feature: F-73 AK5
+ */
+export function useInvitations(enabled: boolean): ShareInvitation[] {
+  const { payments, dataVersion, user } = useAppServices();
+  const [invitations, setInvitations] = useState<ShareInvitation[]>([]);
+
+  useEffect(() => {
+    let active = true;
+    if (enabled && payments && user) {
+      Promise.resolve()
+        .then(() => payments.listSharesForViewer())
+        .then((loaded) => active && setInvitations(loaded))
+        .catch(() => active && setInvitations([]));
+    }
+    return () => {
+      active = false;
+    };
+  }, [enabled, payments, user, dataVersion]);
+
+  return invitations;
+}
+
+type InvitationState = { shares: PaymentShare[]; records: PaymentRecord[]; plan: PaymentPlan };
+
+function useInvitationState(bookingId: string): InvitationState | null {
+  const { payments, dataVersion } = useAppServices();
+  const [state, setState] = useState<InvitationState | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    if (payments) {
+      Promise.all([payments.listShares(bookingId), payments.listPayments(bookingId), payments.getPaymentPlan(bookingId)])
+        .then(([shares, records, plan]) => active && setState({ shares, records, plan }))
+        .catch(() => active && setState(null));
+    }
+    return () => {
+      active = false;
+    };
+  }, [payments, bookingId, dataVersion]);
+
+  return state;
+}
+
+function InvitationCard({ invitation }: { invitation: ShareInvitation }) {
+  const { user } = useAppServices();
+  const payment = useStartPayment();
+  const [now] = useState(() => new Date());
+  const state = useInvitationState(invitation.bookingId);
+  const { bookingId, share, booking } = invitation;
+  if (!user || !state) return null;
+  const paidCents = state.records.filter((record) => record.payerId === user.id).reduce((sum, record) => sum + record.amountCents, 0);
+  const status = describeShareStatus({ shareCents: share.amountCents, plan: state.plan, paidCents });
+  const allowance = checkSharePayable(share.amountCents, state.plan);
+  const canPay = paidCents === 0 && allowance.allowed && Date.parse(booking.startsAt) > now.getTime();
+  const description = `${booking.venueName}, ${formatEventSchedule(booking.startsAt, booking.endsAt)}`;
+  return (
+    <li className={styles.row} data-testid="booking-invitation">
+      <p className={styles.rowTitle}>{`Einladung von ${booking.organizerName} · ${booking.venueName} · Dein Anteil ${formatEuro(share.amountCents)}`}</p>
+      <p className={styles.meta}>{formatEventSchedule(booking.startsAt, booking.endsAt)}</p>
+      {paidCents > 0 && <p className={styles.meta}>{status.text}</p>}
+      {isFullyPaid(state.shares, state.records, state.plan) && <p className={styles.meta}>Komplett bezahlt</p>}
+      {canPay && (
+        <PayButton
+          label="Jetzt bezahlen"
+          plan={state.plan}
+          shareCents={share.amountCents}
+          amountCents={allowance.amountCents}
+          busy={payment.busy}
+          onPay={() => payment.start({ bookingId, payerId: user.id, amountCents: allowance.amountCents, description })}
+        />
+      )}
+      {payment.error && <p role="alert">{payment.error}</p>}
+    </li>
+  );
+}
+
+/**
+ * Liste der Einladungen. Eingaben: Einladungen der angemeldeten Person. Rückgabe: Liste oder nichts.
+ * Datenschutz: zeigt nur Buchungs-Kurzinfo und den eigenen Anteil (NFR-7). Fehlerfälle: Zahlfehler mit `role="alert"` an der Karte.
+ * Feature: F-73 AK5, AK6
+ */
+export function InvitationCards({ invitations }: { invitations: ShareInvitation[] }) {
+  if (invitations.length === 0) return null;
+  return (
+    <ul className={styles.list}>
+      {invitations.map((invitation) => (
+        <InvitationCard key={invitation.bookingId} invitation={invitation} />
+      ))}
+    </ul>
+  );
+}

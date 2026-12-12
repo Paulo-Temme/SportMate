@@ -7,6 +7,7 @@ import { useState, type ReactNode } from 'react';
 import { useAppServices } from '@/components/app/app-services';
 import { useToast } from '@/components/app/toast-provider';
 import { ConfirmDialog } from '@/components/event/confirm-dialog';
+import { InvitationCards, useInvitations } from '@/components/payments/invitation-cards';
 import { PayBookingSection, PaymentCancelledNotice } from '@/components/payments/pay-booking-button';
 import { usePaymentOffered } from '@/components/payments/use-payment-offered';
 import { useVenueQuery } from '@/hooks/use-venue-query';
@@ -63,6 +64,7 @@ function RequestList() {
   const [busy, setBusy] = useState(false);
   const [now] = useState(() => new Date());
   const paymentOffered = usePaymentOffered();
+  const invitations = useInvitations(paymentOffered);
   const paymentCancelled = useSearchParams().get('zahlung') === 'abgebrochen';
 
   const cancel = async () => {
@@ -82,7 +84,7 @@ function RequestList() {
 
   if (state.status === 'loading') return <div className={styles.skeleton} aria-busy="true" aria-label="Anfragen werden geladen" />;
   if (state.status === 'error') return <p role="alert">Deine Anfragen konnten nicht geladen werden. Bitte versuche es erneut.</p>;
-  if (state.value.length === 0) {
+  if (state.value.length === 0 && invitations.length === 0) {
     return (
       <div className={styles.empty}>
         <p>Noch keine Anfragen.</p>
@@ -95,6 +97,7 @@ function RequestList() {
   return (
     <>
       {paymentOffered && paymentCancelled && <PaymentCancelledNotice />}
+      <InvitationCards invitations={invitations} />
       <ul className={styles.list}>
         {state.value.map((request, index) => (
           <BookingRequestRow key={request.id} request={request} index={index}>

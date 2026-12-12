@@ -44,8 +44,6 @@ export function findViewerShare(shares: readonly PaymentShare[], viewerId: strin
  * Feature: F-73 AK1
  */
 export function isFullyPaid(shares: readonly PaymentShare[], payments: readonly PaymentRecord[], plan: PaymentPlan): boolean {
-  void shares;
-  void payments;
-  void plan;
-  return false;
+  const progress = summarizeShareProgress(shares, payments, plan);
+  return progress.totalCount > 0 && progress.paidCount === progress.totalCount;
 }
