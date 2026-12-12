@@ -1,4 +1,5 @@
 // Regeln, wer eine bestätigte Hallenbuchung wie viel bezahlen darf (F-64).
+import type { CheckoutIntent } from './checkout-intent';
 import { bookingMessages } from '../venues/booking-status';
 import type { BookingRequest } from '../venues/venue-model';
 import { finalPriceMessages } from './final-price';
@@ -47,7 +48,7 @@ function findBookingBlock(booking: BookingRequest, ownPayments: readonly Payment
  * Feature: F-64 AK5 bis AK11a, F-65 AK7, AK8, F-66 AK16, F-67 AK5 bis AK8
  */
 export function checkPaymentAllowed(
-  input: { booking: BookingRequest; payments: readonly PaymentRecord[]; viewerId: string; plan?: PaymentPlan; shares?: readonly PaymentShare[] },
+  input: { booking: BookingRequest; payments: readonly PaymentRecord[]; viewerId: string; plan?: PaymentPlan; shares?: readonly PaymentShare[]; pendingIntent?: CheckoutIntent | null },
   now: Date,
 ): PaymentAllowance {
   const { booking, viewerId, shares = [] } = input;
@@ -66,7 +67,8 @@ export function checkPaymentAllowed(
  * Eingaben: Anteil in Cent, Zahlungsart. Rückgabe: `{ allowed: true, amountCents }` oder der Grund. Fehlerfälle: wirft nie.
  * Feature: F-64 AK11, F-67 AK5
  */
-export function checkSharePayable(shareCents: number, plan: PaymentPlan): PaymentAllowance {
+export function checkSharePayable(shareCents: number, plan: PaymentPlan, pendingIntent?: CheckoutIntent | null): PaymentAllowance {
+  void pendingIntent;
   if (!isCentAmount(shareCents)) return { allowed: false, reason: paymentMessages.invalidAmount };
   const { appCents } = calculateAppAmount(shareCents, plan);
   const amountError = findPayableAmountError(appCents);

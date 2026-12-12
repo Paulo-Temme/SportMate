@@ -14,6 +14,7 @@ export const paymentMessages = {
   sessionNotFound: 'Zahlung nicht gefunden.',
   foreignSession: 'Diese Zahlung gehört zu einem anderen Konto.',
   notCompleted: 'Die Zahlung ist noch nicht abgeschlossen.',
+  checkoutPending: 'Zahlung läuft noch.',
   amountMismatch: 'Der gezahlte Betrag passt nicht zu deinem Anteil.',
   invalidPercent: 'Bitte eine Anzahlung zwischen 1 und 99 % angeben.',
   depositBelowMinimum: 'Die Anzahlung liegt unter 0,50 € und lässt sich nicht online bezahlen.',

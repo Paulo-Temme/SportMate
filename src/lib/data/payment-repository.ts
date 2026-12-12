@@ -1,4 +1,5 @@
 // Vertrag für verbuchte Zahlungen (F-64).
+import type { CheckoutIntent } from '../payments/checkout-intent';
 import type { PaymentPlan } from '../payments/payment-plan';
 import type { BookingInfo, PaymentRecord, PaymentShare, ShareInvitation, VenuePayment } from '../payments/payment-model';
 
@@ -29,4 +30,10 @@ export interface PaymentRepository {
    * Fehler: `PaymentError`, wenn niemand angemeldet ist oder die angemeldete Person die Halle nicht betreibt.
    */
   listPaymentStatesForVenue(venueId: string): Promise<BookingPaymentSummary[]>;
+  /** Speichert den Merkzettel einer gestarteten Zahlung; dieselbe `sessionId` ersetzt den alten Eintrag (F-79). */
+  saveIntent?(intent: CheckoutIntent): Promise<CheckoutIntent>;
+  /** Alle Merkzettel; beschädigter Speicher ergibt eine leere Liste (F-79). */
+  listIntents?(): Promise<CheckoutIntent[]>;
+  /** Löscht den Merkzettel der Session; unbekannte Session ändert nichts (F-79). */
+  removeIntent?(sessionId: string): Promise<void>;
 }

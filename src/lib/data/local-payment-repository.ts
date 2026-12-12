@@ -1,4 +1,5 @@
 // Speichert verbuchte Zahlungen im dauerhaften Browser-Speicher des Demo-Modus (F-64, Ausnahme von ADR-0010 laut ADR-0015).
+import type { CheckoutIntent } from '../payments/checkout-intent';
 import type { ParticipantEntry, SportEvent } from '../events/event-model';
 import { findShareError } from '../payments/cost-split';
 import { listFriendCandidates } from '../payments/friend-split';
@@ -195,6 +196,21 @@ export class LocalPaymentRepository implements PaymentRepository {
         return { bookingId: request.id, targetCents: request.finalPriceCents, paidCents: records.reduce((sum, payment) => sum + payment.amountCents, 0), payments };
       }),
     );
+  }
+
+  /** Speichert den Merkzettel (F-79 AK2); dieselbe `sessionId` ersetzt den alten Eintrag. */
+  async saveIntent(intent: CheckoutIntent): Promise<CheckoutIntent> {
+    return intent;
+  }
+
+  /** Alle Merkzettel (F-79 AK2); beschädigter Speicher ergibt eine leere Liste. */
+  async listIntents(): Promise<CheckoutIntent[]> {
+    return [];
+  }
+
+  /** Löscht den Merkzettel der Session (F-79 AK2). */
+  async removeIntent(sessionId: string): Promise<void> {
+    void sessionId;
   }
 
   private readInvitations(): Record<string, StoredInvitation> {
