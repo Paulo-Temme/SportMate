@@ -1,7 +1,9 @@
 // Hallen, Betreiberrolle und Anfragen im Demo-Modus: Hallen und Anfragen im Arbeitsspeicher, Rollen im dauerhaften Speicher (F-42, F-43, F-33, F-35, F-40, F-32).
 import type { AuthUser } from '../auth/auth-user';
 import { createBookingRequest } from '../venues/booking-creation';
+import { findDuplicateRequest } from '../venues/booking-duplicate';
 import { bookingMessages, cancelBooking, confirmBooking, declineBooking } from '../venues/booking-status';
+import { bookingInputMessages } from '../venues/booking-validation';
 import { createDemoBookings } from '../venues/demo-bookings';
 import { resolveResponsiblePerson } from '../venues/responsible-person';
 import { createDemoVenues, demoOperatorIds, toViewerVenue, type StoredVenue } from '../venues/demo-venues';
@@ -126,6 +128,7 @@ export class LocalVenueRepository implements VenueRepository {
     if (!venue) throw new VenueError(venueAccessMessages.venueNotFound);
     const withPerson = { ...input, ...resolveResponsiblePerson(viewer) };
     const created = createBookingRequest(withPerson, toViewerVenue(venue, viewer.id), viewer.id, this.createId(), this.now());
+    if (findDuplicateRequest(state.requests, withPerson, viewer.id)) throw new VenueError(bookingInputMessages.duplicateRequest, 'startsAt');
     this.writeState({ ...state, requests: [...state.requests, created] });
     return created;
   }

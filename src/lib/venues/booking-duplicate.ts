@@ -8,8 +8,15 @@ import type { BookingRequest, BookingRequestInput } from './venue-model';
  * Fehlerfälle: keine. Feature: F-75
  */
 export function findDuplicateRequest(existing: BookingRequest[], input: BookingRequestInput, requesterId: string): BookingRequest | null {
-  void existing;
-  void input;
-  void requesterId;
-  return null;
+  const startsAt = new Date(input.startsAt).getTime();
+  const endsAt = new Date(input.endsAt).getTime();
+  const duplicate = existing.find(
+    (request) =>
+      request.requesterId === requesterId &&
+      request.venueId === input.venueId &&
+      (request.status === 'requested' || request.status === 'confirmed') &&
+      new Date(request.startsAt).getTime() === startsAt &&
+      new Date(request.endsAt).getTime() === endsAt,
+  );
+  return duplicate ?? null;
 }
