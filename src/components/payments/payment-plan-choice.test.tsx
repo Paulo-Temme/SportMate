@@ -67,6 +67,10 @@ const leaBooking: BookingRequest = {
   finalPriceCents: 5000,
 };
 
+async function startPaying() {
+  fireEvent.click(await screen.findByRole('button', { name: 'Jetzt bezahlen' }));
+}
+
 async function showMyRequests() {
   services.state.requests = [leaBooking];
   render(<MyRequestsView />);
@@ -83,6 +87,7 @@ async function chooseDeposit(percent: string) {
 describe('F-65 AK10: Auswahl „Voller Betrag“ oder „Anzahlung“', () => {
   it('F-65 AK10: „Voller Betrag“ ist vorgewählt, daneben „Anzahlung“ mit Zahlenfeld „Prozent“', async () => {
     await showMyRequests();
+    await startPaying();
     expect((await screen.findByRole('radio', { name: 'Voller Betrag' }) as HTMLInputElement).checked).toBe(true);
     expect((screen.getByRole('radio', { name: 'Anzahlung' }) as HTMLInputElement).checked).toBe(false);
     expect(screen.getByLabelText('Prozent')).toBeTruthy();
@@ -91,6 +96,7 @@ describe('F-65 AK10: Auswahl „Voller Betrag“ oder „Anzahlung“', () => {
 
   it('F-65 AK10: Anzahlung 20 und „Speichern“ speichert den Plan, der Knopf heißt „Anzahlung bezahlen: 10 € (Testmodus)“ mit „Rest 40 € vor Ort“', async () => {
     await showMyRequests();
+    await startPaying();
     await chooseDeposit('20');
     expect(await screen.findByRole('button', { name: 'Anzahlung bezahlen: 10 € (Testmodus)' })).toBeTruthy();
     expect(screen.getByText('Rest 40 € vor Ort')).toBeTruthy();
@@ -99,6 +105,7 @@ describe('F-65 AK10: Auswahl „Voller Betrag“ oder „Anzahlung“', () => {
 
   it('F-65 AK10: Eingabe 100 zeigt die Meldung am Feld (aria-describedby) und speichert nicht', async () => {
     await showMyRequests();
+    await startPaying();
     await chooseDeposit('100');
     const field = screen.getByLabelText('Prozent');
     const message = await screen.findByText('Bitte eine Anzahlung zwischen 1 und 99 % angeben.');
@@ -110,6 +117,7 @@ describe('F-65 AK10: Auswahl „Voller Betrag“ oder „Anzahlung“', () => {
 
   it('F-65 AK10: Eingabe 0 wird ebenfalls nicht gespeichert', async () => {
     await showMyRequests();
+    await startPaying();
     await chooseDeposit('0');
     expect(await screen.findByText('Bitte eine Anzahlung zwischen 1 und 99 % angeben.')).toBeTruthy();
     expect(services.savePaymentPlan).not.toHaveBeenCalled();
@@ -118,6 +126,7 @@ describe('F-65 AK10: Auswahl „Voller Betrag“ oder „Anzahlung“', () => {
   it('F-65 AK10: ein gespeicherter Plan „Anzahlung 20 %“ ist beim Öffnen gewählt', async () => {
     services.state.plan = { mode: 'deposit', depositPercent: 20 } satisfies PaymentPlan;
     await showMyRequests();
+    await startPaying();
     expect(await screen.findByRole('button', { name: 'Anzahlung bezahlen: 10 € (Testmodus)' })).toBeTruthy();
     expect((screen.getByRole('radio', { name: 'Anzahlung' }) as HTMLInputElement).checked).toBe(true);
   });

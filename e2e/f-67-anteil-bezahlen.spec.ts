@@ -50,7 +50,7 @@ test.describe('F-67 Eigenen Anteil bezahlen', () => {
 
     await switchTo(page, 'Lea');
     await page.getByRole('link', { name: 'Meine Anfragen' }).click();
-    await expect(page.getByTestId('booking-request').filter({ hasText: 'Bestätigt – verbindlich gebucht' })).toContainText('1 von 2 bezahlt');
+    await expect(page.getByTestId('booking-request').filter({ hasText: 'Bestätigt' })).toContainText('1 von 2 bezahlt');
   });
 
   test('F-67 AK14: dieselbe session_id erneut geöffnet zählt nicht doppelt („1 von 2 bezahlt“ bleibt)', async ({ page }) => {
@@ -64,6 +64,6 @@ test.describe('F-67 Eigenen Anteil bezahlen', () => {
 
     await switchTo(page, 'Lea');
     await page.getByRole('link', { name: 'Meine Anfragen' }).click();
-    await expect(page.getByTestId('booking-request').filter({ hasText: 'Bestätigt – verbindlich gebucht' })).toContainText('1 von 2 bezahlt');
+    await expect(page.getByTestId('booking-request').filter({ hasText: 'Bestätigt' })).toContainText('1 von 2 bezahlt');
   });
 });

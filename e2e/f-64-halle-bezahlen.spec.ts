@@ -23,11 +23,11 @@ test.describe('F-64 Halle bezahlen', () => {
     await expect(page).toHaveURL(/\/zahlung\/rueckkehr\?session_id=cs_test_e2e/);
     await expect(page.getByText('Bezahlt: 50 €')).toBeVisible();
     await page.getByRole('link', { name: 'Zu meinen Anfragen' }).click();
-    const booking = page.getByTestId('booking-request').filter({ hasText: 'Bestätigt – verbindlich gebucht' });
+    const booking = page.getByTestId('booking-request').filter({ hasText: 'Bestätigt' });
     await expect(booking).toContainText('Bezahlt: 50 €');
     await expect(page.getByRole('button', { name: /Halle bezahlen/ })).toHaveCount(0);
     await page.reload();
-    await expect(page.getByTestId('booking-request').filter({ hasText: 'Bestätigt – verbindlich gebucht' })).toContainText('Bezahlt: 50 €');
+    await expect(page.getByTestId('booking-request').filter({ hasText: 'Bestätigt' })).toContainText('Bezahlt: 50 €');
     await expect(page.getByRole('button', { name: /Halle bezahlen/ })).toHaveCount(0);
   });
 

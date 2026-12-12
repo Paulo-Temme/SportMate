@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // Komponententests von „Meine Anfragen“ mit Zahlbereich (F-64 AK3, AK4, AK23, AK24). Nur Datenzugriff und Hinweise sind ersetzt.
-import { act, cleanup, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MyRequestsView } from '@/components/venues/my-requests-view';
 import type { PaymentRecord } from '@/lib/payments/payment-model';
@@ -59,6 +59,10 @@ const leaBooking: BookingRequest = {
   finalPriceCents: 5000,
 };
 
+async function startPaying() {
+  fireEvent.click(await screen.findByRole('button', { name: 'Jetzt bezahlen' }));
+}
+
 async function showMyRequests(requests: BookingRequest[]) {
   services.state.requests = requests;
   render(<MyRequestsView />);
@@ -89,12 +93,14 @@ describe('F-64 AK3 und AK4: Zahlbereich nur, wenn Bezahlen angeboten wird', () =
 describe('F-64 AK23 und AK24: Zahlbereich in der Zeile', () => {
   it('F-64 AK23: bestätigte Buchung zeigt „Halle bezahlen: 50 € (Testmodus)“ und den Hinweis', async () => {
     await showMyRequests([leaBooking]);
+    await startPaying();
     expect(await screen.findByRole('button', { name: 'Halle bezahlen: 50 € (Testmodus)' })).toBeTruthy();
     expect(screen.getByText('Testzahlung über Stripe – es wird kein echtes Geld abgebucht.')).toBeTruthy();
   });
 
   it('F-64 AK23: der Knopf zeigt den Endpreis 45 €, nicht den Richtpreis', async () => {
     await showMyRequests([{ ...leaBooking, finalPriceCents: 4500 }]);
+    await startPaying();
     expect(await screen.findByRole('button', { name: 'Halle bezahlen: 45 € (Testmodus)' })).toBeTruthy();
   });
 

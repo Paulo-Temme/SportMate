@@ -43,7 +43,7 @@ describe('F-33: neue Anfrage, Status und Sicht der Betreiberin', () => {
 
   it.each([
     ['requested', 'Angefragt – noch keine verbindliche Buchung'],
-    ['confirmed', 'Bestätigt – verbindlich gebucht'],
+    ['confirmed', 'Bestätigt'],
     ['declined', 'Abgelehnt'],
     ['cancelled', 'Storniert'],
   ] as const)('F-33 AK1: Status %s heißt „%s“', (status, text) => {

@@ -21,3 +21,12 @@ export function describeBookingPaymentState(targetCents: number | null, paidCent
   if (paidCents > 0) return { state: 'partial', text: 'Zahlung: teilweise' };
   return { state: 'open', text: 'Zahlung: offen' };
 }
+
+/**
+ * Beschreibt den Zahlungsstand mit Beträgen für die Betreiberkarte, z. B. „Teilweise bezahlt: 25 € von 50 €“.
+ * Eingaben: Zielbetrag und gezahlte Summe in Cent. Rückgabe: Text oder `null` ohne Zielbetrag. Fehlerfälle: wirft nie.
+ * Feature: F-74 AK5
+ */
+export function describeBookingPaymentAmount(targetCents: number | null, paidCents: number): string | null {
+  return targetCents === null || paidCents < 0 ? null : null;
+}

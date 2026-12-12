@@ -14,13 +14,13 @@ function operatorRequest(page: Page, responsibleName: string) {
 }
 
 test.describe('F-35 Betreiber bestätigt oder lehnt ab', () => {
-  test('F-35 AK1: Nora bestätigt Toms Anfrage, sie steht als "Bestätigt – verbindlich gebucht"', async ({ page }) => {
+  test('F-35 AK1: Nora bestätigt Toms Anfrage, sie steht als "Bestätigt"', async ({ page }) => {
     await openOperatorArea(page);
     const tom = operatorRequest(page, 'Tom');
     await expect(tom).toContainText('Angefragt – noch keine verbindliche Buchung');
     await expect(tom).toContainText('tom@example.org');
     await tom.getByRole('button', { name: 'Bestätigen' }).click();
-    await expect(tom).toContainText('Bestätigt – verbindlich gebucht');
+    await expect(tom).toContainText('Bestätigt');
     await expect(tom.getByRole('button', { name: 'Bestätigen' })).toHaveCount(0);
   });
 
@@ -37,7 +37,7 @@ test.describe('F-35 Betreiber bestätigt oder lehnt ab', () => {
   test('F-40 AK2: Lea storniert ihre bestätigte Buchung unter "Meine Anfragen"', async ({ page }) => {
     await signInAsDemo(page, 'Lea');
     await page.getByRole('link', { name: 'Meine Anfragen' }).click();
-    const booking = page.getByTestId('booking-request').filter({ hasText: 'Bestätigt – verbindlich gebucht' });
+    const booking = page.getByTestId('booking-request').filter({ hasText: 'Bestätigt' });
     await expect(booking).toHaveCount(1);
     await booking.getByRole('button', { name: 'Stornieren' }).click();
     const dialog = page.getByRole('alertdialog', { name: 'Anfrage stornieren?' });

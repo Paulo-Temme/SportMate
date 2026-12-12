@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { describeBookingPaymentState } from './booking-payment-state';
+import { describeBookingPaymentAmount, describeBookingPaymentState } from './booking-payment-state';
 
 describe('F-70 AK1 bis AK5: describeBookingPaymentState', () => {
   it('F-70 AK1: 5000 Ziel, 0 gezahlt ergibt open „Zahlung: offen“', () => {
@@ -26,5 +26,18 @@ describe('F-70 AK1 bis AK5: describeBookingPaymentState', () => {
   it('F-70 AK4: mehr als das Ziel gezahlt (5001) ist paid, 4999 ist partial', () => {
     expect(describeBookingPaymentState(5000, 5001)?.state).toBe('paid');
     expect(describeBookingPaymentState(5000, 4999)?.state).toBe('partial');
+  });
+});
+
+describe('F-74 AK5: describeBookingPaymentAmount', () => {
+  it('F-74 AK5: nennt Betrag und Ziel je Stand', () => {
+    expect(describeBookingPaymentAmount(5000, 0)).toBe('Offen: 0 € von 50 €');
+    expect(describeBookingPaymentAmount(5000, 2500)).toBe('Teilweise bezahlt: 25 € von 50 €');
+    expect(describeBookingPaymentAmount(5000, 5000)).toBe('Bezahlt: 50 €');
+  });
+
+  it('F-74 AK5: ohne Zielbetrag oder bei Ziel 0 gibt es keinen Text', () => {
+    expect(describeBookingPaymentAmount(null, 0)).toBeNull();
+    expect(describeBookingPaymentAmount(0, 0)).toBeNull();
   });
 });

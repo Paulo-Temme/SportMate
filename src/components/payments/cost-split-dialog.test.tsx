@@ -102,7 +102,12 @@ async function showMyRequests(options: { linked?: boolean } = {}) {
   await act(async () => {});
 }
 
+async function startPaying() {
+  fireEvent.click(await screen.findByRole('button', { name: 'Jetzt bezahlen' }));
+}
+
 async function openDialog(): Promise<HTMLElement> {
+  await startPaying();
   fireEvent.click(await screen.findByRole('button', { name: 'Kosten aufteilen' }));
   const evenly = await screen.findByRole('radio', { name: 'Gleichmäßig' });
   return evenly.closest('[role="dialog"], [role="alertdialog"], dialog') as HTMLElement;
@@ -178,6 +183,7 @@ describe('F-66 AK17: Dialog „Kosten aufteilen“', () => {
 describe('F-66: Einstieg und Sperren in der Zeile', () => {
   it('F-66 AK12: ohne gekoppeltes Treffen steht der Hinweis „Koppel zuerst …“ mit Link „Treffen erstellen“ nach /erstellen', async () => {
     await showMyRequests({ linked: false });
+    await startPaying();
     expect(await screen.findByText('Koppel zuerst ein Treffen an diese Buchung, dann kannst du die Kosten aufteilen.')).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Treffen erstellen' }).getAttribute('href')).toBe('/erstellen');
   });
@@ -185,6 +191,7 @@ describe('F-66: Einstieg und Sperren in der Zeile', () => {
   it('F-66: schlägt das Laden der Teilnehmenden fehl, steht die Fehlermeldung', async () => {
     services.state.participantsFail = true;
     await showMyRequests();
+    await startPaying();
     fireEvent.click(await screen.findByRole('button', { name: 'Kosten aufteilen' }));
     expect(await screen.findByText('Die Teilnehmenden konnten nicht geladen werden. Bitte versuche es erneut.')).toBeTruthy();
   });

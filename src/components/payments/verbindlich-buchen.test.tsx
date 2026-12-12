@@ -90,9 +90,14 @@ async function openAsLea(requests: BookingRequest[] = [leaBooking]) {
   await act(async () => {});
 }
 
+async function startPaying() {
+  fireEvent.click(await screen.findByRole('button', { name: 'Jetzt bezahlen' }));
+}
+
 describe('F-73 AK4: Bereich „Verbindlich buchen“', () => {
   it('F-73 AK4: Lea sieht die Wahl „Allein zahlen“ und „Mit Freunden“ sowie den bisherigen Zahlknopf', async () => {
     await openAsLea();
+    await startPaying();
     expect(await screen.findByRole('heading', { name: 'Verbindlich buchen' })).toBeTruthy();
     expect(screen.getByRole('radio', { name: 'Allein zahlen' })).toBeTruthy();
     expect(screen.getByRole('radio', { name: 'Mit Freunden' })).toBeTruthy();
@@ -101,6 +106,7 @@ describe('F-73 AK4: Bereich „Verbindlich buchen“', () => {
 
   it('F-73 AK4: „Mit Freunden“ zeigt Häkchen für Tom, Alex, Kim, Sam, Nora, Emi, nicht für Lea', async () => {
     await openAsLea();
+    await startPaying();
     fireEvent.click(await screen.findByRole('radio', { name: 'Mit Freunden' }));
     expect(screen.getAllByRole('checkbox').map((box) => (box as HTMLInputElement).labels?.[0]?.textContent)).toEqual(['Tom', 'Alex', 'Kim', 'Sam', 'Nora', 'Emi']);
     expect(screen.getByRole('button', { name: 'Speichern' })).toBeTruthy();
@@ -108,6 +114,7 @@ describe('F-73 AK4: Bereich „Verbindlich buchen“', () => {
 
   it('F-73 AK4: Tom gewählt zeigt die Vorschau Lea 25 € und Tom 25 €, Speichern ruft saveShares mit Kurzinfo auf', async () => {
     await openAsLea();
+    await startPaying();
     fireEvent.click(await screen.findByRole('radio', { name: 'Mit Freunden' }));
     fireEvent.click(screen.getByRole('checkbox', { name: 'Tom' }));
     expect(screen.getByText('Lea: 25 €')).toBeTruthy();
@@ -178,6 +185,7 @@ describe('F-73 AK6: Stand und „Komplett bezahlt“', () => {
 describe('F-73 AK7: Fehler beim Aufteilen', () => {
   it('F-73 AK7: ohne gewählten Freund erscheint „Wähle mindestens eine Person.“ und nichts wird gespeichert', async () => {
     await openAsLea();
+    await startPaying();
     fireEvent.click(await screen.findByRole('radio', { name: 'Mit Freunden' }));
     fireEvent.click(screen.getByRole('button', { name: 'Speichern' }));
     expect((await screen.findByRole('alert')).textContent).toBe('Wähle mindestens eine Person.');
@@ -187,6 +195,7 @@ describe('F-73 AK7: Fehler beim Aufteilen', () => {
   it('F-73 AK7: lehnt die Prüfung beim Speichern ab, steht ihre Meldung im Bereich', async () => {
     services.state.saveError = new PaymentError('Die Anteile ergeben 20 €, die Buchung kostet 50 €. Es fehlen 30 €.');
     await openAsLea();
+    await startPaying();
     fireEvent.click(await screen.findByRole('radio', { name: 'Mit Freunden' }));
     fireEvent.click(screen.getByRole('checkbox', { name: 'Tom' }));
     fireEvent.click(screen.getByRole('button', { name: 'Speichern' }));

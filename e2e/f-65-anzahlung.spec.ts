@@ -25,7 +25,7 @@ test.describe('F-65 Anzahlung', () => {
 
     await expect(page).toHaveURL(/\/zahlung\/rueckkehr\?session_id=cs_test_e2e/);
     await page.getByRole('link', { name: 'Zu meinen Anfragen' }).click();
-    await expect(page.getByTestId('booking-request').filter({ hasText: 'Bestätigt – verbindlich gebucht' })).toContainText('Anzahlung bezahlt: 10 € · Rest 40 € vor Ort');
+    await expect(page.getByTestId('booking-request').filter({ hasText: 'Bestätigt' })).toContainText('Anzahlung bezahlt: 10 € · Rest 40 € vor Ort');
     expect(checkoutBodies).toHaveLength(1);
     expect(checkoutBodies[0]).toMatchObject({ bookingId: 'demo-anfrage-lea', amountCents: 1000 });
   });

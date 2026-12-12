@@ -16,7 +16,7 @@ test.describe('F-71 Endpreis beim Bestätigen', () => {
     await expect(field).toHaveValue('50');
     await field.fill('45');
     await page.getByRole('dialog').getByRole('button', { name: 'Bestätigen' }).click();
-    await expect(tom).toContainText('Bestätigt – verbindlich gebucht');
+    await expect(tom).toContainText('Bestätigt');
     await expect(tom).toContainText('Endpreis 45 €');
 
     // Zu Tom wechseln, nur über App-Navigation.
@@ -26,7 +26,7 @@ test.describe('F-71 Endpreis beim Bestätigen', () => {
     await page.getByRole('button', { name: 'Tom – als Demo-Person anmelden' }).click();
     await expect(page).toHaveURL(/\/profil$/);
     await page.getByRole('link', { name: 'Meine Anfragen' }).click();
-    const booking = page.getByTestId('booking-request').filter({ hasText: 'Bestätigt – verbindlich gebucht' });
+    const booking = page.getByTestId('booking-request').filter({ hasText: 'Bestätigt' });
     await expect(booking).toContainText('Endpreis 45 €');
   });
 });

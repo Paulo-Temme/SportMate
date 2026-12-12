@@ -161,7 +161,7 @@ describe('OperatorRequestCard', () => {
 
   it('F-55 AK4: entschiedene Anfragen zeigen ihr Schild und keine Buttons', () => {
     render(<OperatorRequestCard request={buildRequest({ status: 'confirmed' })} busy={false} onDecide={vi.fn()} />);
-    expect(screen.getByText('Bestätigt')).toBeTruthy();
+    expect(screen.getAllByText('Bestätigt').length).toBeGreaterThan(0);
     expect(screen.queryByRole('button')).toBeNull();
   });
 

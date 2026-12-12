@@ -13,7 +13,7 @@ test.describe('F-66 Kosten aufteilen', () => {
     await expect(page.getByText('Lea 25 € · Tom 25 €')).toBeVisible();
     await page.getByRole('dialog').getByRole('button', { name: 'Speichern' }).click();
 
-    const booking = page.getByTestId('booking-request').filter({ hasText: 'Bestätigt – verbindlich gebucht' });
+    const booking = page.getByTestId('booking-request').filter({ hasText: 'Bestätigt' });
     await expect(booking).toContainText('Aufgeteilt auf 2 Personen');
     await expect(booking.getByRole('button', { name: 'Anteil bezahlen: 25 € (Testmodus)' })).toBeVisible();
   });
