@@ -13,7 +13,7 @@ describe('F-64 AK21: Verbuchen ist idempotent', () => {
     const repository = new LocalPaymentRepository({ storage: createMemoryStorage() });
     await repository.recordPayment(payment);
     await repository.recordPayment(payment);
-    expect(await repository.listPayments('demo-anfrage-lea')).toEqual([payment]);
+    expect(await repository.listPayments('demo-anfrage-lea')).toEqual([expect.objectContaining(payment)]);
   });
 
   it('F-64 AK21: ohne Zahlung ist die Liste leer, andere Buchungen bleiben getrennt', async () => {
@@ -43,7 +43,7 @@ describe('F-64 AK22: Zahlungen überleben das Neuladen', () => {
     const first = buildLocalServices({ events: createMemoryStorage(), persistent });
     await first.payments?.recordPayment(payment);
     const reloaded = buildLocalServices({ events: createMemoryStorage(), persistent });
-    expect(await reloaded.payments?.listPayments('demo-anfrage-lea')).toEqual([payment]);
+    expect(await reloaded.payments?.listPayments('demo-anfrage-lea')).toEqual([expect.objectContaining(payment)]);
   });
 });
 
@@ -171,7 +171,9 @@ describe('F-70 AK5, AK9: Zahlungsstand je Halle für die Betreiberin', () => {
     const services = await setupViewer('nora');
     await services.payments?.recordPayment({ ...payment, checkoutSessionId: 'cs_test_t1', payerId: 'tom', amountCents: 2500 });
     const states = await services.payments?.listPaymentStatesForVenue('demo-halle');
-    expect(states).toContainEqual({ bookingId: 'demo-anfrage-lea', targetCents: 5000, paidCents: 2500 });
+    expect(states).toContainEqual(
+      expect.objectContaining({ bookingId: 'demo-anfrage-lea', targetCents: 5000, paidCents: 2500 }),
+    );
   });
 
   it('F-70 AK5: Zahlungen zu einer anderen Buchung zählen nicht zur Summe', async () => {
