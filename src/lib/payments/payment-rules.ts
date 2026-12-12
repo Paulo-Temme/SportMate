@@ -42,10 +42,10 @@ function findBookingBlock(booking: BookingRequest, ownPayments: readonly Payment
 
 /**
  * Prüft, ob die betrachtende Person die Buchung jetzt bezahlen darf, und nennt den App-Betrag (Endpreis der Betreiberin bzw. der eigene Anteil, bei Anzahlung nur deren Teil).
- * Eingaben: Buchung, bereits verbuchte Zahlungen, Konto der betrachtenden Person, Zahlungsart (Standard: voll), Anteile (leer = nicht aufgeteilt), aktueller Zeitpunkt.
+ * Eingaben: Buchung, bereits verbuchte Zahlungen, Konto der betrachtenden Person, Zahlungsart (Standard: voll), Anteile (leer = nicht aufgeteilt), optional Merkzettel einer laufenden Zahlung, aktueller Zeitpunkt.
  * Rückgabe: `{ allowed: true, amountCents }` oder `{ allowed: false, reason }` mit deutscher Meldung.
  * Fehlerfälle: wirft nie; ungültige Beträge ergeben „Dieser Betrag ist ungültig.“
- * Feature: F-64 AK5 bis AK11a, F-65 AK7, AK8, F-66 AK16, F-67 AK5 bis AK8
+ * Feature: F-64 AK5 bis AK11a, F-65 AK7, AK8, F-66 AK16, F-67 AK5 bis AK8, F-79 AK3
  */
 export function checkPaymentAllowed(
   input: { booking: BookingRequest; payments: readonly PaymentRecord[]; viewerId: string; plan?: PaymentPlan; shares?: readonly PaymentShare[]; pendingIntent?: CheckoutIntent | null },
@@ -59,18 +59,18 @@ export function checkPaymentAllowed(
   if (blocked !== null) return { allowed: false, reason: blocked };
   const shareCents = ownShare ? ownShare.amountCents : booking.finalPriceCents;
   if (shareCents === null) return { allowed: false, reason: finalPriceMessages.missing };
-  return checkSharePayable(shareCents, input.plan ?? { mode: 'full' });
+  return checkSharePayable(shareCents, input.plan ?? { mode: 'full' }, input.pendingIntent);
 }
 
 /**
  * Prüft den Betrag, den eine Person für ihren Anteil in der App zahlt (App-Betrag nach Plan, Grenzen von Stripe).
- * Eingaben: Anteil in Cent, Zahlungsart. Rückgabe: `{ allowed: true, amountCents }` oder der Grund. Fehlerfälle: wirft nie.
- * Feature: F-64 AK11, F-67 AK5
+ * Eingaben: Anteil in Cent, Zahlungsart, optional der Merkzettel einer laufenden Zahlung (dann „Zahlung läuft noch.“). Rückgabe: `{ allowed: true, amountCents }` oder der Grund. Fehlerfälle: wirft nie.
+ * Feature: F-64 AK11, F-67 AK5, F-79 AK3
  */
 export function checkSharePayable(shareCents: number, plan: PaymentPlan, pendingIntent?: CheckoutIntent | null): PaymentAllowance {
-  void pendingIntent;
   if (!isCentAmount(shareCents)) return { allowed: false, reason: paymentMessages.invalidAmount };
   const { appCents } = calculateAppAmount(shareCents, plan);
   const amountError = findPayableAmountError(appCents);
-  return amountError === null ? { allowed: true, amountCents: appCents } : { allowed: false, reason: amountError };
+  if (amountError !== null) return { allowed: false, reason: amountError };
+  return pendingIntent ? { allowed: false, reason: paymentMessages.checkoutPending } : { allowed: true, amountCents: appCents };
 }

@@ -22,6 +22,7 @@ const paymentsKey = 'sportmate.payments';
 const plansKey = 'sportmate.payment-plans';
 const sharesKey = 'sportmate.payment-shares';
 const invitationsKey = 'sportmate.payment-invitations';
+const intentsKey = 'sportmate.checkout-intents';
 
 /** Gespeicherte Kurzinfo einer Einladung; `organizerId` dient nur dazu, der organisierenden Person keine Einladung zu zeigen. */
 type StoredInvitation = BookingInfo & { organizerId: string };
@@ -57,6 +58,12 @@ function isPaymentShare(value: unknown): value is PaymentShare {
 function isStoredInvitation(value: unknown): value is StoredInvitation {
   if (!isRecord(value)) return false;
   return ['venueName', 'startsAt', 'endsAt', 'organizerName', 'organizerId'].every((key) => typeof value[key] === 'string');
+}
+
+function isCheckoutIntent(value: unknown): value is CheckoutIntent {
+  if (!isRecord(value)) return false;
+  const texts = ['sessionId', 'bookingId', 'payerId', 'venueName', 'startsAt', 'endsAt', 'createdAt'];
+  return texts.every((key) => typeof value[key] === 'string') && typeof value.amountCents === 'number';
 }
 
 function isPaymentRecord(value: unknown): value is PaymentRecord {
@@ -198,19 +205,25 @@ export class LocalPaymentRepository implements PaymentRepository {
     );
   }
 
-  /** Speichert den Merkzettel (F-79 AK2); dieselbe `sessionId` ersetzt den alten Eintrag. */
+  /** Speichert den Merkzettel (F-79 AK2); dieselbe `sessionId` ersetzt den alten Eintrag. Rückgabe: der Merkzettel. */
   async saveIntent(intent: CheckoutIntent): Promise<CheckoutIntent> {
+    const others = this.readIntents().filter((entry) => entry.sessionId !== intent.sessionId);
+    this.storage.setItem(intentsKey, JSON.stringify([...others, intent]));
     return intent;
   }
 
-  /** Alle Merkzettel (F-79 AK2); beschädigter Speicher ergibt eine leere Liste. */
+  /** Alle Merkzettel (F-79 AK2); beschädigter Speicher oder Einträge ohne gültige Form ergeben eine leere bzw. kürzere Liste. */
   async listIntents(): Promise<CheckoutIntent[]> {
-    return [];
+    return this.readIntents();
   }
 
-  /** Löscht den Merkzettel der Session (F-79 AK2). */
+  /** Löscht den Merkzettel der Session (F-79 AK2); eine unbekannte Session ändert nichts. */
   async removeIntent(sessionId: string): Promise<void> {
-    void sessionId;
+    this.storage.setItem(intentsKey, JSON.stringify(this.readIntents().filter((entry) => entry.sessionId !== sessionId)));
+  }
+
+  private readIntents(): CheckoutIntent[] {
+    return (readJson(this.storage, intentsKey, isList) ?? []).filter(isCheckoutIntent);
   }
 
   private readInvitations(): Record<string, StoredInvitation> {

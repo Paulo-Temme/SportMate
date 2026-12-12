@@ -1,10 +1,11 @@
 'use client';
 // Zahlbereich einer bestätigten Buchung unter „Meine Anfragen“: Knopf „Halle bezahlen“, Hinweise und Stand „Bezahlt“ (F-64).
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useAppServices, type AppServicesValue } from '@/components/app/app-services';
 import { useToast } from '@/components/app/toast-provider';
 import { describePayLabel, PayButton } from '@/components/payments/pay-button';
+import { PendingPayment } from '@/components/payments/pending-payment';
 import { useStartPayment } from '@/components/payments/use-start-payment';
 import { FriendSplitForm } from '@/components/payments/friend-split-form';
 import { CostSplitDialog } from '@/components/payments/cost-split-dialog';
@@ -28,10 +29,31 @@ import type { BookingRequest } from '@/lib/venues/venue-model';
 
 /**
  * Hinweis nach Abbruch auf der Stripe-Seite (`/meine-anfragen?zahlung=abgebrochen`).
- * Rückgabe: Hinweis mit `role="status"`. Feature: F-64 AK26
+ * Rückgabe: Hinweis mit `role="status"`. Feature: F-64 AK26, F-79 AK9
  */
 export function PaymentCancelledNotice() {
+  useDropAbortedIntent();
   return <p role="status">Zahlung abgebrochen – es wurde nichts abgebucht.</p>;
+}
+
+/** Löscht nach dem Abbruch einmal den jüngsten Merkzettel der angemeldeten Person (die Abbruch-Adresse nennt die Session nicht) und meldet die Änderung. */
+function useDropAbortedIntent(): void {
+  const { payments, user, notifyDataChanged } = useAppServices();
+  const done = useRef(false);
+  const userId = user?.id;
+  useEffect(() => {
+    if (done.current || !payments?.listIntents || !userId) return;
+    done.current = true;
+    payments
+      .listIntents()
+      .then(async (intents) => {
+        const own = intents.filter((intent) => intent.payerId === userId).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+        if (own.length === 0) return;
+        await payments.removeIntent?.(own[0].sessionId);
+        notifyDataChanged();
+      })
+      .catch(() => undefined);
+  }, [payments, userId, notifyDataChanged]);
 }
 
 type PaymentState = {
@@ -152,13 +174,13 @@ function SplitSummary({ state }: { state: PaymentState }) {
  * Aufteilen auf die Teilnehmenden (F-66), den Knopf „Halle bezahlen: 50 € (Testmodus)“ bzw. „Anteil bezahlen“ oder den Grund,
  * warum nicht bezahlt werden kann (z. B. noch kein Endpreis). Nur rendern, wenn Bezahlen angeboten wird (`usePaymentOffered`).
  * Eingaben: Buchung der angemeldeten Person, aktueller Zeitpunkt. Fehlerfälle: Fehler beim Starten erscheinen mit `role="alert"` unter dem Knopf.
- * Feature: F-64 AK23 bis AK25, F-65 AK10, AK11, F-66 AK12, AK17, AK18, AK21, F-73 AK4, AK6, AK7, F-74 AK2 bis AK4
+ * Feature: F-64 AK23 bis AK25, F-65 AK10, AK11, F-66 AK12, AK17, AK18, AK21, F-73 AK4, AK6, AK7, F-74 AK2 bis AK4, F-79 AK6
  */
 export function PayBookingSection({ request, now }: { request: BookingRequest; now: Date }) {
   const { payments, user } = useAppServices();
   const showToast = useToast();
   const [paymentState, patchState] = usePaymentState(request.id);
-  const payment = useStartPayment();
+  const payment = useStartPayment(request.id, user?.id ?? '');
   const [splitOpen, setSplitOpen] = useState(false);
   const [payMode, setPayMode] = useState<'alone' | 'friends'>('alone');
   const [payOpen, setPayOpen] = useState(false);
@@ -181,7 +203,15 @@ export function PayBookingSection({ request, now }: { request: BookingRequest; n
       </>
     );
   }
-  const allowance = checkPaymentAllowed({ booking: request, payments: records, viewerId: user.id, plan, shares }, now);
+  const allowance = checkPaymentAllowed({ booking: request, payments: records, viewerId: user.id, plan, shares, pendingIntent: payment.pendingIntent }, now);
+  if (!allowance.allowed && allowance.reason === paymentMessages.checkoutPending) {
+    return (
+      <div className={payStyles.card}>
+        <PendingPayment busy={payment.busy} onVerify={() => void payment.verify()} />
+        {payment.error && <p role="alert">{payment.error}</p>}
+      </div>
+    );
+  }
   if (!allowance.allowed && (plan.mode === 'full' || allowance.reason === bookingMessages.started)) {
     return allowance.reason === bookingMessages.started ? null : <p className={styles.meta}>{allowance.reason}</p>;
   }
@@ -211,7 +241,10 @@ export function PayBookingSection({ request, now }: { request: BookingRequest; n
   const startPayment = () => {
     if (!allowance.allowed) return;
     const description = `${request.venueName}, ${formatEventSchedule(request.startsAt, request.endsAt)}`;
-    void payment.start({ bookingId: request.id, payerId: user.id, amountCents: allowance.amountCents, description });
+    void payment.start(
+      { bookingId: request.id, payerId: user.id, amountCents: allowance.amountCents, description },
+      { venueName: request.venueName, startsAt: request.startsAt, endsAt: request.endsAt },
+    );
   };
 
   const isChoosing = shares.length === 0 && records.length === 0;
