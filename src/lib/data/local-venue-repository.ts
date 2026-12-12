@@ -121,6 +121,10 @@ export class LocalVenueRepository implements VenueRepository {
     return toViewerVenue(saved, viewer.id);
   }
 
+  async deleteVenue(venueId: string): Promise<void> {
+    void venueId;
+  }
+
   async requestBooking(input: BookingRequestInput): Promise<BookingRequest> {
     const viewer = this.requireViewer();
     const state = this.readState();

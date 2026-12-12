@@ -2,7 +2,7 @@
 import { findFinalPriceError } from '../payments/final-price';
 import { findConfirmedConflict } from './booking-conflict';
 import { VenueError, venueAccessMessages } from './venue-error';
-import type { BookingRequest, BookingStatus, Venue } from './venue-model';
+import type { BookingCancelReason, BookingRequest, BookingStatus, Venue } from './venue-model';
 
 const statusLabels: Readonly<Record<BookingStatus, string>> = {
   requested: 'Angefragt – noch keine verbindliche Buchung',
@@ -27,7 +27,8 @@ export const bookingMessages = {
  * Eingaben: gespeicherter Zustand. Rückgabe: Anzeigetext.
  * Feature: F-33
  */
-export function describeBookingStatus(status: BookingStatus): string {
+export function describeBookingStatus(status: BookingStatus, cancelReason?: BookingCancelReason): string {
+  void cancelReason;
   return statusLabels[status];
 }
 

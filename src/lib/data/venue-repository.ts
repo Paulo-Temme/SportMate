@@ -28,6 +28,9 @@ export interface VenueRepository {
   /** Legt eine Halle an (ohne `venueId`) oder ändert eine eigene. Fehler: Gast, keine Rolle, fremde/unbekannte Halle, ungültige Angaben. */
   saveVenue(input: VenueInput, venueId?: string): Promise<Venue>;
 
+  /** Nur im Demo-Modus: löscht eine eigene Halle (F-77). Im Supabase-Modus fehlt die Methode. */
+  deleteVenue?(venueId: string): Promise<void>;
+
   /** Sendet eine Anfrage; sie ist danach „Angefragt“, keine Buchung (F-33). Fehler: Gast, unbekannte Halle, ungültige Anfrage, Häkchen fehlt. */
   requestBooking(input: BookingRequestInput): Promise<BookingRequest>;
 

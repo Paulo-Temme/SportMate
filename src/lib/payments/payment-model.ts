@@ -1,4 +1,5 @@
 // Typen und Grenzwerte der Zahlungen (Stripe-Demo, F-64, F-71).
+import type { BookingCancelReason } from '../venues/venue-model';
 
 /** Grenzen für Beträge in Cent. Eine fachliche Obergrenze für den Endpreis gibt es nicht (F-71); es gelten nur die Grenzen von Stripe. */
 export const paymentLimits = {
@@ -67,4 +68,6 @@ export type ShareInvitation = {
   bookingId: string;
   share: PaymentShare;
   booking: BookingInfo;
+  /** Gesetzt, wenn die Buchung wegen einer gelöschten Halle storniert wurde (F-77). */
+  cancelReason?: BookingCancelReason;
 };

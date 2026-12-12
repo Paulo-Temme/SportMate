@@ -45,6 +45,9 @@ export type Venue = VenueInput & {
 };
 
 /** Gespeicherter Zustand einer Anfrage (ADR-0012). */
+/** Grund einer Stornierung durch das System: die Halle wurde gelöscht (F-77). */
+export type BookingCancelReason = 'venue_deleted';
+
 export type BookingStatus = 'requested' | 'confirmed' | 'declined' | 'cancelled';
 
 /** Entscheidung der Betreiberin über eine Anfrage. */
@@ -76,6 +79,8 @@ export type BookingRequest = Omit<BookingRequestInput, 'rulesAccepted'> & {
   /** Beim Absenden gezeigter Richtpreis in Cent (F-34). */
   guidePriceCents: number;
   status: BookingStatus;
+  /** Grund einer Stornierung durch das System, sonst nicht gesetzt (F-77). */
+  cancelReason?: BookingCancelReason;
   /** Konto der anfragenden Person. Geht nie an die Betreiberin (NFR-7). */
   requesterId: string;
   decidedAt: string | null;
