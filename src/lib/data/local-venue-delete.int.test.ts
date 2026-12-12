@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { accessFromServices, createConfirmedBooking } from '../../../tests/fixtures/confirmed-booking';
 import { validBookingInput } from '../../../tests/fixtures/sample-venues';
 import { VenueError } from '../venues/venue-error';
 import { buildLocalServices } from './data-services';
@@ -49,15 +50,15 @@ describe('F-77: Halle löschen im lokalen Modus (Integration)', () => {
   it('F-77 AK2c: die Einladung zu einer Buchung der gelöschten Halle trägt den Grund', async () => {
     const services = setup();
     const info = { venueName: 'Halle Demo (Testdaten)', startsAt: '2099-12-11T17:00:00.000Z', endsAt: '2099-12-11T19:00:00.000Z', organizerName: 'Lea' };
-    await services.auth.signInAsDemo('lea');
-    await services.payments?.saveShares('demo-anfrage-lea', [
+    const { booking } = await createConfirmedBooking(accessFromServices(services));
+    await services.payments?.saveShares(booking.id, [
       { userId: 'lea', displayName: 'Lea', amountCents: 2500 },
       { userId: 'tom', displayName: 'Tom', amountCents: 2500 },
     ], info);
     await services.auth.signInAsDemo('nora');
     await services.venues.deleteVenue?.('demo-halle');
     await services.auth.signInAsDemo('tom');
-    expect(await services.payments?.listSharesForViewer()).toMatchObject([{ bookingId: 'demo-anfrage-lea', cancelReason: 'venue_deleted' }]);
+    expect(await services.payments?.listSharesForViewer()).toMatchObject([{ bookingId: booking.id, cancelReason: 'venue_deleted' }]);
   });
 
   it('F-77 AK3: fremde Halle, Gast und unbekannte Halle werden mit den vorhandenen Texten abgelehnt', async () => {

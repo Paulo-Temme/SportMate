@@ -1,20 +1,28 @@
 // Akzeptanztests F-67: Tom bezahlt seinen Anteil (Lea hat 50 € gleichmäßig auf Lea und Tom aufgeteilt: je 25 €).
+// Seit F-80 legt der Test die Buchung und das Treffen „Volleyball mit Tom“ selbst an.
 // Stripe wird nie aufgerufen: `/api/stripe/*` ist mit Playwright abgefangen. Aufteilung und Zahlungen liegen im localStorage und überleben das Neuladen,
 // die Demo-Daten (Treffen, Buchungen) liegen im Arbeitsspeicher; der Wechsel der Person läuft deshalb nur über die App-Navigation.
 import { expect, test, type Page } from '@playwright/test';
-import { signInAsDemo } from './support';
+import { createConfirmedBookingInApp, organizeMeetingAtBooking } from './support';
+
+const meetingTitle = 'Volleyball mit Tom';
 
 async function stubStripe(page: Page) {
+  let bookingId = 'buchung-unbekannt';
   const json = (body: unknown) => ({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
   await page.route('**/api/stripe/status', (route) => route.fulfill(json({ enabled: true })));
-  await page.route('**/api/stripe/checkout', (route) => route.fulfill(json({ url: '/zahlung/rueckkehr?session_id=cs_test_tom' })));
+  await page.route('**/api/stripe/checkout', (route) => {
+    bookingId = route.request().postDataJSON().bookingId;
+    return route.fulfill(json({ url: '/zahlung/rueckkehr?session_id=cs_test_tom' }));
+  });
   await page.route('**/api/stripe/session**', (route) =>
-    route.fulfill(json({ sessionId: 'cs_test_tom', paid: true, amountCents: 2500, bookingId: 'demo-anfrage-lea', payerId: 'tom' })),
+    route.fulfill(json({ sessionId: 'cs_test_tom', paid: true, amountCents: 2500, bookingId, payerId: 'tom' })),
   );
 }
 
 async function splitAsLea(page: Page) {
-  await signInAsDemo(page, 'Lea');
+  await createConfirmedBookingInApp(page);
+  await organizeMeetingAtBooking(page, 'Lea', meetingTitle, ['Tom']);
   await page.getByRole('link', { name: 'Meine Anfragen' }).click();
   await page.getByRole('button', { name: 'Kosten aufteilen' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Speichern' }).click();
@@ -31,9 +39,9 @@ async function switchTo(page: Page, name: string) {
 
 async function payAsTom(page: Page) {
   await page.getByRole('link', { name: 'Meine Treffen' }).click();
-  const card = page.getByTestId('my-event').filter({ hasText: 'Badminton in der Halle (Testdaten)' });
+  const card = page.getByTestId('my-event').filter({ hasText: meetingTitle });
   await expect(card).toContainText('Dein Hallenanteil: 25 € offen');
-  await card.getByRole('link', { name: 'Badminton in der Halle (Testdaten)' }).click();
+  await card.getByRole('link', { name: meetingTitle }).click();
   await page.getByRole('button', { name: 'Anteil bezahlen: 25 € (Testmodus)' }).click();
   await expect(page).toHaveURL(/\/zahlung\/rueckkehr\?session_id=cs_test_tom/);
 }
@@ -46,7 +54,7 @@ test.describe('F-67 Eigenen Anteil bezahlen', () => {
     await payAsTom(page);
     await expect(page.getByText('Bezahlt: 25 €')).toBeVisible();
     await page.getByRole('link', { name: 'Zu meinen Treffen' }).click();
-    await expect(page.getByTestId('my-event').filter({ hasText: 'Badminton in der Halle (Testdaten)' })).toContainText('Dein Hallenanteil: bezahlt');
+    await expect(page.getByTestId('my-event').filter({ hasText: meetingTitle })).toContainText('Dein Hallenanteil: bezahlt');
 
     await switchTo(page, 'Lea');
     await page.getByRole('link', { name: 'Meine Anfragen' }).click();

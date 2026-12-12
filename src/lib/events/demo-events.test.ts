@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { createDemoBookings } from '../venues/demo-bookings';
 import { createDemoEvents, createDemoPastEvents } from './demo-events';
 import { isDemoPerson } from './demo-people';
 import { emptyFilters } from './event-model';
@@ -135,21 +134,11 @@ describe('F-56: vergangenes Demotreffen', () => {
   });
 });
 
-describe('F-66 AK22: festes Demo-Treffen an der Demo-Buchung', () => {
-  it.each(moments)('F-66 AK22: „Badminton in der Halle (Testdaten)“ hängt an demo-anfrage-lea, Zeit wie die Buchung (jetzt = %s)', (now) => {
-    const event = createDemoEvents(now).find((candidate) => candidate.title === 'Badminton in der Halle (Testdaten)');
-    const booking = createDemoBookings(now).find((candidate) => candidate.id === 'demo-anfrage-lea');
-    expect(event).toBeDefined();
-    expect(event?.bookingId).toBe('demo-anfrage-lea');
-    expect(event?.organizerId).toBe('lea');
-    expect(event?.participants.map((person) => person.id)).toEqual(['lea', 'tom']);
-    expect(event?.startsAt).toBe(booking?.startsAt);
-    expect(event?.endsAt).toBe(booking?.endsAt);
-    expect(event?.status).toBe('published');
-    expect(event?.isDemo).toBe(true);
-  });
-
-  it('F-66 AK22: genau ein Demo-Treffen ist an demo-anfrage-lea gekoppelt', () => {
-    expect(createDemoEvents(moments[0]).filter((event) => event.bookingId === 'demo-anfrage-lea')).toHaveLength(1);
+describe('F-80 AK2: kein festes Demo-Treffen an einer Buchung', () => {
+  it.each(moments)('F-80 AK2: kein Treffen mit bookingId demo-anfrage-lea und keines „Badminton in der Halle (Testdaten)“ (jetzt = %s)', (now) => {
+    const events = createDemoEvents(now);
+    expect(events.filter((event) => event.bookingId === 'demo-anfrage-lea')).toEqual([]);
+    expect(events.filter((event) => event.title === 'Badminton in der Halle (Testdaten)')).toEqual([]);
+    expect(events.filter((event) => event.bookingId !== undefined)).toEqual([]);
   });
 });

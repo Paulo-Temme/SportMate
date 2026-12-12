@@ -1,14 +1,18 @@
-// Akzeptanztest F-73 AK8: Lea teilt auf Tom auf, Tom zahlt über abgefangene Stripe-Routen, beide sehen „Komplett bezahlt“.
+// Akzeptanztest F-73 AK8 (Buchung seit F-80 selbst angelegt): Lea teilt auf Tom auf, Tom zahlt über abgefangene Stripe-Routen, beide sehen „Komplett bezahlt“.
 // Stripe wird nie aufgerufen: `/api/stripe/*` ist mit Playwright abgefangen. Lea zahlt zuerst ihren Anteil, danach Tom.
 import { expect, test, type Page } from '@playwright/test';
-import { signInAsDemo } from './support';
+import { createConfirmedBookingInApp } from './support';
 
 async function stubStripe(page: Page, payerId: string, sessionId: string) {
+  let bookingId = 'buchung-unbekannt';
   const json = (body: unknown) => ({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
   await page.route('**/api/stripe/status', (route) => route.fulfill(json({ enabled: true })));
-  await page.route('**/api/stripe/checkout', (route) => route.fulfill(json({ url: `/zahlung/rueckkehr?session_id=${sessionId}` })));
+  await page.route('**/api/stripe/checkout', (route) => {
+    bookingId = route.request().postDataJSON().bookingId;
+    return route.fulfill(json({ url: `/zahlung/rueckkehr?session_id=${sessionId}` }));
+  });
   await page.route('**/api/stripe/session**', (route) =>
-    route.fulfill(json({ sessionId, paid: true, amountCents: 2500, bookingId: 'demo-anfrage-lea', payerId })),
+    route.fulfill(json({ sessionId, paid: true, amountCents: 2500, bookingId, payerId })),
   );
 }
 
@@ -23,7 +27,7 @@ async function switchTo(page: Page, name: string) {
 test.describe('F-73 Verbindlich buchen mit Freunden', () => {
   test('F-73 AK8: Lea und Tom zahlen je 25 €, beide sehen „Komplett bezahlt“', async ({ page }) => {
     await stubStripe(page, 'lea', 'cs_test_lea');
-    await signInAsDemo(page, 'Lea');
+    await createConfirmedBookingInApp(page);
     await page.getByRole('link', { name: 'Meine Anfragen' }).click();
     await page.getByRole('radio', { name: 'Mit Freunden' }).check();
     await page.getByRole('checkbox', { name: 'Tom' }).check();

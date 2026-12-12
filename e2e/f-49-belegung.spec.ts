@@ -1,5 +1,5 @@
 // Akzeptanztests F-49: Belegungsraster der Testhalle aus Sicht einer Gruppe und der Betreiberin, Blättern, schmaler Bildschirm.
-// Demodaten (morgen): Lea bestätigt 18–20, Tom angefragt 20–22, Kim angefragt 19–21.
+// Seit F-80 selbst angelegt (morgen): Lea bestätigt 18–20, Tom angefragt 20–22, Kim angefragt 19–21; die Tests wechseln nur über die App.
 // Oberflächenvertrag (Fassung 2, für den coder): Im Bereich "Belegung" (region) steht eine <table> (role table) mit Zeilenköpfen
 // für die Tage (th scope=row) und Spaltenköpfen für die Stunden. Jede Stundenzelle ist ein <td> (role cell), dessen zugänglicher Name
 // der Zellbeschriftung `cell.label` entspricht (z. B. "Di 18:00–19:00 belegt"). Die Legende (data-testid="occupancy-legend") nennt
@@ -12,7 +12,7 @@
 // "Keine Öffnungszeiten in diesen 7 Tagen" (AK9) ist per E2E nicht erreichbar: beide Demohallen sind täglich geöffnet (Halle Demo
 // 08–22 Uhr, Nord Mo–Sa), Blättern ändert das nicht. Der Fall ist im Unit-Test `F-49 AK8` (`empty`) abgedeckt.
 import { expect, test, type Page } from '@playwright/test';
-import { signInAsDemo, tomorrowShortWeekday } from './support';
+import { createVenueRequestsInApp, demoVenueName, openVenueInApp, switchPerson, tomorrowShortWeekday } from './support';
 
 async function openCalendar(page: Page) {
   await page.goto('/hallen/demo-halle');
@@ -21,10 +21,19 @@ async function openCalendar(page: Page) {
   return calendar;
 }
 
+/** Legt die Anfragen selbst an, wechselt zu `name` und öffnet die Hallenseite über die App (ohne Neuladen). */
+async function openSeededCalendarAs(page: Page, name: string) {
+  await createVenueRequestsInApp(page);
+  await switchPerson(page, name);
+  await openVenueInApp(page, demoVenueName);
+  const calendar = page.getByRole('region', { name: 'Belegung' });
+  await expect(calendar.getByRole('table')).toBeVisible();
+  return calendar;
+}
+
 test.describe('F-49 Belegungskalender', () => {
   test('F-49 AK5: Lea sieht "belegt", aber keine Namen anderer Gruppen', async ({ page }) => {
-    await signInAsDemo(page, 'Lea');
-    const calendar = await openCalendar(page);
+    const calendar = await openSeededCalendarAs(page, 'Lea');
     await expect(calendar.getByRole('cell', { name: `${tomorrowShortWeekday()} 18:00–19:00 belegt` })).toBeVisible();
     await expect(calendar).not.toContainText('Tom');
     await expect(calendar).not.toContainText('Angefragt');
@@ -32,11 +41,10 @@ test.describe('F-49 Belegungskalender', () => {
   });
 
   test('F-49 AK5: Nora sieht "angefragt" und "bestätigt" mit verantwortlicher Person', async ({ page }) => {
-    await signInAsDemo(page, 'Nora');
-    const calendar = await openCalendar(page);
+    const calendar = await openSeededCalendarAs(page, 'Nora');
     const weekday = tomorrowShortWeekday();
-    await expect(calendar.getByRole('cell', { name: `${weekday} 18:00–19:00 bestätigt · Lea · 8 Personen · Badminton` })).toBeVisible();
-    await expect(calendar.getByRole('cell', { name: /angefragt · .*Tom · 6 Personen · Volleyball/ }).first()).toBeVisible();
+    await expect(calendar.getByRole('cell', { name: `${weekday} 18:00–19:00 bestätigt · Lea · 8 Personen` })).toBeVisible();
+    await expect(calendar.getByRole('cell', { name: /angefragt · .*Tom · 6 Personen/ }).first()).toBeVisible();
   });
 
   test('F-49 AK5: blättert um 7 Tage vor und zurück', async ({ page }) => {
@@ -50,8 +58,7 @@ test.describe('F-49 Belegungskalender', () => {
   });
 
   test('F-49 AK9: Lea sieht Raster mit 7 Tageszeilen, Legende ohne Angefragt und keine Namen', async ({ page }) => {
-    await signInAsDemo(page, 'Lea');
-    const calendar = await openCalendar(page);
+    const calendar = await openSeededCalendarAs(page, 'Lea');
     const table = calendar.getByRole('table');
     await expect(table.getByRole('rowheader')).toHaveCount(7);
     await expect(table.getByRole('columnheader').first()).toBeVisible();
@@ -64,8 +71,7 @@ test.describe('F-49 Belegungskalender', () => {
   });
 
   test('F-49 AK9: Nora sieht in der Legende zusätzlich Angefragt und Bestätigt und eine Zelle "angefragt" mit Tom', async ({ page }) => {
-    await signInAsDemo(page, 'Nora');
-    const calendar = await openCalendar(page);
+    const calendar = await openSeededCalendarAs(page, 'Nora');
     const legend = calendar.getByTestId('occupancy-legend');
     for (const text of ['Frei', 'Belegt', 'Geschlossen', 'Angefragt', 'Bestätigt']) await expect(legend).toContainText(text);
     await expect(calendar.getByRole('table').getByRole('rowheader')).toHaveCount(7);
@@ -95,8 +101,7 @@ test.describe('F-49 Belegungskalender', () => {
   });
 
   test('F-49 AK11: Nora sieht unter dem Raster die sichtbare Liste mit dem Eintrag "angefragt · Tom"', async ({ page }) => {
-    await signInAsDemo(page, 'Nora');
-    const calendar = await openCalendar(page);
+    const calendar = await openSeededCalendarAs(page, 'Nora');
     const entries = calendar.getByTestId('operator-entries');
     await expect(entries).toBeVisible();
     await expect(calendar.getByRole('heading', { name: 'Anfragen und Buchungen in diesen 7 Tagen' })).toBeVisible();
@@ -105,8 +110,7 @@ test.describe('F-49 Belegungskalender', () => {
   });
 
   test('F-49 AK11: Lea sieht die Liste der Anfragen nicht', async ({ page }) => {
-    await signInAsDemo(page, 'Lea');
-    const calendar = await openCalendar(page);
+    const calendar = await openSeededCalendarAs(page, 'Lea');
     await expect(calendar.getByTestId('operator-entries')).toHaveCount(0);
     await expect(calendar.getByRole('heading', { name: 'Anfragen und Buchungen in diesen 7 Tagen' })).toHaveCount(0);
     await expect(calendar).not.toContainText('angefragt · Tom');

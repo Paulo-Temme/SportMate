@@ -1,10 +1,10 @@
 // Akzeptanztests F-35: Demo-Betreiberin Nora bestätigt oder lehnt ab, Konflikt bei Überlappung; Lea storniert.
-// Demodaten (morgen, Halle Demo): Lea bestätigt 18–20, Tom angefragt 20–22, Kim angefragt 19–21. Nach dem Anmelden nur App-Navigation.
+// Seit F-80 legt der Test die Anfragen selbst an (morgen, Halle Demo): Lea bestätigt 18–20, Tom angefragt 20–22, Kim angefragt 19–21. Nach dem Anmelden nur App-Navigation.
 import { expect, test, type Page } from '@playwright/test';
-import { signInAsDemo } from './support';
+import { createVenueRequestsInApp, switchPerson } from './support';
 
 async function openOperatorArea(page: Page) {
-  await signInAsDemo(page, 'Nora');
+  await createVenueRequestsInApp(page);
   await page.getByRole('link', { name: 'Betreiberbereich' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Betreiberbereich' })).toBeVisible();
 }
@@ -35,7 +35,8 @@ test.describe('F-35 Betreiber bestätigt oder lehnt ab', () => {
   });
 
   test('F-40 AK2: Lea storniert ihre bestätigte Buchung unter "Meine Anfragen"', async ({ page }) => {
-    await signInAsDemo(page, 'Lea');
+    await createVenueRequestsInApp(page);
+    await switchPerson(page, 'Lea');
     await page.getByRole('link', { name: 'Meine Anfragen' }).click();
     const booking = page.getByTestId('booking-request').filter({ hasText: 'Bestätigt' });
     await expect(booking).toHaveCount(1);

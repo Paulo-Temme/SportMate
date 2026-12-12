@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { buildBooking, testVenue } from '../../../tests/fixtures/sample-venues';
 import { cancelBooking, confirmBooking, declineBooking } from './booking-status';
-import { createDemoBookings } from './demo-bookings';
 import { VenueError } from './venue-error';
 
 // Jetzt = 07.12.2026, 10:00 Uhr Berliner Zeit. Halle von Nora (testVenue.operatorId = "nora").
@@ -104,12 +103,5 @@ describe('F-71: Endpreis beim Bestätigen', () => {
 
   it('F-71 AK6: eine neue Testanfrage (Fixture) hat finalPriceCents null', () => {
     expect(tomRequest.finalPriceCents).toBeNull();
-    expect(createDemoBookings(new Date('2026-12-10T11:00:00Z')).find((request) => request.id === 'demo-anfrage-tom')?.finalPriceCents).toBeNull();
-  });
-
-  it('F-71 AK10: die bestätigte Demo-Buchung demo-anfrage-lea hat finalPriceCents 5000', () => {
-    const lea = createDemoBookings(new Date('2026-12-10T11:00:00Z')).find((request) => request.id === 'demo-anfrage-lea');
-    expect(lea?.status).toBe('confirmed');
-    expect(lea?.finalPriceCents).toBe(5000);
   });
 });
