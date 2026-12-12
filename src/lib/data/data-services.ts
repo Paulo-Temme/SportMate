@@ -71,6 +71,8 @@ export function buildLocalServices(storages: LocalStorages): DataServices {
     checkout: new CheckoutClient(),
     payments: new LocalPaymentRepository({
       storage: storages.persistent,
+      session,
+      venues,
       context: {
         getViewerId: () => session.getUser()?.id ?? null,
         findBooking: (bookingId) => venues.findBooking(bookingId),

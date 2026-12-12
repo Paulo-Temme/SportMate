@@ -16,7 +16,8 @@ export const unknownPaymentState: UnknownPaymentState = { state: 'unknown', text
  * Feature: F-70 AK1 bis AK4
  */
 export function describeBookingPaymentState(targetCents: number | null, paidCents: number): BookingPaymentState | null {
-  void targetCents;
-  void paidCents;
-  return null;
+  if (targetCents === null || targetCents <= 0) return null;
+  if (paidCents >= targetCents) return { state: 'paid', text: 'Zahlung: bezahlt' };
+  if (paidCents > 0) return { state: 'partial', text: 'Zahlung: teilweise' };
+  return { state: 'open', text: 'Zahlung: offen' };
 }

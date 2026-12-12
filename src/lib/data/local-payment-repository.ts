@@ -9,8 +9,11 @@ import { checkShareChange } from '../payments/share-change';
 import { bookingMessages } from '../venues/booking-status';
 import type { BookingRequest } from '../venues/venue-model';
 import type { PaymentRecord, PaymentShare } from '../payments/payment-model';
+import { venueAccessMessages } from '../venues/venue-error';
 import { readJson, type KeyValueStorage } from './key-value-storage';
+import type { LocalSession } from './local-session';
 import type { BookingPaymentSummary, PaymentRepository } from './payment-repository';
+import type { VenueRepository } from './venue-repository';
 
 const paymentsKey = 'sportmate.payments';
 const plansKey = 'sportmate.payment-plans';
@@ -63,10 +66,14 @@ function isPaymentRecord(value: unknown): value is PaymentRecord {
 export class LocalPaymentRepository implements PaymentRepository {
   private readonly storage: KeyValueStorage;
   private readonly context: SplitContext | undefined;
+  private readonly session: LocalSession | undefined;
+  private readonly venues: VenueRepository | undefined;
 
-  constructor(options: { storage: KeyValueStorage; context?: SplitContext }) {
+  constructor(options: { storage: KeyValueStorage; context?: SplitContext; session?: LocalSession; venues?: VenueRepository }) {
     this.storage = options.storage;
     this.context = options.context;
+    this.session = options.session;
+    this.venues = options.venues;
   }
 
   /** Zahlungen der Buchung in Verbuchungsreihenfolge. Fehlerfälle: keine, beschädigter Speicher ergibt eine leere Liste. */
@@ -128,10 +135,24 @@ export class LocalPaymentRepository implements PaymentRepository {
     return shares;
   }
 
-  /** Stub (F-70). */
+  /**
+   * Zahlungsstand der bestätigten Buchungen einer Halle für ihre Betreiberin (F-70, NFR-7: nur Beträge je Buchung, keine Konten).
+   * Fehlerfälle: `PaymentError` für Gäste und für Personen, die die Halle nicht betreiben; `Error`, wenn Sitzung oder Hallenzugriff fehlen.
+   */
   async listPaymentStatesForVenue(venueId: string): Promise<BookingPaymentSummary[]> {
-    void venueId;
-    return [];
+    const { session, venues } = this;
+    if (!session || !venues) throw new Error('Der Zahlungsstand braucht Sitzung und Hallenzugriff.');
+    if (!session.getUser()) throw new PaymentError(venueAccessMessages.authRequired);
+    const venue = await venues.getVenue(venueId);
+    if (!venue?.isViewerOperator) throw new PaymentError(paymentMessages.notVenueOperator);
+    const confirmed = (await venues.listOperatorRequests()).filter((request) => request.venueId === venueId && request.status === 'confirmed');
+    return Promise.all(
+      confirmed.map(async (request) => ({
+        bookingId: request.id,
+        targetCents: request.finalPriceCents,
+        paidCents: (await this.listPayments(request.id)).reduce((sum, payment) => sum + payment.amountCents, 0),
+      })),
+    );
   }
 
   private readPlans(): Record<string, unknown> {

@@ -10,8 +10,7 @@ import type { BookingRequest, OccupancyBlock, OperatorRequestView } from './venu
  * Feature: F-33, F-70
  */
 export function toOperatorRequestView(request: BookingRequest, paymentState?: BookingPaymentState | null): OperatorRequestView {
-  void paymentState;
-  return {
+  const view: OperatorRequestView = {
     id: request.id,
     venueId: request.venueId,
     venueName: request.venueName,
@@ -26,6 +25,7 @@ export function toOperatorRequestView(request: BookingRequest, paymentState?: Bo
     decidedAt: request.decidedAt,
     finalPriceCents: request.finalPriceCents,
   };
+  return paymentState ? { ...view, paymentState } : view;
 }
 
 /**

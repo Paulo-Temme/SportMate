@@ -1,6 +1,6 @@
 'use client';
 // Anfragekarte im Betreiberbereich: Status-Schild, Halle, Termin mit Dauer, Gruppe, verantwortliche Person mit Kontakt,
-// Richtpreis; Bestätigen oder Ablehnen bei offenen Anfragen. Nur Felder aus OperatorRequestView (F-55, F-35, NFR-7).
+// Richtpreis, Zahlungsstand (F-70); Bestätigen oder Ablehnen bei offenen Anfragen. Nur Felder aus OperatorRequestView (F-55, F-35, NFR-7).
 import { CalendarClock, Check, Users, X } from 'lucide-react';
 import styles from '@/components/card/card.module.css';
 import { SportIcon } from '@/components/event/sport-icon';
@@ -43,6 +43,11 @@ export function OperatorRequestCard({ request, busy, onDecide }: OperatorRequest
             <span aria-hidden="true">{badge.label}</span>
             <span className="visually-hidden">{badge.description}</span>
           </li>
+          {request.paymentState && (
+            <li className={styles.badge} data-tone="info" data-testid="payment-state">
+              {request.paymentState.text}
+            </li>
+          )}
         </ul>
         <p className={styles.facts}>
           <span className={styles.fact}>

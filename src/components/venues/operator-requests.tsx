@@ -5,6 +5,7 @@ import { useAppServices } from '@/components/app/app-services';
 import { useToast } from '@/components/app/toast-provider';
 import cardStyles from '@/components/card/card.module.css';
 import { describeActionFailure } from '@/lib/events/failure-message';
+import { describeBookingPaymentState, unknownPaymentState } from '@/lib/payments/booking-payment-state';
 import type { BookingDecision, OperatorRequestView } from '@/lib/venues/venue-model';
 import styles from './operator.module.css';
 import { FinalPriceDialog } from './final-price-dialog';
@@ -28,16 +29,48 @@ function useOffersPayment(): boolean {
   return mode === 'local' && enabled;
 }
 
+/** Gibt den alten Stand zurück, wenn der neue gleich ist, damit kein unnötiges Neuzeichnen entsteht. */
+function keepIfEqual<Value>(previous: Value, next: Value): Value {
+  return JSON.stringify(previous) === JSON.stringify(next) ? previous : next;
+}
+
+/** Lädt den Zahlungsstand der bestätigten Buchungen je Halle und hängt ihn an die Anfragen; bei Ladefehler „unbekannt“ (F-70). */
+function usePaymentStates(requests: readonly OperatorRequestView[], offersPayment: boolean): OperatorRequestView[] {
+  const { payments } = useAppServices();
+  const [states, setStates] = useState<Record<string, OperatorRequestView['paymentState']>>({});
+  const venueKey = [...new Set(requests.filter((request) => request.status === 'confirmed').map((request) => request.venueId))].join('|');
+  useEffect(() => {
+    if (!offersPayment || !payments || venueKey === '') return;
+    let active = true;
+    const loadVenue = async (venueId: string): Promise<Record<string, OperatorRequestView['paymentState']>> => {
+      try {
+        const summaries = await payments.listPaymentStatesForVenue(venueId);
+        return Object.fromEntries(summaries.map((entry) => [entry.bookingId, describeBookingPaymentState(entry.targetCents, entry.paidCents) ?? undefined]));
+      } catch {
+        return Object.fromEntries(requests.filter((request) => request.venueId === venueId).map((request) => [request.id, unknownPaymentState]));
+      }
+    };
+    void Promise.all(venueKey.split('|').map(loadVenue)).then((loaded) => active && setStates((previous) => keepIfEqual(previous, Object.assign({}, ...loaded))));
+    return () => {
+      active = false;
+    };
+  }, [payments, offersPayment, venueKey, requests]);
+  if (!offersPayment || !payments) return [...requests];
+  return requests.map((request) => (request.status === 'confirmed' && states[request.id] ? { ...request, paymentState: states[request.id] } : request));
+}
+
 /**
  * Anfragen zu eigenen Hallen als Karten mit Entscheidung. Ohne offene Anfragen steht ein ruhiger Hinweis.
  * Eingaben: Anfragen (lädt der Betreiberbereich). Rückgabe: Abschnitt „Anfragen“ mit Sprungziel `#anfragen`.
  * Ist Bezahlen angeboten, fragt „Bestätigen“ zuerst den Endpreis ab (F-71).
- * Feature: F-35, F-55, F-71
+ * Bei Bezahlen zeigen bestätigte Karten den Zahlungsstand (F-70).
+ * Feature: F-35, F-55, F-70, F-71
  */
-export function OperatorRequests({ requests }: { requests: readonly OperatorRequestView[] }) {
+export function OperatorRequests({ requests: loadedRequests }: { requests: readonly OperatorRequestView[] }) {
   const { venues, notifyDataChanged } = useAppServices();
   const showToast = useToast();
   const offersPayment = useOffersPayment();
+  const requests = usePaymentStates(loadedRequests, offersPayment);
   const [pendingId, setPendingId] = useState<string | null>(null);
   const [pricing, setPricing] = useState<OperatorRequestView | null>(null);
   const hasOpen = requests.some((request) => request.status === 'requested');
