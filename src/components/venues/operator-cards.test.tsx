@@ -16,12 +16,14 @@ const services = vi.hoisted(() => ({
   notifyDataChanged: vi.fn(),
   mode: 'local' as 'local' | 'supabase',
   stripeEnabled: true,
+  listPaymentStates: vi.fn(),
 }));
 vi.mock('@/components/app/app-services', () => ({
   useAppServices: () => ({
     venues: { decideRequest: services.decideRequest },
     mode: services.mode,
     checkout: { isEnabled: () => Promise.resolve(services.stripeEnabled) },
+    payments: services.mode === 'local' ? { listPaymentStatesForVenue: services.listPaymentStates } : null,
     notifyDataChanged: services.notifyDataChanged,
     dataVersion: 0,
     authReady: true,
@@ -36,6 +38,7 @@ afterEach(() => {
   services.decideRequest.mockReset();
   services.showToast.mockReset();
   services.notifyDataChanged.mockReset();
+  services.listPaymentStates.mockReset();
   services.mode = 'local';
   services.stripeEnabled = true;
 });
@@ -298,5 +301,52 @@ describe('F-71: Anzeige des Endpreises', () => {
   it('F-71 AK13: die Karte einer offenen Anfrage zeigt keinen Endpreis', () => {
     render(<OperatorRequestCard request={buildRequest()} busy={false} onDecide={vi.fn()} />);
     expect(screen.getByTestId('operator-request').textContent).not.toContain('Endpreis');
+  });
+});
+
+describe('F-70 AK7, AK8: Zahlungsstand auf der Anfragekarte', () => {
+  const confirmedLea = buildRequest({ id: 'demo-anfrage-lea', status: 'confirmed', finalPriceCents: 5000, responsibleName: 'Lea' });
+  const others = [
+    buildRequest({ id: 'a-angefragt', status: 'requested' }),
+    buildRequest({ id: 'a-abgelehnt', status: 'declined' }),
+    buildRequest({ id: 'a-storniert', status: 'cancelled' }),
+  ];
+
+  it('F-70 AK7: die bestätigte Buchung zeigt „Zahlung: teilweise“, die anderen Anfragen keinen Zahlungsstand', async () => {
+    services.listPaymentStates.mockResolvedValue([{ bookingId: 'demo-anfrage-lea', targetCents: 5000, paidCents: 2500 }]);
+    render(<OperatorRequests requests={[confirmedLea, ...others]} />);
+    await waitFor(() => expect(screen.getByText('Zahlung: teilweise')).toBeTruthy());
+    expect(screen.getAllByText(/Zahlung:/)).toHaveLength(1);
+  });
+
+  it('F-70 AK8: ohne angebotenes Bezahlen (Stripe aus) steht kein Zahlungsstand auf den Karten', async () => {
+    services.stripeEnabled = false;
+    services.listPaymentStates.mockResolvedValue([{ bookingId: 'demo-anfrage-lea', targetCents: 5000, paidCents: 2500 }]);
+    render(<OperatorRequests requests={[confirmedLea]} />);
+    await act(async () => {});
+    expect(screen.queryByText(/Zahlung:/)).toBeNull();
+    expect(services.listPaymentStates).not.toHaveBeenCalled();
+  });
+
+  it('F-70 AK8: im Supabase-Modus steht kein Zahlungsstand auf den Karten', async () => {
+    services.mode = 'supabase';
+    render(<OperatorRequests requests={[confirmedLea]} />);
+    await act(async () => {});
+    expect(screen.queryByText(/Zahlung:/)).toBeNull();
+    expect(services.listPaymentStates).not.toHaveBeenCalled();
+  });
+
+  it('F-70 Oberfläche: schlägt das Laden fehl, steht „Zahlung: unbekannt“ und die Karte bleibt bedienbar', async () => {
+    services.listPaymentStates.mockRejectedValue(new Error('kaputt'));
+    render(<OperatorRequests requests={[confirmedLea]} />);
+    await waitFor(() => expect(screen.getByText('Zahlung: unbekannt')).toBeTruthy());
+  });
+
+  it('F-70 Oberfläche: Zielbetrag 0 ergibt kein Schild', async () => {
+    services.listPaymentStates.mockResolvedValue([{ bookingId: 'demo-anfrage-lea', targetCents: 0, paidCents: 0 }]);
+    render(<OperatorRequests requests={[confirmedLea]} />);
+    await waitFor(() => expect(services.listPaymentStates).toHaveBeenCalled());
+    await act(async () => {});
+    expect(screen.queryByText(/Zahlung:/)).toBeNull();
   });
 });

@@ -10,7 +10,7 @@ import { bookingMessages } from '../venues/booking-status';
 import type { BookingRequest } from '../venues/venue-model';
 import type { PaymentRecord, PaymentShare } from '../payments/payment-model';
 import { readJson, type KeyValueStorage } from './key-value-storage';
-import type { PaymentRepository } from './payment-repository';
+import type { BookingPaymentSummary, PaymentRepository } from './payment-repository';
 
 const paymentsKey = 'sportmate.payments';
 const plansKey = 'sportmate.payment-plans';
@@ -126,6 +126,12 @@ export class LocalPaymentRepository implements PaymentRepository {
     if (error) throw new PaymentError(error.message);
     this.storage.setItem(sharesKey, JSON.stringify({ ...(readJson(this.storage, sharesKey, isRecord) ?? {}), [bookingId]: shares }));
     return shares;
+  }
+
+  /** Stub (F-70). */
+  async listPaymentStatesForVenue(venueId: string): Promise<BookingPaymentSummary[]> {
+    void venueId;
+    return [];
   }
 
   private readPlans(): Record<string, unknown> {

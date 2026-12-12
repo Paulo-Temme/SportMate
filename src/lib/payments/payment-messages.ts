@@ -1,6 +1,7 @@
 // Meldungen zum Bezahlen. Einzige Stelle für diese Texte (F-64).
 
 export const paymentMessages = {
+  notVenueOperator: 'Nur der Betreiber dieser Halle sieht den Zahlungsstand.',
   notConfirmed: 'Bezahlen ist erst nach der Bestätigung durch den Betreiber möglich.',
   notRequester: 'Nur die anfragende Person kann diese Buchung bezahlen.',
   alreadyPaid: 'Diese Buchung ist bereits bezahlt.',

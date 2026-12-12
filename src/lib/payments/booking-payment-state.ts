@@ -1,0 +1,22 @@
+// Leitet den Zahlungsstand einer Buchung aus Zielbetrag und gezahlter Summe ab (F-70).
+
+/** Zahlungsstand einer Buchung mit Anzeigetext. */
+export type BookingPaymentState = { state: 'open' | 'partial' | 'paid'; text: string };
+
+/** Anzeige, wenn der Zahlungsstand nicht geladen werden konnte (F-70, Oberfläche „Fehler“). */
+export type UnknownPaymentState = { state: 'unknown'; text: string };
+
+/** Der Zahlungsstand „unbekannt“ nach einem Ladefehler. */
+export const unknownPaymentState: UnknownPaymentState = { state: 'unknown', text: 'Zahlung: unbekannt' };
+
+/**
+ * Beschreibt den Zahlungsstand einer Buchung.
+ * Eingaben: Zielbetrag (Endpreis) in Cent oder `null`, gezahlte Summe in Cent. Rückgabe: Zustand mit Text oder `null`
+ * ohne Zielbetrag oder bei Zielbetrag 0. Fehlerfälle: wirft nie.
+ * Feature: F-70 AK1 bis AK4
+ */
+export function describeBookingPaymentState(targetCents: number | null, paidCents: number): BookingPaymentState | null {
+  void targetCents;
+  void paidCents;
+  return null;
+}

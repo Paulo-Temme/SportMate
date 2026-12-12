@@ -1,13 +1,16 @@
 // Was die Betreiberin von einer Anfrage sieht: nur Angaben der verantwortlichen Person, keine Konto-Kennung (F-33 AK3, F-49, NFR-7).
+import type { BookingPaymentState } from '../payments/booking-payment-state';
 import type { BookingRequest, OccupancyBlock, OperatorRequestView } from './venue-model';
 
 /**
  * Erzeugt die Sicht der Betreiberin auf eine Anfrage. Felder werden einzeln übernommen, damit künftige Felder
  * nicht unbemerkt an Betreiber gehen.
- * Eingaben: gespeicherte Anfrage. Rückgabe: neue `OperatorRequestView` ohne `requesterId`.
- * Feature: F-33
+ * Eingaben: gespeicherte Anfrage, optional der Zahlungsstand der Buchung (nur Zustand und Text, F-70).
+ * Rückgabe: neue `OperatorRequestView` ohne `requesterId`.
+ * Feature: F-33, F-70
  */
-export function toOperatorRequestView(request: BookingRequest): OperatorRequestView {
+export function toOperatorRequestView(request: BookingRequest, paymentState?: BookingPaymentState | null): OperatorRequestView {
+  void paymentState;
   return {
     id: request.id,
     venueId: request.venueId,

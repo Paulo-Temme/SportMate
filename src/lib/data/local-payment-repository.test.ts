@@ -147,3 +147,37 @@ describe('F-66 AK15 und AK16: Aufteilung speichern und anwenden', () => {
     expect(checkPaymentAllowed({ booking: booking!, payments: [], viewerId: 'tom', shares: [] }, now)).toMatchObject({ allowed: false });
   });
 });
+
+describe('F-70 AK5, AK9: Zahlungsstand je Halle für die Betreiberin', () => {
+  async function setupViewer(userId: string | null) {
+    const services = buildLocalServices({ events: createMemoryStorage(), persistent: createMemoryStorage() });
+    if (userId) await services.auth.signInAsDemo(userId);
+    return services;
+  }
+
+  it('F-70 AK9: Tom (nicht Betreiber) bekommt PaymentError „Nur der Betreiber dieser Halle sieht den Zahlungsstand.“', async () => {
+    const services = await setupViewer('tom');
+    await expect(services.payments?.listPaymentStatesForVenue('demo-halle')).rejects.toThrow(PaymentError);
+    await expect(services.payments?.listPaymentStatesForVenue('demo-halle')).rejects.toThrow('Nur der Betreiber dieser Halle sieht den Zahlungsstand.');
+  });
+
+  it('F-70 AK9: ein Gast bekommt PaymentError „Bitte zuerst anmelden.“', async () => {
+    const services = await setupViewer(null);
+    await expect(services.payments?.listPaymentStatesForVenue('demo-halle')).rejects.toThrow(PaymentError);
+    await expect(services.payments?.listPaymentStatesForVenue('demo-halle')).rejects.toThrow('Bitte zuerst anmelden.');
+  });
+
+  it('F-70 AK9: Nora sieht Leas bestätigte Buchung mit Endpreis 5000 und der Summe der Zahlungen', async () => {
+    const services = await setupViewer('nora');
+    await services.payments?.recordPayment({ ...payment, checkoutSessionId: 'cs_test_t1', payerId: 'tom', amountCents: 2500 });
+    const states = await services.payments?.listPaymentStatesForVenue('demo-halle');
+    expect(states).toContainEqual({ bookingId: 'demo-anfrage-lea', targetCents: 5000, paidCents: 2500 });
+  });
+
+  it('F-70 AK5: Zahlungen zu einer anderen Buchung zählen nicht zur Summe', async () => {
+    const services = await setupViewer('nora');
+    await services.payments?.recordPayment({ ...payment, checkoutSessionId: 'cs_test_x1', bookingId: 'andere-buchung', amountCents: 999 });
+    const states = await services.payments?.listPaymentStatesForVenue('demo-halle');
+    expect(states?.find((entry) => entry.bookingId === 'demo-anfrage-lea')?.paidCents).toBe(0);
+  });
+});

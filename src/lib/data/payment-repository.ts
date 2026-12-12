@@ -2,6 +2,9 @@
 import type { PaymentPlan } from '../payments/payment-plan';
 import type { PaymentRecord, PaymentShare } from '../payments/payment-model';
 
+/** Zielbetrag und gezahlte Summe einer bestätigten Buchung (F-70). */
+export type BookingPaymentSummary = { bookingId: string; targetCents: number | null; paidCents: number };
+
 /** Zugriff auf verbuchte Zahlungen. Alle Methoden asynchron. */
 export interface PaymentRepository {
   /** Zahlungen einer Buchung; leer, wenn keine. Beschädigter Speicher ergibt eine leere Liste. */
@@ -16,4 +19,9 @@ export interface PaymentRepository {
   listShares(bookingId: string): Promise<PaymentShare[]>;
   /** Speichert die Aufteilung. Fehler: `PaymentError` mit der Meldung der Prüfung (F-66). */
   saveShares(bookingId: string, shares: PaymentShare[]): Promise<PaymentShare[]>;
+  /**
+   * Zahlungsstand der bestätigten Buchungen einer Halle für die Betreiberin (F-70): Endpreis und gezahlte Summe je Buchung, keine Konten.
+   * Fehler: `PaymentError`, wenn niemand angemeldet ist oder die angemeldete Person die Halle nicht betreibt.
+   */
+  listPaymentStatesForVenue(venueId: string): Promise<BookingPaymentSummary[]>;
 }

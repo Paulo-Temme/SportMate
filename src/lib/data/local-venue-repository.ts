@@ -146,7 +146,7 @@ export class LocalVenueRepository implements VenueRepository {
     return state.requests
       .filter((request) => ownVenueIds.has(request.venueId))
       .sort(byStart)
-      .map(toOperatorRequestView);
+      .map((request) => toOperatorRequestView(request));
   }
 
   async decideRequest(requestId: string, decision: BookingDecision, finalPriceCents?: number): Promise<OperatorRequestView> {
