@@ -9,6 +9,7 @@ import { findPaymentPlanError, type PaymentPlan } from '../payments/payment-plan
 import { checkInvitationChange, checkShareChange } from '../payments/share-change';
 import { bookingMessages } from '../venues/booking-status';
 import type { BookingRequest } from '../venues/venue-model';
+import { demoPeople, isDemoPerson } from '../events/demo-people';
 import type { BookingInfo, PaymentRecord, PaymentShare, ShareInvitation } from '../payments/payment-model';
 import { venueAccessMessages } from '../venues/venue-error';
 import { readJson, type KeyValueStorage } from './key-value-storage';
@@ -78,12 +79,14 @@ export class LocalPaymentRepository implements PaymentRepository {
   private readonly context: SplitContext | undefined;
   private readonly session: LocalSession | undefined;
   private readonly venues: VenueRepository | undefined;
+  private readonly now: (() => Date) | undefined;
 
   constructor(options: { storage: KeyValueStorage; context?: SplitContext; session?: LocalSession; venues?: VenueRepository; now?: () => Date }) {
     this.storage = options.storage;
     this.context = options.context;
     this.session = options.session;
     this.venues = options.venues;
+    this.now = options.now;
   }
 
   /** Zahlungen der Buchung in Verbuchungsreihenfolge. Fehlerfälle: keine, beschädigter Speicher ergibt eine leere Liste. */
@@ -91,13 +94,24 @@ export class LocalPaymentRepository implements PaymentRepository {
     return this.readAll().filter((payment) => payment.bookingId === bookingId);
   }
 
-  /** Verbucht die Zahlung; eine bekannte `checkoutSessionId` ändert nichts. Rückgabe: die gespeicherte Zahlung. */
+  /**
+   * Verbucht die Zahlung; eine bekannte `checkoutSessionId` ändert nichts (der erste Zeitpunkt bleibt). Rückgabe: die gespeicherte Zahlung.
+   * Mit Uhr (`now`) werden Zeitpunkt und Anzeigename der zahlenden Person (Demoperson oder angemeldete Person) mitgespeichert (F-78 AK1).
+   */
   async recordPayment(payment: PaymentRecord): Promise<PaymentRecord> {
     const all = this.readAll();
     const existing = all.find((entry) => entry.checkoutSessionId === payment.checkoutSessionId);
     if (existing) return existing;
-    this.storage.setItem(paymentsKey, JSON.stringify([...all, payment]));
-    return payment;
+    const stamped = this.stamp(payment);
+    this.storage.setItem(paymentsKey, JSON.stringify([...all, stamped]));
+    return stamped;
+  }
+
+  private stamp(payment: PaymentRecord): PaymentRecord {
+    if (!this.now) return payment;
+    const sessionUser = this.session?.getUser();
+    const payerName = isDemoPerson(payment.payerId) ? demoPeople[payment.payerId] : sessionUser?.id === payment.payerId ? sessionUser.displayName : undefined;
+    return { ...payment, paidAt: this.now().toISOString(), ...(payerName ? { payerName } : {}) };
   }
 
   /** Gespeicherte Zahlungsart der Buchung; ohne gültigen Eintrag `{ mode: 'full' }`. */
@@ -164,7 +178,7 @@ export class LocalPaymentRepository implements PaymentRepository {
   }
 
   /**
-   * Zahlungsstand der bestätigten Buchungen einer Halle für ihre Betreiberin (F-70, NFR-7: nur Beträge je Buchung, keine Konten).
+   * Zahlungsstand der bestätigten Buchungen einer Halle für ihre Betreiberin (F-70, NFR-7: nur Beträge je Buchung, nur Namen, Beträge und Zeitpunkte, keine Konten).
    * Fehlerfälle: `PaymentError` für Gäste und für Personen, die die Halle nicht betreiben; `Error`, wenn Sitzung oder Hallenzugriff fehlen.
    */
   async listPaymentStatesForVenue(venueId: string): Promise<BookingPaymentSummary[]> {
@@ -175,11 +189,11 @@ export class LocalPaymentRepository implements PaymentRepository {
     if (!venue?.isViewerOperator) throw new PaymentError(paymentMessages.notVenueOperator);
     const confirmed = (await venues.listOperatorRequests()).filter((request) => request.venueId === venueId && request.status === 'confirmed');
     return Promise.all(
-      confirmed.map(async (request) => ({
-        bookingId: request.id,
-        targetCents: request.finalPriceCents,
-        paidCents: (await this.listPayments(request.id)).reduce((sum, payment) => sum + payment.amountCents, 0),
-      })),
+      confirmed.map(async (request) => {
+        const records = await this.listPayments(request.id);
+        const payments = records.map((record) => ({ payerName: record.payerName, amountCents: record.amountCents, paidAt: record.paidAt }));
+        return { bookingId: request.id, targetCents: request.finalPriceCents, paidCents: records.reduce((sum, payment) => sum + payment.amountCents, 0), payments };
+      }),
     );
   }
 

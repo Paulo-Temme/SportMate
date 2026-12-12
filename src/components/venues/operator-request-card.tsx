@@ -6,6 +6,7 @@ import styles from '@/components/card/card.module.css';
 import { SportIcon } from '@/components/event/sport-icon';
 import { formatCardSchedule } from '@/lib/events/event-card-details';
 import { formatTimeRange } from '@/lib/events/event-presentation';
+import { describeVenuePayment } from '@/lib/payments/payment-rows';
 import { describeFinalPrice } from '@/lib/payments/final-price';
 import { describeRequestBadge } from '@/lib/venues/operator-overview';
 import type { BookingDecision, OperatorRequestView } from '@/lib/venues/venue-model';
@@ -64,6 +65,15 @@ export function OperatorRequestCard({ request, busy, onDecide }: OperatorRequest
             {describeGroup(request)}
           </span>
         </p>
+        {request.payments && request.payments.length > 0 && (
+          <ul className={styles.payments} aria-label="Zahlungen">
+            {request.payments.map((payment, index) => (
+              <li key={index} className={styles.payment}>
+                {describeVenuePayment(payment)}
+              </li>
+            ))}
+          </ul>
+        )}
         {open && (
           <div className={styles.actions}>
             <button type="button" className={styles.action} disabled={busy} onClick={() => onDecide('decline')}>

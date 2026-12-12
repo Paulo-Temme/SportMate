@@ -20,6 +20,8 @@ import type { PaymentPlan } from '@/lib/payments/payment-plan';
 import { checkPaymentAllowed } from '@/lib/payments/payment-rules';
 import { checkShareChange } from '@/lib/payments/share-change';
 import { describeShareProgress, findViewerShare, isFullyPaid, summarizeShareProgress } from '@/lib/payments/share-progress';
+import { PaymentRowsList } from '@/components/payments/payment-rows-list';
+import { buildPaymentRows } from '@/lib/payments/payment-rows';
 import { describeShareStatus } from '@/lib/payments/share-status';
 import { bookingMessages } from '@/lib/venues/booking-status';
 import type { BookingRequest } from '@/lib/venues/venue-model';
@@ -100,6 +102,7 @@ function SplitProgress({ shares, records, plan }: { shares: PaymentShare[]; reco
     <>
       <p className={styles.meta}>{describeShareProgress(summarizeShareProgress(shares, records, plan))}</p>
       {isFullyPaid(shares, records, plan) && <p className={styles.meta}>Komplett bezahlt</p>}
+      <PaymentRowsList rows={buildPaymentRows(shares, records, plan)} showNames />
     </>
   );
 }

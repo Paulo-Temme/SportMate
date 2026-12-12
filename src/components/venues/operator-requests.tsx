@@ -41,20 +41,22 @@ function describePaymentWithAmount(targetCents: number | null, paidCents: number
   return state && amountText ? { ...state, amountText } : undefined;
 }
 
+type PaymentView = Pick<OperatorRequestView, 'paymentState' | 'payments'>;
+
 /** Lädt den Zahlungsstand der bestätigten Buchungen je Halle und hängt ihn an die Anfragen; bei Ladefehler „unbekannt“ (F-70). */
 function usePaymentStates(requests: readonly OperatorRequestView[], offersPayment: boolean): OperatorRequestView[] {
   const { payments } = useAppServices();
-  const [states, setStates] = useState<Record<string, OperatorRequestView['paymentState']>>({});
+  const [states, setStates] = useState<Record<string, PaymentView>>({});
   const venueKey = [...new Set(requests.filter((request) => request.status === 'confirmed').map((request) => request.venueId))].join('|');
   useEffect(() => {
     if (!offersPayment || !payments || venueKey === '') return;
     let active = true;
-    const loadVenue = async (venueId: string): Promise<Record<string, OperatorRequestView['paymentState']>> => {
+    const loadVenue = async (venueId: string): Promise<Record<string, PaymentView>> => {
       try {
         const summaries = await payments.listPaymentStatesForVenue(venueId);
-        return Object.fromEntries(summaries.map((entry) => [entry.bookingId, describePaymentWithAmount(entry.targetCents, entry.paidCents)]));
+        return Object.fromEntries(summaries.map((entry) => [entry.bookingId, { paymentState: describePaymentWithAmount(entry.targetCents, entry.paidCents), payments: entry.payments }]));
       } catch {
-        return Object.fromEntries(requests.filter((request) => request.venueId === venueId).map((request) => [request.id, unknownPaymentState]));
+        return Object.fromEntries(requests.filter((request) => request.venueId === venueId).map((request) => [request.id, { paymentState: unknownPaymentState }]));
       }
     };
     void Promise.all(venueKey.split('|').map(loadVenue)).then((loaded) => active && setStates((previous) => keepIfEqual(previous, Object.assign({}, ...loaded))));
@@ -63,7 +65,7 @@ function usePaymentStates(requests: readonly OperatorRequestView[], offersPaymen
     };
   }, [payments, offersPayment, venueKey, requests]);
   if (!offersPayment || !payments) return [...requests];
-  return requests.map((request) => (request.status === 'confirmed' && states[request.id] ? { ...request, paymentState: states[request.id] } : request));
+  return requests.map((request) => (request.status === 'confirmed' && states[request.id] ? { ...request, ...states[request.id] } : request));
 }
 
 /**

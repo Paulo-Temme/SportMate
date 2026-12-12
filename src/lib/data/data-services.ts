@@ -73,6 +73,7 @@ export function buildLocalServices(storages: LocalStorages): DataServices {
       storage: storages.persistent,
       session,
       venues,
+      now: () => new Date(),
       context: {
         getViewerId: () => session.getUser()?.id ?? null,
         findBooking: (bookingId) => venues.findBooking(bookingId),

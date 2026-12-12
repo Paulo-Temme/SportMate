@@ -10,6 +10,8 @@ import type { PaymentRecord, PaymentShare, ShareInvitation } from '@/lib/payment
 import type { PaymentPlan } from '@/lib/payments/payment-plan';
 import { checkSharePayable } from '@/lib/payments/payment-rules';
 import { isFullyPaid } from '@/lib/payments/share-progress';
+import { PaymentRowsList } from '@/components/payments/payment-rows-list';
+import { buildPaymentRows } from '@/lib/payments/payment-rows';
 import { describeShareStatus } from '@/lib/payments/share-status';
 import { describeBookingStatus } from '@/lib/venues/booking-status';
 import { formatEuro } from '@/lib/venues/venue-presentation';
@@ -79,6 +81,7 @@ function InvitationCard({ invitation }: { invitation: ShareInvitation }) {
       {invitation.cancelReason && <p className={styles.meta}>{describeBookingStatus('cancelled', invitation.cancelReason)}</p>}
       {paidCents > 0 && <p className={styles.meta}>{status.text}</p>}
       {isFullyPaid(state.shares, state.records, state.plan) && <p className={styles.meta}>Komplett bezahlt</p>}
+      <PaymentRowsList rows={buildPaymentRows([share], state.records, state.plan)} showNames={false} />
       {canPay && (
         <PayButton
           label="Jetzt bezahlen"

@@ -1,6 +1,7 @@
 // Fachliches Datenmodell des Buchungspilots: Halle, Zeitfenster, Anfrage, Belegung und Grenzwerte (Hallenpilot: F-33 bis F-35, F-37, F-39, F-40, F-42, F-43, F-49, F-50).
 import type { Sport } from '../events/event-model';
 import type { BookingPaymentState, UnknownPaymentState } from '../payments/booking-payment-state';
+import type { VenuePayment } from '../payments/payment-model';
 
 /** ISO-Wochentag: 1 = Montag … 7 = Sonntag. */
 export type Weekday = 1 | 2 | 3 | 4 | 5 | 6 | 7;
@@ -89,7 +90,7 @@ export type BookingRequest = Omit<BookingRequestInput, 'rulesAccepted'> & {
 };
 
 /** Was die Betreiberin von einer Anfrage sieht: alles außer der Konto-Kennung (F-33 AK3, NFR-7). */
-export type OperatorRequestView = Omit<BookingRequest, 'requesterId'> & { paymentState?: BookingPaymentState | UnknownPaymentState };
+export type OperatorRequestView = Omit<BookingRequest, 'requesterId'> & { paymentState?: BookingPaymentState | UnknownPaymentState; payments?: VenuePayment[] };
 
 /** Belegte Zeitspanne für den Kalender. `detail` nur in der Betreibersicht (F-49). */
 export type OccupancyBlock = { startsAt: string; endsAt: string; status: 'requested' | 'confirmed'; detail?: string };
