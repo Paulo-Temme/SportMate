@@ -53,35 +53,38 @@ Tipp: In Chrome die Handyansicht einschalten (Entwicklertools, Geräte-Symbol).
 
 ## Schritt 5: Bezahlen ausprobieren
 
-Die Demo-Buchung ist schon bestätigt, du musst nichts vorher anlegen.
+Es gibt keine fest eingebauten Buchungen mehr. Du legst alles selbst an, so wie echte Nutzer es tun.
+Zwischen den Schritten **nicht mit F5 neu laden**. Anmelden und Abmelden geht über das **Profil**.
 
-1. Oben im Profil als **Lea** anmelden (Anmeldeseite: Demo-Person „Lea“ wählen).
-2. Unten **Meine Anfragen** öffnen. Du siehst eine bestätigte Hallenbuchung mit dem Endpreis 50 €.
-3. Du siehst den Knopf **„Halle bezahlen: 50 € (Testmodus)“**. Darauf klicken.
-4. Auf der Stripe-Seite bezahlst du mit der **Testkarte**:
+1. Als **Tom** anmelden, „Hallen“ öffnen und bei **„Sporthalle Hallenbetreiber (Testdaten)“** eine Anfrage stellen.
+   Bei „Meine Anfragen“ steht sie als „Angefragt“.
+2. Abmelden, als **Hallenbetreiber** anmelden, `/betreiber` öffnen, die Anfrage **bestätigen** und im Feld
+   **„Endpreis (€)“** einen Betrag eintragen, z. B. `60`.
+3. Abmelden, wieder als **Tom** anmelden, „Meine Anfragen“. Dort steht „Bestätigt“ und der Knopf **„Jetzt bezahlen“**.
+4. Auf „Jetzt bezahlen“ klicken, dann wählen: **Allein zahlen** (voller Betrag oder Anzahlung) oder **Mit Freunden**
+   (Häkchen bei Alex, Kim usw.; jede gewählte Person sieht danach bei „Meine Anfragen“ eine Einladung mit „Jetzt bezahlen“).
+5. Auf den Hauptknopf klicken, z. B. „Halle bezahlen: 60 € (Testmodus)“. Du kommst zur Stripe-Seite.
+6. Mit der **Testkarte** bezahlen:
    - Kartennummer: `4242 4242 4242 4242`
    - Ablaufdatum: ein beliebiges Datum in der Zukunft (z. B. `12/34`)
-   - Prüfnummer (CVC): `123`
-   - Name und E-Mail: beliebig
-5. Danach landest du wieder in SportMate und siehst **„Bezahlt: 50 €“**.
-6. Im Stripe-Dashboard (Testmodus) unter **Zahlungen** steht die Zahlung über 50,00 €.
+   - Prüfnummer (CVC): `123`; Name und E-Mail: beliebig
+7. Zurück in SportMate steht **„Bezahlt“** mit Name, Betrag und Uhrzeit. Ein zweiter Zahlknopf erscheint nicht.
+8. Der Hallenbetreiber sieht unter `/betreiber` beim Zahlungsstand, wer wie viel und wann bezahlt hat.
+9. Im Stripe-Dashboard (Testmodus) unter **Zahlungen** steht die Zahlung.
 
-Weitere Testkarten von Stripe: `4000 0000 0000 0002` wird abgelehnt (zum Testen einer fehlgeschlagenen Zahlung).
+Deine Anfragen und Zahlungen bleiben im Browser erhalten, auch nach Neuladen und nach der Rückkehr von Stripe.
+Hallen, Personen und Beispieltreffen springen beim Neuladen auf den Anfangszustand zurück.
+Zum Neustart im Profil auf **„Demo zurücksetzen“** klicken. Das löscht Anfragen und Zahlungen, nicht deine Anmeldung.
+
+**Weitere Testkarten:** `4000 0000 0000 0002` wird abgelehnt; `4000 0025 0000 3155` verlangt eine zusätzliche Bestätigung.
 
 ## Weitere Dinge zum Ausprobieren
 
-- **Anzahlung:** In „Meine Anfragen“ bei der Zahlungsart „Anzahlung“ wählen und z. B. 20 % eingeben. Der Rest bleibt
-  „vor Ort“.
-- **Endpreis festlegen (als Betreiberin):** Als **Nora** anmelden, unter „Betreiber“ eine neue Anfrage bestätigen.
-  Es erscheint ein Feld „Endpreis (€)“, vorbelegt mit dem Richtpreis.
-- **Kosten aufteilen:** Als **Lea** in „Meine Anfragen“ auf „Kosten aufteilen“. Das feste Demo-Treffen
-  „Badminton in der Halle (Testdaten)“ hat Lea und Tom. Danach kann Tom seinen Anteil bezahlen
-  (Anmelden als Tom, „Meine Treffen“).
-- **Abbrechen:** Auf der Stripe-Seite „Zurück“ wählen: Die App zeigt „Zahlung abgebrochen – es wurde nichts abgebucht.“
-
-**Hinweis zum Demo-Modus:** Beim Neuladen springen Treffen und Anfragen auf den Ausgangszustand zurück. Zahlungen und
-Anteile bleiben im Browser (localStorage) erhalten, damit die Rückkehr von Stripe funktioniert. Willst du neu anfangen:
-Browserdaten für `localhost` löschen.
+- **Anzahlung:** Bei „Allein zahlen“ die Zahlungsart „Anzahlung“ wählen, z. B. 20 %. Der Rest bleibt „vor Ort“.
+- **Mit Freunden:** Haben alle bezahlt, steht bei allen „Komplett bezahlt“, und du siehst „x von y bezahlt“.
+- **Abbrechen:** Auf der Stripe-Seite „Zurück“. Die App zeigt „Zahlung abgebrochen – es wurde nichts abgebucht.“
+- **Doppelte Anfrage:** Dieselbe Anfrage (gleiche Halle, gleiche Zeit) kannst du nicht zweimal stellen.
+- **Halle löschen:** Als Hallenbetreiber eine Halle löschen. Offene Anfragen werden storniert, und Zahlen ist dann gesperrt.
 
 ## Wenn etwas nicht klappt
 
