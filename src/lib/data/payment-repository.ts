@@ -1,9 +1,9 @@
 // Vertrag für verbuchte Zahlungen (F-64).
 import type { PaymentPlan } from '../payments/payment-plan';
-import type { BookingInfo, PaymentRecord, PaymentShare, ShareInvitation } from '../payments/payment-model';
+import type { BookingInfo, PaymentRecord, PaymentShare, ShareInvitation, VenuePayment } from '../payments/payment-model';
 
 /** Zielbetrag und gezahlte Summe einer bestätigten Buchung (F-70). */
-export type BookingPaymentSummary = { bookingId: string; targetCents: number | null; paidCents: number };
+export type BookingPaymentSummary = { bookingId: string; targetCents: number | null; paidCents: number; payments?: VenuePayment[] };
 
 /** Zugriff auf verbuchte Zahlungen. Alle Methoden asynchron. */
 export interface PaymentRepository {

@@ -17,7 +17,14 @@ export type PaymentRecord = {
   bookingId: string;
   payerId: string;
   amountCents: number;
+  /** Zeitpunkt des Verbuchens als ISO-Zeitpunkt; fehlt bei Altdaten (F-78). */
+  paidAt?: string;
+  /** Anzeigename der zahlenden Person als Momentaufnahme beim Verbuchen; fehlt bei Altdaten (F-78). */
+  payerName?: string;
 };
+
+/** Eine Zahlung für die Betreiberansicht: nur Anzeigename, Betrag und Zeitpunkt, nie Kennung oder E-Mail (F-78, NFR-7). */
+export type VenuePayment = { payerName?: string; amountCents: number; paidAt?: string };
 
 /** Gültiger Body von `POST /api/stripe/checkout` (F-64). */
 export type CheckoutRequest = {

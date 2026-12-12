@@ -79,7 +79,7 @@ export class LocalPaymentRepository implements PaymentRepository {
   private readonly session: LocalSession | undefined;
   private readonly venues: VenueRepository | undefined;
 
-  constructor(options: { storage: KeyValueStorage; context?: SplitContext; session?: LocalSession; venues?: VenueRepository }) {
+  constructor(options: { storage: KeyValueStorage; context?: SplitContext; session?: LocalSession; venues?: VenueRepository; now?: () => Date }) {
     this.storage = options.storage;
     this.context = options.context;
     this.session = options.session;
