@@ -100,7 +100,7 @@ describe('F-01: Registrieren, anmelden, abmelden im lokalen Modus', () => {
 describe('F-32: Demo-Konten im lokalen Modus', () => {
   it('F-32: listet alle Demopersonen ohne E-Mail', () => {
     const accounts = createGateway().gateway.listDemoAccounts();
-    expect(accounts).toHaveLength(7);
+    expect(accounts).toHaveLength(8);
     expect(accounts[0]).toEqual({ id: 'lea', displayName: 'Lea', email: null });
     expect(accounts.every((account) => account.email === null)).toBe(true);
   });
