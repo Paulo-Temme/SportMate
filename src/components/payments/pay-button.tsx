@@ -1,5 +1,6 @@
 // Zahlknopf mit Hinweis zur Testzahlung und, bei Anzahlung, dem Rest vor Ort (F-64, F-65, F-67).
 import styles from '@/components/venues/venues.module.css';
+import payStyles from '@/components/payments/payments.module.css';
 import { calculateAppAmount, type PaymentPlan } from '@/lib/payments/payment-plan';
 import { formatEuro } from '@/lib/venues/venue-presentation';
 
@@ -20,12 +21,14 @@ type PayButtonProps = { label: string; plan: PaymentPlan; shareCents: number; am
  */
 export function PayButton({ label, plan, shareCents, amountCents, busy, onPay }: PayButtonProps) {
   return (
-    <>
-      <button type="button" className={styles.primary} onClick={onPay} disabled={busy} aria-busy={busy}>
+    <div className={payStyles.payBlock}>
+      <button type="button" className={`${styles.primary} ${payStyles.main}`} onClick={onPay} disabled={busy} aria-busy={busy}>
         {busy ? 'Weiter zu Stripe …' : `${label}: ${formatEuro(amountCents)} (Testmodus)`}
       </button>
-      {plan.mode === 'deposit' && <p className={styles.meta}>{`Rest ${formatEuro(calculateAppAmount(shareCents, plan).onSiteCents)} vor Ort`}</p>}
-      <p className={styles.meta}>Testzahlung über Stripe – es wird kein echtes Geld abgebucht.</p>
-    </>
+      {plan.mode === 'deposit' && (
+        <p className={styles.meta}>{`Rest ${formatEuro(calculateAppAmount(shareCents, plan).onSiteCents)} vor Ort`}</p>
+      )}
+      <p className={payStyles.hint}>Testzahlung über Stripe – es wird kein echtes Geld abgebucht.</p>
+    </div>
   );
 }

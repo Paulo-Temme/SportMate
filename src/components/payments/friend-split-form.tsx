@@ -2,6 +2,7 @@
 // Auswahl der Freunde beim „Verbindlich buchen“: Häkchen, Vorschau je Person und Speichern der gleichmäßigen Aufteilung (F-73).
 import { useState } from 'react';
 import styles from '@/components/venues/venues.module.css';
+import payStyles from '@/components/payments/payments.module.css';
 import { buildFriendShares, listFriendCandidates } from '@/lib/payments/friend-split';
 import { PaymentError } from '@/lib/payments/payment-error';
 import { paymentMessages } from '@/lib/payments/payment-messages';
@@ -42,23 +43,25 @@ export function FriendSplitForm({ targetCents, organizerId, onSave }: FriendSpli
   };
 
   return (
-    <fieldset className={styles.actions}>
-      <legend className={styles.meta}>Wer zahlt mit?</legend>
-      {listFriendCandidates(organizerId).map((person) => (
-        <label key={person.userId}>
-          <input type="checkbox" checked={chosen.includes(person.userId)} onChange={() => toggle(person.userId)} />
-          {person.displayName}
-        </label>
-      ))}
+    <fieldset className={payStyles.step}>
+      <legend className={payStyles.stepTitle}>Wer zahlt mit?</legend>
+      <div className={payStyles.list}>
+        {listFriendCandidates(organizerId).map((person) => (
+          <label key={person.userId} className={payStyles.choice}>
+            <input type="checkbox" checked={chosen.includes(person.userId)} onChange={() => toggle(person.userId)} />
+            {person.displayName}
+          </label>
+        ))}
+      </div>
       {preview.ok && (
-        <ul>
+        <ul className={payStyles.shareList}>
           {preview.shares.map((share) => (
-            <li key={share.userId}>{`${share.displayName}: ${formatEuro(share.amountCents)}`}</li>
+            <li key={share.userId} className={payStyles.shareRow}>{`${share.displayName}: ${formatEuro(share.amountCents)}`}</li>
           ))}
         </ul>
       )}
       {error && <p role="alert">{error}</p>}
-      <button type="button" className={styles.primary} onClick={save} disabled={busy}>
+      <button type="button" className={`${styles.secondary} ${payStyles.side}`} onClick={save} disabled={busy}>
         Speichern
       </button>
     </fieldset>

@@ -9,6 +9,7 @@ import { useStartPayment } from '@/components/payments/use-start-payment';
 import { FriendSplitForm } from '@/components/payments/friend-split-form';
 import { CostSplitDialog } from '@/components/payments/cost-split-dialog';
 import styles from '@/components/venues/venues.module.css';
+import payStyles from '@/components/payments/payments.module.css';
 import { emptyFilters, type SportEvent } from '@/lib/events/event-model';
 import { formatEventSchedule } from '@/lib/events/event-presentation';
 import { PaymentPlanChoice } from '@/components/payments/payment-plan-choice';
@@ -50,7 +51,8 @@ async function loadPaymentState(services: Pick<AppServicesValue, 'events' | 'pay
     events.listEvents({ ...emptyFilters, mine: true }),
   ]);
   const linkedEvents = ownEvents.filter((event) => event.bookingId === bookingId);
-  const participants = shares.length > 0 && linkedEvents.length === 1 ? await events.listParticipants(linkedEvents[0].id).catch(() => null) : null;
+  const participants =
+    shares.length > 0 && linkedEvents.length === 1 ? await events.listParticipants(linkedEvents[0].id).catch(() => null) : null;
   return { records, plan, shares, linkedEvents, participantIds: participants && participants.map((entry) => entry.userId) };
 }
 
@@ -105,26 +107,27 @@ function SplitProgress({ shares, records, plan }: { shares: PaymentShare[]; reco
 /** Wahl im Bereich „Verbindlich buchen“: allein zahlen oder mit Freunden (F-73). */
 function PayModeChoice({ mode, onChange }: { mode: 'alone' | 'friends'; onChange: (mode: 'alone' | 'friends') => void }) {
   return (
-    <>
+    <div className={payStyles.step}>
       <h3 className={styles.rowTitle}>Verbindlich buchen</h3>
-      <div role="radiogroup" aria-label="Verbindlich buchen">
-        <label>
+      <p className={styles.meta}>Wie möchtest du zahlen?</p>
+      <div role="radiogroup" aria-label="Verbindlich buchen" className={payStyles.choices}>
+        <label className={payStyles.choice}>
           <input type="radio" name="verbindlich-buchen" checked={mode === 'alone'} onChange={() => onChange('alone')} />
           Allein zahlen
         </label>
-        <label>
+        <label className={payStyles.choice}>
           <input type="radio" name="verbindlich-buchen" checked={mode === 'friends'} onChange={() => onChange('friends')} />
           Mit Freunden
         </label>
       </div>
-    </>
+    </div>
   );
 }
 
 /** Knopf „Jetzt bezahlen“, der den Bereich „Verbindlich buchen“ auf- und zuklappt (F-74). */
 function PayEntry({ open, onToggle }: { open: boolean; onToggle: () => void }) {
   return (
-    <button type="button" className={styles.primary} aria-expanded={open} onClick={onToggle}>
+    <button type="button" className={`${styles.primary} ${payStyles.main}`} aria-expanded={open} onClick={onToggle}>
       Jetzt bezahlen
     </button>
   );
@@ -210,10 +213,10 @@ export function PayBookingSection({ request, now }: { request: BookingRequest; n
 
   const isChoosing = shares.length === 0 && records.length === 0;
   const entry = isChoosing ? <PayEntry open={payOpen} onToggle={() => setPayOpen(!payOpen)} /> : null;
-  if (isChoosing && !payOpen) return <div className={styles.actions}>{entry}</div>;
+  if (isChoosing && !payOpen) return <div className={payStyles.card}>{entry}</div>;
   if (isChoosing && payMode === 'friends' && request.finalPriceCents !== null) {
     return (
-      <div className={styles.actions}>
+      <div className={payStyles.card}>
         {entry}
         <PayModeChoice mode={payMode} onChange={setPayMode} />
         <FriendSplitForm targetCents={request.finalPriceCents} organizerId={user.id} onSave={saveFriendShares} />
@@ -222,20 +225,41 @@ export function PayBookingSection({ request, now }: { request: BookingRequest; n
   }
   const splitBlock = shares.length > 0 ? null : checkShareChange({ booking: request, payments: records, viewerId: user.id, linkedEvents });
   return (
-    <div className={styles.actions}>
+    <div className={payStyles.card}>
       {entry}
       {isChoosing && <PayModeChoice mode={payMode} onChange={setPayMode} />}
-      {shares.length > 0 ? <SplitSummary state={paymentState} /> : <SplitEntry blockedReason={splitBlock} onOpen={() => setSplitOpen(true)} />}
-      {records.length > 0 ? <p className={styles.meta}>{describePlan(plan)}</p> : <PaymentPlanChoice key={JSON.stringify(plan)} plan={plan} shareCents={shareCents} onSave={savePlan} />}
+      {shares.length > 0 ? (
+        <SplitSummary state={paymentState} />
+      ) : (
+        <SplitEntry blockedReason={splitBlock} onOpen={() => setSplitOpen(true)} />
+      )}
+      {records.length > 0 ? (
+        <p className={styles.meta}>{describePlan(plan)}</p>
+      ) : (
+        <PaymentPlanChoice key={JSON.stringify(plan)} plan={plan} shareCents={shareCents} onSave={savePlan} />
+      )}
       {progress}
       {allowance.allowed ? (
-        <PayButton label={describePayLabel(plan, shares.length > 0)} plan={plan} shareCents={shareCents} amountCents={allowance.amountCents} busy={payment.busy} onPay={startPayment} />
+        <PayButton
+          label={describePayLabel(plan, shares.length > 0)}
+          plan={plan}
+          shareCents={shareCents}
+          amountCents={allowance.amountCents}
+          busy={payment.busy}
+          onPay={startPayment}
+        />
       ) : (
         <p className={styles.meta}>{allowance.reason}</p>
       )}
       {payment.error && <p role="alert">{payment.error}</p>}
       {splitOpen && linkedEvents.length === 1 && request.finalPriceCents !== null && (
-        <CostSplitDialog targetCents={request.finalPriceCents} eventId={linkedEvents[0].id} plan={plan} onSave={saveShares} onClose={() => setSplitOpen(false)} />
+        <CostSplitDialog
+          targetCents={request.finalPriceCents}
+          eventId={linkedEvents[0].id}
+          plan={plan}
+          onSave={saveShares}
+          onClose={() => setSplitOpen(false)}
+        />
       )}
     </div>
   );

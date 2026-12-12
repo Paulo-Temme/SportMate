@@ -2,6 +2,7 @@
 // Auswahl der Zahlungsart einer Buchung: „Voller Betrag“ oder „Anzahlung“ mit Prozent (F-65).
 import { useId, useState } from 'react';
 import styles from '@/components/venues/venues.module.css';
+import payStyles from '@/components/payments/payments.module.css';
 import { PaymentError } from '@/lib/payments/payment-error';
 import { paymentMessages } from '@/lib/payments/payment-messages';
 import { findPaymentPlanError, type PaymentPlan } from '@/lib/payments/payment-plan';
@@ -52,15 +53,17 @@ export function PaymentPlanChoice({ plan, shareCents, onSave }: Props) {
   };
 
   return (
-    <fieldset className={styles.section}>
-      <legend className={styles.meta}>Zahlungsart</legend>
-      <label>
-        <input type="radio" name={name} checked={mode === 'full'} onChange={() => setMode('full')} /> Voller Betrag
-      </label>
-      <label>
-        <input type="radio" name={name} checked={mode === 'deposit'} onChange={() => setMode('deposit')} /> Anzahlung
-      </label>
-      <label>
+    <fieldset className={payStyles.step}>
+      <legend className={payStyles.stepTitle}>Zahlungsart</legend>
+      <div className={payStyles.choices}>
+        <label className={payStyles.choice}>
+          <input type="radio" name={name} checked={mode === 'full'} onChange={() => setMode('full')} /> Voller Betrag
+        </label>
+        <label className={payStyles.choice}>
+          <input type="radio" name={name} checked={mode === 'deposit'} onChange={() => setMode('deposit')} /> Anzahlung
+        </label>
+      </div>
+      <label className={payStyles.field}>
         Prozent
         <input
           type="number"
@@ -77,7 +80,7 @@ export function PaymentPlanChoice({ plan, shareCents, onSave }: Props) {
           {fieldError}
         </p>
       )}
-      <button type="button" className={styles.secondary} onClick={save} disabled={busy} aria-busy={busy}>
+      <button type="button" className={`${styles.secondary} ${payStyles.side}`} onClick={save} disabled={busy} aria-busy={busy}>
         Speichern
       </button>
       {saveError && <p role="alert">{saveError}</p>}
