@@ -7,7 +7,7 @@ import { SportIcon } from '@/components/event/sport-icon';
 import { formatCardSchedule } from '@/lib/events/event-card-details';
 import { formatTimeRange } from '@/lib/events/event-presentation';
 import { describeVenuePayment } from '@/lib/payments/payment-rows';
-import { describeFinalPrice } from '@/lib/payments/final-price';
+import { describePaymentTone } from '@/lib/payments/booking-payment-state';
 import { describeRequestBadge } from '@/lib/venues/operator-overview';
 import type { BookingDecision, OperatorRequestView } from '@/lib/venues/venue-model';
 import { formatEuro } from '@/lib/venues/venue-presentation';
@@ -45,12 +45,12 @@ export function OperatorRequestCard({ request, busy, onDecide }: OperatorRequest
             <span className="visually-hidden">{badge.description}</span>
           </li>
           {request.paymentState && (
-            <li className={styles.badge} data-tone="info" data-testid="payment-state">
+            <li className={styles.badge} data-tone={describePaymentTone(request.paymentState.state)} data-testid="payment-state">
               {request.paymentState.text}
             </li>
           )}
           {request.paymentState && 'amountText' in request.paymentState && (
-            <li className={styles.badge} data-tone="info" data-testid="payment-amount">
+            <li className={styles.badge} data-tone={describePaymentTone(request.paymentState.state)} data-testid="payment-amount">
               {request.paymentState.amountText}
             </li>
           )}
@@ -95,11 +95,14 @@ export function OperatorRequestCard({ request, busy, onDecide }: OperatorRequest
             <span className={styles.placeDetail}>{request.contact}</span>
           </span>
         </div>
-        <p className={styles.price}>
-          <span className={styles.priceLabel}>Richtpreis</span>
-          <span>{formatEuro(request.guidePriceCents)}</span>
+        <p className={styles.priceRow}>
+          <span className={styles.priceLabel}>Richtpreis</span> <span className={styles.priceValue}>{formatEuro(request.guidePriceCents)}</span>
         </p>
-        {request.finalPriceCents !== null && <p className={styles.price}>{describeFinalPrice(request.finalPriceCents)}</p>}
+        {request.finalPriceCents !== null && (
+          <p className={styles.priceRow}>
+            <span className={styles.priceLabel}>Endpreis</span> <span className={styles.priceValue}>{formatEuro(request.finalPriceCents)}</span>
+          </p>
+        )}
       </div>
     </article>
   );

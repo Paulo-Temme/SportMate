@@ -36,9 +36,11 @@ export function describeBookingPaymentAmount(targetCents: number | null, paidCen
 }
 
 /**
- * Wählt den Farbton eines Zahlungs-Schilds. Eingaben: Zustand. Rückgabe: Ton für das Schild. Fehlerfälle: wirft nie.
- * Feature: F-82 AK1 (Stub)
+ * Wählt den Farbton eines Zahlungs-Schilds: bezahlt grün, teilweise gelb, sonst neutral.
+ * Eingaben: Zustand der Zahlung. Rückgabe: Ton `ok`, `warn` oder `info`. Fehlerfälle: wirft nie.
+ * Feature: F-82 AK1
  */
 export function describePaymentTone(state: BookingPaymentState['state'] | UnknownPaymentState['state']): 'ok' | 'warn' | 'info' {
-  return state === 'paid' && false ? 'ok' : 'info';
+  if (state === 'paid') return 'ok';
+  return state === 'partial' ? 'warn' : 'info';
 }
