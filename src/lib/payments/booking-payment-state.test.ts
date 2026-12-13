@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { describeBookingPaymentAmount, describeBookingPaymentState } from './booking-payment-state';
+import { describeBookingPaymentAmount, describeBookingPaymentState, describePaymentTone } from './booking-payment-state';
 
 describe('F-70 AK1 bis AK5: describeBookingPaymentState', () => {
   it('F-70 AK1: 5000 Ziel, 0 gezahlt ergibt open „Zahlung: offen“', () => {
@@ -39,5 +39,16 @@ describe('F-74 AK5: describeBookingPaymentAmount', () => {
   it('F-74 AK5: ohne Zielbetrag oder bei Ziel 0 gibt es keinen Text', () => {
     expect(describeBookingPaymentAmount(null, 0)).toBeNull();
     expect(describeBookingPaymentAmount(0, 0)).toBeNull();
+  });
+});
+
+describe('F-82 AK1: Farbton des Zahlungsstands', () => {
+  it.each([
+    ['paid', 'ok'],
+    ['partial', 'warn'],
+    ['open', 'info'],
+    ['unknown', 'info'],
+  ] as const)('F-82 AK1: %s ergibt %s', (state, tone) => {
+    expect(describePaymentTone(state)).toBe(tone);
   });
 });

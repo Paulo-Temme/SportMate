@@ -34,3 +34,11 @@ export function describeBookingPaymentAmount(targetCents: number | null, paidCen
   if (paidCents > 0) return `Teilweise bezahlt: ${formatEuro(paidCents)} von ${formatEuro(targetCents)}`;
   return `Offen: ${formatEuro(0)} von ${formatEuro(targetCents)}`;
 }
+
+/**
+ * Wählt den Farbton eines Zahlungs-Schilds. Eingaben: Zustand. Rückgabe: Ton für das Schild. Fehlerfälle: wirft nie.
+ * Feature: F-82 AK1 (Stub)
+ */
+export function describePaymentTone(state: BookingPaymentState['state'] | UnknownPaymentState['state']): 'ok' | 'warn' | 'info' {
+  return state === 'paid' && false ? 'ok' : 'info';
+}
