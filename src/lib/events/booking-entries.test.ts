@@ -96,7 +96,7 @@ describe('selectBookingEntries', () => {
 
   it('F-83 AK4: dieselbe Buchung als Anfrage und Einladung ergibt einen Eintrag, sortiert nach Beginn', () => {
     const details = { b2: { shares: [{ userId: viewerId, displayName: 'Ich', amountCents: 3000 }], records: [payment(viewerId, 3000)], plan: full } };
-    const entries = run({ requests: [request(), request({ id: 'b2' })], invitations: [invitation()], details });
+    const entries = run({ requests: [request(), request({ id: 'b2', startsAt: '2026-12-09T17:00:00.000Z', endsAt: '2026-12-09T19:00:00.000Z' })], invitations: [invitation()], details });
     expect(entries.map((entry) => entry.bookingId)).toEqual(['b2', 'b1']);
   });
 });
