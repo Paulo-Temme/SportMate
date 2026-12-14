@@ -43,5 +43,6 @@ Positiv, negativ, was jetzt beachtet werden muss. Wann die Entscheidung neu gepr
 | [0012](0012-doppelbestaetigung-und-betreiberrolle.md) | Doppelbestätigung per Exclusion-Constraint, Betreiberrolle als Profilmerkmal | vorgeschlagen |
 | [0013](0013-id-abgleich-hallenpilot.md) | ID-Abgleich des Hallenpilots mit der Backlog-Gliederung E-7/E-8 | angenommen (Team 07.12.2026) |
 | [0014](0014-ortssuche-ueber-nominatim.md) | Ortssuche über Nominatim | angenommen (Renat Schentler, 07.12.2026) |
+| [0015](0015-stripe-server-routen.md) | Server-Routen für Stripe-Zahlungen im Testmodus | angenommen (Paulo, 09.12.2026, Specs F-64–F-71; abgetrennte Demo auf Branch `stripe`) |
 
-Notizen 0001–0010 vom 23.11.2026, 0011–0013 vom 07.12.2026 (0011/0012 architect, 0013 ID-Abgleich beim Merge), 0014 vom 08.12.2026 (F-52); Freigabe durch das Team offen.
+Notizen 0001–0010 vom 23.11.2026, 0011–0013 vom 07.12.2026 (0011/0012 architect, 0013 ID-Abgleich beim Merge), 0014 vom 08.12.2026 (F-52), 0015 vom 09.12.2026 (architect, Stripe-Demo); Freigabe durch das Team offen.

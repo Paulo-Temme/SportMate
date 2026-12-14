@@ -283,3 +283,35 @@
 }
 
 
+
+.payments {
+  display: flex;
+  flex-direction: column;
+  list-style: none;
+  border-top: 1px solid var(--line);
+  font-size: var(--text-xs);
+  color: var(--ink-2);
+}
+
+.payment {
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.priceRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-5);
+  border-top: 1px solid var(--line);
+  font-size: var(--text-xs);
+}
+
+.priceLabel {
+  color: var(--ink-2);
+}
+
+.priceValue {
+  font-weight: 600;
+}

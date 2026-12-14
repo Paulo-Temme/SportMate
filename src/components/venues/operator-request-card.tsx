@@ -1,11 +1,13 @@
 'use client';
 // Anfragekarte im Betreiberbereich: Status-Schild, Halle, Termin mit Dauer, Gruppe, verantwortliche Person mit Kontakt,
-// Richtpreis; Bestätigen oder Ablehnen bei offenen Anfragen. Nur Felder aus OperatorRequestView (F-55, F-35, NFR-7).
+// Richtpreis, Zahlungsstand (F-70); Bestätigen oder Ablehnen bei offenen Anfragen. Nur Felder aus OperatorRequestView (F-55, F-35, NFR-7).
 import { CalendarClock, Check, Users, X } from 'lucide-react';
 import styles from '@/components/card/card.module.css';
 import { SportIcon } from '@/components/event/sport-icon';
 import { formatCardSchedule } from '@/lib/events/event-card-details';
 import { formatTimeRange } from '@/lib/events/event-presentation';
+import { describeVenuePayment } from '@/lib/payments/payment-rows';
+import { describePaymentTone } from '@/lib/payments/booking-payment-state';
 import { describeRequestBadge } from '@/lib/venues/operator-overview';
 import type { BookingDecision, OperatorRequestView } from '@/lib/venues/venue-model';
 import { formatEuro } from '@/lib/venues/venue-presentation';
@@ -42,6 +44,16 @@ export function OperatorRequestCard({ request, busy, onDecide }: OperatorRequest
             <span aria-hidden="true">{badge.label}</span>
             <span className="visually-hidden">{badge.description}</span>
           </li>
+          {request.paymentState && (
+            <li className={styles.badge} data-tone={describePaymentTone(request.paymentState.state)} data-testid="payment-state">
+              {request.paymentState.text}
+            </li>
+          )}
+          {request.paymentState && 'amountText' in request.paymentState && (
+            <li className={styles.badge} data-tone={describePaymentTone(request.paymentState.state)} data-testid="payment-amount">
+              {request.paymentState.amountText}
+            </li>
+          )}
         </ul>
         <p className={styles.facts}>
           <span className={styles.fact}>
@@ -53,6 +65,15 @@ export function OperatorRequestCard({ request, busy, onDecide }: OperatorRequest
             {describeGroup(request)}
           </span>
         </p>
+        {request.payments && request.payments.length > 0 && (
+          <ul className={styles.payments} aria-label="Zahlungen">
+            {request.payments.map((payment, index) => (
+              <li key={index} className={styles.payment}>
+                {describeVenuePayment(payment)}
+              </li>
+            ))}
+          </ul>
+        )}
         {open && (
           <div className={styles.actions}>
             <button type="button" className={styles.action} disabled={busy} onClick={() => onDecide('decline')}>
@@ -74,10 +95,14 @@ export function OperatorRequestCard({ request, busy, onDecide }: OperatorRequest
             <span className={styles.placeDetail}>{request.contact}</span>
           </span>
         </div>
-        <p className={styles.price}>
-          <span className={styles.priceLabel}>Richtpreis</span>
-          <span>{formatEuro(request.guidePriceCents)}</span>
+        <p className={styles.priceRow}>
+          <span className={styles.priceLabel}>Richtpreis</span> <span className={styles.priceValue}>{formatEuro(request.guidePriceCents)}</span>
         </p>
+        {request.finalPriceCents !== null && (
+          <p className={styles.priceRow}>
+            <span className={styles.priceLabel}>Endpreis</span> <span className={styles.priceValue}>{formatEuro(request.finalPriceCents)}</span>
+          </p>
+        )}
       </div>
     </article>
   );

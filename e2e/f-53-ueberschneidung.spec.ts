@@ -4,8 +4,8 @@ import { openEventFromList, signInAsDemo } from './support';
 
 const footballTitle = 'Fußball am Campus – Anfänger willkommen';
 
-/** Erstellt als angemeldete Person ein Treffen morgen von `from` bis `to` (Standard 18:00–20:00) über den Assistenten. */
-async function createEveningMeeting(page: Page, title: string, from = '18:00', to = '20:00') {
+/** Erstellt als angemeldete Person ein Treffen morgen von `from` bis `to` (Standard 16:00–18:00; 16–18 überschneidet den Fußball 17–19 weiterhin) über den Assistenten. */
+async function createEveningMeeting(page: Page, title: string, from = '16:00', to = '18:00') {
   await page.getByRole('link', { name: 'Treffen erstellen' }).first().click();
   await expect(page.getByRole('heading', { level: 1, name: 'Was wird gespielt?' })).toBeVisible();
   await page.getByRole('radio', { name: 'Volleyball' }).check();
@@ -35,7 +35,7 @@ test.describe('F-53 Keine Teilnahme an überschneidenden Treffen', () => {
     await expect(detail.getByText('Du bist dabei')).toBeVisible();
   });
 
-  test('F-53 AK5: wer morgen 18:00–20:00 eigenes Treffen hat, sieht beim Fußball 17:00–19:00 die Meldung statt "Jetzt teilnehmen"', async ({ page }) => {
+  test('F-53 AK5: wer morgen 16:00–18:00 eigenes Treffen hat, sieht beim Fußball 17:00–19:00 die Meldung statt "Jetzt teilnehmen"', async ({ page }) => {
     await signInAsDemo(page, 'Lea');
     await page.goto('/entdecken');
     await createEveningMeeting(page, 'Abendrunde Sandberg');

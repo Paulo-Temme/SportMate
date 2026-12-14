@@ -1,10 +1,10 @@
-// Akzeptanztests F-55: Betreiberbereich mit Übersichtskacheln und Karten (Demo-Betreiberin Nora: 2 Hallen, 2 offene Anfragen).
+// Akzeptanztests F-55: Betreiberbereich mit Übersichtskacheln und Karten (Demo-Betreiberin Nora: 2 Hallen, 2 offene Anfragen von Tom und Kim, seit F-80 vom Test selbst angelegt).
 import { expect, test } from '@playwright/test';
-import { signInAsDemo } from './support';
+import { createVenueRequestsInApp } from './support';
 
 test.describe('F-55 Betreiberbereich mit Kacheln und Karten', () => {
   test('F-55 AK6: Kacheln zeigen offene Anfragen und Hallen, Klick springt zum Abschnitt', async ({ page }) => {
-    await signInAsDemo(page, 'Nora');
+    await createVenueRequestsInApp(page);
     await page.getByRole('link', { name: 'Betreiberbereich' }).click();
     const open = page.getByRole('link', { name: /Offene Anfragen/ });
     await expect(open).toContainText('2');
@@ -14,7 +14,7 @@ test.describe('F-55 Betreiberbereich mit Kacheln und Karten', () => {
   });
 
   test('F-55 AK6: Hallen als Karten mit offenen Anfragen, Anfragen als Karten mit Schild', async ({ page }) => {
-    await signInAsDemo(page, 'Nora');
+    await createVenueRequestsInApp(page);
     await page.getByRole('link', { name: 'Betreiberbereich' }).click();
     const venues = page.getByRole('region', { name: 'Deine Hallen' });
     await expect(venues.getByRole('article').filter({ hasText: 'Halle Demo (Testdaten)' })).toContainText('2 offene Anfragen');

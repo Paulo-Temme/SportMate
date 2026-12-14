@@ -1,9 +1,12 @@
 // Stellt der Oberfläche Datenzugriff, Hallen, Hallenbilder, Profile und Anmeldung bereit: Supabase, wenn konfiguriert, sonst lokal (F-01, F-32, F-43, F-61, F-03, F-63).
 import type { AuthGateway } from './auth-gateway';
+import { CheckoutClient } from './checkout-client';
+import { emptyFilters } from '../events/event-model';
 import type { EventRepository } from './event-repository';
 import { createMemoryStorage, type KeyValueStorage } from './key-value-storage';
 import { LocalAuthGateway } from './local-auth-gateway';
 import { LocalEventRepository } from './local-event-repository';
+import { LocalPaymentRepository } from './local-payment-repository';
 import { LocalModerationRepository } from './local-moderation-repository';
 import { LocalModerationStore } from './local-moderation-store';
 import { LocalProfileRepository } from './local-profile-repository';
@@ -22,6 +25,7 @@ import { SupabaseModerationRepository } from './supabase-moderation-repository';
 import { SupabaseProfileRepository } from './supabase-profile-repository';
 import { SupabaseVenueImageRepository } from './supabase-venue-image-repository';
 import { SupabaseVenueRepository } from './supabase-venue-repository';
+import type { PaymentRepository } from './payment-repository';
 import type { ModerationRepository } from './moderation-repository';
 import type { ProfileRepository } from './profile-repository';
 import type { VenueImageRepository } from './venue-image-repository';
@@ -42,6 +46,10 @@ export interface DataServices {
   /** Melden, Blockieren, eigene Sperre (F-63). */
   moderation: ModerationRepository;
   placeSearch: PlaceSearch;
+  /** Zugang zu den Stripe-Routen des Servers (F-71: nur die Statusabfrage). */
+  checkout: CheckoutClient;
+  /** Verbuchte Zahlungen (F-64); im Supabase-Modus `null`, dort wird nicht bezahlt. */
+  payments: PaymentRepository | null;
   mode: DataMode;
 }
 
@@ -83,6 +91,19 @@ export function buildLocalServices(storages: LocalStorages): DataServices {
     profiles,
     moderation,
     placeSearch: createDemoPlaceSearch(),
+    checkout: new CheckoutClient(),
+    payments: new LocalPaymentRepository({
+      storage: storages.persistent,
+      session,
+      venues,
+      now: () => new Date(),
+      context: {
+        getViewerId: () => session.getUser()?.id ?? null,
+        findBooking: (bookingId) => venues.findBooking(bookingId),
+        listLinkedEvents: async (bookingId) => (await events.listEvents({ ...emptyFilters, mine: true })).filter((event) => event.bookingId === bookingId),
+        listParticipants: (eventId) => events.listParticipants(eventId),
+      },
+    }),
     mode: 'local',
   };
 }
@@ -129,6 +150,8 @@ export function buildDataServices(
     profiles: new SupabaseProfileRepository(client),
     moderation: new SupabaseModerationRepository(client),
     placeSearch: selectPlaceSearch(placeSearchSetting),
+    checkout: new CheckoutClient(),
+    payments: null,
     mode: 'supabase',
   };
 }

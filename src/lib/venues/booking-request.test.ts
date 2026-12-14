@@ -23,6 +23,7 @@ describe('F-33: neue Anfrage, Status und Sicht der Betreiberin', () => {
       status: 'requested',
       requesterId: 'lea',
       decidedAt: null,
+      finalPriceCents: null,
     });
   });
 
@@ -42,7 +43,7 @@ describe('F-33: neue Anfrage, Status und Sicht der Betreiberin', () => {
 
   it.each([
     ['requested', 'Angefragt – noch keine verbindliche Buchung'],
-    ['confirmed', 'Bestätigt – verbindlich gebucht'],
+    ['confirmed', 'Bestätigt'],
     ['declined', 'Abgelehnt'],
     ['cancelled', 'Storniert'],
   ] as const)('F-33 AK1: Status %s heißt „%s“', (status, text) => {
@@ -52,7 +53,7 @@ describe('F-33: neue Anfrage, Status und Sicht der Betreiberin', () => {
   it('F-33 AK3: die Sicht der Betreiberin enthält nur Name und Kontakt der verantwortlichen Person, keine Konto-Kennung (NFR-7)', () => {
     const view = toOperatorRequestView(buildBooking({ requesterId: 'konto-lea-123' }));
     expect(Object.keys(view).sort()).toEqual(
-      ['contact', 'decidedAt', 'endsAt', 'groupSize', 'guidePriceCents', 'id', 'responsibleName', 'sport', 'startsAt', 'status', 'venueId', 'venueName'].sort(),
+      ['contact', 'decidedAt', 'endsAt', 'finalPriceCents', 'groupSize', 'guidePriceCents', 'id', 'responsibleName', 'sport', 'startsAt', 'status', 'venueId', 'venueName'].sort(),
     );
     expect(view).toMatchObject({ responsibleName: 'Lea', contact: 'lea@example.org', groupSize: 10 });
     expect(JSON.stringify(view)).not.toContain('konto-lea-123');
@@ -64,7 +65,7 @@ describe('F-33 Fassung 2: Betreibersicht ohne Sportart', () => {
   it('F-33 AK9: die Sicht der Betreiberin hat dieselben Schlüssel, sport darf null sein', () => {
     const view = toOperatorRequestView(buildBooking({ requesterId: 'konto-lea-123', sport: null }));
     expect(Object.keys(view).sort()).toEqual(
-      ['contact', 'decidedAt', 'endsAt', 'groupSize', 'guidePriceCents', 'id', 'responsibleName', 'sport', 'startsAt', 'status', 'venueId', 'venueName'].sort(),
+      ['contact', 'decidedAt', 'endsAt', 'finalPriceCents', 'groupSize', 'guidePriceCents', 'id', 'responsibleName', 'sport', 'startsAt', 'status', 'venueId', 'venueName'].sort(),
     );
     expect(view.sport).toBeNull();
     expect(JSON.stringify(view)).not.toContain('konto-lea-123');

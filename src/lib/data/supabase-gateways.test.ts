@@ -116,6 +116,20 @@ describe('F-22: Datenzugriff über Supabase ohne Netz', () => {
     expect(rpc).toHaveBeenCalledWith('join_event', { p_event_id: '6a1f0c1e-0000-4000-8000-000000000001' });
   });
 
+  it('F-66 AK21: listParticipants übernimmt user_id als userId und behält die Reihenfolge der RPC', async () => {
+    const rows = [
+      { user_id: 'konto-lea', display_name: 'Lea', is_organizer: true },
+      { user_id: 'konto-tom', display_name: 'Tom', is_organizer: false },
+    ];
+    const rpc = vi.fn(async () => ({ data: rows, error: null }));
+    const auth = { getSession: vi.fn(async () => ({ data: { session: { user: { id: 'konto-lea', email: null, user_metadata: {} } } }, error: null })) };
+    const client = { rpc, auth } as unknown as SupabaseClient;
+    expect(await new SupabaseEventRepository(client).listParticipants('6a1f0c1e-0000-4000-8000-000000000001')).toEqual([
+      { userId: 'konto-lea', displayName: 'Lea', isOrganizer: true },
+      { userId: 'konto-tom', displayName: 'Tom', isOrganizer: false },
+    ]);
+  });
+
   it('F-20 AK2: NOT_PARTICIPANT ergibt eine leere Liste', async () => {
     const { client } = createFakeClient({ userId: 'lea-id', rpcError: { message: 'NOT_PARTICIPANT' } });
     expect(await new SupabaseEventRepository(client).listParticipants('6a1f0c1e-0000-4000-8000-000000000001')).toEqual([]);

@@ -35,7 +35,7 @@ test.describe('F-02 Ohne Konto stöbern', () => {
 
 test('F-32 AK1: im lokalen Modus steht dauerhaft der Demo-Hinweis', async ({ page }) => {
   await page.goto('/entdecken');
-  await expect(page.getByText('Demo-Modus – Beispieldaten, Änderungen gehen beim Neuladen verloren')).toBeVisible();
+  await expect(page.getByText('Demo-Modus – Anfragen und Zahlungen bleiben in diesem Browser, Treffen und Hallen springen beim Neuladen zurück')).toBeVisible();
   await page.goto('/profil');
-  await expect(page.getByText('Demo-Modus – Beispieldaten, Änderungen gehen beim Neuladen verloren')).toBeVisible();
+  await expect(page.getByText('Demo-Modus – Anfragen und Zahlungen bleiben in diesem Browser, Treffen und Hallen springen beim Neuladen zurück')).toBeVisible();
 });

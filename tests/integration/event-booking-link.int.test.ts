@@ -2,13 +2,12 @@
 import { describe, expect, it } from 'vitest';
 import { buildLocalServices } from '../../src/lib/data/data-services';
 import { createMemoryStorage } from '../../src/lib/data/key-value-storage';
+import { accessFromServices, createConfirmedBooking } from '../fixtures/confirmed-booking';
 import { validInput } from '../fixtures/sample-events';
 
 async function setupWithLeasBooking() {
   const services = buildLocalServices({ events: createMemoryStorage(), persistent: createMemoryStorage() });
-  await services.auth.signInAsDemo('lea');
-  const booking = (await services.venues.listMyRequests()).find((request) => request.status === 'confirmed');
-  if (!booking) throw new Error('Demobuchung von Lea fehlt');
+  const { booking } = await createConfirmedBooking(accessFromServices(services));
   return { services, booking };
 }
 
@@ -28,8 +27,9 @@ describe('F-50: Treffen mit gebuchter Halle im Demo-Modus', () => {
 
   it('F-50 AK4: Treffen ohne Buchung haben keine', async () => {
     const { services } = await setupWithLeasBooking();
-    const events = await services.events.listEvents();
-    expect(events.every((event) => event.bookingId === undefined)).toBe(true);
+    const created = await services.events.createEvent({ ...validInput, startsAt: '2099-01-05T10:00:00.000Z', endsAt: '2099-01-05T12:00:00.000Z' });
+    expect(created.bookingId).toBeUndefined();
+    expect((await services.events.getEvent(created.id))?.bookingId).toBeUndefined();
   });
 
   it('F-50 AK3: Treffen außerhalb der Buchungszeit oder mit fremder Buchung wird abgelehnt (Feld Beginn)', async () => {

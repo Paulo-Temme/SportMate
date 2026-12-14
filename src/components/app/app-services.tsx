@@ -3,7 +3,9 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { AuthGateway, AuthUser } from '@/lib/data/auth-gateway';
 import { createDataServices, type DataMode } from '@/lib/data/data-services';
+import type { CheckoutClient } from '@/lib/data/checkout-client';
 import type { EventRepository } from '@/lib/data/event-repository';
+import type { PaymentRepository } from '@/lib/data/payment-repository';
 import type { PlaceSearch } from '@/lib/geocoding/place-search';
 import type { ModerationRepository } from '@/lib/data/moderation-repository';
 import type { ProfileRepository } from '@/lib/data/profile-repository';
@@ -19,6 +21,9 @@ export type AppServicesValue = {
   profiles: ProfileRepository;
   moderation: ModerationRepository;
   placeSearch: PlaceSearch;
+  checkout: CheckoutClient;
+  /** Verbuchte Zahlungen (F-64); im Supabase-Modus `null`. */
+  payments: PaymentRepository | null;
   mode: DataMode;
   /** Angemeldete Person, `null` für Gäste. */
   user: AuthUser | null;

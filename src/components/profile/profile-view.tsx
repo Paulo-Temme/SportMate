@@ -1,9 +1,11 @@
 'use client';
 // Eigenes Profil: Kopf, Über mich, Sportarten, Kennzahlen, Hallen (Betreiberrolle), blockierte Personen, Sperrhinweis und Abmelden; als Gast Anmelden und Registrieren (F-01, F-03, F-24, F-42, F-63).
-import { LogOut, Pencil } from 'lucide-react';
+import { LogOut, Pencil, RotateCcw } from 'lucide-react';
 import Link from 'next/link';
+import { useState } from 'react';
 import { useAppServices } from '@/components/app/app-services';
 import { useToast } from '@/components/app/toast-provider';
+import { clearDemoState } from '@/lib/data/clear-demo-state';
 import { BannedNotice, BlockedUsersSection } from '@/components/moderation/blocked-users-section';
 import { OperatorRoleSection } from '@/components/venues/operator-role-section';
 import { useProfile } from '@/hooks/use-profile';
@@ -13,6 +15,7 @@ import { ProfileDetails } from './profile-details';
 import { ProfileCompletionCard } from './profile-completion-card';
 import { ProfileHero } from './profile-hero';
 import { ProfileStats } from './profile-summary';
+import { ResetDemoDialog } from './reset-demo-dialog';
 import styles from './profile-view.module.css';
 import pageStyles from './profile-page.module.css';
 
@@ -39,8 +42,9 @@ function GuestProfile() {
  * Feature: F-01, F-03 AK5–AK7, AK10
  */
 export function ProfileView() {
-  const { auth, user, authReady, mode } = useAppServices();
+  const { auth, user, authReady, mode, notifyDataChanged } = useAppServices();
   const showToast = useToast();
+  const [resetting, setResetting] = useState(false);
   const state = useProfile(user?.id ?? null);
 
   if (!authReady) return <div className={styles.skeleton} aria-busy="true" aria-label="Profil wird geladen" />;
@@ -55,6 +59,13 @@ export function ProfileView() {
     } catch (error) {
       showToast(describeActionFailure(error), 'error');
     }
+  };
+
+  const resetDemo = () => {
+    clearDemoState(window.localStorage);
+    setResetting(false);
+    notifyDataChanged();
+    showToast('Demo zurückgesetzt');
   };
 
   return (
@@ -76,7 +87,14 @@ export function ProfileView() {
       <ProfileDetails profile={profile} own />
       <OperatorRoleSection />
       <BlockedUsersSection />
-      {mode === 'local' && <p className={styles.note}>Demo-Modus: Konto und Anmeldung liegen nur in diesem Browser.</p>}
+      {mode === 'local' && <p className={styles.note}>Demo-Modus: Konto, Anmeldung, Anfragen und Zahlungen liegen nur in diesem Browser.</p>}
+      {mode === 'local' && (
+        <button type="button" className={styles.signOut} onClick={() => setResetting(true)}>
+          <RotateCcw size={18} aria-hidden="true" />
+          Demo zurücksetzen
+        </button>
+      )}
+      {resetting && <ResetDemoDialog onConfirm={resetDemo} onCancel={() => setResetting(false)} />}
       <button type="button" className={styles.signOut} onClick={signOut}>
         <LogOut size={18} aria-hidden="true" />
         Abmelden

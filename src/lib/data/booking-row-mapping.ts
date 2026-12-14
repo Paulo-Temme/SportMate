@@ -44,6 +44,7 @@ export function mapBookingRow(row: BookingRow, venueName = ''): BookingRequest {
     status: row.status,
     requesterId: row.requester_id,
     decidedAt: row.decided_at ? new Date(row.decided_at).toISOString() : null,
+    finalPriceCents: null,
   };
 }
 

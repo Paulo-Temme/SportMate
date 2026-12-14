@@ -15,6 +15,7 @@ export const bookingInputMessages = {
   contact: 'Bitte eine E-Mail-Adresse oder Telefonnummer angeben.',
   rulesNotAccepted: 'Bitte bestätige, dass du Hallenregeln und Stornobedingungen gelesen hast.',
   groupSizeOverCapacity: 'Bitte nicht mehr Personen angeben, als die Halle fasst.',
+  duplicateRequest: 'Diese Anfrage hast du schon gestellt.',
 } as const;
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

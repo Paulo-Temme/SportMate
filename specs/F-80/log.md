@@ -1,0 +1,11 @@
+# Protokoll F-80
+
+- 2026-12-12 · tester: Tests auf selbst angelegte Buchungen umgestellt (Hilfsbau `tests/fixtures/confirmed-booking.ts`, E2E-Helfer in `e2e/support.ts`), Entfall-Tests AK1 bis AK3 neu (rot). Stand mit `npx vitest run`: 13 neue F-80-Tests rot, alle übrigen grün; Typecheck und Lint ohne Fehler. Die umgestellten Tests laufen vor und nach dem Entfernen grün (mit vorübergehend entfernten Demo-Daten geprüft, danach zurückgesetzt). Mock-Komponententests und reine Speicher-Tests behalten die Kennung `demo-anfrage-lea` als bloßen Datensatzschlüssel.
+- Gelöschte Tests (laut Spec, Art „entfernen“):
+  - `src/lib/events/demo-events.test.ts`: `F-66 AK22: „Badminton in der Halle (Testdaten)“ hängt an demo-anfrage-lea, Zeit wie die Buchung (jetzt = %s)` (6 Zeitpunkte) und `F-66 AK22: genau ein Demo-Treffen ist an demo-anfrage-lea gekoppelt`.
+  - `src/lib/venues/booking-decision.test.ts`: `F-71 AK10: die bestätigte Demo-Buchung demo-anfrage-lea hat finalPriceCents 5000`; in `F-71 AK6: eine neue Testanfrage (Fixture) hat finalPriceCents null` entfiel nur die Zeile zur festen Anfrage von Tom.
+  - `src/lib/data/local-booking-decisions.test.ts`: `F-35 AK1: Demodaten enthalten Leas bestätigte und Toms angefragte Buchung für morgen` und `F-71 AK10: Leas bestätigte Demo-Buchung hat den Endpreis 5000`.
+- Geändert, nicht gelöscht: `tests/integration/event-booking-link.int.test.ts` (Ausnahme für das feste Demo-Treffen und `cancelDemoMeeting` entfallen; `F-50 AK4: Treffen ohne Buchung haben keine` prüft ein neu erstelltes Treffen); `e2e/f-50` (Schritte zum Absagen des Demo-Treffens entfallen).
+- Hinweis für den coder: Anfragen liegen im Demo-Modus nur im Arbeitsspeicher. E2E-Tests mit Weiterleitung nach Stripe (F-64, F-65, F-67, F-73, F-79) laden die Seite neu; die selbst angelegte Buchung muss dort erhalten bleiben (oder die Tests brauchen einen anderen Weg). E2E nicht ausgeführt.
+- Hinweis: AK1 ruft `createDemoBookings(now)` mit Argument auf; fällt der Parameter weg, ist der Aufruf im Test anzupassen.
+- 2026-12-12 · coder: feste Demo-Buchungen entfernt (createDemoBookings liefert [], Parameter als _now beibehalten, weil AK1 ihn übergibt; Demo-Treffen demo-badminton-halle-testdaten entfernt). make check grün (1473 Tests bestanden). Versuche: 1. E2E nicht ausgeführt.
