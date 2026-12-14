@@ -97,6 +97,16 @@ describe('F-52: Auswahl der Ortssuche', () => {
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 
+  it('BUG-10 AK1: die Nominatim-Suche fragt bei PLZ und Ort zuerst nur die PLZ an', async () => {
+    const fetchSpy = vi.fn().mockResolvedValue(new Response(JSON.stringify([{ lat: '54.7858', lon: '9.4730', address: { postcode: '24943', city: 'Flensburg' } }])));
+    vi.stubGlobal('fetch', fetchSpy);
+    const place = await selectPlaceSearch(undefined).findPlace({ postalCode: '24943', city: 'Flensburg', street: '' });
+    const firstUrl = new URL(String(fetchSpy.mock.calls[0][0]));
+    expect(firstUrl.searchParams.get('postalcode')).toBe('24943');
+    expect(firstUrl.searchParams.has('city')).toBe(false);
+    expect(place).toMatchObject({ postalCode: '24943', city: 'Flensburg' });
+  });
+
   it('F-52 AK8: buildLocalServices liefert die Demo-Suche, "99999 Nirgendwo" ergibt null', async () => {
     const { placeSearch } = buildLocalServices({ events: createMemoryStorage(), persistent: createMemoryStorage() });
     expect(await placeSearch.findPlace({ postalCode: '99999', city: 'Nirgendwo', street: '' })).toBeNull();

@@ -93,7 +93,7 @@ describe('F-32: lokaler Datenzugriff', () => {
     expect(created).toMatchObject({ participantCount: 1, isViewerParticipant: true, isViewerOrganizer: true, organizerName: 'Lea', isDemo: false });
   });
 
-  it('F-20 AK1: Teilnehmende sehen die Anzeigenamen, Organisator zuerst', async () => {
+  it('F-20 AK1 (F-03 AK9: mit Kennung für den Profil-Link): Teilnehmende sehen die Anzeigenamen, Organisator zuerst', async () => {
     const { repository } = signedIn(now, { id: 'kim', displayName: 'Kim', email: null });
     expect(await repository.listParticipants('demo-fussball-campus')).toEqual([
       { userId: 'alex', displayName: 'Alex', isOrganizer: true },

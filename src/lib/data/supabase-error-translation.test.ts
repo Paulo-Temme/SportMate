@@ -115,3 +115,10 @@ describe('F-53 AK6: Überschneidung aus join_event und create_event übersetzen'
     expect(error.field).toBeUndefined();
   });
 });
+
+describe('F-63: Sperre und Blockierung beim Beitreten', () => {
+  it('F-63 AK1/AK8: EVENT_BLOCKED und ACCOUNT_BANNED werden zu Fachmeldungen', () => {
+    expect(translateEventError({ message: 'EVENT_BLOCKED' }).message).toBe('Beitritt zu diesem Treffen nicht möglich.');
+    expect(translateEventError({ message: 'ACCOUNT_BANNED' }).message).toBe('Dein Konto ist wegen mehrerer Meldungen gesperrt.');
+  });
+});

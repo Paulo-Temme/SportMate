@@ -1,0 +1,143 @@
+/* Profilkopf (F-03): dunkle Kachel wie „Nächstes Treffen“ (F-54), weiße Schrift (Kontrast --on-accent auf --ink 17:1).
+   Einziger Schmuck sind Spielfeldlinien in sehr zartem Weiß – kein Verlauf, kein Schatten. */
+.hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-5) var(--space-5) var(--space-5);
+  overflow: hidden;
+  border-radius: var(--radius-sheet);
+  background: var(--ink);
+  color: var(--on-accent);
+  isolation: isolate;
+}
+
+.court {
+  position: absolute;
+  top: -18px;
+  right: -46px;
+  z-index: -1;
+  width: 260px;
+  height: auto;
+  stroke: rgba(255, 255, 255, 0.09);
+  stroke-width: 1.5;
+}
+
+.top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background: var(--accent-strong);
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.12);
+  color: var(--on-accent);
+  font-size: 32px;
+  font-weight: 600;
+}
+
+.action {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+.identity {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.name {
+  font-size: var(--text-xl);
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  list-style: none;
+  color: rgba(255, 255, 255, 0.78);
+  font-size: var(--text-xs);
+}
+
+.meta li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.detail {
+  color: rgba(255, 255, 255, 0.6);
+  font-size: var(--text-xs);
+  overflow-wrap: anywhere;
+}
+
+.summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-top: var(--space-1);
+  padding-top: var(--space-4);
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.summaryLink {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-element);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--on-accent);
+  font-size: var(--text-s);
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .summaryLink:hover {
+    background: rgba(255, 255, 255, 0.14);
+  }
+}
+
+.stat {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 2px;
+}
+
+.stat + .stat {
+  padding-left: var(--space-4);
+  border-left: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.statValue {
+  font-size: var(--text-xl);
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.statLabel {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: var(--text-xs);
+}

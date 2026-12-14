@@ -1,0 +1,158 @@
+/* Melden und Blockieren (F-63). Ruhig, Gefahrfarbe nur für „Blockieren“ und den Sperrhinweis. */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--line);
+}
+
+.action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--text-s);
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    border-color var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
+}
+
+.action:active {
+  transform: scale(0.97);
+}
+
+.action[data-tone='danger'] {
+  color: var(--danger);
+}
+
+.action:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+@media (hover: hover) {
+  .action:hover {
+    border-color: var(--line-strong);
+  }
+
+  .action[data-tone='danger']:hover {
+    border-color: var(--danger-line);
+  }
+}
+
+.hint {
+  flex-basis: 100%;
+  color: var(--ink-2);
+  font-size: var(--text-xs);
+}
+
+.reportDialog {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.reasons {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+
+.legend {
+  margin-bottom: var(--space-1);
+  font-size: var(--text-label);
+  font-weight: 500;
+  color: var(--ink-2);
+}
+
+.reason {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-element);
+  cursor: pointer;
+}
+
+.reason[data-selected='true'] {
+  border-color: var(--ink);
+}
+
+.reason input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--ink);
+}
+
+.details {
+  min-height: 88px;
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-element);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  resize: vertical;
+}
+
+.problem {
+  color: var(--danger);
+  font-size: var(--text-xs);
+}
+
+.blockedSection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.blockedList {
+  display: flex;
+  flex-direction: column;
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-element);
+  background: var(--surface);
+}
+
+.blockedRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+}
+
+.blockedRow + .blockedRow {
+  border-top: 1px solid var(--line);
+}
+
+.blockedName {
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.banned {
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--danger-line);
+  border-radius: var(--radius-element);
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-size: var(--text-s);
+}

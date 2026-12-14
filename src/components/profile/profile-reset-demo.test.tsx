@@ -13,10 +13,13 @@ vi.mock('@/components/app/app-services', () => ({
     mode: services.mode,
     notifyDataChanged: services.notifyDataChanged,
     dataVersion: 0,
+    profiles: { getProfile: vi.fn().mockResolvedValue(null) },
   }),
 }));
 vi.mock('@/components/app/toast-provider', () => ({ useToast: () => services.showToast }));
-vi.mock('./profile-summary', () => ({ ProfileSummary: () => null }));
+vi.mock('@/hooks/use-profile', () => ({ useProfile: () => ({ status: 'missing' }) }));
+vi.mock('@/components/moderation/blocked-users-section', () => ({ BannedNotice: () => null, BlockedUsersSection: () => null }));
+vi.mock('./profile-summary', () => ({ ProfileStats: () => null }));
 vi.mock('@/components/venues/operator-role-section', () => ({ OperatorRoleSection: () => null }));
 vi.mock('next/link', () => ({ default: ({ href, children, ...rest }: { href: string; children: React.ReactNode }) => <a href={href} {...rest}>{children}</a> }));
 

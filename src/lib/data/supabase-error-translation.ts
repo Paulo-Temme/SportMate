@@ -4,6 +4,7 @@ import { EventError } from '../events/event-error';
 import type { EventInput } from '../events/event-model';
 import { describeFieldRule, maxDurationMessage } from '../events/event-validation';
 import { fullEventMessage } from '../events/participation';
+import { moderationMessages } from '../moderation/moderation-model';
 import { overlapWithoutTitleMessage } from '../events/time-overlap';
 import { bookingLinkMessages } from '../venues/booking-link';
 import { bookingMessages } from '../venues/booking-status';
@@ -29,6 +30,8 @@ const eventMessages: Record<string, string> = {
   NOT_ORGANIZER: 'Nur die organisierende Person darf das Treffen absagen.',
   EVENT_OVERLAP: overlapWithoutTitleMessage,
   NOT_PARTICIPANT: 'Nur Teilnehmende sehen die Liste.',
+  ACCOUNT_BANNED: moderationMessages.accountBanned,
+  EVENT_BLOCKED: moderationMessages.joinBlocked,
 };
 
 // Constraint-Namen aus supabase/migrations/0001_initial_schema.sql → Formularfeld (events_sport_allowed seit 0007: Länge 2–30, F-51).

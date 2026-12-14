@@ -1,4 +1,4 @@
-// Stellt der Oberfläche Datenzugriff, Hallen, Hallenbilder und Anmeldung bereit: Supabase, wenn konfiguriert, sonst lokal (F-01, F-32, F-43, F-61).
+// Stellt der Oberfläche Datenzugriff, Hallen, Hallenbilder, Profile und Anmeldung bereit: Supabase, wenn konfiguriert, sonst lokal (F-01, F-32, F-43, F-61, F-03, F-63).
 import type { AuthGateway } from './auth-gateway';
 import { CheckoutClient } from './checkout-client';
 import { emptyFilters } from '../events/event-model';
@@ -7,19 +7,27 @@ import { createMemoryStorage, type KeyValueStorage } from './key-value-storage';
 import { LocalAuthGateway } from './local-auth-gateway';
 import { LocalEventRepository } from './local-event-repository';
 import { LocalPaymentRepository } from './local-payment-repository';
+import { LocalModerationRepository } from './local-moderation-repository';
+import { LocalModerationStore } from './local-moderation-store';
+import { LocalProfileRepository } from './local-profile-repository';
 import { LocalSession } from './local-session';
 import { LocalVenueImageRepository } from './local-venue-image-repository';
 import { LocalVenueRepository } from './local-venue-repository';
 import { createDemoPlaceSearch } from '@/lib/geocoding/demo-place-search';
 import { createNominatimPlaceSearch } from '@/lib/geocoding/nominatim-place-search';
+import { createPostalCodeFirstPlaceSearch } from '@/lib/geocoding/postal-code-first-place-search';
 import { createThrottledPlaceSearch, type PlaceSearch } from '@/lib/geocoding/place-search';
 import { createUnavailablePlaceSearch } from '@/lib/geocoding/unavailable-place-search';
 import { SupabaseAuthGateway } from './supabase-auth-gateway';
 import { getSupabaseBrowserClient, readSupabaseEnvironment, toSupabaseConfig, type SupabaseEnvironment } from './supabase-client';
 import { SupabaseEventRepository } from './supabase-event-repository';
+import { SupabaseModerationRepository } from './supabase-moderation-repository';
+import { SupabaseProfileRepository } from './supabase-profile-repository';
 import { SupabaseVenueImageRepository } from './supabase-venue-image-repository';
 import { SupabaseVenueRepository } from './supabase-venue-repository';
 import type { PaymentRepository } from './payment-repository';
+import type { ModerationRepository } from './moderation-repository';
+import type { ProfileRepository } from './profile-repository';
 import type { VenueImageRepository } from './venue-image-repository';
 import type { VenueRepository } from './venue-repository';
 
@@ -33,6 +41,10 @@ export interface DataServices {
   /** Bilder der Hallen (F-61). */
   venueImages: VenueImageRepository;
   auth: AuthGateway;
+  /** Öffentliche Profile und eigenes Profil (F-03). */
+  profiles: ProfileRepository;
+  /** Melden, Blockieren, eigene Sperre (F-63). */
+  moderation: ModerationRepository;
   placeSearch: PlaceSearch;
   /** Zugang zu den Stripe-Routen des Servers (F-71: nur die Statusabfrage). */
   checkout: CheckoutClient;
@@ -61,12 +73,23 @@ function findBrowserStorage(): KeyValueStorage | undefined {
 export function buildLocalServices(storages: LocalStorages): DataServices {
   const session = new LocalSession(storages.persistent);
   const venues = new LocalVenueRepository({ storage: storages.events, persistent: storages.persistent, session });
-  const events = new LocalEventRepository({ storage: storages.events, session, findBooking: (bookingId) => venues.findBooking(bookingId) });
+  const moderationStore = new LocalModerationStore(storages.persistent);
+  const events = new LocalEventRepository({ storage: storages.events, session, findBooking: (bookingId) => venues.findBooking(bookingId), moderation: moderationStore });
+  const profiles = new LocalProfileRepository({ session, storage: storages.persistent });
+  const moderation = new LocalModerationRepository({
+    session,
+    store: moderationStore,
+    findDisplayName: async (userId) => (await profiles.getProfile(userId))?.displayName ?? null,
+    haveSharedEvent: (firstId, secondId) => events.hasSharedEvent(firstId, secondId),
+    removeFromUpcomingEvents: (blockerId, blockedId) => events.removeFromUpcomingEvents(blockerId, blockedId),
+  });
   return {
     events,
     venues,
     venueImages: new LocalVenueImageRepository({ session, findVenue: (venueId) => venues.getVenue(venueId) }),
     auth: new LocalAuthGateway({ session, storage: storages.persistent }),
+    profiles,
+    moderation,
     placeSearch: createDemoPlaceSearch(),
     checkout: new CheckoutClient(),
     payments: new LocalPaymentRepository({
@@ -86,13 +109,14 @@ export function buildLocalServices(storages: LocalStorages): DataServices {
 }
 
 /**
- * Wählt die Ortssuche für den Betrieb mit Supabase: `off` ergibt die abgeschaltete Suche, sonst Nominatim mit Drossel.
+ * Wählt die Ortssuche für den Betrieb mit Supabase: `off` ergibt die abgeschaltete Suche, sonst Nominatim mit Drossel,
+ * davor die Reihenfolge „PLZ vor Ort“ (BUG-10; die Drossel gilt so für jede einzelne Anfrage).
  * Eingaben: Wert von `NEXT_PUBLIC_PLACE_SEARCH`. Rückgabe: `PlaceSearch`. Fehler: keine.
- * Feature: F-52 AK9
+ * Feature: F-52 AK9, BUG-10
  */
 export function selectPlaceSearch(setting: string | undefined): PlaceSearch {
   if (isPlaceSearchOff(setting)) return createUnavailablePlaceSearch();
-  return createThrottledPlaceSearch(createNominatimPlaceSearch());
+  return createPostalCodeFirstPlaceSearch(createThrottledPlaceSearch(createNominatimPlaceSearch()));
 }
 
 /** `off` schaltet die Ortssuche ab, egal ob groß oder klein geschrieben und mit Rand-Leerzeichen (F-52 AK9). */
@@ -123,6 +147,8 @@ export function buildDataServices(
     venues: new SupabaseVenueRepository(client),
     venueImages: new SupabaseVenueImageRepository(client),
     auth: new SupabaseAuthGateway(client),
+    profiles: new SupabaseProfileRepository(client),
+    moderation: new SupabaseModerationRepository(client),
     placeSearch: selectPlaceSearch(placeSearchSetting),
     checkout: new CheckoutClient(),
     payments: null,

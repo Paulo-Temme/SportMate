@@ -7,6 +7,7 @@ import { searchEvents, toBerlinDay } from '../events/event-search';
 import { addParticipant, cancelEvent, removeParticipant } from '../events/participation';
 import { describeOverlap, findOverlappingEvent } from '../events/time-overlap';
 import { isMember, listVisibleParticipants, toViewerEvent, type EventMember, type StoredEvent } from '../events/stored-event';
+import { haveSharedEvent, moderationMessages, removeBlockedFromUpcoming } from '../moderation/moderation-model';
 import { findBookingLinkError, isBookingLinkActive } from '../venues/booking-link';
 import type { BookingRequest } from '../venues/venue-model';
 import type { EventRepository } from './event-repository';
@@ -21,6 +22,8 @@ export type LocalEventRepositoryOptions = {
   createId?: () => string;
   /** Liefert eine Hallenbuchung für die Kopplung (F-50); ohne Angabe gibt es keine Buchungen. */
   findBooking?: (bookingId: string) => BookingRequest | undefined;
+  /** Sperren und Blockierungen (F-63); ohne Angabe ist niemand gesperrt oder blockiert. */
+  moderation?: { isBanned: (userId: string) => boolean; isBlocked: (blockerId: string, blockedId: string) => boolean };
 };
 
 /** Gespeicherter Stand. `seededOn` ist der Berliner Tag, an dem die Demotreffen erzeugt wurden. */
@@ -47,6 +50,7 @@ export class LocalEventRepository implements EventRepository {
   private readonly now: () => Date;
   private readonly createId: () => string;
   private readonly findBooking: (bookingId: string) => BookingRequest | undefined;
+  private readonly moderation: NonNullable<LocalEventRepositoryOptions['moderation']>;
 
   constructor(options: LocalEventRepositoryOptions = {}) {
     this.storage = options.storage ?? createMemoryStorage();
@@ -54,6 +58,7 @@ export class LocalEventRepository implements EventRepository {
     this.now = options.now ?? (() => new Date());
     this.createId = options.createId ?? (() => crypto.randomUUID());
     this.findBooking = options.findBooking ?? (() => undefined);
+    this.moderation = options.moderation ?? { isBanned: () => false, isBlocked: () => false };
   }
 
   async getCurrentUserId(): Promise<string | null> {
@@ -74,6 +79,7 @@ export class LocalEventRepository implements EventRepository {
   async createEvent(input: EventInput): Promise<SportEvent> {
     const state = this.readState();
     const viewer = this.readViewer();
+    this.requireNotBanned(viewer.id);
     const created = buildEvent(input, viewer, this.createId(), this.now());
     this.requireBookingLink(input, viewer.id);
     this.requireNoOverlap(created, state.events, viewer.id);
@@ -83,6 +89,7 @@ export class LocalEventRepository implements EventRepository {
 
   async joinEvent(eventId: string): Promise<SportEvent> {
     return this.updateEvent(eventId, (event, viewer, events) => {
+      if (!isMember(event, viewer.id)) this.requireMayJoin(event, viewer.id);
       const joined = addParticipant(event, viewer, this.now());
       if (joined !== event) this.requireNoOverlap(event, events, viewer.id);
       return joined;
@@ -100,6 +107,36 @@ export class LocalEventRepository implements EventRepository {
   async listParticipants(eventId: string): Promise<ParticipantEntry[]> {
     const stored = this.findStored(eventId);
     return stored ? listVisibleParticipants(stored, await this.getCurrentUserId()) : [];
+  }
+
+  /**
+   * Prüft, ob zwei Personen gemeinsam in einem Treffen waren oder sind.
+   * Eingaben: zwei Kennungen. Rückgabe: `true` bei gemeinsamem Treffen. Fehler: keine.
+   * Feature: F-63 AK6
+   */
+  hasSharedEvent(firstId: string, secondId: string): boolean {
+    return haveSharedEvent(this.readState().events, firstId, secondId);
+  }
+
+  /**
+   * Entfernt eine blockierte Person aus den kommenden Treffen der blockierenden Person.
+   * Eingaben: Kennung der blockierenden und der blockierten Person. Rückgabe: keine. Fehler: keine.
+   * Feature: F-63 AK2
+   */
+  removeFromUpcomingEvents(blockerId: string, blockedId: string): void {
+    const state = this.readState();
+    this.writeState({ ...state, events: removeBlockedFromUpcoming(state.events, blockerId, blockedId, this.now()) });
+  }
+
+  /** Gesperrte Konten dürfen nichts erstellen oder beitreten (F-63 AK8). */
+  private requireNotBanned(userId: string): void {
+    if (userId !== '' && this.moderation.isBanned(userId)) throw new EventError(moderationMessages.accountBanned);
+  }
+
+  /** Beitritt verlangt: nicht gesperrt und nicht vom Organisator blockiert (F-63 AK1, AK8). */
+  private requireMayJoin(event: StoredEvent, userId: string): void {
+    this.requireNotBanned(userId);
+    if (userId !== '' && event.organizerId && this.moderation.isBlocked(event.organizerId, userId)) throw new EventError(moderationMessages.joinBlocked);
   }
 
   /** Angemeldete Person als Teilnehmende; bei Gästen leere Kennung (die Fachregeln lehnen dann ab). */
