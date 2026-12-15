@@ -20,12 +20,14 @@ test.describe('F-65 Anzahlung', () => {
 
     await createConfirmedBookingInApp(page);
     await page.getByRole('link', { name: 'Meine Anfragen' }).click();
+    await page.getByRole('button', { name: 'Jetzt bezahlen' }).click();
     await page.getByRole('radio', { name: 'Anzahlung' }).check();
     await page.getByLabel('Prozent').fill('20');
     await page.getByRole('button', { name: 'Speichern' }).click();
     await page.getByRole('button', { name: 'Anzahlung bezahlen: 10 € (Testmodus)' }).click();
 
     await expect(page).toHaveURL(/\/zahlung\/rueckkehr\?session_id=cs_test_e2e/);
+    await expect(page.getByText('Bezahlt: 10 €')).toBeVisible();
     await page.getByRole('link', { name: 'Zu meinen Anfragen' }).click();
     await expect(page.getByTestId('booking-request').filter({ hasText: 'Bestätigt' })).toContainText('Anzahlung bezahlt: 10 € · Rest 40 € vor Ort');
     expect(checkoutBodies).toHaveLength(1);

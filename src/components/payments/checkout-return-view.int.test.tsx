@@ -79,6 +79,25 @@ describe('F-79 AK4: Rückkehr mit Merkzettel, aber ohne Buchung im Speicher', ()
     await screen.findByText('Bezahlt: 25 €');
     expect(await repository.listPayments('demo-anfrage-lea')).toHaveLength(1);
   });
+
+  it('F-67 AK13: Tom bezahlt seinen Anteil mit Merkzettel und kommt über „Zu meinen Treffen“ zurück', async () => {
+    const tom = { id: 'tom', displayName: 'Tom', email: null };
+    const lea = services.value.user;
+    services.value.user = tom;
+    try {
+      vi.spyOn(repository, 'listShares').mockResolvedValue([
+        { userId: 'lea', displayName: 'Lea', amountCents: 2500 },
+        { userId: 'tom', displayName: 'Tom', amountCents: 2500 },
+      ]);
+      await repository.saveIntent({ ...intent, payerId: 'tom' });
+      services.state.session = { ...paidSession, payerId: 'tom' };
+      render(<CheckoutReturnView />);
+      await screen.findByText('Bezahlt: 25 €');
+      expect(screen.getByRole('link', { name: 'Zu meinen Treffen' }).getAttribute('href')).toBe('/meine-treffen');
+    } finally {
+      services.value.user = lea;
+    }
+  });
 });
 
 describe('F-79 AK5: Abweichungen werden abgelehnt, nichts wird verbucht', () => {

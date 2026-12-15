@@ -18,7 +18,8 @@ test.describe('F-35 Betreiber bestätigt oder lehnt ab', () => {
     await openOperatorArea(page);
     const tom = operatorRequest(page, 'Tom');
     await expect(tom).toContainText('Angefragt – noch keine verbindliche Buchung');
-    await expect(tom).toContainText('tom@example.org');
+    // Seit F-80 legt der Test die Anfrage über ein Demo-Konto an; Demo-Konten haben keine E-Mail.
+    await expect(tom).toContainText('Demo-Konto ohne E-Mail');
     await tom.getByRole('button', { name: 'Bestätigen' }).click();
     await expect(tom).toContainText('Bestätigt');
     await expect(tom.getByRole('button', { name: 'Bestätigen' })).toHaveCount(0);

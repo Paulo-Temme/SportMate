@@ -29,13 +29,15 @@ test.describe('F-73 Verbindlich buchen mit Freunden', () => {
     await stubStripe(page, 'lea', 'cs_test_lea');
     await createConfirmedBookingInApp(page);
     await page.getByRole('link', { name: 'Meine Anfragen' }).click();
+    await page.getByRole('button', { name: 'Jetzt bezahlen' }).click();
     await page.getByRole('radio', { name: 'Mit Freunden' }).check();
     await page.getByRole('checkbox', { name: 'Tom' }).check();
     await page.getByRole('button', { name: 'Speichern' }).click();
     await expect(page.getByTestId('booking-request')).toContainText('Aufgeteilt auf 2 Personen');
     await page.getByRole('button', { name: 'Anteil bezahlen: 25 € (Testmodus)' }).click();
     await expect(page).toHaveURL(/\/zahlung\/rueckkehr\?session_id=cs_test_lea/);
-    await page.getByRole('link', { name: 'Meine Anfragen' }).click();
+    await expect(page.getByText('Bezahlt: 25 €')).toBeVisible();
+    await page.getByRole('link', { name: 'Zu meinen Anfragen' }).click();
     await expect(page.getByTestId('booking-request')).toContainText('1 von 2 bezahlt');
 
     await switchTo(page, 'Tom');
@@ -44,6 +46,9 @@ test.describe('F-73 Verbindlich buchen mit Freunden', () => {
     await expect(page.getByText('Einladung von Lea')).toBeVisible();
     await page.getByRole('button', { name: 'Jetzt bezahlen: 25 € (Testmodus)' }).click();
     await expect(page).toHaveURL(/\/zahlung\/rueckkehr\?session_id=cs_test_tom/);
+    await expect(page.getByText('Bezahlt: 25 €')).toBeVisible();
+    // Tom zahlt nur seinen Anteil: der Rücklink führt zu „Meine Treffen“, die Einladung steht unter „Meine Anfragen“ im Profil.
+    await page.getByRole('navigation', { name: 'Hauptnavigation' }).getByRole('link', { name: 'Profil' }).click();
     await page.getByRole('link', { name: 'Meine Anfragen' }).click();
     await expect(page.getByText('Komplett bezahlt')).toBeVisible();
 

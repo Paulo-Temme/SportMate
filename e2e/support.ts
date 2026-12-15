@@ -166,8 +166,13 @@ export async function confirmRequestAs(page: Page, operatorName: string, request
   await page.getByRole('link', { name: 'Betreiberbereich' }).click();
   const request = page.getByRole('region', { name: 'Anfragen' }).getByTestId('operator-request').filter({ hasText: requesterName });
   await request.getByRole('button', { name: 'Bestätigen' }).click();
-  await page.getByLabel('Endpreis (€)').fill(finalPriceEuro);
-  await page.getByRole('dialog').getByRole('button', { name: 'Bestätigen' }).click();
+  // Den Endpreis fragt die App nur ab, wenn Bezahlen angeboten wird (F-71); sonst bestätigt der Klick sofort.
+  const priceDialog = page.getByRole('dialog').filter({ has: page.getByLabel('Endpreis (€)') });
+  await expect(priceDialog.or(request.getByText(/^Bestätigt/)).first()).toBeVisible();
+  if (await priceDialog.isVisible()) {
+    await page.getByLabel('Endpreis (€)').fill(finalPriceEuro);
+    await priceDialog.getByRole('button', { name: 'Bestätigen' }).click();
+  }
   await expect(request).toContainText('Bestätigt');
 }
 

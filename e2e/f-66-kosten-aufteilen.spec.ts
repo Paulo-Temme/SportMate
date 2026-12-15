@@ -9,6 +9,7 @@ test.describe('F-66 Kosten aufteilen', () => {
     await createConfirmedBookingInApp(page);
     await organizeMeetingAtBooking(page, 'Lea', 'Volleyball mit Tom', ['Tom']);
     await page.getByRole('link', { name: 'Meine Anfragen' }).click();
+    await page.getByRole('button', { name: 'Jetzt bezahlen' }).click();
     await page.getByRole('button', { name: 'Kosten aufteilen' }).click();
     await expect(page.getByRole('radio', { name: 'Gleichmäßig' })).toBeChecked();
     await expect(page.getByText('Lea 25 € · Tom 25 €')).toBeVisible();
