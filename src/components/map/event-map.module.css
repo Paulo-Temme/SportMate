@@ -80,7 +80,8 @@
   position: absolute;
   z-index: 3;
   left: var(--space-4);
-  top: calc(var(--safe-top) + 124px);
+  /* unter Suche und Sport-Chips, die selbst unter dem Demo-Banner stehen (discover-screen.module.css) */
+  top: calc(var(--safe-top) + var(--banner-height, 0px) + 124px);
   display: flex;
   align-items: center;
   gap: var(--space-2);
