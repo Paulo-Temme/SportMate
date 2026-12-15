@@ -8,8 +8,8 @@ Stil, Farben und Helfer wie abgabe/praesentation-6/build_p6_kompakt.py. 6 Folien
 Details in den Sprechernotizen. Letzte Folie leitet in die Live-Demo ueber.
 
 Quellen der Zahlen:
-- Vitest und Coverage: Lauf am 15.12.2026 auf develop @c68c63a (npx vitest run --coverage).
-- Playwright: Lauf am 15.12.2026 auf develop @c68c63a (npx playwright test).
+- Vitest: make check am 15.12.2026 auf develop @1fa951c; Coverage: npx vitest run --coverage auf @c68c63a.
+- Playwright: Lauf am 15.12.2026 auf develop @1fa951c (npx playwright test), nach Anpassung der Tests an F-72/F-74/F-80.
 - Nutzertest: docs/testing/nutzertests/2026-12-08-runde-1/auswertung.md (NT1).
 - Fehler: docs/testing/fehlerprotokoll.md. F-57/F-58 per PR #36, #34, #56 gemergt.
 - "Was lief gut" ist ein Vorschlag (Orchestrator) und vom Team zu bestaetigen; "lief schlecht" stammt vom Team.
@@ -32,8 +32,8 @@ DATUM_PRAES = "16.12.2026"
 LIVE_URL = "sportmate-gamma.vercel.app"
 TEAM = ["Julien", "Renat", "Paulo", "Niklas"]
 
-VITEST_OK, VITEST_SKIP = 1615, 2
-E2E_OK, E2E_FAIL, E2E_SKIP = 251, 69, 2   # 69 rot: Hallen-Tests erwarten 2 Demo-Hallen, seit F-72 sind es 3
+VITEST_OK, VITEST_SKIP = 1616, 2
+E2E_OK, E2E_FAIL, E2E_SKIP = 317, 3, 2   # 3 wackelig (scheitern nur gelegentlich unter Last)
 COVERAGE = "95 %"                         # src/lib, Zeilen 95,52 %
 COMMITS = 389
 BUGS_GESAMT, BUGS_BEHOBEN = 6, 5
@@ -234,11 +234,11 @@ schaut eine zweite Person über den Pull Request – erst dann wird gemergt und 
 Die Zahlen oben stammen aus dem Lauf vom 15.12.2026 auf dem aktuellen Stand:
 {VITEST_OK} automatische Tests bestanden ({VITEST_SKIP} bewusst übersprungen, das sind Tests gegen die echte Datenbank, die Zugangsdaten brauchen),
 {E2E_OK} von {E2E_OK + E2E_FAIL} Klickpfaden mit Playwright grün, auf einem Handy- und einem Desktop-Profil ({E2E_SKIP} übersprungen, z. B. reine Handy-Fälle im Desktop-Profil).
-ACHTUNG, vor P7 klären: {E2E_FAIL} Klickpfade sind rot, fast alle im Hallenbereich. Ursache laut Fehlermeldung: Seit F-72 (Demo-Betreiber mit eigener Halle)
-gibt es drei statt zwei Demo-Hallen, die Akzeptanztests wurden nicht nachgezogen. Werden sie bis morgen angepasst, Lauf wiederholen und Zahl im Skript eintragen.
-Sonst offen sagen: Die Unit-Tests waren grün, die Klickpfade haben die Abweichung aufgedeckt – genau dafür sind sie da.
-Außerdem:
-und {COVERAGE} der Codezeilen in unserer Kernlogik werden von Tests ausgeführt.
+Die {E2E_FAIL} übrigen sind wackelig: Sie scheitern nur gelegentlich, wenn viele Tests gleichzeitig laufen; in Wiederholungen sind sie meist grün.
+Gut für die Qualitätsdiskussion: Nach den Bezahl-Funktionen waren zunächst 69 Klickpfade rot. Die meisten Tests waren nur veraltet,
+aber zwei Fehler waren echt und sind jetzt behoben: Nach dem Bezahlen eines Anteils ging es zur falschen Seite zurück,
+und auf dem Handy verdeckte das Demo-Banner einen Knopf auf der Karte. Genau dafür haben wir die Klickpfade.
+Außerdem werden {COVERAGE} der Codezeilen in unserer Kernlogik von Tests ausgeführt.
 Typprüfung und Linter laufen bei jedem Commit mit.
 """)
 
