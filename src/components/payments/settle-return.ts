@@ -24,14 +24,23 @@ function findExpectedShare(shares: readonly PaymentShare[], userId: string, ownF
   return ownFinalCents;
 }
 
+/** Ziel des Rücklinks bei Zahlung mit Merkzettel: eigene Buchung → „Meine Anfragen“, nur Anteil einer fremden Buchung → „Meine Treffen“ (F-67 AK13). */
+async function findIntentBackTo(bookingId: string, userId: string, services: SettleServices): Promise<BackTo> {
+  const ownBooking = (await services.venues.listMyRequests()).some((request) => request.id === bookingId);
+  if (ownBooking) return 'requests';
+  const shares = await services.payments.listShares(bookingId);
+  return findViewerShare(shares, userId) ? 'events' : 'requests';
+}
+
 /** Verbucht mit dem Merkzettel: Betrag, Buchung und Person kommen aus ihm, die Session muss dazu passen. */
-async function settleWithIntent(result: CheckoutSessionResult, intent: CheckoutIntent, userId: string, payments: SettleServices['payments']): Promise<ReturnState> {
+async function settleWithIntent(result: CheckoutSessionResult, intent: CheckoutIntent, userId: string, services: SettleServices): Promise<ReturnState> {
+  const { payments } = services;
   if (intent.payerId !== userId || intent.bookingId !== result.bookingId) return failed(paymentMessages.foreignSession);
   const decision = evaluateCheckoutReturn(result, userId, intent.amountCents);
   if (decision.kind === 'reject') return failed(decision.message);
   await payments.recordPayment(decision.payment);
   await payments.removeIntent?.(intent.sessionId);
-  return { kind: 'paid', amountCents: decision.payment.amountCents, backTo: 'requests' };
+  return { kind: 'paid', amountCents: decision.payment.amountCents, backTo: await findIntentBackTo(intent.bookingId, userId, services) };
 }
 
 /** Findet eine schon verbuchte Zahlung dieser Session (zweite Rückkehr, Neuladen der Rückkehrseite). */
@@ -67,7 +76,7 @@ export async function settleReturn(sessionId: string | null, userId: string, ser
   try {
     const result = await services.checkout.fetchSession(sessionId);
     const intent = ((await payments.listIntents?.()) ?? []).find((entry) => entry.sessionId === result.sessionId);
-    if (intent) return await settleWithIntent(result, intent, userId, payments);
+    if (intent) return await settleWithIntent(result, intent, userId, { ...services, payments });
     return (await findRecorded(result, userId, payments)) ?? (await settleWithBooking(result, userId, { ...services, payments }));
   } catch (error) {
     return failed(error instanceof PaymentError ? error.message : paymentMessages.unavailable);
