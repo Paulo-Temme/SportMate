@@ -1,5 +1,6 @@
 // Unit-Tests des Profilmodells: Prüfung, Bereinigung und Anzeigehilfen (F-03).
 import { describe, expect, it } from 'vitest';
+import type { Sport } from '../events/event-model';
 import {
   ageGroups,
   createEmptyProfile,
@@ -10,6 +11,7 @@ import {
   skillLevels,
   validateProfileInput,
   type ProfileInput,
+  type SportSkill,
 } from './profile-model';
 
 const lea: ProfileInput = { displayName: 'Lea', bio: '', homeArea: '', ageGroup: '20–25', sports: [{ sport: 'Volleyball', level: 'Anfänger' }] };
@@ -39,8 +41,8 @@ describe('validateProfileInput', () => {
     expect(validateProfileInput({ ...lea, ageGroup: null }).ageGroup).toBeUndefined();
   });
 
-  it('F-03 AK6: unbekannte Sportart, unbekanntes Niveau und doppelte Sportart werden abgelehnt', () => {
-    expect(validateProfileInput({ ...lea, sports: [{ sport: 'Curling' as never, level: 'Profi' }] }).sports).toBe(profileMessages.sports);
+  it('F-03 AK6 (geändert 26.12.2026, AK13): zu kurzer Name, unbekanntes Niveau und doppelte Sportart werden abgelehnt', () => {
+    expect(validateProfileInput({ ...lea, sports: [{ sport: 'C' as Sport, level: 'Profi' }] }).sports).toBe(profileMessages.sports);
     expect(validateProfileInput({ ...lea, sports: [{ sport: 'Laufen', level: 'Weltmeister' as never }] }).sports).toBe(profileMessages.sports);
     expect(
       validateProfileInput({ ...lea, sports: [{ sport: 'Laufen', level: 'Profi' }, { sport: 'Laufen', level: 'Anfänger' }] }).sports,
@@ -52,6 +54,42 @@ describe('validateProfileInput', () => {
   });
 });
 
+/** Eigene Sportart mit Niveau „Anfänger“. */
+function custom(sport: string): SportSkill {
+  return { sport: sport as Sport, level: 'Anfänger' };
+}
+
+describe('F-03 AK13: eigene Sportarten', () => {
+  it.each(['Padel', 'Go', 'x'.repeat(30)])('F-03 AK13: „%s“ ist gültig', (name) => {
+    expect(validateProfileInput({ ...lea, sports: [custom(name)] })).toEqual({});
+  });
+
+  it.each(['', 'P', ' P ', 'x'.repeat(31)])('F-03 AK13: %j wird abgelehnt (2–30 Zeichen)', (name) => {
+    expect(validateProfileInput({ ...lea, sports: [custom(name)] }).sports).toBe(profileMessages.sports);
+  });
+
+  it.each([
+    ['Padel', 'PADEL'],
+    ['Volleyball', 'volleyball'],
+    ['Fußball', 'FUSSBALL'],
+  ])('F-03 AK13: „%s“ und „%s“ gelten als doppelt', (first, second) => {
+    expect(validateProfileInput({ ...lea, sports: [custom(first), custom(second)] }).sports).toBe(profileMessages.sports);
+  });
+
+  it('F-03 AK13: 6 Sportarten sind erlaubt, 7 nicht', () => {
+    const seven = ['Padel', 'Schach', 'Yoga', 'Judo', 'Rudern', 'Segeln', 'Klettern'].map(custom);
+    expect(validateProfileInput({ ...lea, sports: seven.slice(0, 6) })).toEqual({});
+    expect(validateProfileInput({ ...lea, sports: seven }).sports).toBe('Höchstens 6 Sportarten. Entferne zuerst eine andere.');
+  });
+
+  it('F-03 AK13: beim Speichern entfallen Rand-Leerzeichen, „volleyball“ wird zur festen Sportart', () => {
+    expect(normalizeProfileInput({ ...lea, sports: [custom(' Padel '), custom('volleyball')] }).sports).toEqual([
+      { sport: 'Padel', level: 'Anfänger' },
+      { sport: 'Volleyball', level: 'Anfänger' },
+    ]);
+  });
+});
+
 describe('normalizeProfileInput', () => {
   it('F-03 AK6: entfernt Rand-Leerzeichen aus allen Texten', () => {
     expect(normalizeProfileInput({ ...lea, displayName: '  Lea ', bio: ' Hallo ', homeArea: ' Mürwik ' })).toMatchObject({ displayName: 'Lea', bio: 'Hallo', homeArea: 'Mürwik' });
@@ -59,10 +97,23 @@ describe('normalizeProfileInput', () => {
 });
 
 describe('readSportSkills', () => {
-  it('F-03: liest gültige Einträge aus gespeicherten Daten und verwirft alles andere', () => {
+  it('F-03 (geändert 26.12.2026, AK13): liest feste und eigene Sportarten und verwirft Ungültiges und Doppeltes', () => {
     expect(
-      readSportSkills([{ sport: 'Laufen', level: 'Profi' }, { sport: 'Curling', level: 'Profi' }, 'kaputt', null, { sport: 'Laufen', level: 'Anfänger' }]),
-    ).toEqual([{ sport: 'Laufen', level: 'Profi' }]);
+      readSportSkills([
+        { sport: 'Laufen', level: 'Profi' },
+        { sport: ' Curling ', level: 'Profi' },
+        'kaputt',
+        null,
+        { sport: 'laufen', level: 'Anfänger' },
+        { sport: 'CURLING', level: 'Anfänger' },
+        { sport: 'X', level: 'Profi' },
+        { sport: 7, level: 'Profi' },
+        { sport: 'Padel', level: 'Weltmeister' },
+      ]),
+    ).toEqual([
+      { sport: 'Laufen', level: 'Profi' },
+      { sport: 'Curling', level: 'Profi' },
+    ]);
     expect(readSportSkills('kein Array')).toEqual([]);
   });
 });
