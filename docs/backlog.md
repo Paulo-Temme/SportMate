@@ -110,7 +110,7 @@ Gemeinsame Begriffe für alle Akzeptanzkriterien:
 | E-8 | F-61 | Hallenbilder hochladen und als Galerie zeigen | Annahme (Renat, 09.12.2026) | M | Should | nein | teilweise | Renat Schentler | #43 |
 | E-9 Vertrauen, Recht und Bedienbarkeit | F-31 | Startseite mit Erklärung und zwei Einstiegen | FB-58, H-2 | S | Should | nein | umgesetzt |  |  |
 | E-9 | F-32 | Lokaler Demo-Modus ohne Server | C-2, Z5, SM-R30 | M | Must | ja | umgesetzt |  |  |
-| E-9 | F-44 | Impressum | rechtliche Vorgabe (Anbieterkennzeichnung) | S | Must | nein | teilweise | Renat Schentler | #70 |
+| E-9 | F-44 | Impressum | rechtliche Vorgabe (Anbieterkennzeichnung) | S | Must | nein | umgesetzt | Renat Schentler | #70 |
 | E-9 | F-45 | Datenschutzerklärung | C-1, SM-R22, FB-14, FB-38 | S | Must | nein | teilweise | Renat Schentler | #70 |
 | E-9 | F-46 | Fehlerseiten mit Weg zurück | Annahme | S | Should | nein | offen |  |  |
 | E-9 | F-47 | Einheitliche Lade-, Leer- und Fehlerzustände | Annahme, NFR-1 | M | Should | nein | offen |  |  |
@@ -119,8 +119,9 @@ Gemeinsame Begriffe für alle Akzeptanzkriterien:
 
 Gründe für „teilweise“ bei den Stories ohne eigenen Abschnitt unten (Stand 26.12.2026):
 - F-61: AK1–AK8 im Demo-Modus getestet; im Supabase-Modus erst nach Migration `0008`, Test gegen die Datenbank offen.
-- F-44: AK1, AK3 getestet; zu AK2 fehlen die vom Team freigegebenen Personen, Anschrift und E-Mail (`src/lib/legal/contact.ts`).
-- F-45: AK1–AK4 getestet; der Kontakt für Auskunft und Löschung fehlt (wie F-44), der Text ist noch nicht von einem Menschen gelesen.
+- F-45: AK1–AK4 getestet; Kontakt für Auskunft und Löschung ist GitHub (Teamentscheidung 26.12.2026, wie F-44); der Text ist noch nicht von einem Menschen gelesen.
+
+F-44 ist umgesetzt (AK1–AK4 getestet, 26.12.2026). Offen bleibt der Umfang für ein Hochschulprojekt: mit der Hochschule zu klären, nicht rechtlich geprüft.
 
 F-64 AK28 (echte Testzahlung mit Stripe-Testschlüssel) hat das Team durchgeführt (Renat Schentler, 26.12.2026); ein Beleg ist nicht abgelegt.
 Durch F-80 entfallen: F-66 AK22 und F-71 AK10 (feste Demo-Buchung und Demo-Treffen).
@@ -805,11 +806,12 @@ Teilziele:
 #### F-44 Impressum
 - **User Story:** Als Besucherin möchte ich ein Impressum finden, damit ich weiß, wer hinter SportMate steht und wie ich das Team erreiche.
 - **Quelle:** rechtliche Vorgabe zur Anbieterkennzeichnung öffentlich erreichbarer Websites; genauer Umfang für ein Hochschulprojekt mit der Hochschule klären (offene Frage).
-- **Priorität / Größe / Release 1:** Must / S / nein · **Status:** teilweise
+- **Priorität / Größe / Release 1:** Must / S / nein · **Status:** umgesetzt (Umfang für ein Hochschulprojekt mit der Hochschule zu klären, nicht rechtlich geprüft)
 - **Akzeptanzkriterien:**
   - AK1: Gegeben eine beliebige Seite. Wenn in der Fußzeile „Impressum“ gewählt wird, dann öffnet sich `/impressum`.
-  - AK2: Gegeben `/impressum`. Wenn sie angezeigt wird, dann nennt sie Projekt, Hochschule, Lehrveranstaltung und die vom Team freigegebenen verantwortlichen Personen mit Kontakt-E-Mail.
+  - AK2: Gegeben `/impressum`. Wenn sie angezeigt wird, dann nennt sie Projekt, Hochschule, Lehrveranstaltung, die verantwortlichen Personen (Niklas, Renat, Julien, Paulo) und als Kontakt den Link „SportMate auf GitHub“ (geändert 26.12.2026, Teamentscheidung).
   - AK3: Gegeben eine nicht angemeldete Person im Demo-Modus. Wenn sie `/impressum` öffnet, dann ist die Seite ohne Anmeldung lesbar.
+  - AK4: Gegeben Anschrift und E-Mail sind leer (bewusst nicht genannt). Wenn `/impressum` angezeigt wird, dann fehlen ihre Zeilen, ohne Platzhalter. Nur wenn die Personen fehlen, steht dort „Angabe folgt vom Team“ (geändert 26.12.2026, Teamentscheidung).
 
 #### F-45 Datenschutzerklärung
 - **User Story:** Als Nutzer möchte ich nachlesen, welche Daten SportMate speichert und an wen sie gehen, damit ich entscheiden kann, ob ich ein Konto anlege.

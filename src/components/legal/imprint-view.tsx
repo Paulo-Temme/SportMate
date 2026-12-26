@@ -6,7 +6,7 @@ import styles from './legal.module.css';
 
 /**
  * Inhalt von „/impressum“.
- * Eingaben: optional Kontaktangaben (Standard: `legalContact`). Rückgabe: Seiteninhalt; fehlende Angaben als Platzhalter.
+ * Eingaben: optional Kontaktangaben (Standard: `legalContact`). Rückgabe: Seiteninhalt; fehlende Personen als Platzhalter.
  * Feature: F-44 AK2, AK4
  */
 export function ImprintView({ contact = legalContact }: { contact?: LegalContact }) {

@@ -1,18 +1,10 @@
 // Datenschutzerklärung: gespeicherte Daten, Sichtbarkeit, Ortssuche, Demo-Modus, Dienste und Rechte (F-45).
 // Der Text beschreibt nur, was der Code tut. Ändern sich Speicherung, Dienste oder Rechte, muss er mitgezogen werden.
-import type { ReactNode } from 'react';
 import { legalContact, type LegalContact } from '@/lib/legal/contact';
-import { ContactEmail, LegalContactDetails } from './legal-contact-details';
+import { ExternalLink } from './external-link';
+import { ContactEmail, LegalContactDetails, ProjectLink } from './legal-contact-details';
 import { LegalSection } from './legal-section';
 import styles from './legal.module.css';
-
-function ExternalLink({ href, children }: { href: string; children: ReactNode }) {
-  return (
-    <a href={href} target="_blank" rel="noreferrer">
-      {children}
-    </a>
-  );
-}
 
 function StoredData() {
   return (
@@ -110,7 +102,7 @@ function Services() {
   );
 }
 
-function Rights({ email }: { email: string }) {
+function Rights({ contact }: { contact: LegalContact }) {
   return (
     <LegalSection title="Deine Rechte">
       <p>Du hast nach der Datenschutz-Grundverordnung unter den dort genannten Voraussetzungen diese Rechte:</p>
@@ -124,16 +116,22 @@ function Rights({ email }: { email: string }) {
         <li>Beschwerde bei einer Aufsichtsbehörde für den Datenschutz</li>
       </ul>
       <p>Dein Profil kannst du in der App selbst ändern. Es gibt noch keinen Knopf „Konto löschen“. Schreib uns, wenn wir dein Konto und deine Daten löschen sollen oder du ein anderes Recht nutzen möchtest.</p>
-      <p>
-        Kontakt: <ContactEmail email={email} />
-      </p>
+      {contact.email ? (
+        <p>
+          Kontakt: <ContactEmail email={contact.email} />
+        </p>
+      ) : (
+        <p>
+          Kontakt: <ProjectLink url={contact.projectUrl} />. Tickets auf GitHub sind öffentlich. Schreib dort keine persönlichen Daten hinein.
+        </p>
+      )}
     </LegalSection>
   );
 }
 
 /**
  * Inhalt von „/datenschutz“.
- * Eingaben: optional Kontaktangaben (Standard: `legalContact`). Rückgabe: Seiteninhalt; fehlende Angaben als Platzhalter.
+ * Eingaben: optional Kontaktangaben (Standard: `legalContact`). Rückgabe: Seiteninhalt; fehlende Personen als Platzhalter.
  * Feature: F-45 AK2, AK4
  */
 export function PrivacyView({ contact = legalContact }: { contact?: LegalContact }) {
@@ -149,7 +147,7 @@ export function PrivacyView({ contact = legalContact }: { contact?: LegalContact
       <PlaceSearchNotice />
       <BrowserStorage />
       <Services />
-      <Rights email={contact.email} />
+      <Rights contact={contact} />
     </article>
   );
 }
