@@ -57,6 +57,17 @@ test.describe('F-49 Belegungskalender', () => {
     await expect(range).toHaveText(first ?? '');
   });
 
+  test('BUG-06: per Tastatur zurück zur ersten Woche bleibt der Fokus auf einem bedienbaren Knopf', async ({ page }) => {
+    const calendar = await openCalendar(page);
+    const next = calendar.getByRole('button', { name: 'Nächste 7 Tage' });
+    const previous = calendar.getByRole('button', { name: 'Vorherige 7 Tage' });
+    await next.press('Enter');
+    await expect(previous).toBeEnabled();
+    await previous.press('Enter');
+    await expect(previous).toBeDisabled();
+    await expect(next).toBeFocused();
+  });
+
   test('F-49 AK9: Lea sieht Raster mit 7 Tageszeilen, Legende ohne Angefragt und keine Namen', async ({ page }) => {
     const calendar = await openSeededCalendarAs(page, 'Lea');
     const table = calendar.getByRole('table');
