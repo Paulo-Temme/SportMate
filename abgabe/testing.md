@@ -409,35 +409,35 @@ gegen die DB. Ergebnisse im Testbericht.
 | TC-M-09 | F-18 AK1 | Konto A ist Organisator | RPC `cancel_event` | Status `cancelled` | bestanden |
 | TC-M-10 | Sicherheit (S2) | anonymer Client | direktes `insert` in `events` | „permission denied“ | bestanden |
 
-### 3.1 Manuelle Supabase-Testfälle Hallenpilot E-8 – alle offen
+### 3.1 Manuelle Supabase-Testfälle Hallenpilot E-8
 
-Quelle: Abschnitt „Manuelle Testfälle“ in `specs/F-33/spec.md` … `specs/F-50/spec.md`. Voraussetzung für alle: Migration
-`0003` und Seed auf einer Datenbank angewendet. Das ist am 07.12.2026 **nicht** der Fall; deshalb wurde keiner dieser Fälle
-ausgeführt, und die Datenbankseite des Hallenpilots (RLS, RPCs, Exclusion-Constraint) ist ungeprüft.
+Quelle: Abschnitt „Manuelle Testfälle“ in `specs/F-33/spec.md` … `specs/F-53/spec.md`. Am 26.12.2026 liefen alle Migrationen in einer
+lokalen Postgres-Testumgebung (PGlite, nachgebaute Supabase-Rollen); „lokal bestanden“ heißt: Regel und Rechte sind dort auf
+Datenbankebene geprüft (`docs/testing/supabase-pruefung.md`). Die Fälle in der Oberfläche gegen die Live-Datenbank bleiben offen.
 
 | Spec | ID | AK | Schritte (Kurzform) | Erwartetes Ergebnis | Ergebnis |
 | --- | --- | --- | --- | --- | --- |
-| F-33 | M1 | AK1 | Supabase-Modus, Testkonto: „Halle Demo (Testdaten)“ anfragen wie AK1 | Zeile in `booking_requests` mit `status = requested`, `guide_price_cents = 5000` | offen |
-| F-33 | M2 | AK3, Q1 | Spalten von `booking_requests` ansehen | nur `responsible_name` und `contact` als Personendaten | offen |
-| F-34 | M1 | AK2 | `rpc('request_booking', { …, p_rules_accepted: false })` | Fehler `RULES_NOT_ACCEPTED`, keine Zeile | offen |
-| F-35 | M1 | AK6 | SQL-Editor: zwei überlappende Anfragen nacheinander auf `confirmed` setzen | zweite Anweisung scheitert am Exclusion-Constraint `booking_requests_no_double_confirmation` | offen |
-| F-35 | M2 | AK3 | Betreiberkonto mit Halle, zwei überlappende Anfragen im Betreiberbereich bestätigen | zweite: „In dieser Zeit ist die Halle bereits bestätigt vergeben.“ | offen |
-| F-43 | M1 | AK1, AK2 | Profil → Rolle einschalten → Halle anlegen | Zeile in `venues` mit `operator_id` = Konto; `profiles.is_operator = true` | offen |
-| F-43 | M2 | AK4 | zweites Konto mit Rolle: `rpc('save_venue', …)` für die Halle von Konto 1 | Fehler `NOT_VENUE_OPERATOR`, Zeile unverändert | offen |
-| F-49 | M1 | AK4 | als Gast `rpc('list_venue_occupancy', …)`; als fremdes Konto `select * from booking_requests` | Gast: nur Zeitspannen der bestätigten Buchung; Konto: keine fremden Zeilen | offen |
-| F-50 | M1 | AK3, AK4 | Treffen mit eigener Buchung erstellen; zweites Konto mit fremder `p_booking_id` | erstes: `events.booking_id` gesetzt; zweites: `BOOKING_NOT_OWN` | offen |
-| F-53 | M1 | AK7, Q2 | Migration 0001–0006 auf einer Test-Datenbank; zwei Treffen A 17–19 und B 18–20; in zwei SQL-Sitzungen als dieselbe Person gleichzeitig `join_event(A)` und `join_event(B)` | genau ein Beitritt, der andere `EVENT_OVERLAP` | offen |
-| F-53 | M2 | AK7 | wie M1, Person ist in A; `join_event(C)` mit C 19–21; `create_event` 18:30–19:30 | C angenommen; Erstellen `EVENT_OVERLAP` | offen |
-| F-51 | M1 | AK7 | Migration 0001–0007 auf einer Test-Datenbank; Treffen mit „Padel“ erstellen; danach leere und 31 Zeichen lange Sportart per `rpc('create_event', …)` | „Padel“ gespeichert und in Entdecken unter „Weitere“; die beiden anderen Aufrufe `INVALID_INPUT` (`events_sport_allowed`) | offen |
+| F-33 | M1 | AK1 | Supabase-Modus, Testkonto: „Halle Demo (Testdaten)“ anfragen wie AK1 | Zeile in `booking_requests` mit `status = requested`, `guide_price_cents = 5000` | lokal bestanden (Datenbank), Oberfläche offen |
+| F-33 | M2 | AK3, Q1 | Spalten von `booking_requests` ansehen | nur `responsible_name` und `contact` als Personendaten | lokal bestanden (Datenbank), Oberfläche offen |
+| F-34 | M1 | AK2 | `rpc('request_booking', { …, p_rules_accepted: false })` | Fehler `RULES_NOT_ACCEPTED`, keine Zeile | lokal bestanden (Datenbank), Oberfläche offen |
+| F-35 | M1 | AK6 | SQL-Editor: zwei überlappende Anfragen nacheinander auf `confirmed` setzen | zweite Anweisung scheitert am Exclusion-Constraint `booking_requests_no_double_confirmation` | lokal bestanden (Datenbank), Oberfläche offen |
+| F-35 | M2 | AK3 | Betreiberkonto mit Halle, zwei überlappende Anfragen im Betreiberbereich bestätigen | zweite: „In dieser Zeit ist die Halle bereits bestätigt vergeben.“ | lokal bestanden (Datenbank), Oberfläche offen |
+| F-43 | M1 | AK1, AK2 | Profil → Rolle einschalten → Halle anlegen | Zeile in `venues` mit `operator_id` = Konto; `profiles.is_operator = true` | lokal bestanden (Datenbank), Oberfläche offen |
+| F-43 | M2 | AK4 | zweites Konto mit Rolle: `rpc('save_venue', …)` für die Halle von Konto 1 | Fehler `NOT_VENUE_OPERATOR`, Zeile unverändert | lokal bestanden (Datenbank), Oberfläche offen |
+| F-49 | M1 | AK4 | als Gast `rpc('list_venue_occupancy', …)`; als fremdes Konto `select * from booking_requests` | Gast: nur Zeitspannen der bestätigten Buchung; Konto: keine fremden Zeilen | lokal bestanden (Datenbank), Oberfläche offen |
+| F-50 | M1 | AK3, AK4 | Treffen mit eigener Buchung erstellen; zweites Konto mit fremder `p_booking_id` | erstes: `events.booking_id` gesetzt; zweites: `BOOKING_NOT_OWN` | lokal bestanden (Datenbank), Oberfläche offen |
+| F-53 | M1 | AK7, Q2 | Migration 0001–0006 auf einer Test-Datenbank; zwei Treffen A 17–19 und B 18–20; in zwei SQL-Sitzungen als dieselbe Person gleichzeitig `join_event(A)` und `join_event(B)` | genau ein Beitritt, der andere `EVENT_OVERLAP` | nacheinander lokal bestanden, gleichzeitig offen |
+| F-53 | M2 | AK7 | wie M1, Person ist in A; `join_event(C)` mit C 19–21; `create_event` 18:30–19:30 | C angenommen; Erstellen `EVENT_OVERLAP` | lokal bestanden (Datenbank), Oberfläche offen |
+| F-51 | M1 | AK7 | Migration 0001–0007 auf einer Test-Datenbank; Treffen mit „Padel“ erstellen; danach leere und 31 Zeichen lange Sportart per `rpc('create_event', …)` | „Padel“ gespeichert und in Entdecken unter „Weitere“; die beiden anderen Aufrufe `INVALID_INPUT` (`events_sport_allowed`) | lokal bestanden (Datenbank), Oberfläche offen |
 | F-52 | M1 | AK1 | Live-App mit Netz (Supabase-Modus, Suche nicht abgeschaltet): im Assistenten Schritt 2 „24103“, „Kiel“, „Suchen“; danach nur „Kiel“ | Karte springt nach Kiel; beide Suchen liefern einen Treffer (zeigt auch, ob Nominatim leere strukturierte Felder ignoriert) | offen |
 
 Hinweis für die Durchführung: Testhallen im Seed haben kein Betreiberkonto; für F-35 M2 muss ein Mensch einer Testhalle ein
 Testkonto als Betreiber zuordnen (Anleitung im Kommentar von `supabase/seed.sql`) oder eine Halle mit einem Testkonto neu
 anlegen (F-43 M1).
 
-Für F-53 gilt dasselbe mit Migration `0006` statt `0003`: M1 und M2 sind nicht ausgeführt, die Sperre der Profilzeile in der echten Datenbank ist ungeprüft. Weitere negative Fälle N1–N10 stehen in `specs/F-53/sicherheit.md`.
+Für F-53 ist die Sperre bei gleichzeitigen Beitritten weiter ungeprüft. Weitere negative Fälle N1–N10 stehen in `specs/F-53/sicherheit.md`.
 
-Für F-51 gilt dasselbe mit Migration `0007`: M1 ist nicht ausgeführt, der neue Check `events_sport_allowed` ist in der echten Datenbank ungeprüft. Weitere negative Fälle N1–N8 stehen in `specs/F-51/sicherheit.md`.
+Weitere negative Fälle N1–N8 stehen in `specs/F-51/sicherheit.md`.
 
 Alle Befunde aus den manuellen Tests (BUG-02, BUG-03) sind inzwischen behoben (Abschnitt 7).
 

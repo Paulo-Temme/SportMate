@@ -5,9 +5,10 @@ lokalen Demo-Modus (localStorage), siehe `docs/architecture.md` und ADR-0003.
 
 > **Besondere Vorsicht:** Migrationen und Seed betreffen Rechte und Datenbankschema.
 > Vor dem ersten Anwenden liest ein Mensch alle Dateien (CLAUDE.md, "Besondere Vorsicht").
-> Die Migrationen 0003 bis 0007 sind noch **nicht** gegen eine echte Datenbank geprüft
-> (ihre Kopfkommentare sagen "NICHT gegen eine Datenbank ausgeführt"). Ein Mensch muss sie
-> vor dem Anwenden lesen. Auch 0001 war bei Erstellung ein Entwurf ohne Datenbanklauf.
+> Stand 26.12.2026: Die Migrationen 0001 bis 0010 und der Seed laufen in einer lokalen Postgres-Testumgebung
+> (PGlite mit nachgebauten Supabase-Rollen) fehlerfrei durch, Regeln und Rechte sind dort geprüft
+> (`docs/testing/supabase-pruefung.md`). Auf der Live-Datenbank sind 0003 bis 0010 **nicht** bestätigt angewendet.
+> Ein Mensch liest sie vor dem Anwenden. Auch 0001 war bei Erstellung ein Entwurf ohne Datenbanklauf.
 
 ## Dateien
 
@@ -20,6 +21,9 @@ lokalen Demo-Modus (localStorage), siehe `docs/architecture.md` und ADR-0003.
 | `migrations/0005_booking_without_sport.sql` | Buchungsanfrage ohne Pflicht-Sportart; Name und Kontakt kommen aus dem Konto |
 | `migrations/0006_no_overlapping_participation.sql` | `join_event` und `create_event` verhindern Teilnahme an zeitlich überschneidenden Treffen (`EVENT_OVERLAP`) |
 | `migrations/0007_custom_sport.sql` | Constraint `events_sport_allowed` ersetzt: eigene Sportart (2–30 Zeichen) erlaubt |
+| `migrations/0008_venue_images.sql` | Hallenbilder: Tabelle `venue_images`, Bucket `venue-images`, Regeln für Hochladen und Löschen |
+| `migrations/0009_profile_details.sql` | Profil mit Kurztext, Gegend, Altersgruppe und Sportarten |
+| `migrations/0010_block_and_report.sql` | Blockieren, Melden, Sperre ab 3 Meldungen |
 | `seed.sql` | Fiktive Demotreffen in Flensburg (Organisatoren ohne Konto, `is_demo = true`), Zeiten relativ zu `now()` |
 
 ## Einmalig: Projekt anlegen und Auth einstellen
@@ -36,14 +40,34 @@ lokalen Demo-Modus (localStorage), siehe `docs/architecture.md` und ADR-0003.
 6. Anzeigename bei der Registrierung über `supabase.auth.signUp({ email, password, options: { data: { display_name } } })`
    übergeben. Der Trigger `on_auth_user_created` legt daraus das Profil an.
 
+## Welche Migrationen fehlen auf der Datenbank?
+
+Im SQL Editor ausführen. `true` heißt angewendet; die erste Zeile mit `false` ist die nächste Migration.
+
+```sql
+select '0001' as migration, to_regclass('public.events') is not null as angewendet
+union all select '0002', exists (select 1 from pg_constraint where conname = 'events_cost_range' and pg_get_constraintdef(oid) like '%5000%')
+union all select '0003', to_regclass('public.booking_requests') is not null
+union all select '0004', exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'venues' and column_name = 'equipment')
+union all select '0005', exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'booking_requests' and column_name = 'sport' and is_nullable = 'YES')
+union all select '0006', exists (select 1 from pg_proc where proname = 'join_event' and prosrc like '%EVENT_OVERLAP%')
+union all select '0007', exists (select 1 from pg_constraint where conname = 'events_sport_allowed' and pg_get_constraintdef(oid) like '%btrim%')
+union all select '0008', to_regclass('public.venue_images') is not null
+union all select '0009', exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'profiles' and column_name = 'bio')
+union all select '0010', to_regclass('public.user_blocks') is not null
+order by 1;
+```
+
+Schon angewendete Migrationen nicht noch einmal ausführen. Erst die Datenbank, dann den neuen Code bereitstellen.
+
 ## Schema und Seed anwenden
 
-Reihenfolge immer: erst die Migrationen 0001 bis 0007 in Nummernfolge, dann der Seed (der Seed braucht `equipment` aus 0004).
+Reihenfolge immer: erst die Migrationen 0001 bis 0010 in Nummernfolge, dann der Seed (der Seed braucht `equipment` aus 0004).
 
 ### Variante A: SQL-Editor im Supabase-Dashboard (am einfachsten)
 
 1. **SQL Editor → New query**, nacheinander den Inhalt von `migrations/0001_initial_schema.sql` bis
-   `migrations/0007_custom_sport.sql` einfügen, je Datei **Run** (Nummernfolge einhalten).
+   `migrations/0010_block_and_report.sql` einfügen, je Datei **Run** (Nummernfolge einhalten).
 2. Neue Abfrage, Inhalt von `seed.sql` einfügen, **Run**.
 3. Der Seed ist wiederholbar: er löscht vorher alle Treffen mit `is_demo = true`.
    Vor einer Präsentation erneut ausführen, damit die Zeiten wieder in der Zukunft liegen.
@@ -54,7 +78,7 @@ Verbindungszeichenkette aus **Project Settings → Database → Connection strin
 in eine Umgebungsvariable der eigenen Shell legen, nicht ins Repo:
 
 ```sh
-for f in supabase/migrations/000[1-7]_*.sql; do
+for f in supabase/migrations/*.sql; do
   psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -f "$f" || break
 done
 psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -f supabase/seed.sql
