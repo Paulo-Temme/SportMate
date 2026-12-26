@@ -52,28 +52,6 @@
   font-size: var(--text-m);
 }
 
-.list {
-  display: flex;
-  flex-direction: column;
-  list-style: none;
-  border-top: 1px solid var(--line);
-}
-
-.row {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  padding: var(--space-4) 0;
-  border-bottom: 1px solid var(--line);
-}
-
-.rowHead {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--space-3);
-}
-
 .rowTitle {
   font-size: var(--text-s);
   font-weight: 600;
@@ -158,34 +136,6 @@
   background: var(--surface-muted);
 }
 
-.status {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: var(--text-xs);
-  font-weight: 600;
-}
-
-.status::before {
-  content: '';
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: currentColor;
-}
-
-.status[data-status='requested'] {
-  color: var(--warn-ink);
-}
-
-.status[data-status='confirmed'] {
-  color: var(--ok-ink);
-}
-
-.status[data-status='declined'],
-.status[data-status='cancelled'] {
-  color: var(--ink-2);
-}
 
 .facts {
   display: grid;
@@ -207,14 +157,6 @@
 
 .prose {
   white-space: pre-line;
-}
-
-.switchRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
-  min-height: 48px;
 }
 
 .switch {
@@ -247,21 +189,7 @@
   outline-offset: 2px;
 }
 
-.linkRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 48px;
-  padding: 0 var(--space-4);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-element);
-  background: var(--surface);
-  font-weight: 600;
-  text-decoration: none;
-}
-
 @media (hover: hover) {
-  .linkRow:hover,
   .secondary:hover {
     border-color: var(--line-strong);
   }

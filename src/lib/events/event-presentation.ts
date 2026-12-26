@@ -135,6 +135,16 @@ function readBerlinParts(date: Date): Record<'weekday' | 'day' | 'month', string
 }
 
 /**
+ * Zerlegt den Tag eines Zeitpunkts für eine Datumskachel, zum Beispiel "Do" und "10.12." (Berliner Zeit).
+ * Eingaben: ISO-Zeitpunkt. Rückgabe: Wochentag und Datum. Fehler: wirft `RangeError` bei ungültigem Datum.
+ * Feature: F-40 AK6
+ */
+export function splitEventDay(iso: string): { weekday: string; date: string } {
+  const { weekday, day, month } = readBerlinParts(parseValidDate(iso));
+  return { weekday, date: `${day}.${month}.` };
+}
+
+/**
  * Beschreibt eine Dauer in Stunden und Minuten, zum Beispiel "2 Std." oder "1 Std. 30 Min.".
  * Eingaben: Minuten (> 0). Rückgabe: Text.
  * Feature: F-12, F-55

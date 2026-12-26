@@ -25,7 +25,8 @@ Je AK steht, was die Umsetzung erfüllt und mit welchen Werten getestet wird.
 - AK2 (Unit + Integration + E2E): Gegeben die offene Anfrage A. Wenn `lea` „Anfrage zurückziehen“ bestätigt, dann hat A den Status „Zurückgezogen“ und erscheint beim Betreiber nicht mehr unter den offenen Anfragen. Umsetzung: teilweise; der Knopf heißt „Stornieren“, Dialog „Anfrage stornieren?“, Status „Storniert“; die Anfrage ist beim Betreiber nicht mehr offen und eine überlappende Anfrage lässt sich danach bestätigen. Fehler: Tom storniert Leas Anfrage → „Nur die anfragende Person darf die Anfrage stornieren.“; bereits abgeschlossen → „Diese Anfrage ist bereits abgeschlossen.“; Beginn vorbei → „Der Termin hat bereits begonnen.“
 - AK3 (offen): Gegeben die bestätigte Anfrage B. Wenn `lea` sie öffnet, dann gibt es kein „Zurückziehen“, stattdessen stehen die Stornobedingungen und der Hinweis „Zum Stornieren wende dich an den Betreiber“. Umsetzung: nicht erfüllt; auch bestätigte Buchungen lassen sich vor Beginn stornieren (im Pilot bewusst gebaut, SM-R29; die Tests zu AK2 stornieren auch eine bestätigte Buchung).
 - AK4 (manuell, Datenbank): Gegeben `tom` ist angemeldet. Wenn er per Datenbankaufruf die Anfragen von `lea` lesen will, dann lehnt die RLS-Regel ab. Umsetzung: RLS-Policy `booking_requests_select_involved` in Migration `0003`; Prüfung nur als manueller Testfall M1, noch nicht ausgeführt.
-- AK5 (offen): Gegeben `lea` hat keine Anfragen. Wenn sie „Meine Anfragen“ öffnet, dann erscheint „Noch keine Anfragen“ mit Link zu „Hallen“. Umsetzung: vorhanden („Noch keine Anfragen.“ mit „Hallen ansehen“), kein Test.
+- AK5 (Komponente): Gegeben `lea` hat keine Anfragen. Wenn sie „Meine Anfragen“ öffnet, dann erscheint „Noch keine Anfragen“ mit Link zu „Hallen“. Umsetzung: vorhanden („Noch keine Anfragen.“ mit „Hallen ansehen“), Test seit 26.12.2026.
+- AK6 (Komponente, neu 26.12.2026; Quelle: Wunsch Renat Schentler, 26.12.2026): Jede Anfrage ist eine Karte mit Datum und Uhrzeit, Halle, Status als Schild mit Symbol und Text, Sportart, Personen und Preis (Endpreis groß vor Richtpreis). „Kommend“ enthält offene und bestätigte Termine, deren Ende noch bevorsteht (nächster zuerst), „Frühere“ alle anderen (neuester zuerst, ruhiger gestaltet). Leere Gruppen fehlen.
 
 ## Qualitätsanforderungen
 -
@@ -57,7 +58,9 @@ Vorhanden: `src/components/venues/my-requests-view.tsx`, `src/lib/venues/booking
 | AK2 | Unit, Integration, E2E | `F-40 AK2: …` (Stornieren, danach bestätigbar, Fehlerfälle, `cancel_booking_request`) | `src/lib/venues/booking-decision.test.ts`, `src/lib/data/local-booking-decisions.test.ts`, `src/lib/data/supabase-venue-repository.test.ts`, `e2e/f-35-betreiber-entscheidet.spec.ts` |
 | AK3 | – | nicht erfüllt | – |
 | AK4 | manuell | M1 | – |
-| AK5 | – | kein Test | – |
+| AK5 | Komponente | `F-40 AK5: …` | `src/components/venues/my-requests-view.test.tsx` |
+| AK6 | Komponente | `F-40 AK6: …` | `src/components/venues/my-requests-view.test.tsx` |
 
 ## Änderungen
+- 26.12.2026 (Quelle: Wunsch Renat Schentler, 26.12.2026): Seite optisch aufgewertet (AK6 neu), Test für AK5 ergänzt. Texte und Funktionen unverändert.
 - 07.12.2026 (ID-Abgleich, ADR-0013): Spec angelegt; Testnamen F-35 AK5 → F-40 AK2.

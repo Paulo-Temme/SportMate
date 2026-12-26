@@ -133,3 +133,16 @@
     max-width: 24rem;
   }
 }
+
+/* Einladungen als Karten wie die eigenen Anfragen darunter (F-40 AK6). */
+.invitations {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  list-style: none;
+}
+
+.invitation {
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-5);
+}
