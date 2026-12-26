@@ -1,20 +1,22 @@
 'use client';
-// Formular „Profil bearbeiten“: Anzeigename, Über mich, Ort, Altersgruppe, Sportarten mit Niveau (F-03 AK2, AK6).
-import { ArrowLeft } from 'lucide-react';
+// Formular „Profil bearbeiten“: Anzeigename, Über mich, Ort, Altersgruppe, feste und eigene Sportarten mit Niveau (F-03 AK2, AK6, AK13).
+import { ArrowLeft, Plus, X } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { useAppServices } from '@/components/app/app-services';
 import { useToast } from '@/components/app/toast-provider';
 import { FormField } from '@/components/create-event/form-field';
 import wizardStyles from '@/components/create-event/create-wizard.module.css';
 import { SportIcon } from '@/components/event/sport-icon';
 import { useProfile } from '@/hooks/use-profile';
-import { sports, type Sport } from '@/lib/events/event-model';
+import { customSportLimits, sports, type Sport } from '@/lib/events/event-model';
 import { describeActionFailure } from '@/lib/events/failure-message';
+import { isFixedSport, normalizeSport } from '@/lib/events/sport-name';
 import { ProfileError } from '@/lib/profile/profile-error';
 import {
   ageGroups,
+  findCustomSportError,
   isAgeGroup,
   profileLimits,
   skillLevels,
@@ -31,28 +33,101 @@ function toInput(profile: UserProfile): ProfileInput {
   return { displayName: profile.displayName, bio: profile.bio, homeArea: profile.homeArea, ageGroup: profile.ageGroup, sports: profile.sports };
 }
 
-function SportChoice({ sport, input, onChange }: { sport: Sport; input: ProfileInput; onChange: (next: ProfileInput['sports']) => void }) {
-  const selected = input.sports.find((entry) => entry.sport === sport);
-  const toggle = (checked: boolean) =>
-    onChange(checked ? [...input.sports, { sport, level: 'Anfänger' }] : input.sports.filter((entry) => entry.sport !== sport));
-  const setLevel = (level: SkillLevel) => onChange(input.sports.map((entry) => (entry.sport === sport ? { ...entry, level } : entry)));
+type SportSkills = ProfileInput['sports'];
+type SkillEditorProps = { skills: SportSkills; onChange: (next: SportSkills) => void };
+
+function LevelSelect({ sport, skills, onChange }: SkillEditorProps & { sport: string }) {
+  const level = skills.find((entry) => entry.sport === sport)?.level;
+  const setLevel = (next: SkillLevel) => onChange(skills.map((entry) => (entry.sport === sport ? { ...entry, level: next } : entry)));
   return (
-    <div className={styles.sportRow} data-selected={Boolean(selected)}>
+    <select className={styles.levelSelect} aria-label={`Niveau ${sport}`} value={level} onChange={(event) => setLevel(event.target.value as SkillLevel)}>
+      {skillLevels.map((option) => (
+        <option key={option} value={option}>
+          {option}
+        </option>
+      ))}
+    </select>
+  );
+}
+
+function SportChoice({ sport, skills, onChange }: SkillEditorProps & { sport: Sport }) {
+  const selected = skills.some((entry) => entry.sport === sport);
+  const toggle = (checked: boolean) => onChange(checked ? [...skills, { sport, level: 'Anfänger' }] : skills.filter((entry) => entry.sport !== sport));
+  return (
+    <div className={styles.sportRow} data-selected={selected}>
       <label className={styles.sportToggle}>
-        <input type="checkbox" checked={Boolean(selected)} onChange={(event) => toggle(event.target.checked)} />
+        <input
+          type="checkbox"
+          checked={selected}
+          disabled={!selected && skills.length >= profileLimits.sports}
+          onChange={(event) => toggle(event.target.checked)}
+        />
         <SportIcon sport={sport} size={18} />
         {sport}
       </label>
-      {selected && (
-        <select className={styles.levelSelect} aria-label={`Niveau ${sport}`} value={selected.level} onChange={(event) => setLevel(event.target.value as SkillLevel)}>
-          {skillLevels.map((level) => (
-            <option key={level} value={level}>
-              {level}
-            </option>
-          ))}
-        </select>
-      )}
+      {selected && <LevelSelect sport={sport} skills={skills} onChange={onChange} />}
     </div>
+  );
+}
+
+type CustomSportsProps = SkillEditorProps & { name: string; error: string | null; onNameChange: (name: string) => void; onAdd: () => void };
+
+/** Eigene Sportarten: hinzugefügte mit Niveau und „Entfernen“, darunter Feld und Knopf „Hinzufügen“ (F-03 AK13). */
+function CustomSports({ skills, onChange, name, error, onNameChange, onAdd }: CustomSportsProps) {
+  const field = useRef<HTMLInputElement>(null);
+  const full = skills.length >= profileLimits.sports;
+  const remove = (sport: string) => {
+    onChange(skills.filter((entry) => entry.sport !== sport));
+    field.current?.focus();
+  };
+  const addOnEnter = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (event.key !== 'Enter') return;
+    event.preventDefault();
+    onAdd();
+  };
+  return (
+    <>
+      {skills
+        .filter((entry) => !isFixedSport(entry.sport))
+        .map(({ sport }) => (
+          <div key={sport} className={styles.sportRow} data-selected="true">
+            <span className={styles.sportName}>
+              <SportIcon sport={sport} size={18} />
+              {sport}
+            </span>
+            <span className={styles.sportControls}>
+              <LevelSelect sport={sport} skills={skills} onChange={onChange} />
+              <button type="button" className={styles.removeSport} aria-label={`${sport} entfernen`} onClick={() => remove(sport)}>
+                <X size={18} aria-hidden="true" />
+              </button>
+            </span>
+          </div>
+        ))}
+      <div className={styles.customField}>
+        <FormField label="Eigene Sportart" error={error ?? undefined} hint={`${customSportLimits.min}–${customSportLimits.max} Zeichen, z. B. „Padel“`}>
+          {(attributes) => (
+            <div className={styles.addSport}>
+              <input
+                {...attributes}
+                ref={field}
+                className={wizardStyles.input}
+                maxLength={customSportLimits.max + 10}
+                value={name}
+                onChange={(event) => onNameChange(event.target.value)}
+                onKeyDown={addOnEnter}
+              />
+              <button type="button" className={styles.quietButton} onClick={onAdd}>
+                <Plus size={18} aria-hidden="true" />
+                Hinzufügen
+              </button>
+            </div>
+          )}
+        </FormField>
+      </div>
+      <p className={styles.sportCount} aria-live="polite">
+        {skills.length} von {profileLimits.sports} Sportarten gewählt{full && ' – entferne eine, um eine andere zu wählen.'}
+      </p>
+    </>
   );
 }
 
@@ -60,7 +135,8 @@ function SportChoice({ sport, input, onChange }: { sport: Sport; input: ProfileI
  * Formular mit den Werten des gespeicherten Profils. Prüft vor dem Speichern, zeigt Fehler am Feld und nach Erfolg
  * „Profil gespeichert“; danach geht es zurück zum Profil.
  * Eingaben: gespeichertes Profil. Rückgabe: Formular. Fehler: erscheinen am Feld oder als Meldung.
- * Feature: F-03 AK2, AK6
+ * Ein getippter, noch nicht hinzugefügter Sportname wird beim Speichern übernommen oder als Fehler gemeldet.
+ * Feature: F-03 AK2, AK6, AK13
  */
 export function ProfileEditForm({ profile }: { profile: UserProfile }) {
   const { profiles, refreshUser } = useAppServices();
@@ -69,17 +145,37 @@ export function ProfileEditForm({ profile }: { profile: UserProfile }) {
   const [input, setInput] = useState<ProfileInput>(() => toInput(profile));
   const [errors, setErrors] = useState<ProfileInputErrors>({});
   const [saving, setSaving] = useState(false);
+  const [customName, setCustomName] = useState('');
+  const [customError, setCustomError] = useState<string | null>(null);
   const edit = (patch: Partial<ProfileInput>) => setInput((current) => ({ ...current, ...patch }));
+
+  const editSports = (next: SportSkills) => {
+    edit({ sports: next });
+    setCustomError(null);
+  };
+
+  // Übernimmt den getippten Namen in die Liste; `null`, wenn er nicht passt (die Meldung steht dann am Feld).
+  const takeCustomSport = (): ProfileInput | null => {
+    const problem = findCustomSportError(customName, input.sports);
+    setCustomError(problem);
+    if (problem) return null;
+    const next: ProfileInput = { ...input, sports: [...input.sports, { sport: normalizeSport(customName), level: 'Anfänger' }] };
+    setInput(next);
+    setCustomName('');
+    return next;
+  };
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (saving) return;
-    const problems = validateProfileInput(input);
+    const complete = customName.trim() === '' ? input : takeCustomSport();
+    if (!complete) return;
+    const problems = validateProfileInput(complete);
     setErrors(problems);
     if (Object.keys(problems).length > 0) return;
     setSaving(true);
     try {
-      await profiles.updateOwnProfile(input);
+      await profiles.updateOwnProfile(complete);
       await refreshUser();
       showToast('Profil gespeichert');
       router.push('/profil');
@@ -129,8 +225,19 @@ export function ProfileEditForm({ profile }: { profile: UserProfile }) {
         <legend className={styles.sectionTitle}>Sportarten und Niveau (optional)</legend>
         <div className={styles.sportGrid}>
           {sports.map((sport) => (
-            <SportChoice key={sport} sport={sport} input={input} onChange={(next) => edit({ sports: next })} />
+            <SportChoice key={sport} sport={sport} skills={input.sports} onChange={editSports} />
           ))}
+          <CustomSports
+            skills={input.sports}
+            onChange={editSports}
+            name={customName}
+            error={customError}
+            onNameChange={(name) => {
+              setCustomName(name);
+              setCustomError(null);
+            }}
+            onAdd={takeCustomSport}
+          />
         </div>
         {errors.sports && (
           <p className={styles.groupError} role="alert">

@@ -1,6 +1,7 @@
 // Prüft die Eingaben eines neuen Treffens gegen die Fachregeln und meldet das erste fehlerhafte Feld (F-00).
 import { EventError } from './event-error';
-import { ageGroups, customSportLimits, levels, type EventInput } from './event-model';
+import { ageGroups, levels, type EventInput } from './event-model';
+import { hasValidSportLength, sportLengthMessage } from './sport-name';
 
 /** Grenzwerte der Eingaben. Ein Ort, damit Oberfläche und Prüfung dieselben Zahlen nutzen. */
 export const eventLimits = {
@@ -59,8 +60,8 @@ const fieldRules: FieldRule[] = [
   },
   {
     field: 'sport',
-    message: `Bitte eine Sportart mit ${customSportLimits.min}–${customSportLimits.max} Zeichen angeben.`,
-    isValid: (input) => hasLengthBetween(input.sport, customSportLimits.min, customSportLimits.max),
+    message: sportLengthMessage,
+    isValid: (input) => hasValidSportLength(input.sport),
   },
   {
     field: 'locationName',

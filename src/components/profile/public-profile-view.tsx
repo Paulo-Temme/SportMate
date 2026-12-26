@@ -56,7 +56,7 @@ export function PublicProfileView({ userId, extra }: { userId: string; extra?: (
           ) : undefined
         }
       />
-      <ProfileDetails profile={state.profile} own={own} />
+      <ProfileDetails profile={state.profile} />
       {!own && extra?.(state.profile)}
     </div>
   );

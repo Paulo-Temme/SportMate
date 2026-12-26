@@ -1,8 +1,6 @@
 'use client';
-// Inhalt eines Profils: Sportarten als Kacheln mit Niveau-Balken, Über mich (Altersgruppe steht im Kopf); Hinweise statt leerer Flächen (F-03 AK1, AK3, AK10).
-import { Plus } from 'lucide-react';
+// Inhalt des öffentlichen Profils: Sportarten als Kacheln mit Niveau-Balken, Über mich (Altersgruppe steht im Kopf); Hinweise statt leerer Flächen (F-03 AK3, AK10).
 import { motion, useReducedMotion } from 'motion/react';
-import Link from 'next/link';
 import { SportIcon } from '@/components/event/sport-icon';
 import { skillLevels, type SkillLevel, type UserProfile } from '@/lib/profile/profile-model';
 import styles from './profile-page.module.css';
@@ -30,19 +28,18 @@ function LevelBar({ level, delay }: { level: SkillLevel; delay: number }) {
 }
 
 /**
- * Zeigt Sportarten und Über mich; die Altersgruppe steht im Kopf (`ProfileHero`). Für die eigene Person mit Aufforderung, für andere mit „Noch keine Angaben.“.
- * Eingaben: Profil, `own` = eigenes Profil. Rückgabe: Abschnitte. Fehler: keine.
- * Feature: F-03 AK1, AK3, AK10
+ * Zeigt Sportarten und Über mich; die Altersgruppe steht im Kopf (`ProfileHero`). Fehlt etwas, steht dort „Noch keine Angaben.“.
+ * Eingaben: Profil. Rückgabe: Abschnitte. Fehler: keine.
+ * Feature: F-03 AK3, AK10, AK12
  */
-export function ProfileDetails({ profile, own }: { profile: UserProfile; own: boolean }) {
-  const emptyText = own ? 'Erzähl kurz, was du gern spielst.' : 'Noch keine Angaben.';
+export function ProfileDetails({ profile }: { profile: UserProfile }) {
   return (
     <>
       <section className={styles.section} aria-labelledby="sportarten">
         <h2 id="sportarten" className={styles.sectionTitle}>
           Sportarten
         </h2>
-        {profile.sports.length === 0 && !own && <p className={styles.empty}>Noch keine Angaben.</p>}
+        {profile.sports.length === 0 && <p className={styles.empty}>Noch keine Angaben.</p>}
         <ul className={styles.skills}>
           {profile.sports.map((skill, index) => (
             <li key={skill.sport} className={styles.skill}>
@@ -56,21 +53,13 @@ export function ProfileDetails({ profile, own }: { profile: UserProfile; own: bo
               <LevelBar level={skill.level} delay={index * 0.06} />
             </li>
           ))}
-          {own && (
-            <li>
-              <Link href="/profil/bearbeiten" className={styles.addSkill}>
-                <Plus size={18} aria-hidden="true" />
-                {profile.sports.length === 0 ? 'Noch keine Sportart gewählt.' : 'Sportart hinzufügen'}
-              </Link>
-            </li>
-          )}
         </ul>
       </section>
       <section className={styles.section} aria-labelledby="ueber-mich">
         <h2 id="ueber-mich" className={styles.sectionTitle}>
           Über mich
         </h2>
-        {profile.bio ? <p className={styles.bio}>{profile.bio}</p> : <p className={styles.empty}>{emptyText}</p>}
+        {profile.bio ? <p className={styles.bio}>{profile.bio}</p> : <p className={styles.empty}>Noch keine Angaben.</p>}
       </section>
     </>
   );

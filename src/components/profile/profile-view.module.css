@@ -2,7 +2,7 @@
 .view {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-6);
 }
 
 .title {
@@ -19,8 +19,7 @@
 }
 
 .primary,
-.secondary,
-.signOut {
+.secondary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -37,14 +36,9 @@
   color: var(--on-accent);
 }
 
-.secondary,
-.signOut {
+.secondary {
   border: 1px solid var(--line);
   background: var(--surface);
-}
-
-.signOut {
-  align-self: flex-start;
 }
 
 .card {
