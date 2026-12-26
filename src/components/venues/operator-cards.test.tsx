@@ -110,7 +110,7 @@ describe('OperatorVenueCard', () => {
     expect(within(card).getByRole('link', { name: 'Siss' }).getAttribute('href')).toBe('/hallen/siss');
     expect(within(card).getByText('Flensburg')).toBeTruthy();
     expect(within(card).getByText('44 Personen')).toBeTruthy();
-    expect(within(card).getByText('12 € / Std.')).toBeTruthy();
+    expect(within(card).getByTestId('hourly-price').textContent).toBe('12 € pro Stunde');
     expect(within(card).getByText('2 offene Anfragen')).toBeTruthy();
   });
 
@@ -128,9 +128,20 @@ describe('OperatorVenueCard', () => {
     expect(screen.getByRole('link', { name: /Belegung ansehen/ }).getAttribute('href')).toBe('/hallen/siss#belegung-titel');
   });
 
-  it('F-61 AK8: Link „Bilder“ springt direkt zum Bildabschnitt der Halle', () => {
+  it.each([
+    [2500, '25 € pro Stunde'],
+    [2750, '27,50 € pro Stunde'],
+    [50000, '500 € pro Stunde'],
+    [0, 'Kostenlos'],
+  ])('F-55 AK3 (geändert 26.12.2026): %i Cent je Stunde erscheinen als „%s“', (pricePerHourCents, expected) => {
+    render(<OperatorVenueCard venue={buildVenue({ pricePerHourCents })} openRequests={0} />);
+    expect(screen.getByTestId('hourly-price').textContent).toBe(expected);
+  });
+
+  it('F-61 AK8 (geändert 26.12.2026): die Karte hat keinen Link „Bilder“, „Bearbeiten“ führt zur Bildpflege', () => {
     render(<OperatorVenueCard venue={buildVenue()} openRequests={0} />);
-    expect(screen.getByRole('link', { name: 'Bilder von Siss pflegen' }).getAttribute('href')).toBe('/betreiber/halle?id=siss#bilder-titel');
+    expect(screen.queryByRole('link', { name: /Bilder/ })).toBeNull();
+    expect(screen.getByRole('link', { name: 'Siss bearbeiten' }).getAttribute('href')).toBe('/betreiber/halle?id=siss');
   });
 });
 

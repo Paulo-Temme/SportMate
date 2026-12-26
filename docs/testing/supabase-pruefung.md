@@ -12,9 +12,24 @@ Lokale Testumgebung mit PGlite (PostgreSQL im Prozess), leere Datenbank. Rollen 
 ## Grenzen
 
 - Das ist nicht die Live-Datenbank. Ob `0003` bis `0010` dort angewendet sind, zeigt die Abfrage in `supabase/README.md`.
-- Gleichzeitige Zugriffe aus zwei Sitzungen sind so nicht prüfbar (F-53 M1, letzter Platz F-22). Geprüft ist nur nacheinander.
+- Gleichzeitige Zugriffe sind mit PGlite nicht prüfbar; dafür gibt es den eigenen Lauf unten.
 - Die Oberfläche im Supabase-Modus, der echte Datei-Upload und die Anmeldung sind nicht geprüft.
 - Das Lesen der Migrationen durch einen Menschen ersetzt die Prüfung nicht.
+
+## Gleichzeitige Zugriffe
+
+Eigener Lauf am 26.12.2026 auf einem lokalen PostgreSQL 19.0 (Vorabversion aus dem npm-Paket `embedded-postgres`) mit denselben
+Migrationen und zwei getrennten Verbindungen. Beide Aufrufe starten gleichzeitig, jede Runde mit neuen Treffen oder Anfragen.
+Richtig heißt: genau ein Aufruf gelingt, der andere bekommt den erwarteten Fehlercode.
+
+| Fall | Runden | richtig | Fehlercode des zweiten Aufrufs |
+| --- | ---: | ---: | --- |
+| F-22 AK4: zwei Personen, ein letzter Platz | 100 | 100 | `EVENT_FULL` |
+| F-53 M1: eine Person, zwei überlappende Treffen | 100 | 100 | `EVENT_OVERLAP` |
+| F-35 AK5: zwei überlappende Anfragen gleichzeitig bestätigen | 50 | 50 | `BOOKING_CONFLICT` |
+
+Bei F-22 stimmte nach jeder Runde auch die Teilnehmerzahl mit den Teilnahmen überein. Hält die erste Sitzung ihre Transaktion offen,
+wartet die zweite, bis die erste fertig ist. Supabase läuft auf einer anderen PostgreSQL-Version; der Lauf dort steht aus.
 
 ## Ergebnisse
 

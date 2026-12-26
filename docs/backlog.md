@@ -49,8 +49,8 @@ Gemeinsame Begriffe für alle Akzeptanzkriterien:
 | E-2 | F-11 | Optional eigenen Gerätestandort verwenden | DR-2.1.1, SM-R22, FB-14 | S | Could | nein | offen |  |  |
 | E-2 | F-58 | Altersangabe als Empfehlung | FB-63 (Nutzertest NT1) | S | Should | nein | umgesetzt | Renat Schentler | #33 |
 | E-2 | F-60 | Stadt der Treffen in Entdecken anzeigen | Annahme (Renat, 09.12.2026) | S | Should | nein | umgesetzt | Renat Schentler | #40 |
-| E-3 Treffen-Details | F-12 | Detailansicht mit Treffpunkt, Niveau, eindeutiger Altersangabe und freien Plätzen | DR-2.5.1, SM-R05, FB-45, FB-46, FB-13, FB-31 | M | Must | ja | teilweise |  |  |
-| E-3 | F-13 | Kosten, Mitbringen und „Was erwartet dich?“ | FB-49, FB-31, FB-15, FB-52, FB-30, H-4 | S | Must | ja | teilweise |  |  |
+| E-3 Treffen-Details | F-12 | Detailansicht mit Treffpunkt, Niveau, eindeutiger Altersangabe und freien Plätzen | DR-2.5.1, SM-R05, FB-45, FB-46, FB-13, FB-31 | M | Must | ja | umgesetzt |  |  |
+| E-3 | F-13 | Kosten, Mitbringen und „Was erwartet dich?“ | FB-49, FB-31, FB-15, FB-52, FB-30, H-4 | S | Must | ja | umgesetzt |  |  |
 | E-3 | F-14 | Organisator im Treffen erkennen | SM-R05, FB-51, FB-38, FB-15 | S | Should | nein | teilweise |  |  |
 | E-3 | F-15 | Link zu einem Treffen teilen | SM-R27, FB-21 | S | Should | nein | teilweise |  |  |
 | E-3 | F-16 | Route zum Treffpunkt in Karten-App öffnen | DR-2.5.2 | S | Could | nein | offen |  |  |
@@ -63,8 +63,8 @@ Gemeinsame Begriffe für alle Akzeptanzkriterien:
 | E-4 | F-52 | Treffpunkt über PLZ und Ort suchen, Straße optional | Annahme (Renat, 07.12.2026), FB-14 | M | Should | nein | teilweise | Renat Schentler | #4 |
 | E-4 | F-57 | Erstellen-Assistent: Endzeit und sichtbare Fehler | FB-59, FB-61, FB-62 (Nutzertest NT1) | S | Should | nein | umgesetzt | Renat Schentler | #32 |
 | E-4 | F-59 | Überblick vor dem Veröffentlichen | FB-60 (Nutzertest NT1) | M | Should | nein | offen |  |  |
-| E-5 Teilnahme | F-22 | Einem Treffen beitreten („Jetzt teilnehmen“) | DR-4.1.1–4, SM-R10–11, NFR-5, FB-44, FB-34, FB-19 | M | Must | ja | teilweise |  |  |
-| E-5 | F-53 | Keine Teilnahme an zeitlich überschneidenden Treffen | Annahme (Renat, 07.12.2026) | M | Must | nein | teilweise | Renat Schentler | #17 |
+| E-5 Teilnahme | F-22 | Einem Treffen beitreten („Jetzt teilnehmen“) | DR-4.1.1–4, SM-R10–11, NFR-5, FB-44, FB-34, FB-19 | M | Must | ja | umgesetzt |  |  |
+| E-5 | F-53 | Keine Teilnahme an zeitlich überschneidenden Treffen | Annahme (Renat, 07.12.2026) | M | Must | nein | umgesetzt | Renat Schentler | #17 |
 | E-5 | F-23 | Teilnahme zurückziehen | DR-4.2.1, SM-R12, FB-34, FB-16 | S | Must | ja | umgesetzt |  |  |
 | E-5 | F-24 | Meine Treffen | DR-4.1.2, FB-57, FB-37 | S | Must | ja | umgesetzt |  |  |
 | E-5 | F-54 | „Meine Treffen“ als Karten mit Kachel „Nächstes Treffen“ | Annahme (Julien, 08.12.2026), Vorbild Playtomic | M | Should | nein | teilweise | Julien | #25 |
@@ -118,14 +118,15 @@ Gemeinsame Begriffe für alle Akzeptanzkriterien:
 | E-9 | F-63 | Teilnehmende melden und blockieren, Sperre ab 3 Meldungen | Annahme (Team, 09.12.2026), FB-55 | M | Should | nein | teilweise |  | #62 |
 
 Gründe für „teilweise“ bei den Stories ohne eigenen Abschnitt unten (Stand 26.12.2026):
-- F-61: AK1–AK8 im Demo-Modus getestet; im Supabase-Modus erst nach Migration `0008`, Test gegen die Datenbank offen.
-- F-44: AK1, AK3 getestet; zu AK2 fehlen die vom Team freigegebenen Personen, Anschrift und E-Mail (`src/lib/legal/contact.ts`).
-- F-45: AK1–AK4 getestet; der Kontakt für Auskunft und Löschung fehlt (wie F-44), der Text ist noch nicht von einem Menschen gelesen.
+- F-61: AK1–AK8 im Demo-Modus getestet; Regeln in lokaler Datenbank geprüft (`docs/testing/supabase-pruefung.md`); echter Datei-Upload mit Supabase offen.
+- F-45: AK1–AK4 getestet; Kontakt für Auskunft und Löschung ist GitHub (Teamentscheidung 26.12.2026, wie F-44); der Text ist noch nicht von einem Menschen gelesen.
+
+F-44 ist umgesetzt (AK1–AK4 getestet, 26.12.2026). Offen bleibt der Umfang für ein Hochschulprojekt: mit der Hochschule zu klären, nicht rechtlich geprüft.
 
 F-64 AK28 (echte Testzahlung mit Stripe-Testschlüssel) hat das Team durchgeführt (Renat Schentler, 26.12.2026); ein Beleg ist nicht abgelegt.
 Durch F-80 entfallen: F-66 AK22 und F-71 AK10 (feste Demo-Buchung und Demo-Treffen).
 
-Release 1: 14 Stories (13 Must, 1 Should). Stand Endlauf: 11 umgesetzt, 3 teilweise (F-12, F-13, F-22). Außerhalb
+Release 1: 14 Stories (13 Must, 1 Should). Stand 26.12.2026: alle 14 umgesetzt (F-12, F-13 und F-22 an diesem Tag abgeschlossen). Außerhalb
 von Release 1 vorgezogen: F-09, F-25 umgesetzt; F-31 umgesetzt (Landing); F-14, F-15, F-20 teilweise. Vorgeschlagene Reihenfolge der Umsetzung:
 F-32 → F-05 → F-12 → F-13 → F-06 → F-07 → F-08 → F-01 → F-02 → F-17 → F-22 → F-23 → F-24 → F-18.
 Hinweis: Bis 25.11.2026 bleiben zwei Tage. Was davon tatsächlich fertig wird, entscheidet das Team; Reihenfolge so,
@@ -182,7 +183,7 @@ Teilziele:
 #### F-03 Profil mit Anzeigename, Sportarten, Niveau, Altersgruppe
 - **User Story:** Als Sportinteressierte möchte ich einen Anzeigenamen sowie meine Sportarten mit Niveau und meine Altersgruppe angeben, damit andere sehen, wer ich bin, ohne private Daten preiszugeben.
 - **Quelle:** DR-1.2.1, DR-1.2.2, DR-1.2.3, SM-R02 (Konflikt F07: Umfang öffentlicher Felder); FB-38, FB-35 (kein Pflicht-Langprofil).
-- **Priorität / Größe / Release 1:** Should / M / nein · **Status:** teilweise (Demo-Modus: AK1–AK10 grün; Supabase-Modus erst nach Migration `0009`; geändert am 09.12.2026: AK5–AK10 ergänzt, `specs/F-03/spec.md`, Issue #61)
+- **Priorität / Größe / Release 1:** Should / M / nein · **Status:** teilweise (Demo-Modus: AK1–AK10, AK12, AK13 grün, AK11 am 26.12.2026 entfallen; Supabase-Modus erst nach Migration `0009`; geändert am 09.12.2026: AK5–AK10 ergänzt, `specs/F-03/spec.md`, Issue #61)
 - **Akzeptanzkriterien:**
   - AK1: Gegeben eine angemeldete Person. Wenn sie Anzeigename `Lea`, Sportart Volleyball mit Niveau „Anfänger“ und Altersgruppe „20–25“ speichert, dann zeigt ihr Profil genau diese Werte.
   - AK2: Gegeben das Profilformular. Wenn der Anzeigename `L` (1 Zeichen) lautet, dann wird nicht gespeichert und „2–40 Zeichen“ erscheint.
@@ -302,23 +303,23 @@ Teilziele:
 #### F-12 Detailansicht mit Treffpunkt, Niveau, eindeutiger Altersangabe und freien Plätzen
 - **User Story:** Als Sportinteressierte möchte ich alle wichtigen Angaben eines Treffens auf einen Blick sehen, damit ich vor der Zusage entscheiden kann.
 - **Quelle:** DR-2.5.1, SM-R05; FB-45 (Altersangabe), FB-46 (Plätze), FB-13 (Treffpunkt), FB-31, FB-15, FB-50.
-- **Priorität / Größe / Release 1:** Must / M / ja · **Status:** teilweise (AK3–AK5 grün; AK1 und AK2 weichen im Wortlaut ab (siehe Hinweis))
+- **Priorität / Größe / Release 1:** Must / M / ja · **Status:** umgesetzt (AK1–AK5 grün; Wortlaut von AK1 am 26.12.2026 an die App angepasst)
 - **Akzeptanzkriterien:**
-  - AK1: Gegeben Treffen Volleyball, 2026-11-26 18:00–20:00, Treffpunkt „Sporthalle Sandberg, Eingang Nord“, Niveau „Anfänger“, Kapazität 12, 7 Teilnehmende. Wenn die Details geöffnet werden, dann stehen dort Sportart, „Do, 26.11.2026, 18:00–20:00 Uhr (2 Std.)“, der Treffpunkttext, „Niveau: Anfänger“ und „5 von 12 Plätzen frei“.
-  - AK2: Gegeben Altersgruppe „20–25“. Wenn die Details angezeigt werden, dann steht dort „Alter: 20–25 Jahre (Wunsch des Organisators)“.
+  - AK1: Gegeben Treffen Volleyball, 2026-11-26 18:00–20:00, Treffpunkt „Sporthalle Sandberg, Eingang Nord“, Niveau „Anfänger“, Kapazität 12, 7 Teilnehmende. Wenn die Details geöffnet werden, dann stehen dort Sportart, „Do, 26.11., 18:00–20:00 Uhr · 2 Std.“, der Treffpunkttext, „Niveau: Anfänger“ und „5 von 12 Plätzen frei“.
+  - AK2: Gegeben Altersgruppe „20–25“. Wenn die Details angezeigt werden, dann steht dort „Empfohlen: 20–25 Jahre“ (geändert durch F-58).
   - AK3: Gegeben keine Altersgruppe. Wenn die Details angezeigt werden, dann steht dort „Alter: offen für alle“.
   - AK4: Gegeben ein Treffen mit 12 von 12 Teilnehmenden. Wenn die Details angezeigt werden, dann steht dort „Ausgebucht“ statt „0 von 12 Plätzen frei“.
   - AK5: Gegeben ein abgesagtes Treffen über einen direkten Link. Wenn die Details geöffnet werden, dann steht „Abgesagt“ und es gibt keinen Teilnahme-Button.
-- **Hinweis Umsetzung (23.11.2026):** Die App zeigt den Termin als „Do, 26.11., 18:00–20:00 Uhr · 2 Std.“ (ohne Jahr, Dauer nach Mittelpunkt) und die Altersangabe als „Alter: 20–25 Jahre“ ohne „(Wunsch des Organisators)“. Ob AK1/AK2 an die Umsetzung angepasst oder die Umsetzung nachgezogen wird, entscheidet das Team (offen).
+- **Entscheidung (26.12.2026, im Auftrag von Renat Schentler):** Die AKs folgen der Umsetzung. Der Termin steht ohne Jahr, weil die App kommende Treffen zeigt; die Altersangabe regelt F-58.
 - **Änderungen:** 08.12.2026: Altersanzeige als Empfehlung, siehe F-58 (AK2 neu „Empfohlen: 20–25 Jahre“; der Hinweis zu AK2 ist damit entschieden).
 
 #### F-13 Kosten, Mitbringen und „Was erwartet dich?“
 - **User Story:** Als Neue in Flensburg möchte ich sehen, ob ein Treffen etwas kostet, was ich mitbringen muss und was mich erwartet, damit ich ohne Überraschungen hingehe.
 - **Quelle:** FB-49, FB-31, FB-15, FB-52, FB-30, FB-22, H-4. Neue Felder gegenüber DR/SM-R (Datenbankschema: im Protokoll markieren).
-- **Priorität / Größe / Release 1:** Must / S / ja · **Status:** teilweise (AK1, AK3 grün; AK2 ohne Kostenhinweis „(Hallenmiete)“ geprüft, AK4 (reiner Text, `<b>` wörtlich) ohne Test)
+- **Priorität / Größe / Release 1:** Must / S / ja · **Status:** umgesetzt (AK2–AK4 grün; AK1 entfallen und AK2 geändert, weil die Kostenangabe mit Issue #41 entfiel; AKs am 26.12.2026 nachgezogen)
 - **Akzeptanzkriterien:**
-  - AK1: Gegeben ein Treffen mit Kosten 0. Wenn die Details angezeigt werden, dann steht dort „Kostenlos“; in der Liste ebenfalls „Kostenlos“.
-  - AK2: Gegeben Kosten 3,50 € pro Person mit Hinweis „Hallenmiete“. Wenn die Details angezeigt werden, dann steht dort „3,50 € pro Person (Hallenmiete)“.
+  - AK1 (entfallen durch Issue #41): Die Angabe „Kostenlos“ wird nicht mehr angezeigt.
+  - AK2 (geändert durch Issue #41): Gegeben ein Treffen, für das noch Kosten gespeichert sind (3,50 €). Wenn die Details angezeigt werden, dann steht dort kein Betrag.
   - AK3: Gegeben Mitbringen „Hallenschuhe, Wasser“. Wenn die Details angezeigt werden, dann steht dort „Mitbringen: Hallenschuhe, Wasser“; bei leerem Feld „Mitbringen: nichts Besonderes“.
   - AK4: Gegeben Beschreibung „Lockeres Spiel, Neue sind willkommen“. Wenn die Details angezeigt werden, dann steht der Text unter „Was erwartet dich?“ als reiner Text (eingegebenes `<b>` erscheint wörtlich, SM-R23).
 
@@ -456,7 +457,7 @@ Teilziele:
 #### F-22 Einem Treffen beitreten („Jetzt teilnehmen“)
 - **User Story:** Als Sportinteressierte möchte ich mit einem Klick auf „Jetzt teilnehmen“ beitreten und eine Bestätigung sehen, damit ich sicher weiß, dass ich dabei bin.
 - **Quelle:** DR-4.1.1–4.1.4, SM-R10, SM-R11, NFR-5; FB-44, FB-34, FB-19, FB-18, FB-23.
-- **Priorität / Größe / Release 1:** Must / M / ja · **Status:** teilweise (AK1–AK3, AK5 grün; AK4 nur sequenziell (EVENT_FULL) geprüft, kein Paralleltest)
+- **Priorität / Größe / Release 1:** Must / M / ja · **Status:** umgesetzt (AK1–AK3, AK5 grün; AK4 am 26.12.2026 mit zwei gleichzeitigen Sitzungen auf PostgreSQL geprüft, 100 von 100 Durchläufen richtig, `docs/testing/supabase-pruefung.md`)
 - **Akzeptanzkriterien:**
   - AK1: Gegeben angemeldete `lea`, Treffen mit 4 von 5 Plätzen belegt. Wenn sie „Jetzt teilnehmen“ wählt, dann erscheint „Du bist dabei“ (geändert 23.11.2026 wegen BUG-02, vorher „Du bist angemeldet“), das Treffen zeigt „Ausgebucht“ (5 von 5) und steht unter „Meine Treffen“.
   - AK2: Gegeben ein ausgebuchtes Treffen. Wenn die Details angezeigt werden, dann ist statt „Jetzt teilnehmen“ „Ausgebucht“ zu sehen und kein Beitritt möglich.
@@ -467,7 +468,7 @@ Teilziele:
 #### F-53 Keine Teilnahme an zeitlich überschneidenden Treffen
 - **User Story:** Als Teilnehmerin möchte ich nicht an zwei Treffen teilnehmen können, die sich zeitlich überschneiden, damit ich keine Zusage gebe, die ich nicht halten kann.
 - **Quelle:** Annahme des Teams (Renat Schentler, 07.12.2026), nicht durch Feedback belegt.
-- **Priorität / Größe / Release 1:** Must / M / nein · **Status:** teilweise (Demo-Modus: AK1–AK6 grün; Supabase-Modus erst nach Migration `0006`, manuelle Testfälle M1 und M2 (AK7, Q2) offen; `specs/F-53/spec.md`, Issue #17)
+- **Priorität / Größe / Release 1:** Must / M / nein · **Status:** umgesetzt (AK1–AK6 grün; AK7 mit M1 und M2 am 26.12.2026 auf lokalem PostgreSQL geprüft, auf der Live-Datenbank erst nach Migration `0006`; `specs/F-53/spec.md`, Issue #17)
 - **Akzeptanzkriterien (Kurzfassung, vollständig in der Spec):**
   - AK1: 17:00–18:00 und 17:00–18:00 überschneiden sich, 17:00–18:00 und 18:00–19:00 nicht (direkt anschließend ist erlaubt); abgesagte Treffen zählen nicht.
   - AK2/AK3: Beitritt zu einem überschneidenden Treffen wird abgelehnt mit „Zur selben Zeit bist du schon bei „<Titel>“ dabei.“; die Detailseite zeigt das vorab.
@@ -656,7 +657,7 @@ Teilziele:
 #### F-40 Meine Anfragen mit Status und Zurückziehen
 - **User Story:** Als Gruppenverantwortliche möchte ich meine Hallenanfragen mit Status sehen und eine offene Anfrage zurückziehen, damit ich weiß, woran ich bin, und keine Halle blockiere, die wir nicht mehr brauchen.
 - **Quelle:** SM-R19 (Anfrage zurückziehen), DR-5.2.1; FB-24 (Anfrage ist keine Zusage), FB-39 (richtige Bestätigung); Teamentscheidung vom 06.12.2026 (Renat), Bestätigung im Teamcall offen.
-- **Priorität / Größe / Release 1:** Should / S / nein · **Status:** teilweise (Seite „Meine Anfragen“ aus dem Hallenpilot; `specs/F-40/spec.md`). AK5 vorhanden („Noch keine Anfragen.“ mit „Hallen ansehen“), aber ohne Test. Abweichend: AK1 ohne Ablehnungsgrund (es gibt keinen); AK2 heißt in der App „Stornieren“, Status „Storniert“ statt „Zurückgezogen“; AK3 nicht erfüllt: auch bestätigte Buchungen lassen sich vor Beginn stornieren (bewusste Entscheidung im Pilot, SM-R29); AK4 nur als manueller Testfall gegen die Datenbank.
+- **Priorität / Größe / Release 1:** Should / S / nein · **Status:** teilweise (Seite „Meine Anfragen“ aus dem Hallenpilot; `specs/F-40/spec.md`). AK5 und AK6 (Karten, Gruppen „Kommend“ und „Frühere“) getestet am 26.12.2026. Abweichend: AK1 ohne Ablehnungsgrund (es gibt keinen); AK2 heißt in der App „Stornieren“, Status „Storniert“ statt „Zurückgezogen“; AK3 nicht erfüllt: auch bestätigte Buchungen lassen sich vor Beginn stornieren (bewusste Entscheidung im Pilot, SM-R29); AK4 nur als manueller Testfall gegen die Datenbank.
 - **Akzeptanzkriterien:**
   - AK1: Gegeben `lea` hat Anfrage A „Angefragt“, B „Bestätigt“ und C „Abgelehnt“ mit Grund „Halle belegt“. Wenn sie „Meine Anfragen“ öffnet, dann stehen A, B und C mit diesen Status dort, bei C mit dem Grund.
   - AK2: Gegeben die offene Anfrage A. Wenn `lea` „Anfrage zurückziehen“ bestätigt, dann hat A den Status „Zurückgezogen“ und erscheint beim Betreiber nicht mehr unter den offenen Anfragen.

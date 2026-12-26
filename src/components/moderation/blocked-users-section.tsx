@@ -4,6 +4,8 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useAppServices } from '@/components/app/app-services';
 import { useToast } from '@/components/app/toast-provider';
+import { SettingsGroup } from '@/components/settings/settings-group';
+import settingsStyles from '@/components/settings/settings-group.module.css';
 import { useBlockedUsers } from '@/hooks/use-blocked-users';
 import { describeActionFailure } from '@/lib/events/failure-message';
 import { moderationMessages } from '@/lib/moderation/moderation-model';
@@ -35,11 +37,8 @@ export function BlockedUsersSection() {
   };
 
   return (
-    <section className={styles.blockedSection} aria-labelledby="blockierte-personen">
-      <h2 id="blockierte-personen" className={styles.legend}>
-        Blockierte Personen
-      </h2>
-      <ul className={styles.blockedList}>
+    <SettingsGroup id="blockierte-personen" title="Blockierte Personen">
+      <ul className={settingsStyles.list}>
         {state.people.map((person) => (
           <li key={person.userId} className={styles.blockedRow}>
             <Link href={`/profil/${encodeURIComponent(person.userId)}`} className={styles.blockedName}>
@@ -51,7 +50,7 @@ export function BlockedUsersSection() {
           </li>
         ))}
       </ul>
-    </section>
+    </SettingsGroup>
   );
 }
 

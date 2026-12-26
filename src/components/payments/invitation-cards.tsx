@@ -2,9 +2,11 @@
 // Einladungen unter „Meine Anfragen“: Karte mit eigenem Anteil, Zahlknopf, Stand „Bezahlt“ und „Komplett bezahlt“ (F-73).
 import { useEffect, useState } from 'react';
 import { useAppServices } from '@/components/app/app-services';
+import cardStyles from '@/components/card/card.module.css';
 import { PayButton } from '@/components/payments/pay-button';
 import { PendingPayment } from '@/components/payments/pending-payment';
 import { useStartPayment } from '@/components/payments/use-start-payment';
+import payStyles from '@/components/payments/payments.module.css';
 import styles from '@/components/venues/venues.module.css';
 import { formatEventSchedule } from '@/lib/events/event-presentation';
 import type { PaymentRecord, PaymentShare, ShareInvitation } from '@/lib/payments/payment-model';
@@ -77,7 +79,7 @@ function InvitationCard({ invitation }: { invitation: ShareInvitation }) {
   const isOpen = invitation.cancelReason === undefined && paidCents === 0 && Date.parse(booking.startsAt) > now.getTime();
   const description = `${booking.venueName}, ${formatEventSchedule(booking.startsAt, booking.endsAt)}`;
   return (
-    <li className={styles.row} data-testid="booking-invitation">
+    <li className={`${cardStyles.card} ${payStyles.invitation}`} data-testid="booking-invitation">
       <p className={styles.rowTitle}>{`Einladung von ${booking.organizerName} · ${booking.venueName} · Dein Anteil ${formatEuro(share.amountCents)}`}</p>
       <p className={styles.meta}>{formatEventSchedule(booking.startsAt, booking.endsAt)}</p>
       {invitation.cancelReason && <p className={styles.meta}>{describeBookingStatus('cancelled', invitation.cancelReason)}</p>}
@@ -115,7 +117,7 @@ function InvitationCard({ invitation }: { invitation: ShareInvitation }) {
 export function InvitationCards({ invitations }: { invitations: ShareInvitation[] }) {
   if (invitations.length === 0) return null;
   return (
-    <ul className={styles.list}>
+    <ul className={payStyles.invitations}>
       {invitations.map((invitation) => (
         <InvitationCard key={invitation.bookingId} invitation={invitation} />
       ))}

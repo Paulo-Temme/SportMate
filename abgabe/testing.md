@@ -426,7 +426,7 @@ Datenbankebene geprüft (`docs/testing/supabase-pruefung.md`). Die Fälle in der
 | F-43 | M2 | AK4 | zweites Konto mit Rolle: `rpc('save_venue', …)` für die Halle von Konto 1 | Fehler `NOT_VENUE_OPERATOR`, Zeile unverändert | lokal bestanden (Datenbank), Oberfläche offen |
 | F-49 | M1 | AK4 | als Gast `rpc('list_venue_occupancy', …)`; als fremdes Konto `select * from booking_requests` | Gast: nur Zeitspannen der bestätigten Buchung; Konto: keine fremden Zeilen | lokal bestanden (Datenbank), Oberfläche offen |
 | F-50 | M1 | AK3, AK4 | Treffen mit eigener Buchung erstellen; zweites Konto mit fremder `p_booking_id` | erstes: `events.booking_id` gesetzt; zweites: `BOOKING_NOT_OWN` | lokal bestanden (Datenbank), Oberfläche offen |
-| F-53 | M1 | AK7, Q2 | Migration 0001–0006 auf einer Test-Datenbank; zwei Treffen A 17–19 und B 18–20; in zwei SQL-Sitzungen als dieselbe Person gleichzeitig `join_event(A)` und `join_event(B)` | genau ein Beitritt, der andere `EVENT_OVERLAP` | nacheinander lokal bestanden, gleichzeitig offen |
+| F-53 | M1 | AK7, Q2 | Migration 0001–0006 auf einer Test-Datenbank; zwei Treffen A 17–19 und B 18–20; in zwei SQL-Sitzungen als dieselbe Person gleichzeitig `join_event(A)` und `join_event(B)` | genau ein Beitritt, der andere `EVENT_OVERLAP` | lokal bestanden, auch gleichzeitig (100 von 100) |
 | F-53 | M2 | AK7 | wie M1, Person ist in A; `join_event(C)` mit C 19–21; `create_event` 18:30–19:30 | C angenommen; Erstellen `EVENT_OVERLAP` | lokal bestanden (Datenbank), Oberfläche offen |
 | F-51 | M1 | AK7 | Migration 0001–0007 auf einer Test-Datenbank; Treffen mit „Padel“ erstellen; danach leere und 31 Zeichen lange Sportart per `rpc('create_event', …)` | „Padel“ gespeichert und in Entdecken unter „Weitere“; die beiden anderen Aufrufe `INVALID_INPUT` (`events_sport_allowed`) | lokal bestanden (Datenbank), Oberfläche offen |
 | F-52 | M1 | AK1 | Live-App mit Netz (Supabase-Modus, Suche nicht abgeschaltet): im Assistenten Schritt 2 „24103“, „Kiel“, „Suchen“; danach nur „Kiel“ | Karte springt nach Kiel; beide Suchen liefern einen Treffer (zeigt auch, ob Nominatim leere strukturierte Felder ignoriert) | offen |
@@ -435,7 +435,7 @@ Hinweis für die Durchführung: Testhallen im Seed haben kein Betreiberkonto; f�
 Testkonto als Betreiber zuordnen (Anleitung im Kommentar von `supabase/seed.sql`) oder eine Halle mit einem Testkonto neu
 anlegen (F-43 M1).
 
-Für F-53 ist die Sperre bei gleichzeitigen Beitritten weiter ungeprüft. Weitere negative Fälle N1–N10 stehen in `specs/F-53/sicherheit.md`.
+Für F-53 ist die Sperre bei gleichzeitigen Beitritten lokal geprüft. Weitere negative Fälle N1–N10 stehen in `specs/F-53/sicherheit.md`.
 
 Weitere negative Fälle N1–N8 stehen in `specs/F-51/sicherheit.md`.
 

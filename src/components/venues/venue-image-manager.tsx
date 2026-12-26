@@ -16,7 +16,7 @@ import venueStyles from './venues.module.css';
 /** Für die Dateiwahl erlaubte Typen. Feature: F-61 AK1 */
 export const acceptedImageTypes = venueImageLimits.mimeTypes.join(',');
 
-/** Anker des Abschnitts „Bilder“ (Link „Bilder“ der Hallenkarte, F-61 AK8). */
+/** Anker des Abschnitts „Bilder“ (Ziel, wenn beim Anlegen einer Halle ein Bild scheitert, F-61 AK6). */
 export const imageSectionId = 'bilder-titel';
 
 type ImageActions = { onCover: (image: VenueImage) => void; onDelete: (image: VenueImage) => void; busy: boolean };

@@ -1,4 +1,4 @@
-// Kopf eines Profils als dunkle Kachel: Initiale, Name, Ort, Altersgruppe, „Mitglied seit“, optional Kennzahlen und Handlung (F-03 AK5, AK7).
+// Kopf eines Profils als dunkle Kachel: Initiale, Name, Ort, Altersgruppe, „Mitglied seit“, optional eigene Angaben, Kennzahlen und Handlung (F-03 AK5, AK7, AK12).
 import { CalendarDays, MapPin, UserRound } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { formatMemberSince, type UserProfile } from '@/lib/profile/profile-model';
@@ -17,13 +17,15 @@ function CourtLines() {
   );
 }
 
+type ProfileHeroProps = { profile: UserProfile; detail?: ReactNode; action?: ReactNode; about?: ReactNode; stats?: ReactNode };
+
 /**
  * Zeigt den Kopf eines Profils.
- * Eingaben: Profil, optional Zusatzzeile (z. B. E-Mail nur für die Person selbst), Handlung und Kennzahlen.
+ * Eingaben: Profil, optional Zusatzzeile (z. B. E-Mail nur für die Person selbst), Handlung, Angaben unter dem Namen und Kennzahlen.
  * Rückgabe: Kopfbereich mit Überschrift erster Ordnung.
  * Feature: F-03 AK5, AK7
  */
-export function ProfileHero({ profile, detail, action, stats }: { profile: UserProfile; detail?: ReactNode; action?: ReactNode; stats?: ReactNode }) {
+export function ProfileHero({ profile, detail, action, about, stats }: ProfileHeroProps) {
   const memberSince = formatMemberSince(profile.memberSince);
   return (
     <header className={styles.hero}>
@@ -58,6 +60,7 @@ export function ProfileHero({ profile, detail, action, stats }: { profile: UserP
         </ul>
         {detail && <p className={styles.detail}>{detail}</p>}
       </div>
+      {about}
       {stats}
     </header>
   );

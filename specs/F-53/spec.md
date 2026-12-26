@@ -103,8 +103,8 @@ Neue oder geänderte Dateien:
 
 | Nr. | Kriterium | Vorbedingung | Schritte und Eingaben | Erwartetes Ergebnis | Ergebnis (Datum, wer, bestanden?) |
 | --- | --- | --- | --- | --- | --- |
-| M1 | AK7, Q2 | Migration 0001–0006 auf einer Test-Datenbank, zwei Treffen A 17–19, B 18–20, Person P | In zwei SQL-Sitzungen als P gleichzeitig `join_event(A)` und `join_event(B)` | genau ein Beitritt, der andere `EVENT_OVERLAP` | offen |
-| M2 | AK7 | wie M1, P in A | `join_event(C)` mit C 19–21; `create_event` 18:30–19:30 | C angenommen; Erstellen `EVENT_OVERLAP` | offen |
+| M1 | AK7, Q2 | Migration 0001–0006 auf einer Test-Datenbank, zwei Treffen A 17–19, B 18–20, Person P | In zwei SQL-Sitzungen als P gleichzeitig `join_event(A)` und `join_event(B)` | genau ein Beitritt, der andere `EVENT_OVERLAP` | bestanden (26.12.2026, lokales PostgreSQL 19; 100 von 100 gleichzeitigen Durchläufen) |
+| M2 | AK7 | wie M1, P in A | `join_event(C)` mit C 19–21; `create_event` 18:30–19:30 | C angenommen; Erstellen `EVENT_OVERLAP` | bestanden (26.12.2026, lokale Testdatenbank, `docs/testing/supabase-pruefung.md`) |
 
 ## Zuordnung Kriterium → Ebene → Test → Datei
 | Kriterium | Ebene | Test | Datei |
