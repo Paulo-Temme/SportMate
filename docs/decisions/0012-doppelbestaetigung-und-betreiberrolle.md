@@ -42,3 +42,5 @@ können zwei Bestätigungen gleichzeitig ankommen (zwei Browser-Tabs des Betreib
 - Fachregeln liegen doppelt in TS und SQL (wie ADR-0006, ADR-0009); Meldungstexte stehen einmal in `src/lib/venues`.
 - `is_operator` ist öffentlich lesbar (Profile sind öffentlich), enthält aber keine Kontaktdaten.
 - Neu prüfen, wenn reale Betreiber mitmachen (z. B. mehrere Personen je Halle, E-Mail-Benachrichtigung).
+
+Quelle: PostgreSQL-Dokumentation, „Range Types“ (Beispiel Raumbuchung mit `btree_gist`), <https://www.postgresql.org/docs/current/rangetypes.html> (geprüft am 26.12.2026).

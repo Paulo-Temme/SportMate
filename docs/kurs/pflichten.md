@@ -6,7 +6,7 @@ Verbindlich bleibt das Original. Diese Matrix ist die Prüfgrundlage für audito
 
 Spalten: **Bereich** = verantwortliche Teamrolle laut `docs/management/team.md` · **Automatisiert** = Agent oder Befehl,
 der den Nachweis erzeugt oder pflegt · **Mensch** = was nur das Team leisten kann · **Status** = erfüllt / teilweise / offen,
-gepflegt vom auditor mit Beleg. Stand der Statusspalte: 2026-12-06, erste Einschätzung, vom auditor zu bestätigen.
+gepflegt vom auditor mit Beleg. Stand der Statusspalte: 26.12.2026.
 
 ## A. Verbindliche Anforderungen an das Projekt (§4, §3.1, §10)
 
@@ -17,12 +17,12 @@ gepflegt vom auditor mit Beleg. Stand der Statusspalte: 2026-12-06, erste Einsch
 | KP-03 | Traceability Feedback → Anforderung/Änderung → Umsetzung im Produkt (§2.3) | `docs/traceability.md`, `make trace` | Anforderungen | analyst, `make trace`, auditor K5 | – | teilweise |
 | KP-04 | Konfigurationsmanagement (GitHub), Historie nachvollziehbar: wer hat wann was committet (§4) | Git-Historie, Pull Requests | Management | `/feature`, `/pr`, Schutz-Hook | **jede Person committet und pusht von eigenem Account** | teilweise |
 | KP-05 | Analysen des eigenen Projekts: Produktivität, Aktivitäten des Teams, Aufwände (§4) | `docs/management/statistik.md`, `docs/management/board.md` | Management | `make stats`, `make board` | Zeiterfassung | teilweise |
-| KP-06 | Projekt-Tracking mit Ticket-/Board-System, Fortschritt **jederzeit** sichtbar (§4) | GitHub Issues und Project-Board, Spalte „Ticket“ in `docs/backlog.md` | Management | tracker, `/board` | Board anlegen, Professor einladen | offen |
-| KP-07 | Defekte werden als Tickets nachverfolgt (§3.1 QA) | Issues mit Label `bug`, `docs/testing/fehlerprotokoll.md` | QA | tracker (aus reviewer, usability, Tests) | – | offen |
-| KP-08 | Zu Projektbeginn Beschreibung der geplanten Rollenverteilung (§3.1) | `docs/management/team.md`, P1-Folien | Management | – | Rollen bestätigen | teilweise |
+| KP-06 | Projekt-Tracking mit Ticket-/Board-System, Fortschritt **jederzeit** sichtbar (§4) | GitHub Issues und Project-Board, Spalte „Ticket“ in `docs/backlog.md` | Management | tracker, `/board` | Link zum Board eintragen, Professor einladen | teilweise (35 Issues; Board-Link offen) |
+| KP-07 | Defekte werden als Tickets nachverfolgt (§3.1 QA) | Issues mit Label `bug`, `docs/testing/fehlerprotokoll.md` | QA | tracker (aus reviewer, usability, Tests) | – | erfüllt (Issues zu BUG-05 bis BUG-11) |
+| KP-08 | Zu Projektbeginn Beschreibung der geplanten Rollenverteilung (§3.1) | `docs/management/team.md`, P1-Folien | Management | – | – | erfüllt (bestätigt am 07.12.2026) |
 | KP-09 | Jede Person verantwortet eine Rolle; Verantwortung = Koordination und Vollständigkeit (§3.1, §9) | `docs/management/team.md`, Issues je Bereich zugewiesen, PR-Autoren | Management | tracker weist Issues dem Bereich zu | Arbeit im eigenen Bereich | teilweise |
-| KP-10 | Lebenszyklusmodell und Praktiken gewählt, begründet, mit Alternativen verglichen (§1, §3.2) | `docs/management/praktiken.md` | Management | reporter | Begründung freigeben | teilweise |
-| KP-11 | Lauffähige Version online gehostet oder als Desktop-Anwendung, mit Start-/Installationsanleitung (§4, §10) | `README.md`, `abgabe/installation.md`, Vercel | Implementierung | reporter | Anleitung von externer Person testen lassen | teilweise |
+| KP-10 | Lebenszyklusmodell und Praktiken gewählt, begründet, mit Alternativen verglichen (§1, §3.2) | `abgabe/management.md` Kap. 1 und 4 | Management | reporter | – | erfüllt |
+| KP-11 | Lauffähige Version online gehostet oder als Desktop-Anwendung, mit Start-/Installationsanleitung (§4, §10) | `README.md`, `abgabe/installation.md`, Vercel | Implementierung | reporter | Anleitung von externer Person testen lassen | teilweise (gehostete Version zeigt nicht den Stand von `main`) |
 | KP-12 | Jedes Dokument nennt Autorinnen/Autoren mit relativem Beitrag in % (§10) | Kopf jedes Abgabedokuments | alle | – | **Anteile eintragen** | offen |
 | KP-13 | Abgabe über Moodle als ZIP und Repository-Link mit vorgegebenen Dateinamen (§10) | `abgabe/pdf/`, `abgabe/build_pdfs.mjs` | Management | reporter, `/abgabe` | hochladen | teilweise |
 
@@ -33,17 +33,17 @@ gepflegt vom auditor mit Beleg. Stand der Statusspalte: 2026-12-06, erste Einsch
 | KP-20 | Anforderungen von realen Personen erhoben (z. B. Interviews), dokumentiert (User Stories, Modelle, natürlichsprachlich), validiert (Feedback zu Prototypen/Mock-ups) | `docs/backlog.md`, `specs/`, `docs/feedback.md` | Anforderungen | planner, analyst, usability | Erhebung | teilweise |
 | KP-21 | Beschreibung, wie Requirements Engineering und Feedback-Erhebung durchgeführt wurden | `abgabe/requirements.md` Kap. 1 | Anforderungen | reporter | – | teilweise |
 | KP-22 | Dokumentation der Anforderungen inkl. Feedback-Herkunft | `abgabe/requirements.md`, Spalte „Quelle“ im Backlog | Anforderungen | reporter, auditor K5 | – | teilweise |
-| KP-23 | Komponenten und Interaktionen (z. B. Komponentendiagramme) | `docs/diagramme/design-01`, `-02` | Architektur | diagrammer | – | teilweise |
-| KP-24 | Systemverhalten (Sequenz- und Aktivitätsdiagramme) | `docs/diagramme/design-04` bis `-12` | Architektur | diagrammer | – | teilweise |
-| KP-25 | Struktur (UML-Klassendiagramme) und Datenmodell (ER-Diagramme) | `docs/diagramme/design-13` bis `-15` | Architektur | diagrammer | – | teilweise |
+| KP-23 | Komponenten und Interaktionen (z. B. Komponentendiagramme) | `docs/architecture.md` (Kontext-, Paket- und Verteilungsdiagramm) | Architektur | diagrammer | – | teilweise |
+| KP-24 | Systemverhalten (Sequenz- und Aktivitätsdiagramme) | `docs/diagramme/design-04` bis `-08`, `-16` bis `-34` | Architektur | diagrammer | – | teilweise |
+| KP-25 | Struktur (UML-Klassendiagramme) und Datenmodell (ER-Diagramme) | `docs/architecture.md` (Klassen- und ER-Diagramme) | Architektur | diagrammer | – | teilweise |
 | KP-26 | Begründung der Wahl von Modelltypen und Beschreibungssprachen | Feld „Notation“ je Diagramm, `abgabe/design.md` Kap. 1 | Architektur | diagrammer, reporter | – | teilweise |
 | KP-27 | Quellcode erfüllt die Anforderungen, Implementierungsdokumentation, Coding-Guidelines definiert und eingehalten | `src/`, `docs/coding-standards.md`, ESLint in CI | Implementierung | coder, reviewer, Schutz-Hook | – | teilweise |
 | KP-28 | Wiederholbare Testfälle (manuell und/oder automatisiert) | `docs/testing/testfaelle.md`, Tests im Repo, `make check` | QA | tester | manuelle Tests ausführen | teilweise |
-| KP-29 | Reviews/Inspektionen der Artefakte mit Inspektions-Guidelines | `docs/review-leitfaden.md`, `specs/F-XX/review.md`, Reviews in PRs | QA | reviewer, security-reviewer | **zweite Person reviewt jeden PR** | teilweise |
+| KP-29 | Reviews/Inspektionen der Artefakte mit Inspektions-Guidelines | `docs/review-leitfaden.md`, `specs/F-XX/review.md`, Reviews in PRs | QA | reviewer, security-reviewer | **zweite Person reviewt jeden PR** | teilweise (kein Review auf GitHub eingetragen) |
 | KP-30 | Testergebnisse: bestanden/fehlgeschlagen, gefundene Defekte als Tickets | `docs/testing/testbericht.md`, Issues `bug` | QA | tester, tracker | – | teilweise |
 | KP-31 | Reflexionsdokument: eingesetzte Praktiken, was gut/schlecht lief, Verbesserungsideen | `abgabe/management.md`, `docs/management/retros/` | Management | reporter, `/retro` | **Antworten in der Retro** | offen |
-| KP-32 | Statistik: Aufwand je Teammitglied nach Aktivität (Requirements, Architektur, Implementierung, QA, Management) | `docs/management/zeiterfassung.csv`, `statistik.md` | Management | `make stats`, diagrammer (mgmt-03/04) | **echte Stunden eintragen** | offen |
-| KP-33 | Statistik: Produktivität (Anzahl/Frequenz der Commits, Codezuwachs über die Zeit, Hauptbeitragende je Datei) | `docs/management/statistik.md` | Management | `make stats`, diagrammer (mgmt-05/06) | – | teilweise |
+| KP-32 | Statistik: Aufwand je Teammitglied nach Aktivität (Requirements, Architektur, Implementierung, QA, Management) | `docs/management/zeiterfassung.csv`, `statistik.md` | Management | `make stats` | **echte Stunden eintragen** | offen |
+| KP-33 | Statistik: Produktivität (Anzahl/Frequenz der Commits, Codezuwachs über die Zeit, Hauptbeitragende je Datei) | `docs/management/statistik.md` | Management | `make stats`, diagrammer (mgmt-05/06) | – | erfüllt (Kap. 10, Stand `a99f8ad`) |
 
 ## C. Präsentationen (§5, §6) – Details in `docs/praesentationen.md`
 

@@ -1,6 +1,6 @@
 # Design-33: Sequenz Anfrage entscheiden (Use Case 8.2)
 
-- Art: Sequenzdiagramm (Story F-35; Status laut Backlog „teilweise“)
+- Art: Sequenzdiagramm (Story F-35; Status laut Backlog „umgesetzt“)
 - Zweck: Wie entscheidet ein Betreiber eine Anfrage, ohne eine Hallenzeit doppelt zu vergeben?
 - Notation: Sequenzdiagramm mit den echten Bausteinen, weil Fachregel, Zeilensperre und Exclusion-Constraint nacheinander die Doppelbestätigung verhindern.
 - Umsetzungsstand: Der Abschnitt „Anfragen“ im Betreiberbereich liegt aus dem Hallenpilot in `develop` (Commit `7685d8a`) und ist im Demo-Modus bedienbar. Ablehnen geht ohne Grund (Teamentscheidung vom 26.12.2026); bei Überschneidung erscheint die Meldung beim Bestätigen; eine inzwischen stornierte Anfrage steht als „Storniert“ ohne Schaltflächen. Nicht umgesetzt: Hinweis an die Gruppe (F-41, offen). Der Schutz vor Doppelbestätigung in der Datenbank (Zeilensperre und Exclusion-Constraint, Migration `0003`) ist am 26.12.2026 in einer lokalen Datenbank geprüft (auch gleichzeitig, 50 von 50 Runden richtig); in der Live-Datenbank ist die Migration angewendet, der Fall dort nicht nachgestellt.
@@ -20,7 +20,7 @@ sequenceDiagram
   UI->>R: listOperatorRequests()
   R-->>UI: OperatorRequestView[] ohne Konto-Kennung (NFR-7)
   alt keine Anfragen
-    UI-->>B: „Keine Anfragen.“
+    UI-->>B: „Keine offenen Anfragen.“
   else
     UI-->>B: Anfragen, offene zuerst, mit Zeit, Personen, Richtpreis, Name und Kontakt der verantwortlichen Person
     B->>UI: „Bestätigen“ oder „Ablehnen“
@@ -40,7 +40,7 @@ sequenceDiagram
       UI-->>B: Toast „Anfrage bestätigt“ oder „Anfrage abgelehnt“, Liste lädt neu
     end
   end
-  Note over K,R: Demo-Modus: LocalVenueRepository ruft confirmBooking oder declineBooking im Speicher auf – findConfirmedConflict prüft die Überschneidung
+  Note over K,R: Demo-Modus: LocalVenueRepository ruft confirmBooking oder declineBooking auf, ist Bezahlen angeboten, mit dem Endpreis aus dem Dialog (F-71) – findConfirmedConflict prüft die Überschneidung
   Note over DB: NFR-6: eine Hallenzeit hat nie zweimal den Status „Bestätigt“. Die Gruppe sieht das Ergebnis nur in „Meine Anfragen“ (design-31, F-41 offen)
 ```
 

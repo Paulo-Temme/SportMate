@@ -40,19 +40,19 @@ Drei Kräfte treffen aufeinander:
 4. **Schalter ohne Codeänderung:** Fehlt der Schlüssel, ist alles zum Bezahlen unsichtbar, und die App verhält sich wie vor F-64.
    Der Schlüssel steht nur in der Server-Umgebungsvariable `STRIPE_SECRET_KEY`, nie mit Präfix `NEXT_PUBLIC_`.
 5. **Stripe hinter einer Schnittstelle:** `CheckoutGateway` (nur Server) mit den Methoden `createSession` und `getSession`.
-   `StripeCheckoutGateway` nutzt die neue npm-Abhängigkeit `stripe`; Tests nutzen `FakeCheckoutGateway` ohne Netz. Die Routen werden
+   `StripeCheckoutGateway` nutzt die neue npm-Abhängigkeit `stripe`; Tests nutzen Testobjekte ohne Netz. Die Routen werden
    über Fabrikfunktionen mit übergebenen Abhängigkeiten gebaut (`createCheckoutHandler` usw.) und sind so ohne Netz testbar. Im
    Browser kapselt `CheckoutClient` die drei Routen; E2E-Tests fangen `/api/stripe/*` mit Playwright ab.
 6. **Zahlungsdaten im `localStorage` (Ausnahme von ADR-0010):** Zahlungsart, Anteile und verbuchte Zahlungen liegen im Demo-Modus
    im dauerhaften Browser-Speicher (`LocalPaymentRepository`), weil der Wechsel zu Stripe die Seite neu lädt. Die Ausnahme gilt
-   **nur für Zahlungsdaten**. Treffen, Hallen und Buchungen bleiben im Arbeitsspeicher; Neuladen stellt sie wie bisher wieder her.
+   **nur für Zahlungsdaten**. Treffen und Hallen bleiben im Arbeitsspeicher; eigene Anfragen kamen mit F-81 in den `localStorage`.
    Das Verbuchen ist je `checkoutSessionId` idempotent.
 7. **Stripe als neuer externer Dienst (Konnektor K6):** HTTPS vom Vercel-Server zur Stripe-API (Stripe Inc.), nur Testmodus. Der
    Browser selbst lädt nur die von Stripe gehostete Checkout-Seite im selben Tab. An Stripe gehen Betrag, Beschreibung der Buchung
    (Hallenname und Termin) und die Kennungen `bookingId` und `payerId` (Demo-Kennungen wie `lea`). SportMate sendet keine Namen,
    E-Mail-Adressen oder sonstigen personenbezogenen Daten; Kartendaten gibt die Person direkt bei Stripe ein, sie berühren SportMate nie.
 8. **Betrag aus dem Browser:** Der Server kennt die Buchung nicht (sie liegt im Browser). Er prüft den Betrag nur auf Form und Spanne
-   (ganze Cent, 50 bis 99 999 999 Cent laut Spec, Werte vor dem Bauen gegen die Stripe-Dokumentation prüfen). Bei der Rückkehr
+   (ganze Cent, 50 bis 99 999 999 Cent). Bei der Rückkehr
    vergleicht `evaluateCheckoutReturn` Betrag und Person mit dem erwarteten Anteil und verbucht nur bei Übereinstimmung. Im Testmodus
    ohne echtes Geld hinnehmbar; die serverseitige Betragsprüfung gehört zu F-69.
 
@@ -60,7 +60,7 @@ Drei Kräfte treffen aufeinander:
 | Alternative | Vorteil | Warum nicht |
 | --- | --- | --- |
 | Stripe Payment Links (im Dashboard angelegt, nur öffentliche URL in der App) | kein Server-Code, kein Schlüssel in der App | Betrag je Buchung und Anteil ist variabel; Links bräuchten je Betrag eine Vorab-Anlage; Rückkehr ließe sich nicht sicher einer Buchung zuordnen |
-| Checkout direkt aus dem Browser mit öffentlichem Schlüssel (`pk_test_`) | keine Server-Route | nach unserem Kenntnisstand braucht das Anlegen einer Session mit freiem Betrag den geheimen Schlüssel; Quelle offen, vor dem Bauen in der Stripe-Dokumentation bestätigen |
+| Checkout direkt aus dem Browser mit öffentlichem Schlüssel (`pk_test_`) | keine Server-Route | das Anlegen einer Session braucht den geheimen Schlüssel (Quelle unten) |
 | Supabase Edge Function statt Next.js-Route | Server-Code beim vorhandenen Backend | Demo-Modus soll ohne Supabase laufen (ADR-0010, Qualitätsziel 5); zweite Laufzeitumgebung mit eigener Bereitstellung |
 | Gleich F-68/F-69: Tabellen, Webhook, `service_role` | Zahlungsstand fälschungssicher in der Datenbank, Betragsprüfung auf dem Server | Schema, Rechte und ein privilegierter Schlüssel für eine Demo außerhalb des Produktumfangs; zurückgestellt (Paulo, 2026-12-09) |
 | Zahlungsdaten im Arbeitsspeicher wie ADR-0010 | eine Regel für alle Demo-Daten | Rückkehr von Stripe lädt die Seite neu, die Zahlung wäre verloren; Ablauf nicht vorführbar |
@@ -79,9 +79,11 @@ Drei Kräfte treffen aufeinander:
 - **Vertrauen:** Im Demo-Modus steht der Zahlungsstand im Browser und lässt sich dort verändern. Er ist eine Anzeige für die Vorführung,
   keine Buchhaltung. Maßgeblich ist das Stripe-Dashboard (Testmodus).
 - **Neue Abhängigkeit** `stripe` in `package.json`, nur in Server-Modulen importiert.
-- **Neuer externer Dienst** Stripe (K6) in Bausteinsicht, Verteilungssicht und später in der Datenschutzerklärung (F-45, offen).
+- **Neuer externer Dienst** Stripe (K6) in Bausteinsicht, Verteilungssicht und in der Datenschutzerklärung (F-45).
 - **Umgebungsvariable** `STRIPE_SECRET_KEY` auf Vercel (Vorschau im Demo-Modus); den Eintrag in `.env.example` setzt ein Mensch.
-- **Zurücknahme einfach:** Ohne Schlüssel ist die Demo unsichtbar. Entscheidet das Team gegen Bezahlen, bleibt der Branch `stripe`
-  ungemergt oder die Routen und `src/lib/payments` werden entfernt.
+- **Zurücknahme einfach:** Ohne Schlüssel ist die Demo unsichtbar. Die Demo ist seit dem 14.12.2026 in `develop`.
+  Entscheidet das Team gegen Bezahlen, werden die Routen und `src/lib/payments` entfernt.
 - **Neu prüfen,** wenn das Team Bezahlen in den Produktumfang aufnimmt (dann Vision ändern, F-68/F-69 mit Webhook, serverseitiger
   Betragsprüfung und Rechten in Supabase), wenn ein Live-Schlüssel gebraucht wird oder wenn sich die Stripe-Grenzen ändern.
+
+Quelle: Stripe-Dokumentation, „How Checkout works“, <https://docs.stripe.com/payments/checkout/how-checkout-works> (geprüft am 26.12.2026).

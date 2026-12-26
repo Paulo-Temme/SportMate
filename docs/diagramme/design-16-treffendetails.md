@@ -48,10 +48,10 @@ sequenceDiagram
   else gefunden
     H-->>E: status ready, event, participants
     E->>X: summarizePlaces, describeEventStatus, formatEventSchedule
-    E->>X: describeAgeGroup, describeCost, describeBringAlong
-    X-->>E: Anzeigetexte, z. B. „Alter: offen für alle“, „Kostenlos“
+    E->>X: describeAgeGroup, describeBringAlong
+    X-->>E: Anzeigetexte, z. B. „Alter: offen für alle“
     E->>E: resolveJoinAction(event, now)
-    E-->>P: Details mit Treffpunkt, Niveau, Kosten, „Organisiert von Lea“
+    E-->>P: Details mit Treffpunkt, Niveau, Alter, „Organisiert von Lea“
     alt Teilnehmende oder Organisator
       E-->>P: Liste der Anzeigenamen ohne E-Mail
     else alle anderen

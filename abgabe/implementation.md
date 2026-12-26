@@ -5,7 +5,7 @@
 | | |
 | --- | --- |
 | Repository | <https://github.com/Paulo-Temme/SportMate>, Arbeitsbranch `develop` |
-| Gehostete Version | <https://sportmate-gamma.vercel.app> (Vercel; Antwort HTTP 200 am 23.11.2026 geprüft) |
+| Gehostete Version | <https://sportmate-gamma.vercel.app> (Vercel; am 26.12.2026 erreichbar, zeigt aber noch nicht den Stand von `main`: `/impressum` und `/datenschutz` liefern 404) |
 | Stack | Next.js 16.4.6 (App Router), React 19.3, TypeScript strict, MapLibre GL 6, `motion`, `lucide-react`, `@supabase/supabase-js` 2; Tests mit Vitest 5, Testing Library, Playwright 1.65 |
 | Laufzeit | Node.js ab 22 (`package.json`, `engines`) |
 
@@ -22,7 +22,7 @@ npm run dev          # http://localhost:3000, ohne Konfiguration im Demo-Modus
 Supabase-Modus: `.env.example` nach `.env.local` kopieren und `NEXT_PUBLIC_SUPABASE_URL` sowie
 `NEXT_PUBLIC_SUPABASE_ANON_KEY` eintragen; Schema nach `supabase/README.md` einspielen.
 
-Befehlsvertrag (`Makefile`, gleichnamige npm-Skripte): `make setup | lint | typecheck | test | coverage | check | build | e2e | trace | stats`.
+Befehlsvertrag (`Makefile`, gleichnamige npm-Skripte): `make setup | lint | typecheck | test | coverage | check | build | e2e | trace | stats | board | diagrams | docs-check | pdf`.
 Die CI (`.github/workflows/ci.yml`) führt bei jedem Pull Request und Push auf `main`/`develop` aus:
 `make trace` (zeigt Lücken, blockiert nicht), `make setup`, `make lint`, `make typecheck`, `make coverage`, `make build`
 auf Ubuntu mit Node 22, ohne Supabase-Variablen. Bei Pull Requests kommt `make docs-check` dazu. Die E2E-Tests laufen lokal vor dem
@@ -41,7 +41,7 @@ Die Ordner folgen den Bausteinen der Architektur (`docs/architecture.md`, Ordner
 | `src/components/discover/` | Entdecken | Suchleiste, Sportarten-Chips, Filterdialog, Trefferliste, Erstbesuch-Hinweis |
 | `src/components/event/` | Treffen | Trefferkarte, Detailansicht, Teilnehmen-Knopf, Bestätigungsdialog, Belegungsbalken |
 | `src/components/create-event/` | Erstellen-Assistent | drei Schritte, Feldfehler; E-8: Auswahl „Gebuchte Halle verwenden“ (`booking-choice.tsx`); F-52: Ortssuche in Schritt 2 (`place-search-fields.tsx`) |
-| `src/components/venues/` (E-8) | Hallen-Bereich | Hallenseite mit „Auf einen Blick“ und Kartenausschnitt (`venue-detail-view`, `venue-location-map`, `venue-location-canvas`, `venue-location-pin`; F-39), Anfrageformular mit Richtpreis und Häkchen (`booking-request-form`), Belegungskalender, Meine Anfragen, Betreiberbereich mit Anfragen (`operator-dashboard`, `operator-requests`), Hallenformular mit Zeitfenster-Editor, Hallenliste in Entdecken, Rolle im Profil (`operator-role-section`) |
+| `src/components/venues/` (E-8) | Hallen-Bereich | Hallenseite mit „Auf einen Blick“ und Bildergalerie (`venue-detail-view`, `venue-gallery`; F-39, F-61), Anfrageformular mit Richtpreis und Häkchen (`booking-request-form`), Belegungskalender, Meine Anfragen, Betreiberbereich mit Anfragen (`operator-dashboard`, `operator-requests`), Hallenformular mit Zeitfenster-Editor, Hallenliste in Entdecken, Rolle im Profil (`operator-role-section`) |
 | `src/components/payments/` | Bezahlen | Zahlungsart wählen, Betrag aufteilen, Anteile und Einladungen, Rückkehr von Stripe (nur Demo-Modus) |
 | `src/components/profile/`, `moderation/`, `settings/` | Profil | eigenes und öffentliches Profil, Bearbeiten, Melden und Blockieren, Einstellungsgruppen |
 | `src/components/landing/`, `legal/` | Einstieg und Recht | Startseite; Impressum, Datenschutzerklärung und Fußzeile |
@@ -64,7 +64,7 @@ Die Ordner folgen den Bausteinen der Architektur (`docs/architecture.md`, Ordner
 | `docs/`, `specs/` | Dokumentation | Vision, Backlog, Architektur, ADRs, Tests, Prozess; Spec/Protokoll je Story |
 | `.claude/` | Agentenprozess | Rollen, Befehle, Schutz-Hook `hooks/guard.mjs` |
 
-Größe am 26.12.2026: 958 versionierte Dateien, davon 473 unter `src/`; 33.372 Zeilen in `src/**/*.ts(x)` einschließlich der Unit- und
+Größe am 26.12.2026: 959 versionierte Dateien, davon 474 unter `src/`; 33.449 Zeilen in `src/**/*.ts(x)` einschließlich der Unit- und
 Komponententests. Zum Vergleich: 13.742 Zeilen am 07.12.2026 (`7685d8a`), 7.614 am 23.11.2026 (`d5d8a62`).
 
 ### 2.1 Migrationen – Stand
@@ -95,7 +95,7 @@ Team einer Testhalle ein Konto zuordnet.
 ## 3. Coding-Standards mit Begründung und Durchsetzung
 
 Die Regeln stehen kurz in `CLAUDE.md` (für Agenten) und ausführlich mit Begründung in `docs/coding-standards.md`.
-Durchsetzung über vier Wege: Lint und Typprüfung (`make check`, CI) · Schutz-Hook (`.claude/hooks/guard.mjs`) ·
+Durchsetzung über fünf Wege: Lint und Typprüfung (`make check`, CI) · Git-Hooks (`.githooks/`) · Schutz-Hook (`.claude/hooks/guard.mjs`) ·
 Review nach `docs/review-leitfaden.md` (Prüfpunkt in Klammern) · SE-Eval (Messung je Epic).
 
 ### Entwurf
@@ -103,7 +103,7 @@ Review nach `docs/review-leitfaden.md` (Prüfpunkt in Klammern) · SE-Eval (Mess
 | --- | --- | --- |
 | Eine Datei, eine Aufgabe | Hohe Kohäsion: Änderungen bleiben an einer Stelle | Review (E4) |
 | Kernlogik in `src/lib/`, kennt die Oberfläche nicht | Lose Kopplung: Kernlogik ist ohne Browser testbar und austauschbar | Review (E2, E5), Mutation Testing in SE-Eval |
-| Abhängigkeiten nur Oberfläche → Kernlogik → Datenzugriff | Keine Zyklen, Änderungen wirken nur nach oben | Review (E2) |
+| Abhängigkeiten nur Oberfläche → Kernlogik und Oberfläche → Datenzugriff → Kernlogik (ADR-0003) | Kernlogik weiß nichts von Speicherorten; Änderungen wirken nur nach oben | Review (E2) |
 | Module geben nur frei, was andere brauchen | Information Hiding: Interna können sich ändern, ohne andere zu brechen (Parnas 1972) | Review (E3) |
 | Nichts doppelt | Ein Fehler wird an einer Stelle behoben | Review (E6), Duplikate in SE-Eval |
 | Einfachste Lösung, Muster nur bei vorhandenem Problem | Unnötige Abstraktion kostet Verständnis | Review (E6) |
@@ -137,16 +137,16 @@ Review nach `docs/review-leitfaden.md` (Prüfpunkt in Klammern) · SE-Eval (Mess
 | Tests zuerst, getrennter Commit | Test beschreibt die Anforderung, bevor die Lösung sie verbiegt (Beck 2002) | Rollen tester und coder, Schutz-Hook, Review (A5) |
 | Wer umsetzt, ändert keine Tests | Sonst wird der Test der Umsetzung angepasst statt umgekehrt | Schutz-Hook |
 | Testname nennt `F-XX AKn` | Nachvollziehbarkeit von Anforderung zu Test | `make trace`, Review (A1) |
-| Commit beginnt mit Feature-ID, eine Story = ein Branch = ein Pull Request | Jede Änderung führt zu ihrer Anforderung; kleine Pull Requests sind prüfbar | Review (A5), geschützter `main` |
-| Kein Commit auf `main`, kein Push oder Merge durch Agenten | Der Mensch verantwortet, was ins Projekt kommt | Schutz-Hook, Rechte in `.claude/settings.json` |
-| Keine Secrets im Code, `.env` für Agenten gesperrt | Zugangsdaten gehören nicht ins Repo und nicht in Sitzungen | Schutz-Hook, Rechte |
+| Commit beginnt mit Feature-ID, eine Story = ein Branch = ein Pull Request | Jede Änderung führt zu ihrer Anforderung; kleine Pull Requests sind prüfbar | Git-Hook `commit-msg` (ID im Betreff), Review (A5) |
+| Kein Commit auf `main`, kein Push oder Merge durch Agenten | Der Mensch verantwortet, was ins Projekt kommt | Schutz-Hook, Rechte in `.claude/settings.json`; Git-Hooks lehnen Commit und Push auf `main` für alle ab |
+| Keine Secrets im Code, `.env` für Agenten gesperrt | Zugangsdaten gehören nicht ins Repo und nicht in Sitzungen | Schutz-Hook, Rechte, Git-Hook `pre-commit` |
 
 ### Projektspezifische Regeln SportMate
 
 #### Schichten und Datenzugriff
 | Regel | Begründung | Durchgesetzt durch |
 | --- | --- | --- |
-| `src/lib/events`, `src/lib/auth` und `src/lib/venues` importieren nichts aus `src/lib/data`, `src/components`, `src/app`, `src/hooks` | Kernlogik bleibt rein und ohne Browser testbar; Mutation Testing zielt auf `src/lib` (ADR-0003) | Review (E2, Prüfbefehl im Leitfaden); für `src/lib/venues` im Review F-33 bis F-35, F-37, F-39, F-40, F-42, F-43, F-49, F-50 bestätigt |
+| `src/lib/events`, `src/lib/auth` und `src/lib/venues` importieren nichts aus `src/lib/data`, `src/components`, `src/app`, `src/hooks` | Kernlogik bleibt rein und ohne Browser testbar; Mutation Testing zielt auf `src/lib` (ADR-0003) | Review (E2, Prüfbefehl im Leitfaden) |
 | Oberfläche nutzt Daten nur über `EventRepository`, `AuthGateway`, `data-services`; kein `@supabase/*` außerhalb `src/lib/data` | Lokaler Demo-Modus und Supabase bleiben austauschbar; Tabellen- und Fehlercodes bleiben verborgen | Review (E3) |
 | Fachlogik (Datum, Plätze, Teilnahme, Filter) nur in `src/lib/events`, nicht in Komponenten | Einmal schreiben, einmal testen, mit Mutation messen (Gegenbeispiel REV-04) | Review (E1, E6) |
 | Zeit wird übergeben (`now`), Kernlogik liest keine Uhr | Wiederholbare Tests mit festem Zeitpunkt, Zeitumstellung prüfbar | Review (E5), Unit-Tests mit festem `now` |
@@ -155,7 +155,7 @@ Review nach `docs/review-leitfaden.md` (Prüfpunkt in Klammern) · SE-Eval (Mess
 #### Sicherheit (immer mit menschlichem Review)
 | Regel | Begründung | Durchgesetzt durch |
 | --- | --- | --- |
-| RLS auf jeder Tabelle; Schreiben nur über RPC-Funktionen | Der Browser spricht direkt mit Supabase (ADR-0007); nur die Datenbank ist Sicherheitsgrenze | Review (S1, S2), Integrationstest „direktes Update wirkungslos“ (TC-I-07), TC-M-10 |
+| RLS auf jeder Tabelle; Schreiben über RPC-Funktionen, Ausnahmen per RLS und Spaltenrecht nur für das eigene Profil und Bilder der eigenen Halle | Der Browser spricht direkt mit Supabase (ADR-0007); nur die Datenbank ist Sicherheitsgrenze | Review (S1, S2), Integrationstest „direktes Update wirkungslos“ (TC-I-07), TC-M-10 |
 | `security definer` nur mit `set search_path = ''`, voll qualifizierten Namen, Identität aus `auth.uid()`; `EXECUTE` nur für `authenticated` | Verhindert Rechteausweitung über Suchpfad oder gefälschte Parameter | Review (S2), Mensch liest jede Migration |
 | Fachliche Invarianten in der DB: Zeilensperre plus Check-Constraint | Zwei gleichzeitige Beitritte auf den letzten Platz werden serialisiert (ADR-0006) | Review (S3) |
 | Datenbankfehler als stabiler Code, Übersetzung nur in `supabase-error-translation.ts` | Keine internen Details an Nutzende; eine Stelle für alle Texte | Review (S4, C5), Unit-Tests der Übersetzung |
@@ -182,17 +182,13 @@ Konkrete technische Durchsetzung:
 - TypeScript `strict` (`tsconfig.json`); `make typecheck` = `next typegen && tsc --noEmit`.
 - Schutz-Hook: lehnt für Agenten Schreiben außerhalb ihrer Rolle ab, außerdem `git push`, `git pull`, `git merge`,
   Commits auf `main`, `--no-verify` und `.env`-Dateien (`docs/prozess.md`).
+- Git-Hooks für alle: kein Commit auf `main`, keine `.env`, Betreff mit ID, Lint und Typprüfung vor dem Commit, `make check` vor dem
+  Push. Auf GitHub selbst ist `main` nicht geschützt.
 - Kognitive Komplexität ≤ 15 wird **nicht** von ESLint im Projekt geprüft, sondern im Review und durch SE-Eval
   (letzte Messung: Median 1, P90 3, 0 Funktionen über 15; `docs/teststrategie.md` Abschnitt 7).
 
-Nachweis der Einhaltung (Lauf am 23.11.2026, `npx tsc --noEmit` 0 Fehler, `npx eslint src e2e tests` 0 Befunde;
-`docs/testing/testbericht.md`). Ein erneuter Lauf `npm run check` am 23.11.2026 über den Arbeitsstand
-(Commit `4fd94ad` plus nicht committete Änderungen) war grün: Lint ohne Befund, Typprüfung ohne Fehler,
-262 Tests bestanden, 2 übersprungen.
-
-Letzter Lauf am 26.12.2026 (Commit `989acf6`): Vitest **1.663 Tests bestanden, 2 übersprungen**. Davor am 08.12.2026 (Stand mit F-51 bis F-53): `make check` grün – `eslint .` ohne Befund, `next typegen && tsc --noEmit`
-ohne Fehler, Vitest 72 Dateien bestanden / 1 übersprungen, **817 Tests bestanden, 2 übersprungen**. Einzelheiten im Dokument
-„Testen“, Abschnitt 4.2. Zum Vergleich: Am 07.12.2026 (Commit `7685d8a`) waren es 504 bestanden, 2 übersprungen.
+Letzter Lauf am 26.12.2026 (Commit `a99f8ad` mit den Tests des Abgleichs): Vitest **1.666 Tests bestanden, 2 übersprungen**. Frühere Läufe stehen im Dokument
+„Testen“, Abschnitt 4.2.
 
 ## 4. Dokumentation im Code
 
@@ -210,14 +206,21 @@ Regeln (`CLAUDE.md`, „Nachvollziehbarkeit“; `docs/coding-standards.md`, „D
 
 /**
  * Prüft vorab, ob eine Person beitreten kann, ohne etwas zu ändern.
- * Eingaben: Treffen aus Sicht der betrachtenden Person (`isViewerParticipant`, `participantCount`), aktueller Zeitpunkt.
+ * Eingaben: Treffen aus Sicht der betrachtenden Person (`isViewerParticipant`, `participantCount`), aktueller Zeitpunkt,
+ * optional die eigenen Treffen für die Überschneidungsprüfung (F-53); die bisherigen Gründe haben Vorrang.
  * Rückgabe: `canJoin: true` oder Grund mit deutscher Meldung. Gäste werden hier nicht abgewiesen,
  * damit die Oberfläche zur Anmeldung führen kann.
- * Feature: F-22, F-02
+ * Feature: F-22, F-02, F-53
  */
-export function checkJoinAvailability(event: SportEvent, now = new Date()): JoinAvailability {
+export function checkJoinAvailability(
+  event: SportEvent,
+  now = new Date(),
+  ownEvents?: readonly SportEvent[],
+): JoinAvailability {
   const reason = findJoinBlockReason(event, now);
-  return reason === null ? { canJoin: true } : { canJoin: false, reason, message: blockMessages[reason] };
+  if (reason !== null) return { canJoin: false, reason, message: blockMessages[reason] };
+  const clash = ownEvents ? findOverlappingEvent(event, ownEvents) : null;
+  return clash ? { canJoin: false, reason: 'overlap', message: describeOverlap(clash) } : { canJoin: true };
 }
 ```
 
@@ -248,7 +251,7 @@ Ergebnis des Gesamt-Reviews vom 23.11.2026 über Commit `9f79927` (`docs/testing
 | --- | --- | --- |
 | Abhängigkeitsrichtung (ADR-0003) | eingehalten | Kernlogik importiert weder Datenzugriff noch Oberfläche (E2) |
 | Information Hiding | eingehalten | kein `@supabase/*` außerhalb `src/lib/data` (E3) |
-| Sicherheitsgrenze in der Datenbank (ADR-0002, ADR-0006, ADR-0007) | eingehalten | RLS auf allen Tabellen, Schreiben nur per RPC, Zeilensperre und Check-Constraint (S1–S3) |
+| Sicherheitsgrenze in der Datenbank (ADR-0002, ADR-0006, ADR-0007) | eingehalten | RLS auf allen Tabellen, Schreiben per RPC (Stand des Reviews), Zeilensperre und Check-Constraint (S1–S3) |
 | Kernlogik in `src/lib`, nicht in Komponenten | behoben | „Heute/Morgen“-Berechnung als `describeDayLabel` in `src/lib/events` (REV-04, `126600d`) |
 | Gleiche Regeln in TS und SQL (ADR-0009) | behoben | 12-h-Regel in der Kernlogik (REV-01/BUG-04, `ded1894`); Kostenobergrenze 5000 Cent auch im Schema (REV-08, Migration `0002`) |
 | Design-Tokens (`docs/design.md`) | behoben | neue Tokens, keine festen Farbwerte mehr in `src/components/**/*.css` (REV-07, `c369461`) |
@@ -270,7 +273,7 @@ der Review empfiehlt, das menschliche Review je Story-Commit zu führen.
 
 ## 6. Technische Schulden
 
-`docs/tech-debt.md` enthält 36 Einträge (Stand 26.12.2026): 30 sind offen, 6 teilweise erledigt. Die Tabellen geben die wichtigsten
+`docs/tech-debt.md` enthält 35 Einträge (Stand 26.12.2026): 29 sind offen, 6 teilweise erledigt. Die Tabellen geben die wichtigsten
 wieder. Alle fünf offenen Befunde aus dem Gesamt-Review vom 23.11.2026 stehen seit dem 26.12.2026 dort; behoben sind REV-01, -03 bis
 -08, -11, -12 und -15.
 
@@ -282,8 +285,8 @@ Tabelle: Einträge je Story oder Aufgabe
 | F-51 Eigene Sportart, F-53 Überschneidung | je 4 |
 | F-00 projektweit (REV-09, REV-10, REV-13, REV-14) | 4 |
 | F-37 Hallenliste, F-43 Halle pflegen | je 3 |
-| F-33 Hallenanfrage, F-39 Hallendetails, F-49 Belegungskalender | je 2 |
-| Hallenpilot (Integrationstests), F-22 (REV-02), F-63, A-01, A-08 | je 1 |
+| F-33 Hallenanfrage, F-49 Belegungskalender | je 2 |
+| Hallenpilot (Integrationstests), F-22 (REV-02), F-39, F-63, A-01, A-08 | je 1 |
 
 Tabelle: Offene Befunde aus dem Gesamt-Review
 

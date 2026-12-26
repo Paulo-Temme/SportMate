@@ -11,7 +11,7 @@
 sequenceDiagram
   autonumber
   actor O as Organisator
-  participant A as DetailAction / MyEventRow
+  participant A as DetailAction / MyEventCard
   participant C as ConfirmDialog
   participant U as useParticipation
   participant R as EventRepository

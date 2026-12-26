@@ -7,7 +7,7 @@
   "lehrender": "Kai Petersen",
   "team": ["Julien", "Renat", "Paulo", "Niklas"],
   "repository": "https://github.com/Paulo-Temme/SportMate",
-  "branch": "develop",
+  "branch": "main",
   "live": "https://sportmate-gamma.vercel.app",
   "dokumente": {
     "requirements": { "titel": "Anforderungen", "hauptverantwortlich": "Julien", "autoren": "offen" },

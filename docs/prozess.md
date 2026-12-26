@@ -56,7 +56,7 @@ Grenze: Der Hook prüft die Werkzeuge zum Schreiben von Dateien und git-Befehle.
 Die Menschen tippen diese Befehle nicht. Sie schreiben in normalen Sätzen, was sie wollen; Claude ordnet die Eingabe
 einem Ablauf zu (Hook bei jeder Eingabe) und arbeitet die Datei in `.claude/commands/` ab. Beispiele stehen in `docs/einstieg.md`.
 
-| Ablauf | Wann | Ergebnis | Wann | Ergebnis |
+| Ablauf | Wann | Ergebnis |
 | --- | --- | --- |
 | `/start` | einmal pro Projekt | Vision und Architektur |
 | `/feedback <Rohmaterial>` | nach jedem Gespräch, Nutzertest, jeder Umfrage | Einträge im Feedback-Register, entschiedene Konsequenzen |
@@ -82,7 +82,8 @@ einem Ablauf zu (Hook bei jeder Eingabe) und arbeitet die Datei in `.claude/comm
 4. Liste der Stories eines Epics
 5. Spec jeder Story
 6. Push und Merge jeder Story, nach eigenem Ausprobieren der App und Review durch eine zweite Person im Pull Request
-7. Anlegen von Issues auf GitHub (Plan des trackers)
+
+Dazu kommt die Zustimmung, bevor der tracker Issues auf GitHub anlegt.
 
 ## Automatische Prüfungen
 
@@ -119,7 +120,7 @@ einem Ablauf zu (Hook bei jeder Eingabe) und arbeitet die Datei in `.claude/comm
 | Test: Unit, Integration, System, Abnahme, Nutzertest | `docs/teststrategie.md` |
 | Test: Reviews und Inspektionen | `docs/review-leitfaden.md`, `specs/F-XX/review.md`, Review im Pull Request |
 | Test: Fehlerverfolgung | Tickets mit Vorlage "Fehler" im Projekt-Board |
-| Konfigurationsmanagement | Issue, Branch und Pull Request je Story, Review durch zweite Person, geschützter `main` |
+| Konfigurationsmanagement | Issue, Branch und Pull Request je Story, Review durch zweite Person; Git-Hooks lehnen Commit und Push auf `main` ab |
 | Projekt-Tracking (Aufgabe §4) | GitHub Issues und Project-Board über `/board`, Burndown und Verteilung über `make board` |
 | Pflichten der Aufgabenstellung | `docs/kurs/pflichten.md`, geprüft vom auditor (K10) |
 | Management: Praktiken, Reflexion, Probleme | `docs/management/praktiken.md`, `retros/`, `probleme.md` |

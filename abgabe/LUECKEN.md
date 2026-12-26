@@ -1,6 +1,6 @@
 # Lücken für die Abgabe
 
-Zuletzt abgeglichen: `e549c0d` · 26.12.2026 (Aufgabe A-08). Diese Liste ist intern und wird nicht abgegeben (`docs/abgabe.md`).
+Zuletzt abgeglichen: `a99f8ad` · 26.12.2026 (Aufgabe A-09). Diese Liste ist intern und wird nicht abgegeben (`docs/abgabe.md`).
 Was hier steht, wird in den Dokumenten nicht geschönt. Das Team liefert es nach oder streicht die Aussage.
 
 ## A. Nur das Team
@@ -16,8 +16,8 @@ Was hier steht, wird in den Dokumenten nicht geschönt. Das Team liefert es nach
 | A7 | Freigaben von Vision, Architektur, Backlog und Specs. Die Entscheidungsnotizen sind seit dem 26.12.2026 angenommen | alle | Datum und Name eintragen |
 | A8 | Menschliches Lesen der Migrationen `0001` bis `0010`, der Dateien zu Login und Rechten, der Stripe-Routen und der Datenschutzerklärung | Design, Testen | lesen und in den Reviews vermerken |
 | A9 | Startanleitung von einer Person außerhalb des Teams ausprobieren | Installation | Ergebnis vermerken |
-| A10 | Pull Requests #74, #75 (`develop` nach `main`) und #76 (Impressum mit Namen) sind offen; `main` steht auf dem Stand vom 09.12.2026 | Lauffähige Software | mergen; vorher E2E lokal laufen lassen |
-| A11 | Welchen Branch Vercel für die Produktion baut, ist nicht dokumentiert | Installation, Design | in Vercel nachsehen und eintragen |
+| A10 | Die gehostete Version zeigt nicht den Stand von `main`: `/impressum` und `/datenschutz` liefern 404 (26.12.2026). Auf GitHub ist keine Verbindung zu Vercel sichtbar | Lauffähige Software | in Vercel das Repository verbinden, `main` als Produktions-Branch wählen, neu bereitstellen |
+| A11 | Abgabetermin: Die Kursbeschreibung nennt den 16.12.2026 | alle | mit dem Lehrenden klären |
 | A12 | Impressum ohne Anschrift und E-Mail (Teamentscheidung vom 26.12.2026) | F-44 | mit der Hochschule klären, ob das genügt |
 | A13 | Entscheidung zu REV-10: Gäste können die Kennung des Organisators lesen | Design, Implementierung | hinnehmen oder Migration beauftragen |
 | A14 | Reale Hallenbetreiber haben nicht zugesagt (FB-28, H-3b offen) | Feedback, Anforderungen | Gespräch führen oder als offen stehen lassen |
@@ -27,18 +27,14 @@ Was hier steht, wird in den Dokumenten nicht geschönt. Das Team liefert es nach
 
 | # | Was fehlt | Betrifft | Was zu tun ist |
 | --- | --- | --- | --- |
-| B1 | Nach dem Merge von #76: Status und Text zu F-44 und F-45 in den Abgabedokumenten | Anforderungen | aus dem Backlog übernehmen |
-| B2 | `abgabe/requirements.md` beschreibt F-01 bis F-53; die Stories F-54 bis F-83 fehlen als eigene Abschnitte | Anforderungen | aus Backlog, Specs und Issues ergänzen |
-| B3 | F-35 (AK5, AK6) und F-40 (AK4) bleiben „teilweise“: AK5 und AK4 sind nur von Hand lokal geprüft, AK6 hat keinen eigenen Test | Testen | Tests ergänzen |
-| B4 | Automatische Integrationstests gegen Supabase ab Migration `0003`; negative Fälle zu F-51 und F-53 | Testen | Testdatenbank für die CI oder lokaler Lauf mit Protokoll |
-| B5 | E2E laufen nicht in der CI; Gründe und Risiko stehen im Dokument „Testen“ | Testen | eigener CI-Job, zuerst ohne den Merge zu blockieren |
-| B6 | Coverage nicht neu gemessen; der dokumentierte Wert ist älter als der Testlauf vom 26.12.2026 | Testen | `make coverage` auf dem Endstand |
-| B7 | SE-Eval-Messung nach dem Hallenpilot; Mutationstest unter Linux | Testen, Management | Messung wiederholen oder als Grenze stehen lassen |
-| B8 | Messdefinition zu NFR-2 (höchstens 6 Eingabeschritte) | Anforderungen | festlegen, was als Schritt zählt |
-| B9 | Quellen „offen“, z. B. ISTQB-Lehrplan ohne Version, ADR-0002, 0007 bis 0009, 0011 und 0012 ohne Literatur | alle | belegen oder „offen“ stehen lassen |
-| B10 | Paketzyklen ohne Entscheidungsnotiz: `hooks` und `components/app`; `lib/events`, `lib/venues` und `lib/payments` | Design | Notiz schreiben oder Zyklus auflösen |
-| B11 | Issue #71 (BUG-11) ist auf GitHub noch offen, obwohl der Fehler behoben und live korrigiert ist | Testen | Issue schließen |
-| B12 | Zum Schluss: Statistik, Diagramm-Bilder und PDFs neu erzeugen | alle | `make stats`, `make diagrams`, `make pdf` |
+| B1 | Automatische Integrationstests gegen Supabase ab Migration `0003`; negative Fälle zu F-51 und F-53 | Testen | Testdatenbank für die CI oder lokaler Lauf mit Protokoll |
+| B2 | E2E laufen nicht in der CI; Gründe und Risiko stehen im Dokument „Testen“ | Testen | eigener CI-Job, zuerst ohne den Merge zu blockieren |
+| B3 | SE-Eval-Messung nach dem Hallenpilot; Mutationstest unter Linux | Testen, Management | Messung wiederholen oder als Grenze stehen lassen |
+| B4 | Messdefinition zu NFR-2 (höchstens 6 Eingabeschritte) | Anforderungen | festlegen, was als Schritt zählt |
+| B5 | ISTQB-Lehrplan ohne Version; ADR-0009 und ADR-0011 ohne Literatur (eigene Abwägungen); neue Quellen in den Praktiken hat noch niemand aus dem Team gelesen | alle | lesen oder „offen“ stehen lassen |
+| B6 | Paketzyklen ohne Entscheidungsnotiz: `hooks` und `components/app`; `lib/events`, `lib/venues` und `lib/payments` | Design | Notiz schreiben oder Zyklus auflösen |
+| B7 | Tickets: #70 und #71 sind auf GitHub noch offen, BUG-01 bis BUG-04 haben kein Ticket | Testen | schließen bzw. nachtragen |
+| B8 | Zum Schluss, wenn A6 eingetragen ist: Statistik und PDFs neu erzeugen | alle | `make stats`, `make pdf` |
 
 Abweichungen der Umsetzung von den Akzeptanzkriterien stehen im Backlog beim Status der Story. Technische Schulden stehen in
 `docs/tech-debt.md`.
@@ -52,6 +48,8 @@ Abweichungen der Umsetzung von den Akzeptanzkriterien stehen im Backlog beim Sta
 - **26.12.2026, Betreiberbereich und Bild-Upload:** im Demo-Modus von Hand durchgespielt. In der Live-App testen wir sie nicht mit einem
   echten Konto (Teamentscheidung).
 - **26.12.2026, Dokumente:** Iterationen, Verteilung der Beiträge, technische Schulden (REV-09), Architektur und Begründung zu E2E in der CI.
+- **26.12.2026, Abschlussprüfung (A-09):** Stories F-54 bis F-83 beschrieben, Status aller Stories nach einem Maßstab geprüft, Test zu F-35 AK6,
+  Coverage und E2E neu gemessen, Pull Requests #74 bis #77 gemergt.
 - **Früher:** Hauptverantwortliche je Dokument (07.12.2026), Aktivitätsdiagramm (07.12.2026), F-12, F-13 und F-22 umgesetzt (26.12.2026).
 
 ## D. Hinweise zur PDF-Erzeugung

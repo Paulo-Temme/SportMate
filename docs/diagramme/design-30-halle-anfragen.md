@@ -3,7 +3,7 @@
 - Art: Sequenzdiagramm (Stories F-33, F-34, F-39; Status laut Backlog „teilweise“)
 - Zweck: Wie stellt eine Gruppe eine Anfrage, und was prüft SportMate vor dem Speichern?
 - Notation: Sequenzdiagramm mit den echten Bausteinen, weil Oberfläche, Kernlogik, Datenzugriff und Datenbank jeweils eigene Prüfungen machen.
-- Umsetzungsstand: Der Hallenpilot (Anfrage, Richtpreis, Stornobedingungen) liegt in `develop` (Commit `7685d8a`) und ist im Demo-Modus bedienbar. Die Fassung 2 (Anfrage ohne Sportart, Name und Kontakt aus dem Konto, Pull Request #15; kompakte Seite, Pull Request #16) ist auf Branches umgesetzt, nicht gemergt. Im Supabase-Modus gilt der Ablauf erst nach Anwenden der Migrationen `0003` bis `0005`; die manuellen Testfälle dazu sind offen. Nicht umgesetzt: eine Anfrage-E-Mail an den Betreiber (DR-5.1.3).
+- Umsetzungsstand: Der Hallenpilot (Anfrage, Richtpreis, Stornobedingungen) liegt in `develop` (Commit `7685d8a`) und ist im Demo-Modus bedienbar. Die Fassung 2 (Anfrage ohne Sportart, Name und Kontakt aus dem Konto, Pull Request #15; kompakte Seite, Pull Request #16) ist gemergt. Die Migrationen `0003` bis `0005` sind live angewendet; die Oberfläche im Supabase-Modus ist nicht geprüft. Nicht umgesetzt: eine Anfrage-E-Mail an den Betreiber (DR-5.1.3).
 - Quellen: `src/components/venues/booking-request-form.tsx`, `src/components/venues/booking-draft.ts`, `src/lib/venues/booking-validation.ts`, `src/lib/venues/booking-price.ts`, `src/lib/venues/responsible-person.ts`, `src/lib/data/venue-repository.ts`, `src/lib/data/supabase-venue-repository.ts`, `src/lib/data/local-venue-repository.ts`, `supabase/migrations/0003_venue_booking_pilot.sql`, `0005_booking_without_sport.sql` (RPC `request_booking`); Stories F-33, F-34, F-39 in `docs/backlog.md`
 - Verwendet in: design 5, requirements 6 (Use Case 7.2)
 - Stand: 3c7e88c · 2026-12-08
@@ -45,7 +45,7 @@ sequenceDiagram
       end
     end
   end
-  Note over R: Demo-Modus: LocalVenueRepository speichert im Arbeitsspeicher, createBookingRequest statt RPC
+  Note over R: Demo-Modus: LocalVenueRepository speichert im localStorage (F-81), createBookingRequest statt RPC
 ```
 
 **Legende / Lesehilfe:** Eine Anfrage ist nie eine Buchung: Sie bekommt den Status „Angefragt“, bis der Betreiber entscheidet. Die Gruppe sieht den Richtpreis und die Stornobedingungen vor dem Absenden. Geprüft wird zweimal, erst in der Kernlogik im Browser, dann in der Datenbank; Meldungstexte stehen an einer Stelle im Code. Die Datenbankregeln sind am 26.12.2026 lokal geprüft; die Oberfläche im Supabase-Modus ist nicht geprüft.

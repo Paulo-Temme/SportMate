@@ -43,7 +43,7 @@ sequenceDiagram
       UI-->>P: Toast „Anfrage storniert“, Liste lädt neu
     end
   end
-  Note over R: Demo-Modus: LocalVenueRepository ruft cancelBooking aus booking-status im Speicher auf
+  Note over R: Demo-Modus: LocalVenueRepository ruft cancelBooking aus booking-status auf und speichert im localStorage (F-81)
 ```
 
 **Legende / Lesehilfe:** Die Gruppe sieht jederzeit den Stand ihrer Anfragen. Stornieren geht vor Beginn des Termins, auch bei bestätigten Anfragen; die Stornobedingungen der Halle gelten. Ob die Gruppe von einer Entscheidung benachrichtigt wird, ist noch nicht gebaut (F-41). Die Datenbankregeln sind lokal geprüft, der Weg durch die Oberfläche im Supabase-Modus nicht.

@@ -5,7 +5,7 @@ Die Regeln aus `CLAUDE.md`, mit Begründung und der Stelle, an der sie durchgese
 
 Welche Lint-Regeln aktiv sind, steht in `eslint.config.mjs` des Projekts. Was dort nicht geprüft wird, prüft das Review.
 
-Durchsetzung: Lint und Typprüfung (`make check`, CI) · Schutz-Hook (`.claude/hooks/guard.mjs`) ·
+Durchsetzung: Lint und Typprüfung (`make check`, CI) · Git-Hooks (`.githooks/`) · Schutz-Hook (`.claude/hooks/guard.mjs`) ·
 Review (`docs/review-leitfaden.md`, Prüfpunkt in Klammern) · SE-Eval (Messung je Epic).
 
 ## Entwurf
@@ -13,7 +13,7 @@ Review (`docs/review-leitfaden.md`, Prüfpunkt in Klammern) · SE-Eval (Messung 
 | --- | --- | --- |
 | Eine Datei, eine Aufgabe | Hohe Kohäsion: Änderungen bleiben an einer Stelle | Review (E4) |
 | Kernlogik in `src/lib/`, kennt die Oberfläche nicht | Lose Kopplung: Kernlogik ist ohne Browser testbar und austauschbar | Review (E2, E5), Mutation Testing in SE-Eval |
-| Abhängigkeiten nur Oberfläche → Kernlogik → Datenzugriff | Keine Zyklen, Änderungen wirken nur nach oben | Review (E2) |
+| Abhängigkeiten nur Oberfläche → Kernlogik und Oberfläche → Datenzugriff → Kernlogik (ADR-0003) | Kernlogik weiß nichts von Speicherorten; Änderungen wirken nur nach oben | Review (E2) |
 | Module geben nur frei, was andere brauchen | Information Hiding: Interna können sich ändern, ohne andere zu brechen (Parnas 1972) | Review (E3) |
 | Nichts doppelt | Ein Fehler wird an einer Stelle behoben | Review (E6), Duplikate in SE-Eval |
 | Einfachste Lösung, Muster nur bei vorhandenem Problem | Unnötige Abstraktion kostet Verständnis | Review (E6) |
@@ -47,16 +47,16 @@ Review (`docs/review-leitfaden.md`, Prüfpunkt in Klammern) · SE-Eval (Messung 
 | Tests zuerst, getrennter Commit | Test beschreibt die Anforderung, bevor die Lösung sie verbiegt (Beck 2002) | Rollen tester und coder, Schutz-Hook, Review (A5) |
 | Wer umsetzt, ändert keine Tests | Sonst wird der Test der Umsetzung angepasst statt umgekehrt | Schutz-Hook |
 | Testname nennt `F-XX AKn` | Nachvollziehbarkeit von Anforderung zu Test | `make trace`, Review (A1) |
-| Commit beginnt mit Feature-ID, eine Story = ein Branch = ein Pull Request | Jede Änderung führt zu ihrer Anforderung; kleine Pull Requests sind prüfbar | Review (A5), geschützter `main` |
-| Kein Commit auf `main`, kein Push oder Merge durch Agenten | Der Mensch verantwortet, was ins Projekt kommt | Schutz-Hook, Rechte in `.claude/settings.json` |
-| Keine Secrets im Code, `.env` für Agenten gesperrt | Zugangsdaten gehören nicht ins Repo und nicht in Sitzungen | Schutz-Hook, Rechte |
+| Commit beginnt mit Feature-ID, eine Story = ein Branch = ein Pull Request | Jede Änderung führt zu ihrer Anforderung; kleine Pull Requests sind prüfbar | Git-Hook `commit-msg` (ID im Betreff), Review (A5) |
+| Kein Commit auf `main`, kein Push oder Merge durch Agenten | Der Mensch verantwortet, was ins Projekt kommt | Schutz-Hook, Rechte in `.claude/settings.json`; Git-Hooks lehnen Commit und Push auf `main` für alle ab |
+| Keine Secrets im Code, `.env` für Agenten gesperrt | Zugangsdaten gehören nicht ins Repo und nicht in Sitzungen | Schutz-Hook, Rechte, Git-Hook `pre-commit` |
 
 ## Projektspezifische Regeln SportMate
 
 ### Schichten und Datenzugriff
 | Regel | Begründung | Durchgesetzt durch |
 | --- | --- | --- |
-| `src/lib/events` und `src/lib/auth` importieren nichts aus `src/lib/data`, `src/components`, `src/app`, `src/hooks` | Kernlogik bleibt rein und ohne Browser testbar; Mutation Testing zielt auf `src/lib` (ADR-0003) | Review (E2, Prüfbefehl im Leitfaden) |
+| `src/lib/events`, `src/lib/auth` und `src/lib/venues` importieren nichts aus `src/lib/data`, `src/components`, `src/app`, `src/hooks` | Kernlogik bleibt rein und ohne Browser testbar; Mutation Testing zielt auf `src/lib` (ADR-0003) | Review (E2, Prüfbefehl im Leitfaden) |
 | Oberfläche nutzt Daten nur über `EventRepository`, `AuthGateway`, `data-services`; kein `@supabase/*` außerhalb `src/lib/data` | Lokaler Demo-Modus und Supabase bleiben austauschbar; Tabellen- und Fehlercodes bleiben verborgen | Review (E3) |
 | Fachlogik (Datum, Plätze, Teilnahme, Filter) nur in `src/lib/events`, nicht in Komponenten | Einmal schreiben, einmal testen, mit Mutation messen (Gegenbeispiel REV-04) | Review (E1, E6) |
 | Zeit wird übergeben (`now`), Kernlogik liest keine Uhr | Wiederholbare Tests mit festem Zeitpunkt, Zeitumstellung prüfbar | Review (E5), Unit-Tests mit festem `now` |
@@ -65,7 +65,7 @@ Review (`docs/review-leitfaden.md`, Prüfpunkt in Klammern) · SE-Eval (Messung 
 ### Sicherheit (immer mit menschlichem Review)
 | Regel | Begründung | Durchgesetzt durch |
 | --- | --- | --- |
-| RLS auf jeder Tabelle; Schreiben nur über RPC-Funktionen | Der Browser spricht direkt mit Supabase (ADR-0007); nur die Datenbank ist Sicherheitsgrenze | Review (S1, S2), Integrationstest „direktes Update wirkungslos“ (TC-I-07), TC-M-10 |
+| RLS auf jeder Tabelle; Schreiben über RPC-Funktionen, Ausnahmen per RLS und Spaltenrecht nur für das eigene Profil und Bilder der eigenen Halle | Der Browser spricht direkt mit Supabase (ADR-0007); nur die Datenbank ist Sicherheitsgrenze | Review (S1, S2), Integrationstest „direktes Update wirkungslos“ (TC-I-07), TC-M-10 |
 | `security definer` nur mit `set search_path = ''`, voll qualifizierten Namen, Identität aus `auth.uid()`; `EXECUTE` nur für `authenticated` | Verhindert Rechteausweitung über Suchpfad oder gefälschte Parameter | Review (S2), Mensch liest jede Migration |
 | Fachliche Invarianten in der DB: Zeilensperre plus Check-Constraint | Zwei gleichzeitige Beitritte auf den letzten Platz werden serialisiert (ADR-0006) | Review (S3) |
 | Datenbankfehler als stabiler Code, Übersetzung nur in `supabase-error-translation.ts` | Keine internen Details an Nutzende; eine Stelle für alle Texte | Review (S4, C5), Unit-Tests der Übersetzung |
@@ -91,4 +91,4 @@ Review (`docs/review-leitfaden.md`, Prüfpunkt in Klammern) · SE-Eval (Messung 
 - Martin, R. C. (2008): Clean Code. A Handbook of Agile Software Craftsmanship. Prentice Hall.
 - Parnas, D. L. (1972): On the criteria to be used in decomposing systems into modules. Communications of the ACM 15(12).
 
-Das Team prüft diese Angaben vor der Abgabe und ergänzt eigene Quellen.
+Existenz und Thema der Quellen sind am 26.12.2026 geprüft.

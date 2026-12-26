@@ -1,9 +1,9 @@
 # Design-18: Sequenz Eigene Treffen überblicken (Use Case 5.3)
 
 - Art: Sequenzdiagramm
-- Zweck: Wie entstehen die Reiter „Ich nehme teil“ und „Ich organisiere“ und die Zähler im Profil?
+- Zweck: Wie entstehen die Reiter „Ich nehme teil“, „Ich organisiere“ und „Vergangen“ und die Zähler im Profil?
 - Notation: Ein Sequenzdiagramm zeigt den Filter „mine“ vom Hook bis zur Datenbank.
-- Quellen: `src/components/my-events/my-events-view.tsx`, `src/components/my-events/my-event-card.tsx` (Karten, F-54), `src/components/profile/profile-summary.tsx`, `src/hooks/use-event-list.ts`, `src/lib/data/supabase-event-repository.ts`, `src/lib/events/viewer-events.ts`; Story F-24
+- Quellen: `src/components/my-events/my-events-view.tsx`, `src/components/my-events/my-event-card.tsx` (Karten, F-54), `src/components/profile/profile-summary.tsx`, `src/hooks/use-event-list.ts`, `src/lib/data/supabase-event-repository.ts`, `src/lib/events/my-events-overview.ts`, `src/lib/events/viewer-events.ts`; Stories F-24, F-56
 - Verwendet in: design 5, requirements 6 (Use Case 5.3)
 - Stand: 92d070d · 2026-12-06
 
@@ -15,7 +15,7 @@ sequenceDiagram
   participant H as useEventList
   participant R as EventRepository
   participant DB as Supabase (Postgres)
-  participant S as viewer-events
+  participant S as my-events-overview
   P->>V: /meine-treffen öffnen
   alt Gast
     V-->>P: „Melde dich an, um deine Treffen zu sehen.“
@@ -32,20 +32,20 @@ sequenceDiagram
       R-->>H: SportEvent[]
     end
     H-->>V: status ready
-    V->>S: splitViewerEvents(events)
-    S-->>V: participating, organizing
+    V->>S: selectTabEvents(events, tab, now)
+    S-->>V: Treffen des Reiters „Ich nehme teil“, „Ich organisiere“ oder „Vergangen“
     alt Reiter leer
       V-->>P: „Noch keine Treffen“ mit Link „Zur Übersicht“ oder „Treffen erstellen“
     else
-      V-->>P: Zeilen mit „Dabei“, „Organisiert von dir“ oder „Abgesagt“
+      V-->>P: Karten mit „Dabei“, „Organisiert von dir“ oder „Abgesagt“
     end
   end
   opt Profil öffnen
-    P->>V: /profil (ProfileSummary)
-    Note over V,S: gleicher Ablauf, angezeigt als Zähler „Treffen dabei“ und „organisiert“
+    P->>V: /profil (ProfileStats)
+    Note over V,S: gleiche Abfrage, splitViewerEvents zählt „Treffen dabei“ und „organisiert“
   end
 ```
 
 **Legende / Lesehilfe:** „Meine Treffen“ nutzt dieselbe Schnittstelle wie die Trefferliste, nur mit dem Filter
 `mine`. Die Datenbank liefert nur die eigenen Teilnahmen; daraus ergeben sich die Treffen. Die Kernlogik teilt sie
-in die beiden Reiter; das Profil zählt dieselben Listen.
+in die drei Reiter; das Profil zählt dieselben Listen.

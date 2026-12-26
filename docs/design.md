@@ -68,16 +68,12 @@ wettbewerblich angemerkt (REV-08); er bleibt vorerst, ein Wechsel ist eine reine
 
 ## Hallenseite (F-39, Fassung 2 vom 08.12.2026)
 Die Seite „Halle anfragen“ (`/hallen/[id]`) ist kompakt: Abstände zwischen Abschnitten `--space-5` statt `--space-6`, Fakten ab
-600 px in zwei Spalten, Seitenrahmen mit `wide` (Inhalt bis 1040 px). Reihenfolge: Kopf (Sportarten, Name, Adresse, Richtpreis),
+600 px in zwei Spalten, Seitenrahmen mit `wide` (Inhalt bis 1040 px). Reihenfolge: Bildergalerie, Kopf (Sportarten, Name, Adresse, Richtpreis),
 „Auf einen Blick“, „Belegung“, „Halle anfragen“. „Auf einen Blick“ (h2) enthält die Listen „Ausstattung“ und „Hallenregeln“ (je h3,
 Punkte aus `listHouseRules`); ist eine Liste leer, steht „Keine Angabe“. Der Kasten über „Anfrage senden“ zeigt die
 Stornobedingungen und verweist für die Regeln nach oben.
-Der Kartenausschnitt „Lage der Halle“ zeigt die Halle mit einer Nadel (dieselbe Pille wie in Entdecken). Am Rechner (ab 1024 px)
-steht er rechts in einer Spalte von 320 px, Format 4:3, mit der Adresse darunter, und bleibt beim Scrollen auf Höhe des
-Seiteninhalts stehen. Auf Handy und Tablet ist er ein Streifen von 160 px über dem Namen; die Adresse steht dort nur in den Fakten.
-Der Ausschnitt ist nicht bedienbar (kein Verschieben, kein Zoomen, kein Tastaturfokus, die Kartenfläche ist `aria-hidden`),
-die Kartenquelle steht als Text („Karte: © OpenFreeMap, © OpenStreetMap“) statt als aufklappbarer Knopf. Ohne Karte
-(offline, kein WebGL, Fehler) erscheint die Ersatzfläche „Karte offline“ mit derselben Nadel. Prüfung mit echter Karte: manuell (M1 in `specs/F-39/spec.md`).
+Die Galerie „Bilder der Halle“ (F-61) steht am Rechner (ab 1024 px) in einer eigenen Seitenspalte, auf Handy und Tablet über dem Namen.
+Ohne Bilder steht dort „Noch keine Bilder“.
 
 ## Karte
 - **MapLibre GL JS** mit dem hellen Vektorstil *OpenFreeMap Positron* (`https://tiles.openfreemap.org/styles/positron`), kein API-Key.
@@ -101,7 +97,7 @@ die Karte fliegt gleichzeitig zum Treffpunkt.
 
 ## Treffen erstellen
 Drei Schritte mit Fortschrittsanzeige: 1. Sportart und Titel, 2. Ort (Vollbildkarte mit fester Nadel in der Mitte,
-Karte darunter verschieben) und Zeit, 3. Details (Plätze, Niveau, Alter, Kosten, Mitbringen, Treffpunktbeschreibung).
+Karte darunter verschieben) und Zeit, 3. Details (Plätze, Niveau, Alter, Mitbringen, Treffpunktbeschreibung).
 Validierung direkt am Feld, verständliche Fehlermeldungen. In Schritt 1 folgt nach den 6 Sportarten die Auswahl „Andere Sportart“
 (Radiogruppe wie die übrigen, mindestens 44 px); sie blendet das Feld „Deine Sportart“ mit Fokus und dem Hinweis „2–30 Zeichen, z. B. „Padel““ ein. Ein getippter Name bleibt erhalten, wenn kurz eine feste Sportart gewählt wird (F-51). In Entdecken steht
 hinter den Sportarten-Chips der Chip „Weitere“ für alle eigenen Sportarten.
