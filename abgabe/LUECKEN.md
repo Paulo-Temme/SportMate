@@ -33,7 +33,7 @@ Was hier steht, wird in den Dokumenten nicht geschönt. Das Team liefert es nach
 | B4 | Messdefinition zu NFR-2 (höchstens 6 Eingabeschritte) | Anforderungen | festlegen, was als Schritt zählt |
 | B5 | ISTQB-Lehrplan ohne Version; ADR-0009 und ADR-0011 ohne Literatur (eigene Abwägungen); neue Quellen in den Praktiken hat noch niemand aus dem Team gelesen | alle | lesen oder „offen“ stehen lassen |
 | B6 | Paketzyklen ohne Entscheidungsnotiz: `hooks` und `components/app`; `lib/events`, `lib/venues` und `lib/payments` | Design | Notiz schreiben oder Zyklus auflösen |
-| B7 | Tickets: #70 und #71 sind auf GitHub noch offen, BUG-01 bis BUG-04 haben kein Ticket | Testen | schließen bzw. nachtragen |
+| B7 | Ticket #70 (Impressum und Datenschutz) ist offen, bis ein Mensch den Datenschutztext gelesen hat | Testen | lesen, dann schließen |
 | B8 | Zum Schluss, wenn A6 eingetragen ist: Statistik und PDFs neu erzeugen | alle | `make stats`, `make pdf` |
 
 Abweichungen der Umsetzung von den Akzeptanzkriterien stehen im Backlog beim Status der Story. Technische Schulden stehen in

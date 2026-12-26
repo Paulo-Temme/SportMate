@@ -12,7 +12,7 @@ Entwurf und Code wurden stichprobenartig über alle Epics verglichen, nicht Zeil
 | --- | --- | --- | --- |
 | KON-28 | sollte | Autorenanteile, Zeiterfassung und Reflexion sind nicht eingetragen | Mensch |
 | KON-32 | sollte | Gehostete Version zeigt nicht den Stand von `main` | Mensch |
-| KON-19 | sollte | BUG-01 bis BUG-04 ohne Ticket; Issues #70 und #71 noch offen | Mensch |
+| KON-19 | sollte | Issue #70 offen, bis der Datenschutztext gelesen ist | Mensch |
 | KON-33 | sollte | Link und Einladung zum Projekt-Board fehlen | Mensch |
 | KON-24 | Hinweis | `make trace` meldet Tests zu Kriterien ohne eigene Spec, vor allem bei frühen Stories; die Kriterien stehen im Backlog | Mensch |
 | KON-25 | Hinweis | Abweichungen von Kriterien bei F-37, F-39, F-42 und F-43 sind im Backlog beschrieben, nicht umgebaut | Mensch |

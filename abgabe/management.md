@@ -205,7 +205,7 @@ Beobachtbare Einhaltung (geprüft am 23.11.2026):
 | Entwurf | Claude Design o. ä. (Klickprototyp), diagrams.net | Mermaid-Diagramme in `docs/architecture.md`; Designleitlinien `docs/design.md` |
 | Implementierung | VS Code, Git/GitHub, Codex und Claude Code; TypeScript, React, Supabase | Git/GitHub, Claude Code mit Agentenrollen (`.claude/`), Next.js/React/TypeScript, Supabase |
 | Test | Vitest, Playwright | Vitest, Testing Library, Playwright; SE-Eval |
-| Management | GitHub Projects und Actions; Markdown für Doku und Aufwand | GitHub Actions (CI); GitHub Issues und Pull Requests (35 Issues, 42 Pull Requests, Stand 26.12.2026); Link zum Projekt-Board: offen; Zeiterfassung `docs/management/zeiterfassung.csv` (leer); Statistik `scripts/stats.mjs` |
+| Management | GitHub Projects und Actions; Markdown für Doku und Aufwand | GitHub Actions (CI); GitHub Issues und Pull Requests (39 Issues, 42 Pull Requests, Stand 26.12.2026); Link zum Projekt-Board: offen; Zeiterfassung `docs/management/zeiterfassung.csv` (leer); Statistik `scripts/stats.mjs` |
 | Hosting | – | Vercel (<https://sportmate-gamma.vercel.app>), Supabase |
 
 ## 6. Zeitplan und Verlauf (P1–P7)
@@ -484,7 +484,7 @@ Julien „Meine Treffen“ und Betreiberkarten. Mehrere Namen eines Kontos sind 
 
 ### 10.5 Board, Issues und Pull Requests
 
-Stand 26.12.2026, gezählt auf GitHub: 35 Issues, davon 33 geschlossen; 42 Pull Requests, alle gemergt. Alle 9 Issues des
+Stand 26.12.2026, gezählt auf GitHub: 39 Issues, davon 38 geschlossen (vier davon nachgetragen: BUG-01 bis BUG-04); 42 Pull Requests, alle gemergt. Alle 9 Issues des
 Meilensteins „P7 – Abschluss & Abgabe“ waren am 09.12.2026 geschlossen. Gemergt haben Niklas 28 (davon 25
 von Renat), Renat 12, Paulo und Julien je 1. Ein Review ist auf GitHub bei keinem Pull Request eingetragen. Ob vor dem Mergen gelesen wurde, ist dort nicht belegt.
 
