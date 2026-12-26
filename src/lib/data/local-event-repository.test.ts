@@ -93,14 +93,14 @@ describe('F-32: lokaler Datenzugriff', () => {
     expect(created).toMatchObject({ participantCount: 1, isViewerParticipant: true, isViewerOrganizer: true, organizerName: 'Lea', isDemo: false });
   });
 
-  it('F-20 AK1: Teilnehmende sehen die Anzeigenamen, Organisator zuerst', async () => {
+  it('F-20 AK1 (F-03 AK9: mit Kennung für den Profil-Link): Teilnehmende sehen die Anzeigenamen, Organisator zuerst', async () => {
     const { repository } = signedIn(now, { id: 'kim', displayName: 'Kim', email: null });
     expect(await repository.listParticipants('demo-fussball-campus')).toEqual([
-      { displayName: 'Alex', isOrganizer: true },
-      { displayName: 'Kim', isOrganizer: false },
-      { displayName: 'Sam', isOrganizer: false },
-      { displayName: 'Nora', isOrganizer: false },
-      { displayName: 'Emi', isOrganizer: false },
+      { userId: 'alex', displayName: 'Alex', isOrganizer: true },
+      { userId: 'kim', displayName: 'Kim', isOrganizer: false },
+      { userId: 'sam', displayName: 'Sam', isOrganizer: false },
+      { userId: 'nora', displayName: 'Nora', isOrganizer: false },
+      { userId: 'emi', displayName: 'Emi', isOrganizer: false },
     ]);
   });
 
@@ -112,6 +112,10 @@ describe('F-32: lokaler Datenzugriff', () => {
 
 describe('F-53: keine Teilnahme an zeitlich überschneidenden Treffen (lokaler Modus)', () => {
   const now = new Date('2026-10-26T11:00:00Z');
+  // Lea und Tom sind seit F-66 morgen 18–20 im Demo-Treffen „Badminton in der Halle“. Diese Tests brauchen Personen ohne Termin,
+  // darum stehen hier freie Demo-Konten für „Lea“ und „Tom“; die Aussagen (Überschneidung 17–19 / 18–20 / 19–21) bleiben dieselben.
+  const lea = { id: 'jule', displayName: 'Jule', email: null };
+  const tom = { id: 'ben', displayName: 'Ben', email: null };
   const overlapMessage = (title: string) => `Zur selben Zeit bist du schon bei „${title}“ dabei.`;
   // Berliner Zeit am Dienstag, 27.10.2026 (Winterzeit).
   const at = (hour: number) => `2026-10-27T${String(hour).padStart(2, '0')}:00:00+01:00`;
@@ -188,7 +192,7 @@ describe('F-53: keine Teilnahme an zeitlich überschneidenden Treffen (lokaler M
     await forUser(mia, 'mia-18-20').createEvent(meeting('Mia Abendrunde', 18, 20));
     // Altbestand aus der Zeit vor F-53: Lea steht schon in beiden überschneidenden Treffen.
     const state = JSON.parse(storage.getItem(storageKey) ?? '{}');
-    for (const event of state.events) if (event.id === 'tom-17-19' || event.id === 'mia-18-20') event.participants.push({ id: 'lea', displayName: 'Lea' });
+    for (const event of state.events) if (event.id === 'tom-17-19' || event.id === 'mia-18-20') event.participants.push({ id: lea.id, displayName: lea.displayName });
     storage.setItem(storageKey, JSON.stringify(state));
     const leaRepository = forUser(lea);
     expect(await leaRepository.joinEvent('tom-17-19')).toMatchObject({ participantCount: 2, isViewerParticipant: true });

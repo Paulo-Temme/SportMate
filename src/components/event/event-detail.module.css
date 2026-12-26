@@ -198,8 +198,18 @@
   padding: 4px 12px 4px 4px;
   border-radius: var(--radius-pill);
   border: 1px solid var(--line);
+  color: var(--ink);
   font-size: var(--text-xs);
   font-weight: 500;
+  text-decoration: none;
+  transition: border-color var(--duration-fast) var(--ease-out);
+}
+
+/* Namen führen zum öffentlichen Profil (F-03 AK9). */
+@media (hover: hover) {
+  .person:hover {
+    border-color: var(--ink);
+  }
 }
 
 .avatar {

@@ -57,7 +57,7 @@ Abbildung: Prozessdiagramm – Agentenrollen und Freigabepunkte
 Wie oft die Freigabepunkte im Projekt tatsächlich durchlaufen wurden, ist nicht belegt: Vision, Architektur, Backlog und
 Specs tragen noch „Freigabe offen“, und die Commits für Release 1 liegen direkt auf `develop` statt auf einem Branch je
 Story (Abschnitte 3.4 und 4). Der Hallenpilot E-8 lief am 07.12.2026 auf einem Branch für das ganze Epic
-(`feature/E-8-hallenpilot`) mit Merge-Commit `7685d8a`, aber ohne Pull Request. Danach liefen die Stories auf eigenen Branches mit Pull Requests (12 Pull Requests, 4 gemergt, Stand 08.12.2026; Abschnitt 10.5). Das Diagramm beschreibt daher den
+(`feature/E-8-hallenpilot`) mit Merge-Commit `7685d8a`, aber ohne Pull Request. Danach liefen die Stories auf eigenen Branches mit Pull Requests (41 Pull Requests, 38 gemergt, Stand 26.12.2026; Abschnitt 10.5). Das Diagramm beschreibt daher den
 vereinbarten Prozess, nicht einen nachgewiesenen Verlauf.
 
 Bezug zu Scrum/XP: Iterationen im Takt der Präsentationen, Backlog mit MoSCoW-Priorität, User Stories mit
@@ -76,7 +76,7 @@ Wasserfallmodell. Die Einordnung beruht auf den Projektdokumenten; das Team hat 
 | Rollen und Meetings | Agentenrollen fest, Menschen entscheiden an sechs Punkten; keine festen Meetings vorgegeben | Product Owner, Scrum Master, Entwicklungsteam; Planning, Daily, Review, Retro | Phasenverantwortliche; Abnahme je Phase |
 | Qualitätssicherung | Tests zuerst (TDD), zweistufiges Review, CI, SE-Eval je Epic | nicht vorgegeben, meist mit XP-Praktiken kombiniert | Testphase nach der Implementierung |
 | Eignung für KI-Agenten | gut: klare Eingaben (Spec) und prüfbare Ausgaben (Tests, `make check`) je Schritt | mittel: Rollen und Rituale sind auf Menschen zugeschnitten | mittel: große Phasen ohne frühe Rückmeldung |
-| Risiken | Arbeit konzentriert sich auf wenige Sitzungen und zwei Git-Konten; Beiträge der Personen schwer sichtbar; Freigaben können übersprungen werden | Ritualaufwand für ein kleines Team im Semester | Fehler in den Anforderungen fallen erst in der Testphase auf |
+| Risiken | Arbeit konzentriert sich auf wenige Sitzungen und zwei Personen; Beiträge der Personen schwer sichtbar; Freigaben können übersprungen werden | Ritualaufwand für ein kleines Team im Semester | Fehler in den Anforderungen fallen erst in der Testphase auf |
 
 **Begründung der Wahl.** Bedarf, Zielgruppe und Buchungsablauf waren zu Beginn unsicher (Hypothesen H-1 bis H-5); das
 spricht gegen ein Wasserfallmodell und für kurze Iterationen mit Feedback (so schon in Präsentation 1, Folie 6). Gegenüber
@@ -101,17 +101,14 @@ Royce, W. W. (1970): Managing the Development of Large Software Systems. Proceed
 
 Hauptverantwortliche für die Abgabedokumente, vom Team am 07.12.2026 bestätigt:
 
-| Abgabedokument | Hauptverantwortlich | Dateiname | Vertretung |
-| --- | --- | --- | --- |
-| Anforderungen | Julien | `Julien_requirements.pdf` | offen |
-| Architektur und Entwurf | Renat | `Renat_design.pdf` | offen |
-| Implementierung (+ Start- und Installationsanleitung) | Paulo | Ordner `Paulo_implementation/`, `Paulo_installation.pdf` | offen |
-| Testen | Niklas | `Niklas_testing.pdf`, Ordner `Niklas_testing/` | offen |
-| Management | Niklas | `Niklas_management.pdf` | offen |
-| Feedback-Dokumentation | Julien | `Julien_feedback.pdf` | offen |
-
-Die Tabelle „Rollen im Team“ in `docs/management/praktiken.md` (mit Vertretung) ist noch leer; die Spalte „Vertretung“
-bleibt offen, bis das Team sie festlegt.
+| Abgabedokument | Hauptverantwortlich | Dateiname |
+| --- | --- | --- |
+| Anforderungen | Julien | `Julien_requirements.pdf` |
+| Architektur und Entwurf | Renat | `Renat_design.pdf` |
+| Implementierung (+ Start- und Installationsanleitung) | Paulo | Ordner `Paulo_implementation/`, `Paulo_installation.pdf` |
+| Testen | Niklas | `Niklas_testing.pdf`, Ordner `Niklas_testing/` |
+| Management | Niklas | `Niklas_management.pdf` |
+| Feedback-Dokumentation | Julien | `Julien_feedback.pdf` |
 
 ## 3. Arbeit mit KI-Agenten: Rollen, Freigabepunkte, was der Mensch entscheidet
 
@@ -161,10 +158,10 @@ Stellen im Protokoll („Besondere Vorsicht“, z. B. `specs/F-01/log.md`).
 | `/retro <Sprint>` | je Sprint | Retrospektive mit Fakten aus dem Repo und Antworten des Teams |
 | `/abgabe [Bereich]` | vor Präsentationen und vor der Abgabe | Entwürfe der Abgabedokumente mit Liste der Lücken |
 
-### 3.4 Stand der Freigaben (23.11.2026)
+### 3.4 Stand der Freigaben (26.12.2026)
 
-Vision, Architektur, ADRs, Backlog und Specs tragen „Freigabe offen“; alle Feedback-Konsequenzen haben den Status
-„Vorschlag“. Das menschliche Review der Migration und der Anmelde-/Datenzugriffsdateien steht laut Review-Protokoll aus.
+Alle ADRs sind angenommen und alle Feedback-Konsequenzen entschieden (0001–0010, 0012 und FB-01 – FB-58 am 26.12.2026,
+Renat Schentler). Vision, Architektur, Backlog und einzelne Specs tragen noch „Freigabe offen“. Das menschliche Review der Migration und der Anmelde-/Datenzugriffsdateien steht laut Review-Protokoll aus.
 
 ## 4. Praktiken mit Nachweis im Repository
 
@@ -188,17 +185,16 @@ Beobachtbare Einhaltung (geprüft am 23.11.2026):
   (Akzeptanztests F-22) vor `90cf99b` (Umsetzung F-22), `787d9f8` vor `08cd177` (F-06).
 - **CI:** `.github/workflows/ci.yml` mit `make trace`, `setup`, `lint`, `typecheck`, `coverage`, `build` bei jedem PR und
   Push auf `main`/`develop`.
-- **Entscheidungsnotizen:** 14 ADRs in `docs/decisions/` (0001 bis 0014).
+- **Entscheidungsnotizen:** 15 ADRs in `docs/decisions/` (0001 bis 0015).
 - **Protokolle der Agenten:** `specs/F-00`, `F-01`, `F-05`, `F-06`, `F-07`, `F-08`, `F-12`, `F-13`, `F-17`, `F-18`, `F-22`, `F-23`, `F-24`, `F-32` (`log.md`).
 - **Ausnahme Tests vor Code:** `ded1894` (BUG-04) enthält Test und Umsetzung in einem Commit.
 - **Hallenpilot E-8 (geprüft am 07.12.2026 aus `git log`):** 18 Commits auf `feature/E-8-hallenpilot`, alle mit Feature-ID
   (F-33 bis F-38, alte Pilot-IDs; heute F-4x usw. laut ADR-0013); je Story erst ein Test-Commit, dann die Umsetzung (z. B. `5569524` vor `068f881` für F-36 (heute F-42/F-43), `1e1be58` vor
-  `1c978e0` für F-35); drei „Tests korrigiert“-Commits vor der jeweiligen Umsetzung; zwei neue ADRs (0011, 0012, jetzt 14 in
-  `docs/decisions/`); Spec, Protokoll und Review je Story (damals `specs/F-33` … `specs/F-38`, heute `specs/F-43`, `F-49`, `F-50` statt `F-36` – `F-38`); Merge in `develop` als eigener
+  `1c978e0` für F-35); drei „Tests korrigiert“-Commits vor der jeweiligen Umsetzung; zwei neue ADRs (0011, 0012); Spec, Protokoll und Review je Story (damals `specs/F-33` … `specs/F-38`, heute `specs/F-43`, `F-49`, `F-50` statt `F-36` – `F-38`); Merge in `develop` als eigener
   Merge-Commit `7685d8a`. Nicht belegt: Pull Request, menschliches Review.
-- **Branch und Pull Request je Story:** seit dem Hallenpilot eingehalten (9 Feature-Branches und 1 Fehlerbehebungs-Branch,
-  12 Pull Requests, davon 4 gemergt; Stand 08.12.2026, `docs/management/board.md`). Die 55 Commits bis `004a9fa` liegen direkt auf `develop`.
-- **Nicht belegt:** Reviews im Pull Request (keine Daten in `docs/management/board.md`); Retrospektiven (nur Vorlage); Zeiterfassung (leer).
+- **Branch und Pull Request je Story:** seit dem Hallenpilot eingehalten (41 Pull Requests, davon 38 gemergt; Stand 26.12.2026).
+  Ausnahmen: Die Stripe-Demo mit 18 Stories kam als ein Pull Request (#66), F-54 bis F-56 ebenso (#27). Die 55 Commits bis `004a9fa` liegen direkt auf `develop`.
+- **Nicht belegt:** Reviews im Pull Request (GitHub zeigt bei keinem der 41 Pull Requests eines); Retrospektiven (nur Vorlage); Zeiterfassung (leer).
 
 ## 5. Werkzeuge
 
@@ -208,7 +204,7 @@ Beobachtbare Einhaltung (geprüft am 23.11.2026):
 | Entwurf | Claude Design o. ä. (Klickprototyp), diagrams.net | Mermaid-Diagramme in `docs/architecture.md`; Designleitlinien `docs/design.md` |
 | Implementierung | VS Code, Git/GitHub, Codex und Claude Code; TypeScript, React, Supabase | Git/GitHub, Claude Code mit Agentenrollen (`.claude/`), Next.js/React/TypeScript, Supabase |
 | Test | Vitest, Playwright | Vitest, Testing Library, Playwright; SE-Eval |
-| Management | GitHub Projects und Actions; Markdown für Doku und Aufwand | GitHub Actions (CI); GitHub Issues und Pull Requests (11 Issues, 12 Pull Requests, `docs/management/board.md`); Link zum Projekt-Board: offen; Zeiterfassung `docs/management/zeiterfassung.csv` (leer); Statistik `scripts/stats.mjs` |
+| Management | GitHub Projects und Actions; Markdown für Doku und Aufwand | GitHub Actions (CI); GitHub Issues und Pull Requests (35 Issues, 41 Pull Requests, Stand 26.12.2026); Link zum Projekt-Board: offen; Zeiterfassung `docs/management/zeiterfassung.csv` (leer); Statistik `scripts/stats.mjs` |
 | Hosting | – | Vercel (<https://sportmate-gamma.vercel.app>), Supabase |
 
 ## 6. Zeitplan und Verlauf (P1–P7)
@@ -220,18 +216,19 @@ Beobachtbare Einhaltung (geprüft am 23.11.2026):
 | P2, 14.10.2026 (Datum laut Foliensatz) | Anforderungen und Erhebungsergebnisse | Präsentation 2; `SportMate – Anforderungen.docx` |
 | P3, 28.10.2026 (Unterlagen mit Stand 27.10.2026) | Architektur und Prototyp (Leaflet-Karte, Fachlogik, 9 ADRs, 81 Altanforderungen) | Ordner „P3 Neu“, Stand 27.10.2026 |
 | bis 27.10.2026 | Feedbackrunde mit 4 Personen zur MVP-Demo | FB-43 – FB-58 |
-| P4, Datum offen | Projektfortschritt seit P3: Architektur und Implementierung, Coding-Standards | `P4.pptx` |
+| P4 (zwischen P3 und P5) | Projektfortschritt seit P3: Architektur und Implementierung, Coding-Standards | `P4.pptx` |
 | 10.11.2026 | Repository angelegt („Initial commit“) | `git log` |
 | 23.11.2026 | Agentenvorlage übernommen, Next.js-Grundgerüst, Datenschicht, Release-1-Oberfläche, Tests, Testdokumentation, Präsentation 5, Behebung aller 4 Fehler und von 10 Review-Befunden, Endlauf (55 Commits bis `004a9fa`) | `git log`, `docs/testing/testbericht.md` |
 | P5, 25.11.2026 | Qualität und Tests | Release 1 auf Vercel |
-| 07.12.2026 | Hauptverantwortliche bestätigt; Teamentscheidung zur Hochstufung des Hallen-Buchungspilots (ADR-0011); Hallenpilot E-8 (damals F-33 … F-38, Zuordnung in ADR-0013) gebaut: 18 Commits auf `feature/E-8-hallenpilot` von 14:07 bis 14:54 Uhr, Merge `7685d8a` um 14:55 Uhr; Nutzertest-Kit für P6 (`docs/testing/nutzertest-plan.md`) | `git log`; Ergebnis: alle sechs Stories „teilweise“ – im Demo-Modus alle automatischen AKs grün (Vitest 504/2 übersprungen, Playwright 186/2 übersprungen, Endlauf reporter auf `7685d8a`), Migration `0003` nicht live angewendet, menschliches Review offen |
-| P6, 09.12.2026 | Nutzertest mit echten Personen (NFR-1, H-2) | Ergebnis offen (Nutzertests laufen, Antworten stehen aus) |
-| P7, 16.12.2026 | Abschluss und Reflexion | offen |
+| 07.12.2026 | Hauptverantwortliche bestätigt; Teamentscheidung zur Hochstufung des Hallen-Buchungspilots (ADR-0011); Hallenpilot E-8 (damals F-33 … F-38, Zuordnung in ADR-0013) gebaut: 18 Commits auf `feature/E-8-hallenpilot` von 14:07 bis 14:54 Uhr, Merge `7685d8a` um 14:55 Uhr; Nutzertest-Kit für P6 (`docs/testing/nutzertest-plan.md`) | `git log`; Ergebnis: alle sechs Stories „teilweise“ – im Demo-Modus alle automatischen AKs grün (Vitest 504/2 übersprungen, Playwright 186/2 übersprungen, Endlauf reporter auf `7685d8a`), Migration `0003` damals nicht angewendet (live seit 26.12.2026), menschliches Review offen |
+| P6, 09.12.2026 | Nutzertest mit echten Personen (NFR-1, H-2) | Runde 1 am 08.12.2026 mit 1 Person: 5 von 5 Aufgaben gelöst; Folgen F-57, F-58 umgesetzt, F-59 offen; 4 weitere Personen offen |
+| 09.12.–14.12.2026 | Stripe-Demo: Bezahlen einer Hallenbuchung im Testmodus (F-64 bis F-83) | Pull Request #66, gemergt am 14.12.2026 |
+| P7, 16.12.2026 | Abschluss und Reflexion | Präsentation 7 (`abgabe/praesentation-7/`) |
+| 26.12.2026 | Abgabe vorbereiten: Impressum und Datenschutz, Fehlerbehebung, Prüfung der Migrationen | Pull Requests #68, #69, #72 und #73 gemergt; #74 bis #76 offen |
 
 Rauten sind Präsentationstermine,
-Balken belegte Arbeitsabschnitte. P4 fehlt, weil sein Datum in den Unterlagen nicht steht (offen). Für die Feedbackrunde
-zur MVP-Demo ist nur das Enddatum (27.10.2026) bekannt; für den Nutzertest P6 ist kein Beginn belegt, der Balken beginnt
-deshalb am Stand dieses Dokuments (07.12.2026). Der Hallenpilot E-8 liegt laut `git log` vollständig am 07.12.2026
+Balken belegte Arbeitsabschnitte. P4 steht nur in der Tabelle. Für die Feedbackrunde
+zur MVP-Demo ist nur das Enddatum (27.10.2026) bekannt; die erste Runde des Nutzertests lief am 08.12.2026. Der Hallenpilot E-8 liegt laut `git log` vollständig am 07.12.2026
 (erster Commit 14:07 Uhr, Merge 14:55 Uhr); Mermaid zeigt ihn als Balken von einem Tag.
 
 ```mermaid
@@ -250,22 +247,38 @@ gantt
   section Erhebung und Feedback
   Interviews und Umfrage           :done, f1, 2026-10-10, 2d
   Feedbackrunde MVP (Ende 27.10.)  :done, f2, 2026-10-27, 1d
-  Nutzertest P6 (Beginn offen)     :active, f3, 2026-12-07, 2d
+  Nutzertest Runde 1 (1 Person)    :done, f3, 2026-12-08, 1d
   section Entwicklung
   Repository angelegt              :milestone, d0, 2026-11-10, 0d
   Agentenlauf Release 1            :done, d1, 2026-11-23, 1d
   Hallenpilot E-8 (07.12., Merge)  :done, d2, 2026-12-07, 1d
+  Verbesserungen und Fehler        :done, d3, 2026-12-07, 3d
+  Stripe-Demo                      :done, d4, 2026-12-09, 6d
+  Abgabe vorbereiten               :active, d5, 2026-12-26, 1d
 ```
 
 Abbildung: Gantt-Zeitplan der Präsentationen und belegten Projektabschnitte
 
 
-Sprints/Iterationen mit geplantem und erreichtem Umfang sind im Repository nicht dokumentiert (keine Retros; Issues und Burndown
-für P7 in `docs/management/board.md`). Für Release 1 waren 14 Stories geplant (`docs/backlog.md`); Akzeptanztests liegen für alle 14 vor, zusätzlich
-für Teile von F-09, F-14, F-15, F-25 und F-31 (siehe Dokument „Anforderungen“, Abschnitt 7.2). Für den Hallenpilot E-8 hat
-das Team am 07.12.2026 sechs Stories beschlossen (damals F-33 … F-38, ADR-0011); erreicht: alle sechs „teilweise“ (Demo-Modus grün,
-Supabase-Modus offen). Nach dem ID-Abgleich mit der Backlog-Gliederung (ADR-0013) verteilt sich die Umsetzung auf
-F-33 bis F-35, F-37, F-39, F-40, F-42, F-43, F-49 und F-50; F-38 und F-41 sind offen.
+### 6.1 Iterationen: geplant und erreicht
+
+Geplant waren zweiwöchige Iterationen (Abschnitt 1.1). Eine schriftliche Sprintplanung gab es nicht. Tatsächlich haben wir in sechs
+Arbeitsabschnitten gearbeitet. Die Übersicht ist nachträglich aus Commits, Pull Requests, Issues, Backlog und Entscheidungsnotizen
+entstanden. „Geplant“ nennt nur, was zur selben Zeit schriftlich festgehalten war; das Ziel haben wir daraus abgeleitet.
+
+Tabelle: Arbeitsabschnitte mit geplantem und erreichtem Umfang
+
+| Nr. | Zeitraum | Ziel | Geplanter Umfang | Erreicht | Nicht erreicht | Beleg |
+| ---: | --- | --- | --- | --- | --- | --- |
+| 1 | 23.11.2026 | Release 1 lauffähig machen | 14 Stories „Release 1“ im Backlog | App mit Karte, Suche, Konto, Erstellen und Teilnehmen; am Abend 11 Stories umgesetzt | 3 Stories teilweise (F-12, F-13, F-22); alle 14 seit 26.12.2026 umgesetzt | 72 Commits, Backlog und Testbericht vom selben Tag |
+| 2 | 06.12.2026–07.12.2026 | Anforderungen ordnen, Hallenpilot zeigen | Gliederung in 9 Epics; sechs Stories des Hallenpilots (ADR-0011) | 26 Use Cases, Diagrammkatalog, Hallenpilot mit Betreiberseite im Demo-Modus | alle sechs Stories „teilweise“, damals ohne Datenbanklauf; F-38 und F-41 offen | Pull Request #1, ADR-0011 bis ADR-0013 |
+| 3 | 07.12.2026–09.12.2026 | Hallenpilot verbessern, Nutzertest auswerten, Präsentation 6 | 9 Issues im Meilenstein „P7 – Abschluss & Abgabe“, dazu 23 weitere Issues vom 08. und 09.12. | die 9 Issues des Meilensteins und 18 der weiteren bis 09.12. geschlossen; Nutzertest mit 1 Person | 4 von 5 Testpersonen; F-59 (Überblick vor dem Veröffentlichen); BUG-06 und BUG-07 erst am 26.12. behoben | Issues #2–#62, Pull Requests #6–#65 |
+| 4 | 09.12.2026–14.12.2026 | Bezahlen einer Halle als Demo zeigen | Stories F-64 bis F-67, F-70 und F-71 (ADR-0015); F-72 bis F-83 kamen am 12. und 13.12. dazu | Bezahlen, Anteile und Zahlungsstand im Stripe-Testmodus | kein echtes Bezahlen (bewusst); nur im Demo-Modus | ADR-0015, Pull Request #66 |
+| 5 | 15.12.2026 | Präsentation 7 vorbereiten, Tests reparieren | kein schriftlicher Plan gefunden | Präsentation 7; Tests an die Zahlungs-Demo angepasst | menschliches Review und weitere Nutzertests | 5 Commits vom 15.12. |
+| 6 | 26.12.2026 | Abgabe vorbereiten | Issues #67, #70 und #71 | Impressum, Datenschutz, Fehler BUG-06, BUG-07 und BUG-11, Datenbankprüfung, Migrationen live | bei Redaktionsschluss offen: Pull Requests #74 bis #76, Nutzertests, Zeiterfassung | Issues, Pull Requests #68–#76 |
+
+Der Umfang wuchs mehrfach während der Arbeit, zum Beispiel beim Bezahlen von 6 auf 18 Stories mit eigenen Commits. Nach Release 1 gab
+es keinen festen Umfang je Abschnitt, an dem wir „geplant gegen erreicht“ streng messen können.
 
 ## 7. Was lief gut, was lief schlecht (Reflexion)
 
@@ -279,7 +292,7 @@ dem Repository stehen jeweils als Anstoß dabei, sie ersetzen keine Bewertung.
 Leitfragen: Welche Praktik hat uns spürbar geholfen (z. B. Tests zuerst, Review, Freigabepunkte)? Wo hat das Feedback
 echter Personen das Produkt verbessert? Was hat in der Zusammenarbeit funktioniert?
 
-Anstoß aus dem Repository: 6 Fehler gefunden, 4 behoben und gemergt, BUG-05 behoben auf einem Branch (Pull Request #20 noch nicht gemergt), BUG-06 offen (`docs/testing/fehlerprotokoll.md`, Stand 08.12.2026); getrennte Commits
+Anstoß aus dem Repository: 11 Fehler gefunden, alle behoben und in `develop` (`docs/testing/fehlerprotokoll.md`, Stand 26.12.2026); getrennte Commits
 „Tests vor Code“ (Abschnitt 4); Feedback-Konsequenzen mit Story-Bezug (Dokument „Feedback“).
 
 Antwort des Teams: offen.
@@ -289,7 +302,7 @@ Antwort des Teams: offen.
 Leitfragen: Wo haben wir Zeit verloren? Welche Regel aus dem Prozess haben wir nicht eingehalten, und warum? Was hat
 die Zusammenarbeit im Team erschwert?
 
-Anstoß aus dem Repository: Branch und Pull Request je Story erst seit dem 07.12.2026; alle 12 Pull Requests stammen vom Konto renatuni, Reviews: keine Daten; Zeiterfassung
+Anstoß aus dem Repository: Branch und Pull Request je Story erst seit dem 07.12.2026; 36 von 41 Pull Requests stammen vom Konto renatuni; kein Review auf GitHub; Zeiterfassung
 leer; Freigaben offen (Abschnitte 3.4, 4, 10).
 
 Antwort des Teams: offen.
@@ -313,7 +326,7 @@ Antwort des Teams: offen.
 Leitfragen: Welche Aussage hat das Produkt am stärksten verändert? Was hat der Nutzertest P6 gezeigt, das wir nicht
 erwartet hatten? Wie gehen wir mit Kritik um, die wir nicht umsetzen?
 
-Antwort des Teams: offen (Nutzertest P6 läuft, Ergebnisse folgen).
+Antwort des Teams: offen. Ergebnisse der ersten Runde (1 Person, 08.12.2026) stehen im Dokument „Feedback“, Abschnitt 7.1.
 
 ## 8. Probleme und ihre Lösungen
 
@@ -330,64 +343,87 @@ Antwort des Teams: offen (Nutzertest P6 läuft, Ergebnisse folgen).
 | 23.11.2026 | Beim Endlauf fehlten die Playwright-Browser auf dem Rechner (118 Abbrüche vor dem ersten Test) | kein E2E-Ergebnis | `npx playwright install chromium`, danach 117 bestanden, 1 gewollt übersprungen | gelöst | `docs/testing/testbericht.md` |
 | 23.11.2026 | Playwright brauchte einen neueren Chromium-Build | E2E im Setup nicht lauffähig | Mensch führt `npx playwright install chromium` aus | gelöst | `specs/F-00/log.md` |
 | P2/P3 → 23.11.2026 | Interviews waren in den Originaldateien als KI-Simulation vermerkt; Team stuft sie als reale Gespräche ein | Belastbarkeit der Erhebung unklar | Teamentscheidung dokumentiert, alte IDs SIM-01…04 durch INT-01…04 ersetzt | dokumentiert, Belege offen | `docs/feedback.md` |
-| 23.11.2026 | Regel „höchstens 12 Stunden“ nur in SQL | Modi verhalten sich verschieden, falsche Meldung | Test und Regel in der Kernlogik geplant | offen | BUG-04, REV-01 |
 
 ## 9. Risiken
 
 | Risiko | Folge | Gegenmaßnahme | Quelle |
 | --- | --- | --- | --- |
-| Kein automatischer Paralleltest auf den letzten Platz | Überbuchungsschutz nur durch Entwurf und Review belegt | Zeilensperre + Check-Constraint; manueller `psql`-Test beschrieben | ADR-0006, `supabase/README.md` |
+| Kein automatischer Paralleltest auf den letzten Platz | Überbuchungsschutz nur durch Entwurf und Review belegt | Zeilensperre + Check-Constraint; Lauf mit zwei Verbindungen am 26.12.2026 auf lokalem PostgreSQL richtig (100 von 100 Runden) | ADR-0006, `docs/testing/supabase-pruefung.md` |
 | Doppelte Regeln in TypeScript und SQL | Modi verhalten sich verschieden (BUG-04) | Vertragstests, gleiche Grenzwerte | `docs/architecture.md`, Risiken |
 | OpenFreeMap ohne Verfügbarkeitszusage | Karte fällt aus | Offline-Karte als Pflicht-Rückfall, Liste immer gleich | ADR-0004 |
 | Supabase-Free-Tarif pausiert inaktive Projekte | Live-App ohne Daten | vor Präsentationen prüfen, Seed neu ausführen | ADR-0002, `docs/architecture.md` |
-| Wenige reale Befragte, kein Nutzertest | Anforderungen nicht validiert (H-2, H-5) | Nutzertest P6, Rekrutierung offen | `docs/vision.md`, FB-11 |
+| Wenige reale Befragte, Nutzertest bisher mit 1 Person | Anforderungen nicht ausreichend validiert (H-2, H-5) | weitere Testpersonen, Rekrutierung offen | `docs/vision.md`, FB-11 |
 | Kritische Masse: leere Plattform | Gruppen bleiben bei WhatsApp (FB-21) | Link teilen (F-15), Seed-Treffen für Demo | `docs/vision.md` H-5 |
 | Code-Review nur durch Agenten | Sicherheitsfehler in Auth/RLS unentdeckt | menschliches Review der markierten Dateien (Freigabepunkt 6) | `docs/testing/review-protokoll.md` |
-| Arbeit konzentriert auf zwei Git-Konten und wenige Tage | Beiträge der Teammitglieder aus `git log` nicht vollständig ablesbar, Risiko für Bewertung „stetiger Fortschritt“ | Zeiterfassung und Board nachpflegen, Commits und Pull Requests je Person | Statistik (Kapitel 10) |
-| Hallenpilot auf Annahmebasis (ADR-0011) | Aufwand in eine Funktion, die reale Betreiber evtl. nicht nutzen (FB-28); Migration `0003` ungeprüft in der echten DB; falsche Reihenfolge beim Bereitstellen bricht das Laden der Treffen | Prüfung im Nutzertest P6/P7; erst menschliches Review und Migration, dann Code bereitstellen | ADR-0011, Review F-38 |
+| Arbeit konzentriert auf wenige Tage und zwei Personen | Beiträge der Teammitglieder aus `git log` nicht vollständig ablesbar, Risiko für Bewertung „stetiger Fortschritt“ | Zeiterfassung und Board nachpflegen, Commits und Pull Requests je Person | Statistik (Kapitel 10) |
+| Hallenpilot auf Annahmebasis (ADR-0011) | Aufwand in eine Funktion, die reale Betreiber evtl. nicht nutzen (FB-28); Betreiberbereich und Bild-Upload in der Live-App nicht mit echtem Konto getestet | Datenbankregeln lokal geprüft; Ablauf im Demo-Modus von Hand durchgespielt (26.12.2026); Migrationen live angewendet | ADR-0011, `docs/testing/testbericht.md` |
 
 ## 10. Statistik
 
-Die Zahlen stammen aus `make stats` und `make board` vom 08.12.2026 (`docs/management/statistik.md`, `docs/management/board.md`). Sie
-zeigen Aktivität, keine Leistung. Das Repository hat **227 Commits**; 94 davon tragen einen KI-Co-Autor. Das Team hat bis zum
-Endlauf-Commit `004a9fa` (23.11.2026) 56 Commits erzeugt. SE-Eval (letzte Messung auf `004a9fa`): 55 Commits ohne Merges,
-Commit-Größe Median 121 Zeilen, P90 1.028 Zeilen. Eine SE-Eval-Messung nach E-8 liegt nicht vor (offen).
+Die Abschnitte 10.1 und 10.5 haben wir am 26.12.2026 aus Git und GitHub gezählt (`origin/develop`, Commit `e549c0d`). Die Abschnitte
+10.3 und 10.4 stammen aus `make stats` vom 08.12.2026 (`docs/management/statistik.md`). Alle Zahlen zeigen Aktivität, keine Leistung.
+SE-Eval (letzte Messung auf `004a9fa`): 55 Commits ohne Merges, Commit-Größe Median 121 Zeilen, P90 1.028 Zeilen. Eine
+SE-Eval-Messung nach dem Hallenpilot liegt nicht vor (offen).
 
 ### 10.1 Commits je Person und Woche
 
-Tabelle: Commits, aktive Tage und Zeilen je Git-Konto
+Der Entwicklungsstand hat **410 Commits**, davon 41 Merges. Sie liegen an 11 Tagen zwischen dem 10.11. und dem 26.12.2026.
 
-| Git-Konto | Commits | Aktive Tage | Zeilen + | Zeilen − | davon mit KI-Co-Autor |
+Tabelle: Commits je Person
+
+| Person | GitHub-Konto | Commits | davon Merges | Aktive Tage | Pull Requests |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Renat | renatuni | 203 | 8 | 5 | 36 |
+| Niklas | nife1060 | 142 | 30 | 5 | 3 |
+| Paulo | Paulo-Temme | 49 | 2 | 5 | 1 |
+| Julien | Julien0550 | 16 | 1 | 1 | 1 |
+
+Tabelle: Commits je Woche und Person
+
+| Woche ab | Renat | Niklas | Paulo | Julien | Summe |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Renat Schentler | 126 | 3 | 16.093 | 1.988 | 0 |
-| nife1060 | 100 | 2 | 39.690 | 3.923 | 94 |
-| Paulo-Temme | 1 | 1 | 1 | 0 | 0 |
-
-Tabelle: Commits je Woche und Git-Konto
-
-| Woche ab | Renat Schentler | nife1060 | Paulo-Temme | Summe |
-| --- | ---: | ---: | ---: | ---: |
-| 09.11.2026 | 0 | 0 | 1 | 1 |
-| 23.11.2026 | 0 | 72 | 0 | 72 |
-| 30.11.2026 | 1 | 0 | 0 | 1 |
-| 07.12.2026 | 125 | 28 | 0 | 153 |
+| 09.11.2026 | 0 | 0 | 1 | 0 | 1 |
+| 16.11.2026 | 0 | 0 | 0 | 0 | 0 |
+| 23.11.2026 | 0 | 72 | 0 | 0 | 72 |
+| 30.11.2026 | 1 | 0 | 0 | 0 | 1 |
+| 07.12.2026 | 186 | 65 | 46 | 16 | 313 |
+| 14.12.2026 | 0 | 5 | 2 | 0 | 7 |
+| 21.12.2026 | 16 | 0 | 0 | 0 | 16 |
 
 ```mermaid
 xychart-beta
   title "Commits je Woche (alle Personen)"
-  x-axis ["09.11.", "23.11.", "30.11.", "07.12."]
-  y-axis "Commits" 0 --> 160
-  bar [1, 72, 1, 153]
+  x-axis ["09.11.", "16.11.", "23.11.", "30.11.", "07.12.", "14.12.", "21.12."]
+  y-axis "Commits" 0 --> 320
+  bar [1, 0, 72, 1, 313, 7, 16]
 ```
 
 Abbildung: Commits je Woche
 
-Jeder Balken zeigt die Commits einer Woche, die am genannten Montag beginnt (2026). Wochen ohne Commits fehlen in der Statistik und damit im Diagramm. Die Zahlen zeigen Aktivität, keine Leistung; der größte Teil der Arbeit liegt in der Woche ab 07.12.2026.
+Jeder Balken zeigt die Commits einer Woche, die am genannten Montag beginnt. Drei von vier Commits liegen in der Woche ab dem 07.12.2026.
 
-Die Commits zeigen, **über welches Konto** eingecheckt wurde, nicht, wer wie viel beigetragen hat. Arbeit vor dem 23.11.2026 (Erhebung,
-Präsentationen P1–P4, Prototyp aus P3) liegt außerhalb dieses Repositorys.
+Tabelle: Wer welche Stories eingecheckt hat (aus Commits und Pull Requests)
 
-### 10.2 Commits je Story
+| Person | Stories und Aufgaben |
+| --- | --- |
+| Renat | Epics und Use Cases, Hallenliste und Belegungsraster (F-37, F-49), Ausstattung und Anfrage (F-43, F-33, F-39), Überschneidung, eigene Sportart und Ortssuche (F-53, F-51, F-52), Folgen des Nutzertests (F-57, F-58), F-31, F-60 bis F-62, Impressum und Datenschutz (F-44, F-45), Fehler BUG-05 bis BUG-09 und BUG-11 |
+| Niklas | Grundgerüst und Release 1 am 23.11.2026, Hallenpilot (F-33 bis F-35, F-42, F-43, F-49, F-50), Profil (F-03), Melden und Blockieren (F-63), Fehler BUG-10, Präsentation 7 |
+| Paulo | Anlegen des Repositorys, Stripe-Demo (F-64 bis F-67 und F-70 bis F-83) |
+| Julien | Karten für „Meine Treffen“ und den Betreiberbereich (F-54, F-55), vergangene Treffen nochmal organisieren (F-56) |
+
+**So lesen wir die Verteilung.** Die Commits sind ungleich verteilt, nach Personen und nach Tagen. Sie zeigen, über welches Konto
+eingecheckt wurde, nicht, wer wie viel beigetragen hat:
+
+- **Nicht sichtbar ist Arbeit außerhalb von Git.** Das Repository beginnt am 10.11.2026. Erhebung, die Präsentationen 1 bis 3 und
+  der erste Prototyp lagen davor. Auch Interviews, Abstimmung und Ausprobieren erzeugen keine Commits.
+- **Viele Commits entstanden mit KI-Agenten.** 95 Commits nennen einen KI-Co-Autor, alle vom Konto nife1060 zwischen dem 23.11. und dem
+  07.12.2026. Danach schreiben wir diesen Vermerk nicht mehr in die Commits. Die Zahl ist deshalb eine Untergrenze. Der Ablauf legt
+  Spec, Tests und Code einzeln ab; das erhöht die Zahl der Commits.
+- **Die Arbeit ballt sich vor Präsentationen.** 72 Commits liegen zwei Tage vor Präsentation 5, 281 in den drei Tagen bis Präsentation 6.
+  Als Gründe nennt Präsentation 7: Die Ideenfindung hat lange gedauert, die Anfangsphase hatte keinen klaren Plan, und die Arbeitsweise
+  mit KI-Agenten kam erst spät.
+
+### 10.2 Commits je Story bis zum Hallenpilot
 
 Stand `7685d8a` (07.12.2026), ohne Merge-Commit, gezählt nach dem Präfix der Commit-Nachricht (`F-00` steht für projektweite Arbeit wie
 Grundgerüst, Testberichte und Dokumentation):
@@ -435,7 +471,9 @@ bei 175 (Stand 08.12.2026; die Liste je Datei steht in `docs/management/statisti
 
 ### 10.5 Board, Issues und Pull Requests
 
-Stand 08.12.2026 (`docs/management/board.md`, aus GitHub): 11 Issues, davon 9 offen und 2 geschlossen (8 Stories, 2 Fehler, 1 ohne Art); 12 Pull Requests, davon 4 gemergt; Reviews: keine Daten. Zuweisung: 9 Issues nicht zugewiesen, 2 dem Konto renatuni. Die Pull Requests stammen alle vom Konto renatuni. Der Burndown für P7 (fällig 16.12.2026) zeigt 8 offene Issues am 07.12.2026 und 7 am 08.12.2026.
+Stand 26.12.2026, gezählt auf GitHub: 35 Issues, davon 33 geschlossen; 41 Pull Requests, davon 38 gemergt und 3 offen. Alle 9 Issues des
+Meilensteins „P7 – Abschluss & Abgabe“ waren am 09.12.2026 geschlossen. Von den 38 gemergten Pull Requests hat Niklas 28 gemergt, davon 25
+von Renat. Ein Review ist auf GitHub bei keinem Pull Request eingetragen. Ob vor dem Mergen gelesen wurde, ist dort nicht belegt.
 
 ### 10.6 Aufwand je Person und Tätigkeit
 

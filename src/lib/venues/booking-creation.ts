@@ -27,5 +27,6 @@ export function createBookingRequest(input: BookingRequestInput, venue: Venue, r
     status: 'requested',
     requesterId,
     decidedAt: null,
+    finalPriceCents: null,
   };
 }

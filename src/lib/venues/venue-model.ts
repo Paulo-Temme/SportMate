@@ -1,5 +1,7 @@
 // Fachliches Datenmodell des Buchungspilots: Halle, Zeitfenster, Anfrage, Belegung und Grenzwerte (Hallenpilot: F-33 bis F-35, F-37, F-39, F-40, F-42, F-43, F-49, F-50).
 import type { Sport } from '../events/event-model';
+import type { BookingPaymentState, UnknownPaymentState } from '../payments/booking-payment-state';
+import type { VenuePayment } from '../payments/payment-model';
 
 /** ISO-Wochentag: 1 = Montag … 7 = Sonntag. */
 export type Weekday = 1 | 2 | 3 | 4 | 5 | 6 | 7;
@@ -44,6 +46,9 @@ export type Venue = VenueInput & {
 };
 
 /** Gespeicherter Zustand einer Anfrage (ADR-0012). */
+/** Grund einer Stornierung durch das System: die Halle wurde gelöscht (F-77). */
+export type BookingCancelReason = 'venue_deleted';
+
 export type BookingStatus = 'requested' | 'confirmed' | 'declined' | 'cancelled';
 
 /** Entscheidung der Betreiberin über eine Anfrage. */
@@ -75,13 +80,17 @@ export type BookingRequest = Omit<BookingRequestInput, 'rulesAccepted'> & {
   /** Beim Absenden gezeigter Richtpreis in Cent (F-34). */
   guidePriceCents: number;
   status: BookingStatus;
+  /** Grund einer Stornierung durch das System, sonst nicht gesetzt (F-77). */
+  cancelReason?: BookingCancelReason;
   /** Konto der anfragenden Person. Geht nie an die Betreiberin (NFR-7). */
   requesterId: string;
   decidedAt: string | null;
+  /** Von der Betreiberin beim Bestätigen festgelegter Endpreis in Cent, sonst `null` (F-71). */
+  finalPriceCents: number | null;
 };
 
 /** Was die Betreiberin von einer Anfrage sieht: alles außer der Konto-Kennung (F-33 AK3, NFR-7). */
-export type OperatorRequestView = Omit<BookingRequest, 'requesterId'>;
+export type OperatorRequestView = Omit<BookingRequest, 'requesterId'> & { paymentState?: BookingPaymentState | UnknownPaymentState; payments?: VenuePayment[] };
 
 /** Belegte Zeitspanne für den Kalender. `detail` nur in der Betreibersicht (F-49). */
 export type OccupancyBlock = { startsAt: string; endsAt: string; status: 'requested' | 'confirmed'; detail?: string };

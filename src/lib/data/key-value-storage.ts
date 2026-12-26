@@ -1,7 +1,7 @@
 // Kleinster gemeinsamer Nenner von localStorage und einem Speicher im Arbeitsspeicher (F-00, F-32).
 
 /** Der Teil von `Storage`, den der lokale Modus braucht. In Tests und auf dem Server reicht ein Ersatz im Speicher. */
-export type KeyValueStorage = Pick<Storage, 'getItem' | 'setItem'>;
+export type KeyValueStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 
 /**
  * Erzeugt einen Speicher im Arbeitsspeicher. Ersatz, wenn kein localStorage verfügbar ist (Server, Tests).
@@ -14,6 +14,9 @@ export function createMemoryStorage(): KeyValueStorage {
     getItem: (key) => values.get(key) ?? null,
     setItem: (key, value) => {
       values.set(key, value);
+    },
+    removeItem: (key) => {
+      values.delete(key);
     },
   };
 }

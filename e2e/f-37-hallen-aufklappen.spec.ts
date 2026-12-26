@@ -1,15 +1,20 @@
 // Akzeptanztests F-37 AK2a–AK2h (Fassung 2): Hallen klappen in der Liste von Entdecken auf (Kalender sofort, Personen, Betreiberin, Link zur Anfrage), Bedienung per Maus, Karte und Tastatur.
-// Testdaten (demo-venues.ts): "Halle Demo (Testdaten)" und "Sporthalle Nord (Testdaten)", beide von Nora; Nord: bis 16 Personen, Mo–Fr 17:00–22:00, Sa 10:00–14:00.
+// Testdaten (demo-venues.ts): "Halle Demo (Testdaten)" und "Sporthalle Nord (Testdaten)" von Nora, seit F-72 dazu die Halle des Hallenbetreibers;
+// Nord: bis 16 Personen, Mo–Fr 17:00–22:00, Sa 10:00–14:00. Seit F-80 gibt es keine festen Buchungen mehr; belegte Zeiten legt der Test selbst an.
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { revealMap, tomorrowShortWeekday } from './support';
+import { createVenueRequestsInApp, demoVenueName, revealMap, switchPerson, tomorrowShortWeekday } from './support';
 
 const nordName = 'Sporthalle Nord (Testdaten)';
-const demoName = 'Halle Demo (Testdaten)';
+const demoName = demoVenueName;
 
 async function openVenues(page: Page): Promise<void> {
   await page.goto('/entdecken');
+  await showVenueTab(page);
+}
+
+async function showVenueTab(page: Page): Promise<void> {
   await page.getByRole('tab', { name: 'Hallen' }).click();
-  await expect(page.getByTestId('venue-count')).toHaveText('2');
+  await expect(page.getByTestId('venue-count')).toHaveText('3');
 }
 
 // Der Marker trägt "Halle <Name>" als Beschriftung; die Zeile beginnt mit dem Namen der Halle.
@@ -53,13 +58,17 @@ test.describe('F-37 Hallen aufklappen', () => {
   });
 
   test('F-37 AK2a: der Kalender der offenen Zeile zeigt Frei und Belegt ohne Namen (Sicht für Gruppen, F-49)', async ({ page }) => {
-    await openVenues(page);
+    await createVenueRequestsInApp(page);
+    await switchPerson(page, 'Lea');
+    await page.getByRole('navigation', { name: 'Hauptnavigation' }).getByRole('link', { name: 'Entdecken' }).click();
+    await showVenueTab(page);
     const row = venueRow(page, demoName);
     await row.click();
     const calendar = (await detailsOf(row, page)).getByRole('region', { name: 'Belegung' });
     await expect(calendar.getByRole('cell', { name: /\d\d:\d\d–\d\d:\d\d frei/ }).first()).toBeVisible();
     await expect(calendar.getByRole('cell', { name: `${tomorrowShortWeekday()} 18:00–19:00 belegt` })).toBeVisible();
-    for (const hidden of ['Lea', 'Tom', 'Kim', 'Angefragt']) await expect(calendar).not.toContainText(hidden);
+    // Lea sieht ihre eigene Buchung als belegt, aber keine Namen anderer Gruppen.
+    for (const hidden of ['Tom', 'Kim', 'Angefragt']) await expect(calendar).not.toContainText(hidden);
   });
 
   test('F-37 AK2b: erneuter Klick auf dieselbe Zeile klappt sie wieder zu', async ({ page }) => {

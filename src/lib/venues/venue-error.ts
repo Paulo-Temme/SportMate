@@ -24,4 +24,5 @@ export const venueAccessMessages = {
   operatorRoleRequired: 'Kein Zugriff: Nur Konten mit Betreiberrolle dürfen Hallen anbieten. Die Rolle vergibt das Projektteam.',
   venueNotFound: 'Diese Halle gibt es nicht.',
   notVenueOperator: 'Nur der Betreiber dieser Halle darf sie bearbeiten.',
+  notVenueOperatorDelete: 'Nur der Betreiber dieser Halle darf sie löschen.',
 } as const;

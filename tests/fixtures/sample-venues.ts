@@ -64,6 +64,7 @@ export function buildBooking(overrides: Partial<BookingRequest> = {}): BookingRe
     status: 'requested',
     requesterId: 'lea',
     decidedAt: null,
+    finalPriceCents: null,
     ...overrides,
   };
 }

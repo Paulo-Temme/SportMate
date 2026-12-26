@@ -118,10 +118,30 @@ export function formatEventTime(iso: string): string {
   return new Intl.DateTimeFormat('de-DE', { timeZone: berlinTimeZone, hour: '2-digit', minute: '2-digit' }).format(new Date(iso));
 }
 
+/**
+ * Formatiert Datum und Uhrzeit in Berliner Zeit, zum Beispiel "12.12.2026, 18:32".
+ * Eingaben: ISO-Zeitpunkt. Rückgabe: Text. Fehler: wirft `RangeError` bei ungültigem Datum.
+ * Feature: F-78
+ */
+export function formatEventDateTime(iso: string): string {
+  const date = new Intl.DateTimeFormat('de-DE', { timeZone: berlinTimeZone, day: '2-digit', month: '2-digit', year: 'numeric' }).format(parseValidDate(iso));
+  return `${date}, ${formatEventTime(iso)}`;
+}
+
 function readBerlinParts(date: Date): Record<'weekday' | 'day' | 'month', string> {
   const parts = new Intl.DateTimeFormat('de-DE', { timeZone: berlinTimeZone, weekday: 'short', day: '2-digit', month: '2-digit' }).formatToParts(date);
   const pick = (type: Intl.DateTimeFormatPartTypes) => parts.find((part) => part.type === type)?.value ?? '';
   return { weekday: pick('weekday').replace('.', ''), day: pick('day'), month: pick('month') };
+}
+
+/**
+ * Zerlegt den Tag eines Zeitpunkts für eine Datumskachel, zum Beispiel "Do" und "10.12." (Berliner Zeit).
+ * Eingaben: ISO-Zeitpunkt. Rückgabe: Wochentag und Datum. Fehler: wirft `RangeError` bei ungültigem Datum.
+ * Feature: F-40 AK6
+ */
+export function splitEventDay(iso: string): { weekday: string; date: string } {
+  const { weekday, day, month } = readBerlinParts(parseValidDate(iso));
+  return { weekday, date: `${day}.${month}.` };
 }
 
 /**

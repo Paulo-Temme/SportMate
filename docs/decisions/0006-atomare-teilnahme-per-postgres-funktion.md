@@ -1,6 +1,6 @@
 # ADR-0006: Atomare Teilnahme per Postgres-Funktion
 
-Status: vorgeschlagen · Datum: 2026-11-23 · Rolle: architect · Vorarbeit: P3 ADR-03, ADR-07
+Status: angenommen (Renat Schentler, 26.12.2026) · Datum: 2026-11-23 · Rolle: architect · Vorarbeit: P3 ADR-03, ADR-07
 
 ## Kontext
 Bei einem freien Platz können zwei Personen gleichzeitig "Teilnehmen" drücken. Eine Prüfung im Browser

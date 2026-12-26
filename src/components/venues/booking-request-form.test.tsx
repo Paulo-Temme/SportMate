@@ -2,6 +2,8 @@
 // Komponententest des Anfrageformulars: Fehler zur Kontaktangabe aus dem Konto muss sichtbar sein (F-33 AK7–AK10, REV-05).
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { bookingInputMessages } from '@/lib/venues/booking-validation';
+import { VenueError } from '@/lib/venues/venue-error';
 import { weekdays, type Venue } from '@/lib/venues/venue-model';
 import { BookingRequestSection } from './booking-request-form';
 
@@ -81,5 +83,17 @@ describe('BookingRequestSection', () => {
     expect(screen.getByText(referenceSentence)).toBeTruthy();
     expect(screen.queryByText(/Nur Hallenschuhe/)).toBeNull();
     expect(screen.getByText('Zum Anfragen bitte anmelden.')).toBeTruthy();
+  });
+
+  it('F-75 AK4: die Meldung zur doppelten Anfrage steht am Formular, die Eingaben bleiben erhalten', async () => {
+    mockUser.current = { id: 'lea', displayName: 'Lea', email: 'lea@example.org' };
+    requestBooking.mockRejectedValue(new VenueError(bookingInputMessages.duplicateRequest, 'startsAt'));
+    render(<BookingRequestSection venue={venue} />);
+    fireEvent.change(screen.getByLabelText('Personen'), { target: { value: '10' } });
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Hallenregeln und Stornobedingungen gelesen' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Anfrage senden' }));
+    expect(await screen.findByText('Diese Anfrage hast du schon gestellt.')).toBeTruthy();
+    expect((screen.getByLabelText('Personen') as HTMLInputElement).value).toBe('10');
+    expect((screen.getByRole('checkbox', { name: 'Hallenregeln und Stornobedingungen gelesen' }) as HTMLInputElement).checked).toBe(true);
   });
 });

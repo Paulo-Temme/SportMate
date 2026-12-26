@@ -1,6 +1,6 @@
 // Unit-Tests der Ortssuche: Eingabeprüfung (AK4) und Drossel mit Zwischenspeicher (AK7), alles ohne Netz und ohne echte Wartezeit (F-52).
 import { describe, expect, it, vi } from 'vitest';
-import { createThrottledPlaceSearch, PlaceSearchUnavailable, validatePlaceQuery, type PlaceQuery, type PlaceSearch } from './place-search';
+import { createThrottledPlaceSearch, describePlaceAddress, PlaceSearchUnavailable, validatePlaceQuery, type PlaceQuery, type PlaceSearch } from './place-search';
 
 const message = 'Bitte PLZ (5 Ziffern) oder Ort angeben.';
 const kiel: PlaceQuery = { postalCode: '24103', city: 'Kiel', street: '' };
@@ -186,5 +186,23 @@ describe('createThrottledPlaceSearch', () => {
     await expect(search.findPlace(kiel)).rejects.toBeInstanceOf(PlaceSearchUnavailable);
     expect(await search.findPlace(kiel)).toEqual({ latitude: 54.32, longitude: 10.13 });
     expect(findPlace).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('describePlaceAddress', () => {
+  it('BUG-10 AK2: eine gültige getippte PLZ wird nicht durch die PLZ des Dienstes ersetzt', () => {
+    expect(describePlaceAddress({ latitude: 54.78, longitude: 9.43, postalCode: '24891', city: 'Flensburg' }, flensburg)).toBe('24937 Flensburg');
+  });
+
+  it('BUG-10 AK1: ohne PLZ im Treffer gilt die getippte PLZ', () => {
+    expect(describePlaceAddress({ latitude: 54.78, longitude: 9.47, city: 'Flensburg' }, { postalCode: '24943', city: 'Flensburg', street: '' })).toBe('24943 Flensburg');
+  });
+
+  it('BUG-10: ohne getippte PLZ gilt die PLZ des Dienstes, die Stadt des Dienstes geht vor', () => {
+    expect(describePlaceAddress({ latitude: 54.32, longitude: 10.13, postalCode: '24103', city: 'Kiel' }, { postalCode: '', city: 'kiel', street: '' })).toBe('24103 Kiel');
+  });
+
+  it('BUG-10: eine ungültige getippte PLZ zählt nicht, die PLZ des Dienstes gilt', () => {
+    expect(describePlaceAddress({ latitude: 54.32, longitude: 10.13, postalCode: '24103', city: 'Kiel' }, { postalCode: '241', city: 'Kiel', street: '' })).toBe('24103 Kiel');
   });
 });

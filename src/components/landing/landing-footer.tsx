@@ -1,4 +1,4 @@
-// Fußzeile der Startseite: Marke, Sprungziele, Projekt, Kartendaten-Lizenz und Hinweis auf fiktive Beispieltreffen (F-31).
+// Fußzeile der Startseite: Marke, Sprungziele, Projekt, Kartendaten-Lizenz und Hinweis auf fiktive Beispieltreffen, Impressum und Datenschutz (F-31, F-44, F-45).
 import Link from 'next/link';
 import { BrandMark } from '@/components/navigation/brand-mark';
 import styles from './landing.module.css';
@@ -6,7 +6,7 @@ import styles from './landing.module.css';
 /**
  * Fußzeile der Startseite.
  * Rückgabe: `<footer>` mit Marke, Navigation und Pflichtangaben.
- * Feature: F-31
+ * Feature: F-31, F-44, F-45
  */
 export function LandingFooter() {
   return (
@@ -21,6 +21,8 @@ export function LandingFooter() {
             <a href="#so-funktionierts">So funktioniert&apos;s</a>
             <a href="#sportarten">Sportarten</a>
             <Link href="/entdecken">Treffen entdecken</Link>
+            <Link href="/impressum">Impressum</Link>
+            <Link href="/datenschutz">Datenschutz</Link>
           </nav>
         </div>
         <div className={styles.footerNotes}>

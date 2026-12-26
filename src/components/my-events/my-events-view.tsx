@@ -7,12 +7,15 @@ import { useMemo, useState } from 'react';
 import { useAppServices } from '@/components/app/app-services';
 import { ConfirmDialog } from '@/components/event/confirm-dialog';
 import cardStyles from '@/components/card/card.module.css';
+import { SharePaymentPanel } from '@/components/payments/share-payment-panel';
 import { type EventListState, useEventList } from '@/hooks/use-event-list';
 import { useParticipation } from '@/hooks/use-participation';
 import { emptyFilters, type SportEvent } from '@/lib/events/event-model';
 import { findNextEvent, selectTabEvents, type MyEventsTab as Tab } from '@/lib/events/my-events-overview';
+import { BookingEntryCard } from './booking-entry-card';
 import { MyEventCard } from './my-event-card';
 import styles from './my-events-view.module.css';
+import { useBookingEntries } from './use-booking-entries';
 import { NextEventTile } from './next-event-tile';
 import { SuggestedEvents } from './suggested-events';
 
@@ -55,6 +58,8 @@ function MyEventList({ tab, list, now }: { tab: Tab; list: EventListState; now: 
   const participation = useParticipation();
   const [pending, setPending] = useState<Pending>(null);
   const items = useMemo(() => selectTabEvents(list.events, tab, now), [list.events, tab, now]);
+  const allBookings = useBookingEntries(list.events, now);
+  const bookings = tab === 'participating' ? allBookings : [];
 
   const confirm = async () => {
     if (!pending) return;
@@ -65,10 +70,15 @@ function MyEventList({ tab, list, now }: { tab: Tab; list: EventListState; now: 
 
   if (list.status === 'loading') return <div className={styles.skeleton} aria-busy="true" aria-label="Treffen werden geladen" />;
   if (list.status === 'error') return <p role="alert">Deine Treffen konnten nicht geladen werden. Bitte versuche es erneut.</p>;
-  if (items.length === 0) return <EmptyTab tab={tab} />;
+  if (items.length === 0 && bookings.length === 0) return <EmptyTab tab={tab} />;
   return (
     <>
       <ul className={cardStyles.grid}>
+        {bookings.map((entry) => (
+          <li key={entry.bookingId}>
+            <BookingEntryCard entry={entry} />
+          </li>
+        ))}
         {items.map((event) => (
           <li key={event.id}>
             <MyEventCard
@@ -77,6 +87,7 @@ function MyEventList({ tab, list, now }: { tab: Tab; list: EventListState; now: 
               busy={participation.pendingId === event.id}
               onLeave={(target) => setPending({ action: 'leave', event: target })}
               onCancel={(target) => setPending({ action: 'cancel', event: target })}
+              note={event.bookingId ? <SharePaymentPanel event={event} variant="card" /> : undefined}
             />
           </li>
         ))}

@@ -7,7 +7,93 @@ Jede Zeile nennt Story/AK, Vorbedingung, Eingabe, das erwartete Ergebnis (Test-O
 `Datei › Testname`. Gemeinsame Vorbedingung aller Akzeptanztests: Dev-Server im lokalen Modus mit Demodaten relativ zu „jetzt“,
 Offline-Karte, `de-DE`, `Europe/Berlin`; jeder Test läuft in beiden Projekten (Mobile Chrome = Pixel 7, Desktop Chrome).
 
-## Übersicht
+## Stand 26.12.2026: automatische Tests je Story
+
+Gezählt aus dem Vitest-JSON und `playwright test --list` auf Commit `989acf6`. Ein Test mit mehreren Story-IDs im Namen zählt bei jeder
+dieser Storys, die Spaltensummen sind deshalb höher als die Gesamtzahlen. Die einzeln beschriebenen Fälle weiter unten haben den Stand
+vom 23.11.2026; neuere Storys stehen nur in dieser Tabelle, ihre Fälle beschreiben die Testnamen und `specs/F-XX/spec.md`.
+
+| Ebene | Tests | Dateien |
+| --- | ---: | ---: |
+| Unit (`src/lib`) | 1251 | 103 |
+| Komponente (`src/components`, `src/app`, `src/hooks`) | 368 | 49 |
+| Integration (`tests/integration`) | 46 | 8 |
+| Akzeptanz / E2E (`e2e`, je mobil und Desktop) | 183 | 35 |
+
+| Story | Unit | Komponente | Integration | E2E |
+| --- | ---: | ---: | ---: | ---: |
+| F-00 | 97 | 0 | 0 | 1 |
+| F-01 | 46 | 0 | 7 | 6 |
+| F-02 | 4 | 2 | 5 | 3 |
+| F-03 | 48 | 24 | 0 | 2 |
+| F-05 | 10 | 1 | 0 | 6 |
+| F-06 | 0 | 5 | 0 | 4 |
+| F-07 | 0 | 2 | 0 | 3 |
+| F-08 | 15 | 1 | 0 | 6 |
+| F-09 | 0 | 1 | 0 | 2 |
+| F-12 | 8 | 5 | 0 | 5 |
+| F-13 | 2 | 8 | 0 | 3 |
+| F-14 | 1 | 0 | 0 | 1 |
+| F-15 | 0 | 0 | 0 | 1 |
+| F-17 | 19 | 13 | 2 | 6 |
+| F-18 | 3 | 3 | 4 | 1 |
+| F-20 | 3 | 0 | 0 | 0 |
+| F-22 | 39 | 3 | 8 | 4 |
+| F-23 | 0 | 0 | 4 | 1 |
+| F-24 | 4 | 0 | 0 | 3 |
+| F-25 | 4 | 1 | 0 | 1 |
+| F-31 | 18 | 23 | 0 | 15 |
+| F-32 | 30 | 0 | 0 | 1 |
+| F-33 | 66 | 1 | 1 | 8 |
+| F-34 | 10 | 0 | 0 | 8 |
+| F-35 | 37 | 0 | 1 | 3 |
+| F-37 | 15 | 2 | 0 | 13 |
+| F-39 | 12 | 11 | 0 | 7 |
+| F-40 | 8 | 4 | 0 | 1 |
+| F-42 | 18 | 0 | 4 | 9 |
+| F-43 | 75 | 3 | 2 | 9 |
+| F-44 | 0 | 4 | 0 | 8 |
+| F-45 | 0 | 8 | 0 | 9 |
+| F-49 | 57 | 2 | 0 | 11 |
+| F-50 | 16 | 0 | 4 | 3 |
+| F-51 | 40 | 9 | 0 | 5 |
+| F-52 | 80 | 25 | 0 | 8 |
+| F-53 | 56 | 3 | 0 | 4 |
+| F-54 | 23 | 12 | 0 | 4 |
+| F-55 | 8 | 13 | 0 | 2 |
+| F-56 | 9 | 7 | 0 | 1 |
+| F-57 | 13 | 14 | 0 | 1 |
+| F-58 | 14 | 8 | 0 | 2 |
+| F-60 | 5 | 2 | 0 | 0 |
+| F-61 | 40 | 18 | 0 | 8 |
+| F-62 | 2 | 6 | 0 | 0 |
+| F-63 | 30 | 6 | 0 | 0 |
+| F-64 | 39 | 9 | 25 | 3 |
+| F-65 | 42 | 7 | 0 | 1 |
+| F-66 | 54 | 11 | 0 | 1 |
+| F-67 | 22 | 11 | 0 | 2 |
+| F-70 | 12 | 5 | 0 | 1 |
+| F-71 | 45 | 12 | 0 | 1 |
+| F-72 | 5 | 0 | 0 | 0 |
+| F-73 | 19 | 11 | 0 | 1 |
+| F-74 | 6 | 9 | 0 | 0 |
+| F-75 | 6 | 1 | 0 | 0 |
+| F-77 | 8 | 7 | 0 | 0 |
+| F-78 | 14 | 3 | 0 | 0 |
+| F-79 | 21 | 24 | 0 | 1 |
+| F-80 | 14 | 0 | 0 | 0 |
+| F-81 | 11 | 5 | 0 | 0 |
+| F-82 | 4 | 4 | 0 | 0 |
+| F-83 | 10 | 1 | 0 | 0 |
+| BUG-04 | 3 | 0 | 0 | 0 |
+| BUG-05 | 0 | 2 | 0 | 1 |
+| BUG-06 | 0 | 3 | 0 | 1 |
+| BUG-08 | 0 | 1 | 0 | 0 |
+| BUG-09 | 7 | 5 | 0 | 0 |
+| BUG-10 | 20 | 0 | 0 | 0 |
+| BUG-11 | 0 | 0 | 3 | 0 |
+
+## Übersicht (Stand 23.11.2026)
 
 | Ebene | IDs | Anzahl Testfälle (automatisch) | davon im Katalog einzeln |
 | --- | --- | --- | --- |

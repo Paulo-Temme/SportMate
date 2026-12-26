@@ -61,3 +61,47 @@ describe('F-40 AK2: Stornieren durch die anfragende Person', () => {
     expect(() => cancelBooking(leaConfirmed, 'lea', new Date('2026-12-08T17:00:00Z'))).toThrow('Der Termin hat bereits begonnen.');
   });
 });
+
+describe('F-71: Endpreis beim Bestätigen', () => {
+  const invalidMessage = 'Bitte einen Endpreis von 0 € oder mehr mit höchstens zwei Nachkommastellen angeben.';
+
+  it('F-71 AK3: Nora bestätigt Toms Anfrage mit Endpreis 4500, der Richtpreis 5000 bleibt', () => {
+    const confirmed = confirmBooking(tomRequest, testVenue, bookings, 'nora', now, 4500);
+    expect(confirmed.status).toBe('confirmed');
+    expect(confirmed.finalPriceCents).toBe(4500);
+    expect(confirmed.guidePriceCents).toBe(5000);
+  });
+
+  it('F-71 AK3: Endpreis 0 und 1 Cent werden angenommen', () => {
+    expect(confirmBooking(tomRequest, testVenue, bookings, 'nora', now, 0).finalPriceCents).toBe(0);
+    expect(confirmBooking(tomRequest, testVenue, bookings, 'nora', now, 1).finalPriceCents).toBe(1);
+  });
+
+  it('F-71 AK4: ohne Endpreis ist finalPriceCents null, alles andere wie bisher', () => {
+    const confirmed = confirmBooking(tomRequest, testVenue, bookings, 'nora', now);
+    expect(confirmed).toEqual({ ...tomRequest, status: 'confirmed', decidedAt: '2026-12-07T09:00:00.000Z', finalPriceCents: null });
+  });
+
+  it('F-71 AK5: Endpreis -1 wirft die Meldung aus AK2, die Anfrage bleibt angefragt', () => {
+    expect(() => confirmBooking(tomRequest, testVenue, bookings, 'nora', now, -1)).toThrow(VenueError);
+    expect(() => confirmBooking(tomRequest, testVenue, bookings, 'nora', now, -1)).toThrow(invalidMessage);
+    expect(tomRequest.status).toBe('requested');
+  });
+
+  it('F-71 AK5: Endpreis Number.MAX_SAFE_INTEGER + 1 wirft „Dieser Betrag ist zu groß.“', () => {
+    expect(() => confirmBooking(tomRequest, testVenue, bookings, 'nora', now, 9_007_199_254_740_992)).toThrow('Dieser Betrag ist zu groß.');
+    expect(tomRequest.status).toBe('requested');
+  });
+
+  it('F-71 AK5: Endpreis mit Nachkommastellen in Cent (4500.5) wird abgelehnt', () => {
+    expect(() => confirmBooking(tomRequest, testVenue, bookings, 'nora', now, 4500.5)).toThrow(invalidMessage);
+  });
+
+  it('F-71 AK6: eine abgelehnte Anfrage hat finalPriceCents null', () => {
+    expect(declineBooking(kimRequest, testVenue, 'nora', now).finalPriceCents).toBeNull();
+  });
+
+  it('F-71 AK6: eine neue Testanfrage (Fixture) hat finalPriceCents null', () => {
+    expect(tomRequest.finalPriceCents).toBeNull();
+  });
+});

@@ -33,6 +33,8 @@ test.describe('F-31 Startseite', () => {
   test('F-31 AK1: kein "Flensburg" im sichtbaren Text der Startseite', async ({ page }) => {
     await page.goto('/');
     await expect(page.getByTestId('preview-marker').first()).toBeVisible();
+    // Seit BUG-09 nennen Treffen-Karten ihre Stadt; AK1 gilt für die Texte der Startseite selbst, nicht für die Beispiel-Treffen.
+    await page.getByTestId('story-event-card').evaluateAll((cards) => cards.forEach((card) => ((card as HTMLElement).style.display = 'none')));
     expect(await page.locator('body').innerText()).not.toMatch(/Flensburg/);
   });
 

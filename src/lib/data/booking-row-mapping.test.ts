@@ -69,6 +69,7 @@ describe('F-33: Abbildung zwischen Tabellenzeilen und Anfragen', () => {
       status: 'requested',
       requesterId: 'konto-lea',
       decidedAt: null,
+      finalPriceCents: null,
     });
   });
 

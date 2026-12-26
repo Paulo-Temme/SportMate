@@ -9,6 +9,7 @@ export const demoPeople: Readonly<Record<string, string>> = {
   sam: 'Sam',
   nora: 'Nora',
   emi: 'Emi',
+  hallenbetreiber: 'Hallenbetreiber',
 };
 
 /** Person, als die der Demomodus startet. */

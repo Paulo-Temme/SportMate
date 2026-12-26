@@ -50,6 +50,16 @@ test.describe('F-61 Hallenbilder', () => {
     await expect(page.getByText('0 von 8 Bildern')).toBeVisible();
   });
 
+  test('F-61 AK8 (geändert 26.12.2026): im Betreiberbereich führt „Bearbeiten“ zur Bildpflege, einen Link „Bilder“ gibt es nicht', async ({ page }) => {
+    await signInAsDemo(page, 'Nora');
+    await page.goto('/betreiber');
+    await expect(page.getByRole('link', { name: 'Halle Demo (Testdaten) bearbeiten' })).toBeVisible();
+    await expect(page.getByRole('link', { name: /Bilder/ })).toHaveCount(0);
+    await page.getByRole('link', { name: 'Halle Demo (Testdaten) bearbeiten' }).click();
+    await page.getByLabel('Bilder hinzufügen').setInputFiles([pngFile('eins.png')]);
+    await expect(page.getByText('1 von 8 Bildern')).toBeVisible();
+  });
+
   test('F-61 AK5: Lea (keine Betreiberin) sieht keine Bildpflege für die Halle', async ({ page }) => {
     await signInAsDemo(page, 'Lea');
     await page.goto('/betreiber/halle?id=demo-halle');

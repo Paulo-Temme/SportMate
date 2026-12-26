@@ -7,6 +7,7 @@ import { useState, type ReactNode } from 'react';
 import { useEventDetail } from '@/hooks/use-event-detail';
 import { useEventList } from '@/hooks/use-event-list';
 import { useParticipation } from '@/hooks/use-participation';
+import { SharePaymentPanel } from '@/components/payments/share-payment-panel';
 import { emptyFilters, type ParticipantEntry, type SportEvent } from '@/lib/events/event-model';
 import {
   countMissingParticipants,
@@ -105,12 +106,14 @@ function ParticipantsBlock({ event, participants }: { event: SportEvent; partici
       ) : (
         <ul className={styles.people}>
           {participants.map((person, index) => (
-            <li key={`${person.displayName}-${index}`} className={styles.person}>
-              <span className={styles.avatar} aria-hidden="true">
-                {initialsOf(person.displayName)}
-              </span>
-              {person.displayName}
-              {person.isOrganizer && <span className={styles.organizerTag}>Organisiert</span>}
+            <li key={`${person.userId}-${index}`}>
+              <Link href={`/profil/${encodeURIComponent(person.userId)}`} className={styles.person}>
+                <span className={styles.avatar} aria-hidden="true">
+                  {initialsOf(person.displayName)}
+                </span>
+                {person.displayName}
+                {person.isOrganizer && <span className={styles.organizerTag}>Organisiert</span>}
+              </Link>
             </li>
           ))}
         </ul>
@@ -210,6 +213,7 @@ function ReadyDetail({ event, participants, now }: { event: SportEvent; particip
         }
       />
       <DetailFacts event={event} />
+      {event.bookingId && <SharePaymentPanel event={event} variant="detail" />}
       <section className={styles.section} aria-labelledby="erwartung">
         <h3 id="erwartung" className={styles.sectionTitle}>
           Was erwartet dich?

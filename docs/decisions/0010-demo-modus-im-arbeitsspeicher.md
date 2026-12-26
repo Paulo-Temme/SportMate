@@ -1,6 +1,6 @@
 # ADR-0010: Demo-Modus hält Treffen nur im Arbeitsspeicher, Produktion nutzt Supabase
 
-Status: vorgeschlagen · Datum: 2026-11-23 · Rolle: coder (im Auftrag des Orchestrators)
+Status: angenommen (Renat Schentler, 26.12.2026) · Datum: 2026-11-23 · Rolle: coder (im Auftrag des Orchestrators)
 
 ## Kontext
 ADR-0003 sah für den lokalen Demo-Modus vor, Treffen in `localStorage` zu halten. Bei Präsentationen und

@@ -1,8 +1,9 @@
-// Hallen, Betreiberrolle und Anfragen im Demo-Modus: Hallen und Anfragen im Arbeitsspeicher, Rollen im dauerhaften Speicher (F-42, F-43, F-33, F-35, F-40, F-32).
+// Hallen, Betreiberrolle und Anfragen im Demo-Modus: Hallen im Arbeitsspeicher, Anfragen und Rollen im dauerhaften Speicher (F-42, F-43, F-33, F-35, F-40, F-32, F-81).
 import type { AuthUser } from '../auth/auth-user';
 import { createBookingRequest } from '../venues/booking-creation';
+import { findDuplicateRequest } from '../venues/booking-duplicate';
 import { bookingMessages, cancelBooking, confirmBooking, declineBooking } from '../venues/booking-status';
-import { createDemoBookings } from '../venues/demo-bookings';
+import { bookingInputMessages } from '../venues/booking-validation';
 import { resolveResponsiblePerson } from '../venues/responsible-person';
 import { createDemoVenues, demoOperatorIds, toViewerVenue, type StoredVenue } from '../venues/demo-venues';
 import { VenueError, venueAccessMessages } from '../venues/venue-error';
@@ -15,24 +16,36 @@ import type { VenueRepository } from './venue-repository';
 
 /** Austauschbare Abhängigkeiten für Tests: Speicher, Sitzung, Zeit, Kennungen. */
 export type LocalVenueRepositoryOptions = {
-  /** Hallen und Anfragen (Arbeitsspeicher, Neuladen = Ausgangszustand, ADR-0010). */
+  /** Hallen (Arbeitsspeicher, Neuladen = Ausgangszustand, ADR-0010). */
   storage?: KeyValueStorage;
-  /** Rollen (im Browser localStorage, damit die Wahl ein Neuladen übersteht). */
+  /** Rollen und Anfragen (im Browser localStorage, damit sie ein Neuladen überstehen, F-81). */
   persistent?: KeyValueStorage;
   session?: LocalSession;
   now?: () => Date;
   createId?: () => string;
 };
 
-type StoredState = { version: 2; venues: StoredVenue[]; requests: BookingRequest[] };
+type StoredState = { venues: StoredVenue[]; requests: BookingRequest[] };
+type StoredVenues = { version: 3; venues: StoredVenue[] };
 
-const stateKey = 'sportmate.venues.v2';
+const venuesKey = 'sportmate.venues.v3';
+const requestsKey = 'sportmate.booking-requests.v1';
 const operatorsKey = 'sportmate.operators.v1';
 
-function isStoredState(value: unknown): value is StoredState {
+function isStoredVenues(value: unknown): value is StoredVenues {
   if (typeof value !== 'object' || value === null) return false;
-  const candidate = value as Partial<StoredState>;
-  return candidate.version === 2 && Array.isArray(candidate.venues) && Array.isArray(candidate.requests);
+  const candidate = value as Partial<StoredVenues>;
+  return candidate.version === 3 && Array.isArray(candidate.venues);
+}
+
+function isRequestList(value: unknown): value is unknown[] {
+  return Array.isArray(value);
+}
+
+function isStoredRequest(value: unknown): value is BookingRequest {
+  if (typeof value !== 'object' || value === null) return false;
+  const candidate = value as Partial<BookingRequest>;
+  return [candidate.id, candidate.venueId, candidate.requesterId, candidate.startsAt, candidate.endsAt].every((field) => typeof field === 'string');
 }
 
 function isIdList(value: unknown): value is string[] {
@@ -45,6 +58,11 @@ function byStart(first: BookingRequest, second: BookingRequest): number {
 
 function byName(first: Venue, second: Venue): number {
   return first.name.localeCompare(second.name, 'de');
+}
+
+function cancelForDeletedVenue(request: BookingRequest): BookingRequest {
+  const isOpen = request.status === 'requested' || request.status === 'confirmed';
+  return isOpen ? { ...request, status: 'cancelled', cancelReason: 'venue_deleted' } : request;
 }
 
 function trimVenueInput(input: VenueInput): VenueInput {
@@ -119,6 +137,20 @@ export class LocalVenueRepository implements VenueRepository {
     return toViewerVenue(saved, viewer.id);
   }
 
+  /**
+   * Demo-Modus: löscht eine eigene Halle. Offene Anfragen (angefragt, bestätigt) werden storniert mit Grund `venue_deleted`;
+   * abgelehnte und stornierte bleiben. Fehler: Gast, unbekannte oder fremde Halle. Feature: F-77
+   */
+  async deleteVenue(venueId: string): Promise<void> {
+    const viewer = this.requireViewer();
+    const state = this.readState();
+    const venue = state.venues.find((candidate) => candidate.id === venueId);
+    if (!venue) throw new VenueError(venueAccessMessages.venueNotFound);
+    if (venue.operatorId !== viewer.id) throw new VenueError(venueAccessMessages.notVenueOperatorDelete);
+    const requests = state.requests.map((request) => (request.venueId === venueId ? cancelForDeletedVenue(request) : request));
+    this.writeState({ ...state, venues: state.venues.filter((candidate) => candidate.id !== venueId), requests });
+  }
+
   async requestBooking(input: BookingRequestInput): Promise<BookingRequest> {
     const viewer = this.requireViewer();
     const state = this.readState();
@@ -126,6 +158,7 @@ export class LocalVenueRepository implements VenueRepository {
     if (!venue) throw new VenueError(venueAccessMessages.venueNotFound);
     const withPerson = { ...input, ...resolveResponsiblePerson(viewer) };
     const created = createBookingRequest(withPerson, toViewerVenue(venue, viewer.id), viewer.id, this.createId(), this.now());
+    if (findDuplicateRequest(state.requests, withPerson, viewer.id)) throw new VenueError(bookingInputMessages.duplicateRequest, 'startsAt');
     this.writeState({ ...state, requests: [...state.requests, created] });
     return created;
   }
@@ -146,10 +179,10 @@ export class LocalVenueRepository implements VenueRepository {
     return state.requests
       .filter((request) => ownVenueIds.has(request.venueId))
       .sort(byStart)
-      .map(toOperatorRequestView);
+      .map((request) => toOperatorRequestView(request));
   }
 
-  async decideRequest(requestId: string, decision: BookingDecision): Promise<OperatorRequestView> {
+  async decideRequest(requestId: string, decision: BookingDecision, finalPriceCents?: number): Promise<OperatorRequestView> {
     const viewer = this.requireViewer();
     const state = this.readState();
     const request = this.findRequest(state, requestId);
@@ -157,7 +190,7 @@ export class LocalVenueRepository implements VenueRepository {
     if (!venue) throw new VenueError(venueAccessMessages.venueNotFound);
     const decided =
       decision === 'confirm'
-        ? confirmBooking(request, venue, state.requests, viewer.id, this.now())
+        ? confirmBooking(request, venue, state.requests, viewer.id, this.now(), finalPriceCents)
         : declineBooking(request, venue, viewer.id, this.now());
     this.replaceRequest(state, decided);
     return toOperatorRequestView(decided);
@@ -210,16 +243,22 @@ export class LocalVenueRepository implements VenueRepository {
     return this.session.getUser()?.id ?? null;
   }
 
+  /** Hallen aus dem Arbeitsspeicher (beim ersten Zugriff die Beispielhallen), Anfragen aus dem dauerhaften Speicher; Beschädigtes ergibt eine leere Liste. */
   private readState(): StoredState {
-    const stored = readJson(this.storage, stateKey, isStoredState);
-    if (stored) return stored;
-    const fresh: StoredState = { version: 2, venues: createDemoVenues(), requests: createDemoBookings(this.now()) };
-    this.writeState(fresh);
-    return fresh;
+    return { venues: this.readVenues(), requests: (readJson(this.persistent, requestsKey, isRequestList) ?? []).filter(isStoredRequest) };
+  }
+
+  private readVenues(): StoredVenue[] {
+    const stored = readJson(this.storage, venuesKey, isStoredVenues);
+    if (stored) return stored.venues;
+    const venues = createDemoVenues();
+    this.storage.setItem(venuesKey, JSON.stringify({ version: 3, venues }));
+    return venues;
   }
 
   private writeState(state: StoredState): void {
-    this.storage.setItem(stateKey, JSON.stringify(state));
+    this.storage.setItem(venuesKey, JSON.stringify({ version: 3, venues: state.venues }));
+    this.persistent.setItem(requestsKey, JSON.stringify(state.requests));
   }
 
   private readOperatorIds(): string[] {

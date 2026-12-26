@@ -28,6 +28,9 @@ export interface VenueRepository {
   /** Legt eine Halle an (ohne `venueId`) oder ändert eine eigene. Fehler: Gast, keine Rolle, fremde/unbekannte Halle, ungültige Angaben. */
   saveVenue(input: VenueInput, venueId?: string): Promise<Venue>;
 
+  /** Nur im Demo-Modus: löscht eine eigene Halle (F-77). Im Supabase-Modus fehlt die Methode. */
+  deleteVenue?(venueId: string): Promise<void>;
+
   /** Sendet eine Anfrage; sie ist danach „Angefragt“, keine Buchung (F-33). Fehler: Gast, unbekannte Halle, ungültige Anfrage, Häkchen fehlt. */
   requestBooking(input: BookingRequestInput): Promise<BookingRequest>;
 
@@ -37,8 +40,12 @@ export interface VenueRepository {
   /** Anfragen zu eigenen Hallen, ohne Konto-Kennung der anfragenden Person (F-35, NFR-7). Gäste/ohne Hallen: leer. */
   listOperatorRequests(): Promise<OperatorRequestView[]>;
 
-  /** Bestätigt oder lehnt eine Anfrage zu einer eigenen Halle ab. Fehler: Gast, fremde Halle, bereits entschieden, begonnen, Konflikt (F-35). */
-  decideRequest(requestId: string, decision: BookingDecision): Promise<OperatorRequestView>;
+  /**
+   * Bestätigt oder lehnt eine Anfrage zu einer eigenen Halle ab. Beim Bestätigen legt der optionale Endpreis (Cent) den zu
+   * zahlenden Betrag fest (F-71); beim Ablehnen und im Supabase-Modus wird er nicht gespeichert.
+   * Fehler: Gast, fremde Halle, bereits entschieden, begonnen, Konflikt (F-35), ungültiger Endpreis (F-71).
+   */
+  decideRequest(requestId: string, decision: BookingDecision, finalPriceCents?: number): Promise<OperatorRequestView>;
 
   /** Storniert eine eigene Anfrage oder Buchung vor Beginn. Fehler: Gast, fremde Anfrage, abgeschlossen, begonnen (F-40). */
   cancelRequest(requestId: string): Promise<BookingRequest>;

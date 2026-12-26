@@ -131,12 +131,13 @@ create policy venue_images_objects_select_all on storage.objects
 
 -- Hochladen nur in den Ordner einer eigenen Halle: erster Pfadteil = venues.id, venues.operator_id = auth.uid().
 -- Vergleich als Text, damit ein ungültiger Ordnername keinen Cast-Fehler auslöst, sondern einfach nicht passt.
+-- objects.name ausdrücklich qualifiziert: In der Unterabfrage würde name sonst als venues.name (Hallenname) gelesen (BUG-11).
 create policy venue_images_objects_insert_operator on storage.objects
   for insert to authenticated
   with check (
     bucket_id = 'venue-images'
     and exists (select 1 from public.venues v
-                 where v.id::text = (storage.foldername(name))[1]
+                 where v.id::text = (storage.foldername(objects.name))[1]
                    and v.operator_id = (select auth.uid()))
   );
 
@@ -146,7 +147,7 @@ create policy venue_images_objects_delete_operator on storage.objects
   using (
     bucket_id = 'venue-images'
     and exists (select 1 from public.venues v
-                 where v.id::text = (storage.foldername(name))[1]
+                 where v.id::text = (storage.foldername(objects.name))[1]
                    and v.operator_id = (select auth.uid()))
   );
 

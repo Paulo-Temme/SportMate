@@ -75,7 +75,8 @@ Zielbaum aus `SportMate – Anforderungen.docx` §3. Messgrößen aus den NFR, s
 - 2026-10-11: anonyme Online-Umfrage (Google Forms), 4 Antworten.
 - bis 2026-10-27: Feedbackrunde mit vier Personen zur MVP-Demo, Grundlage für Präsentation 4.
 - SIM-05 Hallenbetreiber: KI-Simulation, nur Annahme.
-- Geplant, offen: Nutzertest für NFR-1 mit 5 Personen (Präsentation 6), Gespräch mit einem realen Betreiber.
+- Nutzertest für NFR-1: Runde 1 am 08.12.2026 mit 1 Person (NT1, 5 von 5 Aufgaben gelöst); 4 weitere Personen offen.
+- Geplant, offen: Gespräch mit einem realen Betreiber.
 Die Ergebnisse stehen im Register `docs/feedback.md`, das Rohmaterial in `docs/feedback/roh/`.
 
 ## Qualitätsziele

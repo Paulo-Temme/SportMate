@@ -1,6 +1,6 @@
 # ADR-0001: Modularer Monolith mit Next.js (App Router)
 
-Status: vorgeschlagen · Datum: 2026-11-23 · Rolle: architect · Vorarbeit: P3 ADR-01
+Status: angenommen (Renat Schentler, 26.12.2026) · Datum: 2026-11-23 · Rolle: architect · Vorarbeit: P3 ADR-01
 
 ## Kontext
 SportMate ist eine Web-App für ein kleines Hochschulteam mit begrenzter Zeit. Die Kernabläufe

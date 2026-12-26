@@ -82,7 +82,7 @@ describe('F-42/F-43: Hallen und Betreiberrolle im Demo-Modus', () => {
 
     session.setUser(null);
     const names = (await repository.listVenues()).map((venue) => venue.name);
-    expect(names).toEqual(['Halle Demo (Testdaten)', 'Sporthalle Nord (Testdaten)', 'Testhalle Sam (Testdaten)']);
+    expect(names).toEqual(['Halle Demo (Testdaten)', 'Sporthalle Hallenbetreiber (Testdaten)', 'Sporthalle Nord (Testdaten)', 'Testhalle Sam (Testdaten)']);
     expect(await repository.listOwnVenues()).toEqual([]);
     expect((await repository.getVenue('halle-neu-1'))?.isViewerOperator).toBe(false);
   });

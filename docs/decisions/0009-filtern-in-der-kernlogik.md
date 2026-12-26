@@ -1,6 +1,6 @@
 # ADR-0009: Suche und Filter in der Kernlogik statt in der Datenbank
 
-Status: vorgeschlagen · Datum: 2026-11-23 · Rolle: architect
+Status: angenommen (Renat Schentler, 26.12.2026) · Datum: 2026-11-23 · Rolle: architect
 
 ## Kontext
 Suchen (Text, Sportart, Niveau, Altersgruppe, Zeitraum, "Meine Treffen") muss im lokalen Modus und im

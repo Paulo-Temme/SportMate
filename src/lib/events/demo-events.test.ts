@@ -133,3 +133,12 @@ describe('F-56: vergangenes Demotreffen', () => {
     expect(findEventInputError(kick, new Date(Date.parse(kick.startsAt) - 3_600_000))).toBeNull();
   });
 });
+
+describe('F-80 AK2: kein festes Demo-Treffen an einer Buchung', () => {
+  it.each(moments)('F-80 AK2: kein Treffen mit bookingId demo-anfrage-lea und keines „Badminton in der Halle (Testdaten)“ (jetzt = %s)', (now) => {
+    const events = createDemoEvents(now);
+    expect(events.filter((event) => event.bookingId === 'demo-anfrage-lea')).toEqual([]);
+    expect(events.filter((event) => event.title === 'Badminton in der Halle (Testdaten)')).toEqual([]);
+    expect(events.filter((event) => event.bookingId !== undefined)).toEqual([]);
+  });
+});

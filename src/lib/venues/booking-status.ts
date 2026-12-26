@@ -1,14 +1,17 @@
 // Zustände einer Hallenanfrage, ihre Anzeigetexte und die erlaubten Übergänge (F-33, F-35; Zustandsdiagramm in docs/architecture.md).
+import { findFinalPriceError } from '../payments/final-price';
 import { findConfirmedConflict } from './booking-conflict';
 import { VenueError, venueAccessMessages } from './venue-error';
-import type { BookingRequest, BookingStatus, Venue } from './venue-model';
+import type { BookingCancelReason, BookingRequest, BookingStatus, Venue } from './venue-model';
 
 const statusLabels: Readonly<Record<BookingStatus, string>> = {
   requested: 'Angefragt – noch keine verbindliche Buchung',
-  confirmed: 'Bestätigt – verbindlich gebucht',
+  confirmed: 'Bestätigt',
   declined: 'Abgelehnt',
   cancelled: 'Storniert',
 };
+
+const venueDeletedLabel = 'Storniert – Halle wurde gelöscht';
 
 /** Meldungen zu Entscheidung und Stornierung. Einzige Stelle für diese Texte (auch für Datenbankcodes). */
 export const bookingMessages = {
@@ -23,11 +26,11 @@ export const bookingMessages = {
 
 /**
  * Beschreibt den Zustand einer Anfrage. „Angefragt“ sagt ausdrücklich, dass noch nichts gebucht ist (FB-24).
- * Eingaben: gespeicherter Zustand. Rückgabe: Anzeigetext.
- * Feature: F-33
+ * Eingaben: gespeicherter Zustand, optional der Grund einer Stornierung. Rückgabe: Anzeigetext.
+ * Feature: F-33, F-77
  */
-export function describeBookingStatus(status: BookingStatus): string {
-  return statusLabels[status];
+export function describeBookingStatus(status: BookingStatus, cancelReason?: BookingCancelReason): string {
+  return status === 'cancelled' && cancelReason === 'venue_deleted' ? venueDeletedLabel : statusLabels[status];
 }
 
 function requireOpenDecision(request: BookingRequest, venue: Pick<Venue, 'operatorId'>, actorId: string): void {
@@ -36,12 +39,18 @@ function requireOpenDecision(request: BookingRequest, venue: Pick<Venue, 'operat
   if (request.status !== 'requested') throw new VenueError(bookingMessages.alreadyDecided);
 }
 
+function requireValidFinalPrice(finalPriceCents: number): void {
+  const message = findFinalPriceError(finalPriceCents);
+  if (message !== null) throw new VenueError(message);
+}
+
 /**
  * Bestätigt eine Anfrage. Nur die Betreiberin der Halle, nur „Angefragt“, nur vor Beginn, nie überlappend mit einer
  * anderen bestätigten Buchung (NFR-6).
- * Eingaben: Anfrage, Halle, alle Anfragen der Halle, handelnde Person, aktueller Zeitpunkt.
- * Rückgabe: neue Anfrage mit Status `confirmed`. Fehler: `VenueError` mit Meldung aus `bookingMessages`.
- * Feature: F-35
+ * Eingaben: Anfrage, Halle, alle Anfragen der Halle, handelnde Person, aktueller Zeitpunkt, optional Endpreis in Cent.
+ * Rückgabe: neue Anfrage mit Status `confirmed` und Endpreis (ohne Angabe `null`). Fehler: `VenueError` mit Meldung aus
+ * `bookingMessages` oder, bei ungültigem Endpreis, aus `finalPriceMessages` (die Anfrage bleibt dann unverändert).
+ * Feature: F-35, F-71
  */
 export function confirmBooking(
   request: BookingRequest,
@@ -49,11 +58,13 @@ export function confirmBooking(
   bookings: readonly BookingRequest[],
   actorId: string,
   now: Date,
+  finalPriceCents?: number,
 ): BookingRequest {
+  if (finalPriceCents !== undefined) requireValidFinalPrice(finalPriceCents);
   requireOpenDecision(request, venue, actorId);
   if (Date.parse(request.startsAt) <= now.getTime()) throw new VenueError(bookingMessages.started);
   if (findConfirmedConflict(request, bookings)) throw new VenueError(bookingMessages.conflict);
-  return { ...request, status: 'confirmed', decidedAt: now.toISOString() };
+  return { ...request, status: 'confirmed', decidedAt: now.toISOString(), finalPriceCents: finalPriceCents ?? null };
 }
 
 /**

@@ -1,5 +1,5 @@
 'use client';
-// Anmelden und Registrieren umschaltbar, im Demo-Modus zusätzlich Demo-Personen; danach Rücksprung zum Ausgangspunkt (F-01, F-02, F-32).
+// Anmelden und Registrieren umschaltbar, im Demo-Modus zusätzlich Demo-Personen; danach Rücksprung zum Ausgangspunkt (F-01, F-02, F-32); beim Registrieren mit Link zur Datenschutzerklärung (F-45).
 import { motion, useReducedMotion } from 'motion/react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
@@ -115,7 +115,7 @@ function AlreadySignedIn({ name }: { name: string }) {
  * Formular für Anmelden und Registrieren mit Fehlern direkt am Feld.
  * Liest das Rücksprungziel aus `?weiter=`; ohne Ziel geht es zum Profil. Wer schon angemeldet ist, sieht einen Hinweis.
  * Rückgabe: Formularseite.
- * Feature: F-01, F-02
+ * Feature: F-01, F-02, F-45 AK3
  */
 export function AuthForm() {
   const { auth, mode: dataMode, user, authReady } = useAppServices();
@@ -203,6 +203,11 @@ export function AuthForm() {
         {errors.form && (
           <p className={styles.formError} role="alert">
             {errors.form}
+          </p>
+        )}
+        {mode === 'signUp' && (
+          <p className={styles.hint}>
+            Welche Daten wir speichern, steht in der <Link href="/datenschutz">Datenschutzerklärung</Link>.
           </p>
         )}
         <button type="submit" className={styles.submit} disabled={busy}>

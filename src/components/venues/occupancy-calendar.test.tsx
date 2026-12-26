@@ -3,7 +3,7 @@
 // Layout der Kopfzeile, des Rahmens und des Hinweises (F-39 Änderung, Issue #42).
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { VenueRepository } from '@/lib/data/venue-repository';
 import { weekdays, type Venue } from '@/lib/venues/venue-model';
@@ -107,5 +107,42 @@ describe('OccupancyCalendar Layout (F-39 Änderung)', () => {
     expect(headerRow?.contains(screen.getByRole('button', { name: 'Nächste 7 Tage' }))).toBe(false);
     expect(cssRule('.header')).toMatch(/justify-content:\s*space-between/);
     expect(cssRule('.legend')).toMatch(/justify-content:\s*flex-end/);
+  });
+});
+
+// BUG-06 (Issue #19): Der Knopf „Vorherige 7 Tage“ wird auf der ersten Woche gesperrt; der Fokus darf dabei nicht auf body fallen.
+describe('OccupancyCalendar Fokus beim Blättern (BUG-06)', () => {
+  it('BUG-06: zurück zur ersten Woche per Tastatur setzt den Fokus auf „Nächste 7 Tage“', async () => {
+    render(<OccupancyCalendar venue={openVenue} />);
+    const next = screen.getByRole<HTMLButtonElement>('button', { name: 'Nächste 7 Tage' });
+    const previous = screen.getByRole<HTMLButtonElement>('button', { name: 'Vorherige 7 Tage' });
+    fireEvent.click(next);
+    previous.focus();
+    fireEvent.click(previous);
+    expect(previous.disabled).toBe(true);
+    expect(document.activeElement).toBe(next);
+    await screen.findByRole('table');
+  });
+
+  it('BUG-06: der Fokus bleibt auf „Vorherige 7 Tage“, solange die erste Woche nicht erreicht ist', async () => {
+    render(<OccupancyCalendar venue={openVenue} />);
+    const next = screen.getByRole<HTMLButtonElement>('button', { name: 'Nächste 7 Tage' });
+    const previous = screen.getByRole<HTMLButtonElement>('button', { name: 'Vorherige 7 Tage' });
+    fireEvent.click(next);
+    fireEvent.click(next);
+    previous.focus();
+    fireEvent.click(previous);
+    expect(previous.disabled).toBe(false);
+    expect(document.activeElement).toBe(previous);
+    await screen.findByRole('table');
+  });
+
+  it('BUG-06: weder das erste Rendern noch Zurückblättern ohne Fokus auf dem Knopf verschiebt den Fokus', async () => {
+    render(<OccupancyCalendar venue={openVenue} />);
+    expect(document.activeElement).toBe(document.body);
+    fireEvent.click(screen.getByRole('button', { name: 'Nächste 7 Tage' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Vorherige 7 Tage' }));
+    expect(document.activeElement).toBe(document.body);
+    await screen.findByRole('table');
   });
 });

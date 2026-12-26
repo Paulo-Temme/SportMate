@@ -1,7 +1,7 @@
 # Teststrategie SportMate
 
 Was auf welcher Ebene getestet wird, mit welchen Werkzeugen und Daten, wie Tests heißen, wann eine Story als getestet gilt,
-wo Ergebnisse stehen und wie Fehler verfolgt werden. Stand: 23.11.2026 (Präsentation 5 „Qualität & Tests“).
+wo Ergebnisse stehen und wie Fehler verfolgt werden. Stand: 26.12.2026.
 
 Zugehörige Dokumente: Testfallkatalog `docs/testing/testfaelle.md` · Testbericht `docs/testing/testbericht.md` ·
 Fehlerprotokoll `docs/testing/fehlerprotokoll.md` · Review-Protokoll `docs/testing/review-protokoll.md` ·
@@ -14,9 +14,9 @@ Review-Leitfaden `docs/review-leitfaden.md`.
 | Unit | TC-U-xx | eine Funktion der Kernlogik ohne Oberfläche, Netz und Uhr: Validierung, Suche/Filter, Teilnahmeregeln, Anzeigetexte, Fehlerübersetzung, Zeilen-Abbildung, lokaler Datenzugriff | `src/lib/**/*.test.ts` neben der Datei | Vitest, Umgebung `node` | `make test`, `make check`, CI |
 | Komponente | TC-K-xx | eine React-Komponente oder reine UI-Hilfsfunktion: Beschriftung, Zustände, Ereignisse, Feldfehler mit `aria-invalid` | `src/components/**/*.test.ts(x)` | Vitest + Testing Library, Kopfkommentar `@vitest-environment jsdom` | `make test`, `make check`, CI |
 | Integration | TC-I-xx | Zusammenspiel mehrerer Bausteine: Anmeldung + Repository + Sitzung im lokalen Modus; Supabase-Repository gegen die **echte Datenbank** (RLS, RPC, Trigger, Überbuchungsschutz) | `tests/integration/*.int.test.ts` | Vitest; Supabase-Tests nur mit `SUPABASE_INTEGRATION=1` und gesetzten `NEXT_PUBLIC_SUPABASE_*`, sonst `skipIf` (übersprungen, nicht rot) | lokal: `make test`; Supabase: von Hand vor Änderungen an Schema, RPC oder Datenzugriff |
-| Akzeptanz (E2E) | TC-A-xx | ein Akzeptanzkriterium als Nutzerweg durch die laufende App | `e2e/*.spec.ts`, gemeinsame Schritte in `e2e/support.ts` | Playwright 1.65, Projekte „Mobile Chrome“ (Pixel 7) und „Desktop Chrome“; Dev-Server Port 3010 im **lokalen Modus** (Supabase-Variablen leer) mit **Offline-Karte** (`NEXT_PUBLIC_MAP_MODE=offline`), `locale de-DE`, `timezoneId Europe/Berlin` | `make e2e`, vor jedem Merge |
+| Akzeptanz (E2E) | TC-A-xx | ein Akzeptanzkriterium als Nutzerweg durch die laufende App | `e2e/*.spec.ts`, gemeinsame Schritte in `e2e/support.ts` | Playwright 1.65, Projekte „Mobile Chrome“ (Pixel 7) und „Desktop Chrome“; Dev-Server Port 3010 im **lokalen Modus** (Supabase-Variablen leer) mit **Offline-Karte** (`NEXT_PUBLIC_MAP_MODE=offline`), `locale de-DE`, `timezoneId Europe/Berlin` | `make e2e`, lokal vor jedem Merge, nicht in der CI (Begründung unter „Grenzen“) |
 | Manuell / explorativ | TC-M-xx | was automatisch nicht sinnvoll oder noch nicht prüfbar ist: Supabase-Modus im Browser, Smoke-Test der RPCs, Darstellung | Katalog `docs/testing/testfaelle.md`, Ergebnis im Testbericht | Browser (mobil 375×812), Skript gegen die DB | vor Präsentationen, nach Schemaänderungen |
-| Nutzertest | – | echte Personen lösen Aufgaben | `docs/feedback/roh/`, Register `docs/feedback.md` | Aufgabenliste, SUS | ab P6 (siehe Grenzen) |
+| Nutzertest | – | echte Personen lösen Aufgaben | `docs/feedback/roh/`, Register `docs/feedback.md` | Aufgabenliste, eigener Fragebogen | Runde 1 am 08.12.2026 mit 1 Person |
 
 Warum diese Verteilung: Die Fachregeln liegen rein in `src/lib/events` (ADR-0003) und sind deshalb billig und
 vollständig auf Unit-Ebene prüfbar; dort misst SE-Eval auch die Mutation. Die Oberfläche wird über wenige
@@ -47,7 +47,7 @@ beenden oder den Lauf auf einer sauberen Kopie des Commits ausführen (so im Tes
 | `tests/fixtures/sample-events.ts` | gültige `EventInput` (`validInput`) und Beispieltreffen | Unit- und Integrationstests |
 | `src/components/test-support/sample-viewer-event.ts` | Treffen aus Sicht einer Person (Teilnahme/Organisation) | Komponententests |
 | feste Zeitpunkte im Test | z. B. `jetzt = 2026-10-26 08:00` inkl. Zeitumstellung 25.10./29.03. | `event-search`, `demo-events`, `event-presentation` |
-| Wegwerf-Konten `*@sportmate-test.de` | zwei Konten je Lauf, zufälliges Passwort zur Laufzeit | Supabase-Integrationstests (Aufräumen offen: BUG-03) |
+| Wegwerf-Konten `*@sportmate-test.de` | zwei Konten je Lauf, zufälliges Passwort zur Laufzeit | Supabase-Integrationstests (jedes angelegte Treffen wird nach jedem Test abgesagt, BUG-03 behoben; Konten bleiben) |
 
 Regeln: Keine echten personenbezogenen Daten, keine Passwörter im Code. Akzeptanztests starten jede Seite frisch
 (Treffen liegen im lokalen Modus nur im Arbeitsspeicher, F-32 AK3) und hängen nicht voneinander ab.
@@ -118,11 +118,20 @@ SE-Eval misst von außen ohne KI (Ablauf `docs/se-eval.md`). Letzte Messung: 23.
 - **Kein automatischer Paralleltest auf den letzten Platz.** Gleichzeitige Beitritte lassen sich mit Vitest nicht zuverlässig
   erzwingen. Stattdessen: Zeilensperre `select … for update` in `join_event` plus Check-Constraint `events_not_overbooked`
   (zweites Netz), per Code-Review geprüft (`docs/testing/review-protokoll.md`); sequenzieller Vollstand ist getestet (TC-I-08, TC-M-06).
+  Am 26.12.2026 liefen gleichzeitige Beitritte von Hand auf einem lokalen PostgreSQL: 100 von 100 Runden richtig
+  (`docs/testing/supabase-pruefung.md`).
 - **Supabase-Integration nicht in CI:** braucht echte Zugangsdaten; läuft von Hand. Ohne Variablen werden die 2 Fälle übersprungen.
+- **E2E-Tests laufen nicht in der CI.** Die Pipeline prüft Lint, Typen, Unit-, Komponenten- und lokale Integrationstests mit Coverage, den
+  Build und bei Pull Requests die Doku. Die E2E-Tests starten wir lokal vor dem Merge (`make e2e`); zuletzt bestanden 364, 2 waren gewollt
+  übersprungen (26.12.2026). Zwei Unregelmäßigkeiten sind dokumentiert: Ein Test schlug gelegentlich fehl (BUG-07, behoben), ein
+  anderer lief einmal in eine Zeitüberschreitung (F-40 AK2, Desktop, Ursache nicht belegt). Ein blockierender Schritt in der CI hätte
+  in solchen Fällen Pull Requests ohne Fehler in der App aufgehalten. Risiko: Niemand erzwingt den lokalen Lauf, und ein Fehler, der
+  nur im Browser auftritt, kann bis `develop` kommen. Spätere Lösung: ein eigener CI-Job für Playwright, der den Merge zuerst nicht
+  blockiert und nach stabilen Läufen Pflicht wird. Der Punkt steht als technische Schuld in `docs/tech-debt.md`.
 - **E2E nur im lokalen Modus und mit Offline-Karte;** Supabase-Modus und Online-Vektorkarte sind manuell geprüft (TC-M-01).
 - **Nur Chromium** (Mobile Chrome, Desktop Chrome); Safari/Firefox nicht automatisch.
 - **Barrierefreiheit** nur über Rollen/Beschriftungen in den Tests und Review; kein automatischer Audit (axe), kein Screenreader-Test.
-- **Kein realer Nutzertest bis P6.** Akzeptanztests prüfen die Spezifikation, nicht die Brauchbarkeit für echte Personen.
+- **Nutzertest bisher mit einer Person** (NT1, 08.12.2026, `docs/testing/nutzertests/2026-12-08-runde-1/auswertung.md`). Akzeptanztests prüfen die Spezifikation, nicht die Brauchbarkeit für echte Personen.
 
 ## Grundlage
 Testebenen und Orakel-Begriff nach ISTQB-Lehrplan Foundation Level (Version und Seitenangabe vom Team zu belegen).

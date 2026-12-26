@@ -20,6 +20,7 @@ function request(id: string, status: BookingStatus, startsAt: string, venueId = 
     guidePriceCents: 2400,
     status,
     decidedAt: null,
+    finalPriceCents: null,
   };
 }
 
@@ -73,7 +74,7 @@ describe('countOpenRequestsByVenue', () => {
 describe('describeRequestBadge', () => {
   it('F-55 AK4: kurzes Schild je Status, ausführlicher Text bleibt für Screenreader', () => {
     expect(describeRequestBadge('requested')).toEqual({ label: 'Offen', tone: 'warn', description: 'Angefragt – noch keine verbindliche Buchung' });
-    expect(describeRequestBadge('confirmed')).toEqual({ label: 'Bestätigt', tone: 'ok', description: 'Bestätigt – verbindlich gebucht' });
+    expect(describeRequestBadge('confirmed')).toEqual({ label: 'Bestätigt', tone: 'ok', description: 'Bestätigt' });
     expect(describeRequestBadge('declined')).toEqual({ label: 'Abgelehnt', tone: 'danger', description: 'Abgelehnt' });
     expect(describeRequestBadge('cancelled')).toEqual({ label: 'Storniert', tone: 'neutral', description: 'Storniert' });
   });

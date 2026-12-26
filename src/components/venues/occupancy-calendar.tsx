@@ -3,7 +3,7 @@
 // Kopfzeile mit „Belegung“ links und Legende rechts; das Raster passt ohne eigenes Scrollen in die Breite (F-39 Änderung).
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { useState } from 'react';
+import { useRef, useState, type MouseEvent } from 'react';
 import { useVenueQuery } from '@/hooks/use-venue-query';
 import { toBerlinDay } from '@/lib/events/event-search';
 import { addDays, toBerlinIso } from '@/lib/venues/berlin-clock';
@@ -123,10 +123,17 @@ export function OccupancyCalendar({ venue }: { venue: Venue }) {
   const [today] = useState(() => toBerlinDay(new Date()));
   const [startDay, setStartDay] = useState(today);
   const [hasPaged, setHasPaged] = useState(false);
+  const nextButtonRef = useRef<HTMLButtonElement>(null);
   const perspective = venue.isViewerOperator ? 'operator' : 'public';
   const changeStartDay = (days: number) => {
     setHasPaged(true);
     setStartDay(addDays(startDay, days));
+  };
+  // Auf der ersten Woche wird „Vorherige 7 Tage“ gesperrt; hatte der Knopf den Fokus, geht dieser vorher auf „Nächste 7 Tage“ (BUG-06).
+  const showPreviousDays = (event: MouseEvent<HTMLButtonElement>) => {
+    const reachesFirstWeek = addDays(startDay, -dayCount) <= today;
+    if (reachesFirstWeek && document.activeElement === event.currentTarget) nextButtonRef.current?.focus();
+    changeStartDay(-dayCount);
   };
   const state = useVenueQuery(
     (repository) => repository.listOccupancy(venue.id, toBerlinIso(startDay, '00:00'), toBerlinIso(addDays(startDay, dayCount), '00:00')),
@@ -142,13 +149,13 @@ export function OccupancyCalendar({ venue }: { venue: Venue }) {
         <Legend perspective={perspective} />
       </div>
       <div className={styles.pager}>
-        <button type="button" className={styles.pageButton} aria-label="Vorherige 7 Tage" disabled={startDay <= today} onClick={() => changeStartDay(-dayCount)}>
+        <button type="button" className={styles.pageButton} aria-label="Vorherige 7 Tage" disabled={startDay <= today} onClick={showPreviousDays}>
           <ChevronLeft size={18} aria-hidden="true" />
         </button>
         <span className={styles.range} data-testid="occupancy-range">
           {describeDayRange(startDay, dayCount)}
         </span>
-        <button type="button" className={styles.pageButton} aria-label="Nächste 7 Tage" onClick={() => changeStartDay(dayCount)}>
+        <button ref={nextButtonRef} type="button" className={styles.pageButton} aria-label="Nächste 7 Tage" onClick={() => changeStartDay(dayCount)}>
           <ChevronRight size={18} aria-hidden="true" />
         </button>
       </div>

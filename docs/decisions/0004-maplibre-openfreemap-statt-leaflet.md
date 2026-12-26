@@ -1,6 +1,6 @@
 # ADR-0004: MapLibre GL + OpenFreeMap statt Leaflet-Rasterkarte
 
-Status: vorgeschlagen · Datum: 2026-11-23 · Rolle: architect · Ersetzt: P3 ADR-06 (Leaflet 1.9.4 + OSM-Standardkacheln)
+Status: angenommen (Renat Schentler, 26.12.2026) · Datum: 2026-11-23 · Rolle: architect · Ersetzt: P3 ADR-06 (Leaflet 1.9.4 + OSM-Standardkacheln)
 
 ## Kontext
 Der P3-Prototyp nutzte Leaflet mit OSM-Rasterkacheln. Die Kritik am Prototyp (festgehalten in

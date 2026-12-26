@@ -1,0 +1,7 @@
+# Protokoll F-73
+
+- 2026-12-12 · planner/Orchestrator: Spec F-73 geschrieben, freigegeben von Paulo.
+- 2026-12-12 · coder (Schritt A, Versuch 1): Tests AK1 bis AK7 (`fully-paid.test.ts`, `friend-split.test.ts`, `local-payment-invitations.int.test.ts`, `verbindlich-buchen.test.tsx`) und E2E-Datei AK8 (nur geschrieben, nicht gelaufen) mit Stubs; 21 Tests rot, typecheck und lint grün. Commit „F-73: Tests (rot, mit Stub)“.
+- 2026-12-12 · coder (Schritt B, Versuch 1): Umsetzung. Kernlogik `friend-split.ts`, `isFullyPaid` (share-progress), `checkInvitationChange` (share-change), `saveShares(…, Kurzinfo)` und `listSharesForViewer` im lokalen Zahlungsspeicher; Oberfläche `friend-split-form.tsx`, `invitation-cards.tsx`, Bereich „Verbindlich buchen“ in `pay-booking-button.tsx` (bestehende F-64 bis F-67 unter „Allein zahlen“, alter Weg „Kosten aufteilen“ über gekoppeltes Treffen bleibt). `make check` grün (117 Testdateien bestanden, 1 übersprungen; 1371 Tests bestanden, 2 übersprungen).
+- ACHTUNG ZAHLUNGEN: Der Mensch soll die Zahlungslogik selbst lesen (`local-payment-repository.ts` saveShares/listSharesForViewer, `share-change.ts`, `invitation-cards.tsx`). Kein Login/Schema-Eingriff, nur Demo-Modus.
+- Datenschutz (NFR-7): Eingeladene sehen nur die Buchungs-Kurzinfo (Hallenname, Beginn, Ende, Name der organisierenden Person) und den eigenen Anteil; „Komplett bezahlt“ ist die einzige Gesamtinfo.
