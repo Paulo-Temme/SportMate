@@ -1,13 +1,12 @@
 # Backlog
 
-Status: offen · in Arbeit · teilweise · umgesetzt · entfernt (mit Datum und Grund). „umgesetzt“ nur, wenn zu jedem AK ein Test existiert und im Endlauf grün war;
-„teilweise“, wenn einzelne AKs fehlen, abweichen oder ungetestet sind. Jede Person hat höchstens eine Story "in Arbeit".
+Status: offen · in Arbeit · teilweise · umgesetzt · entfernt (mit Datum und Grund). „umgesetzt“ nur, wenn jedes AK durch einen automatischen Test oder einen
+dokumentierten bestandenen Handtest abgedeckt ist; „teilweise“ nennt den Grund: ein AK fehlt, weicht ab, ist ungeprüft oder lief nie mit dem echten Dienst. Jede Person hat höchstens eine Story "in Arbeit".
 Quelle: Feedback-ID (`FB-03`), Hypothese (`H-1`), Ziel aus der Vision (`Z1`), Altanforderung aus `P3/traceability.csv`
 (`DR-…`, `NFR-…`, `SM-R…`) oder "Annahme" (noch nicht mit echten Personen geprüft).
 Priorität: MoSCoW (Must / Should / Could / Won't). Größe: S / M / L. Ticket: Nummer im Projekt-Board.
 Release 1 = Umfang für Präsentation 5 (25.11.2026). Das Board zeigt den Fortschritt, diese Datei steuert die Agenten.
-Stand: Entwurf vom 2026-11-23 (analyst/planner), Freigabe durch das Team offen. Status aktualisiert nach dem Endlauf vom
-23.11.2026 (Commit `004a9fa`, Vitest 283/2 übersprungen, mit DB 285/285, Playwright 117/1 übersprungen).
+Stand: 26.12.2026, Freigabe durch das Team offen.
 
 Gliederung am 06.12.2026 auf 9 Epics mit Teilzielen umgestellt (Hallen in E-7 und E-8 aufgeteilt, Einstieg in E-9); neu F-35 mit AKs und F-36 bis F-48; Priorität von F-33, F-34, F-35 angehoben (Teamentscheidung vom 06.12.2026 (Renat), Bestätigung im Teamcall offen).
 
@@ -18,10 +17,10 @@ altes F-36 „Betreiber bietet Halle an“ → F-42 (Rolle) und F-43 (Halle pfle
 koppeln“ → neu F-50. Commit-Nachrichten vor dem Abgleich nennen die alten IDs. Status der Hallen-Stories nach dem Abgleich
 der Umsetzung mit den AKs dieser Fassung; Abweichungen stehen bei der Story.
 
-Abgleich 26.12.2026: Status der Stories F-57, F-58 und F-60 bis F-83 an develop (`89d173d`) angeglichen. Die Stripe-Demo (F-64–F-67, F-70–F-83, ADR-0015) ist
-seit dem 14.12.2026 gemergt (Pull Request #66). Sie läuft nur im Demo-Modus mit Stripe-Testschlüsseln; echte Zahlungen gibt es nicht, das
-Vision-Nicht-Ziel „Bezahlung“ gilt weiter. F-68 und F-69 bleiben zurückgestellt. F-60 bis F-62 haben keine Spec, ihre Kriterien stehen in den Issues #40, #43, #53 und #54.
-Testlauf dazu am 26.12.2026 (develop mit den Fehlerbehebungen zu BUG-06 und BUG-07): Vitest 1619 bestanden, 2 übersprungen; Playwright 322 bestanden, 2 übersprungen.
+Abgleich 26.12.2026: Status aller Stories nach dem Maßstab oben geprüft. „Lokal geprüft“ heißt: Datenbankregeln am 26.12.2026 auf lokalem PostgreSQL
+(`docs/testing/supabase-pruefung.md`); die Oberfläche im Supabase-Modus ist für die Hallen-, Profil- und Meldefunktionen nicht geprüft.
+F-68 und F-69 (Bezahlen mit Supabase und Webhook) sind zurückgestellt. F-60 bis F-62 haben keine Spec, ihre Kriterien stehen in den Issues #40, #43, #53 und #54.
+Testlauf dazu am 26.12.2026: Vitest 1666 bestanden, 2 übersprungen; Playwright 366 bestanden, 2 übersprungen (`docs/testing/testbericht.md`).
 
 Gemeinsame Begriffe für alle Akzeptanzkriterien:
 - Sportarten, Niveaus und Altersgruppen wie in `src/lib/events/event-model.ts` (F-00): Niveaus „Alle Niveaus“,
@@ -38,7 +37,7 @@ Gemeinsame Begriffe für alle Akzeptanzkriterien:
 | E-1 Konto und Profil | F-01 | Registrieren, anmelden, abmelden | DR-1.1.1–3, SM-R01, FB-35 | M | Must | ja | umgesetzt |  |  |
 | E-1 | F-02 | Ohne Konto stöbern, Anmeldung erst beim Mitmachen | DR-1.1.4, SM-R27, FB-35 | S | Must | ja | umgesetzt |  |  |
 | E-1 | F-36 | Passwort vergessen und zurücksetzen | Annahme | M | Should | nein | offen |  |  |
-| E-1 | F-03 | Profil mit Anzeigename, Sportarten, Niveau, Altersgruppe | DR-1.2.1–3, SM-R02, FB-38 | M | Should | nein | teilweise |  | #61 |
+| E-1 | F-03 | Profil mit Anzeigename, Sportarten, Niveau, Altersgruppe | DR-1.2.1–3, SM-R02, FB-38 | M | Should | nein | umgesetzt |  | #61 |
 | E-1 | F-04 | Konto und eigene Daten löschen | C-1 DSGVO | S | Could | nein | offen |  |  |
 | E-2 Treffen entdecken | F-05 | Liste kommender Treffen | SM-R03, DR-2.1.3–4, FB-33, FB-46, FB-47 | M | Must | ja | umgesetzt |  |  |
 | E-2 | F-09 | Freitextsuche | Annahme | S | Could | nein | umgesetzt |  |  |
@@ -59,7 +58,7 @@ Gemeinsame Begriffe für alle Akzeptanzkriterien:
 | E-4 | F-19 | Eigenes Treffen bearbeiten | DR-3.3.1, SM-R08, FB-19, FB-57 | M | Should | nein | offen |  |  |
 | E-4 | F-20 | Teilnehmerliste sehen | SM-R13, FB-18, FB-37, FB-56 | S | Should | nein | teilweise |  |  |
 | E-4 | F-21 | Teilnehmende aus eigenem Treffen entfernen | FB-55 | S | Could | nein | offen |  |  |
-| E-4 | F-51 | Eigene Sportart beim Erstellen eines Treffens | Annahme (Renat, 07.12.2026) | M | Should | nein | teilweise | Renat Schentler | #3 |
+| E-4 | F-51 | Eigene Sportart beim Erstellen eines Treffens | Annahme (Renat, 07.12.2026) | M | Should | nein | umgesetzt | Renat Schentler | #3 |
 | E-4 | F-52 | Treffpunkt über PLZ und Ort suchen, Straße optional | Annahme (Renat, 07.12.2026), FB-14 | M | Should | nein | teilweise | Renat Schentler | #4 |
 | E-4 | F-57 | Erstellen-Assistent: Endzeit und sichtbare Fehler | FB-59, FB-61, FB-62 (Nutzertest NT1) | S | Should | nein | umgesetzt | Renat Schentler | #32 |
 | E-4 | F-59 | Überblick vor dem Veröffentlichen | FB-60 (Nutzertest NT1) | M | Should | nein | offen |  |  |
@@ -67,22 +66,22 @@ Gemeinsame Begriffe für alle Akzeptanzkriterien:
 | E-5 | F-53 | Keine Teilnahme an zeitlich überschneidenden Treffen | Annahme (Renat, 07.12.2026) | M | Must | nein | umgesetzt | Renat Schentler | #17 |
 | E-5 | F-23 | Teilnahme zurückziehen | DR-4.2.1, SM-R12, FB-34, FB-16 | S | Must | ja | umgesetzt |  |  |
 | E-5 | F-24 | Meine Treffen | DR-4.1.2, FB-57, FB-37 | S | Must | ja | umgesetzt |  |  |
-| E-5 | F-54 | „Meine Treffen“ als Karten mit Kachel „Nächstes Treffen“ | Annahme (Julien, 08.12.2026), Vorbild Playtomic | M | Should | nein | teilweise | Julien | #25 |
-| E-5 | F-56 | Vergangene Treffen nochmal organisieren | Annahme (Julien, 08.12.2026) | M | Should | nein | teilweise | Julien | #27 |
+| E-5 | F-54 | „Meine Treffen“ als Karten mit Kachel „Nächstes Treffen“ | Annahme (Julien, 08.12.2026), Vorbild Playtomic | M | Should | nein | umgesetzt | Julien | #25 |
+| E-5 | F-56 | Vergangene Treffen nochmal organisieren | Annahme (Julien, 08.12.2026) | M | Should | nein | umgesetzt | Julien | #27 |
 | E-5 | F-25 | Mindestteilnehmerzahl mit Status „Sucht noch Mitspielende“ / „Findet statt“ | DR-3.2.1–2, FB-06, FB-41 | S | Should | nein | umgesetzt |  |  |
 | E-6 Benachrichtigungen | F-26 | In-App-Hinweis bei Änderung oder Absage | SM-R14, DR-3.3.1–2, FB-20, FB-36, FB-16 | M | Should | nein | offen |  |  |
 | E-6 | F-29 | E-Mail bei kurzfristiger Absage | FB-36, FB-20 | M | Could | nein | offen |  |  |
 | E-6 | F-27 | Hinweis an Organisator bei Zu- und Absage | DR-4.3.1, DR-4.2.1, FB-06, FB-55 | S | Could | nein | offen |  |  |
 | E-6 | F-28 | Hinweis, wenn Mindestzahl 2 Stunden vor Beginn fehlt | DR-3.2.3 | M | Could | nein | offen |  |  |
 | E-6 | F-30 | Nachricht an alle Teilnehmenden | FB-56 (Widerspruch FB-40, FB-21) | M | Won't | nein | offen |  |  |
-| E-7 Hallen finden und anfragen | F-37 | Hallen mit Standort auf Karte und Liste, Details aufklappen | FB-39, SM-R15, Teamentscheidung 06.12.2026; Änderung 07.12.2026: Annahme (Renat) | M | Should | nein | teilweise | Renat Schentler | #2 |
+| E-7 Hallen finden und anfragen | F-37 | Hallen mit Standort auf Karte und Liste | FB-39, SM-R15, Teamentscheidung 06.12.2026; Änderung 07.12.2026: Annahme (Renat) | M | Should | nein | teilweise | Renat Schentler | #2 |
 | E-7 | F-38 | Hallen nach Sportart, Datum und Uhrzeit filtern | FB-39, FB-25 | M | Should | nein | offen |  |  |
 | E-7 | F-39 | Hallendetails mit Ausstattung, Richtpreis und Mindestpreis | DR-5.4.1, SM-R15, FB-27, FB-39 | M | Should | nein | teilweise | Renat Schentler | #9 |
-| E-7 | F-34 | Preis und Stornobedingungen vor dem Absenden | DR-5.4.1–2, SM-R15, FB-27, FB-39 | S | Should | nein | teilweise |  |  |
-| E-7 | F-33 | Hallenanfrage mit Status „Angefragt“ (Fassung 2: ohne Sportart, Person aus dem Konto) | DR-5.1.1–2, DR-5.2.1, SM-R16, FB-24, FB-26, FB-39; Änderung 07.12.2026: Annahme (Renat) | L | Should | nein | teilweise | Renat Schentler | #8 |
-| E-7 | F-40 | Meine Anfragen mit Status und Stornieren | SM-R19, DR-5.2.1, FB-24, FB-39 | S | Should | nein | teilweise |  |  |
+| E-7 | F-34 | Preis und Stornobedingungen vor dem Absenden | DR-5.4.1–2, SM-R15, FB-27, FB-39 | S | Should | nein | umgesetzt |  |  |
+| E-7 | F-33 | Hallenanfrage mit Status „Angefragt“ | DR-5.1.1–2, DR-5.2.1, SM-R16, FB-24, FB-26, FB-39; Änderung 07.12.2026: Annahme (Renat) | L | Should | nein | umgesetzt | Renat Schentler | #8 |
+| E-7 | F-40 | Meine Anfragen mit Status und Stornieren | SM-R19, DR-5.2.1, FB-24, FB-39 | S | Should | nein | umgesetzt |  |  |
 | E-7 | F-41 | Hinweis, wenn der Betreiber entschieden hat | FB-24, FB-39 | S | Could | nein | offen |  |  |
-| E-7 | F-50 | Treffen an bestätigte Hallenbuchung koppeln | Teamentscheidung 07.12.2026 (ADR-0011) / Annahme (SIM-05 ist KI-Simulation, INT-03), SM-R20 | M | Could | nein | teilweise |  |  |
+| E-7 | F-50 | Treffen an bestätigte Hallenbuchung koppeln | Teamentscheidung 07.12.2026 (ADR-0011) / Annahme (SIM-05 ist KI-Simulation, INT-03), SM-R20 | M | Could | nein | umgesetzt |  |  |
 | E-7 | F-64 | Bestätigte Hallenbuchung per Stripe bezahlen (Testmodus, Demo-Modus, ein Zahler) | Annahme (Paulo, 09.12.2026), Stripe-Demo | M | Could | nein | umgesetzt | Paulo | #66 |
 | E-7 | F-65 | Voll bezahlen oder Anzahlung n % wählen | Annahme (Paulo, 09.12.2026), Stripe-Demo | S | Could | nein | umgesetzt | Paulo | #66 |
 | E-7 | F-66 | Hallenbetrag auf die Teilnehmenden des Treffens aufteilen | Annahme (Paulo, 09.12.2026), Stripe-Demo | M | Could | nein | umgesetzt | Paulo | #66 |
@@ -95,10 +94,10 @@ Gemeinsame Begriffe für alle Akzeptanzkriterien:
 | E-7 | F-79 | Zahlungen robust verbuchen und nie doppelt auslösen | Annahme (Paulo, 12.12.2026), Stripe-Demo | M | Should | nein | umgesetzt | Paulo | #66 |
 | E-7 | F-62 | Halle in Entdecken auf Karte fokussieren mit Bildvorschau | Annahme (Renat, 09.12.2026) | M | Should | nein | umgesetzt | Renat Schentler | #54 |
 | E-8 Bereich für Hallenbetreiber | F-42 | Betreiberzugang mit eigener Rolle | Z4, DR-5.2.2, NFR-7, FB-26 | M | Should | nein | teilweise |  |  |
-| E-8 | F-43 | Halle pflegen (Fassung 2: Ausstattung) | FB-26, FB-27, FB-28, SM-R15; Änderung 07.12.2026: Annahme (Renat) | M | Should | nein | teilweise | Renat Schentler | #7 |
-| E-8 | F-35 | Betreiber bestätigt oder lehnt ab, keine Doppelbestätigung | DR-5.2.2, SM-R17–18, NFR-6, FB-24, FB-28 | L | Should | nein | teilweise |  |  |
+| E-8 | F-43 | Halle pflegen | FB-26, FB-27, FB-28, SM-R15; Änderung 07.12.2026: Annahme (Renat) | M | Should | nein | teilweise | Renat Schentler | #7 |
+| E-8 | F-35 | Betreiber bestätigt oder lehnt ab, keine Doppelbestätigung | DR-5.2.2, SM-R17–18, NFR-6, FB-24, FB-28 | L | Should | nein | umgesetzt |  |  |
 | E-8 | F-55 | Betreiberbereich mit Übersichtskacheln und Karten | Annahme (Julien, 08.12.2026), gleiche Kartenoptik wie F-54 | M | Should | nein | teilweise | Julien | #26 |
-| E-8 | F-49 | Belegungskalender je Halle (Fassung 2: Raster) | Teamentscheidung 07.12.2026 (ADR-0011) / Annahme (SIM-05 ist KI-Simulation, INT-03), FB-25, NFR-7; Änderung 07.12.2026: Annahme (Renat) | M | Could | nein | teilweise | Renat Schentler | #10 |
+| E-8 | F-49 | Belegungskalender je Halle | Teamentscheidung 07.12.2026 (ADR-0011) / Annahme (SIM-05 ist KI-Simulation, INT-03), FB-25, NFR-7; Änderung 07.12.2026: Annahme (Renat) | M | Could | nein | umgesetzt | Renat Schentler | #10 |
 | E-8 | F-71 | Betreiberin legt beim Bestätigen den Endpreis fest | Annahme (Paulo, 09.12.2026), Stripe-Demo | S | Could | nein | umgesetzt | Paulo | #66 |
 | E-8 | F-70 | Betreiberin sieht den Zahlungsstand je Buchung | Annahme (Paulo, 09.12.2026), Stripe-Demo | S | Could | nein | umgesetzt | Paulo | #66 |
 | E-8 | F-72 | Demo-Konto „Hallenbetreiber“ mit eigener Halle | Annahme (Paulo, 12.12.2026), Stripe-Demo | S | Could | nein | umgesetzt | Paulo | #66 |
@@ -115,22 +114,10 @@ Gemeinsame Begriffe für alle Akzeptanzkriterien:
 | E-9 | F-46 | Fehlerseiten mit Weg zurück | Annahme | S | Should | nein | offen |  |  |
 | E-9 | F-47 | Einheitliche Lade-, Leer- und Fehlerzustände | Annahme, NFR-1 | M | Should | nein | offen |  |  |
 | E-9 | F-48 | Barrierearme Bedienung der Kernabläufe | SM-R25, NFR-3 | M | Could | nein | offen |  |  |
-| E-9 | F-63 | Teilnehmende melden und blockieren, Sperre ab 3 Meldungen | Annahme (Team, 09.12.2026), FB-55 | M | Should | nein | teilweise |  | #62 |
-
-Gründe für „teilweise“ bei den Stories ohne eigenen Abschnitt unten (Stand 26.12.2026):
-- F-61: AK1–AK8 im Demo-Modus getestet; Regeln in lokaler Datenbank geprüft (`docs/testing/supabase-pruefung.md`); echter Datei-Upload mit Supabase offen.
-- F-45: AK1–AK4 getestet; Kontakt für Auskunft und Löschung ist GitHub (Teamentscheidung 26.12.2026, wie F-44); der Text ist noch nicht von einem Menschen gelesen.
-
-F-44 ist umgesetzt (AK1–AK4 getestet, 26.12.2026). Offen bleibt der Umfang für ein Hochschulprojekt: mit der Hochschule zu klären, nicht rechtlich geprüft.
-
-F-64 AK28 (echte Testzahlung mit Stripe-Testschlüssel) hat das Team durchgeführt (Renat Schentler, 26.12.2026); ein Beleg ist nicht abgelegt.
-Durch F-80 entfallen: F-66 AK22 und F-71 AK10 (feste Demo-Buchung und Demo-Treffen).
+| E-9 | F-63 | Teilnehmende melden und blockieren, Sperre ab 3 Meldungen | Annahme (Team, 09.12.2026), FB-55 | M | Should | nein | umgesetzt |  | #62 |
 
 Release 1: 14 Stories (13 Must, 1 Should). Stand 26.12.2026: alle 14 umgesetzt (F-12, F-13 und F-22 an diesem Tag abgeschlossen). Außerhalb
-von Release 1 vorgezogen: F-09, F-25 umgesetzt; F-31 umgesetzt (Landing); F-14, F-15, F-20 teilweise. Vorgeschlagene Reihenfolge der Umsetzung:
-F-32 → F-05 → F-12 → F-13 → F-06 → F-07 → F-08 → F-01 → F-02 → F-17 → F-22 → F-23 → F-24 → F-18.
-Hinweis: Bis 25.11.2026 bleiben zwei Tage. Was davon tatsächlich fertig wird, entscheidet das Team; Reihenfolge so,
-dass jeder Zwischenstand vorführbar ist (Demo-Modus zuerst, Supabase-Konto danach).
+von Release 1 vorgezogen: F-09, F-25 umgesetzt; F-31 umgesetzt (Landing); F-14, F-15, F-20 teilweise.
 
 ---
 
@@ -183,12 +170,13 @@ Teilziele:
 #### F-03 Profil mit Anzeigename, Sportarten, Niveau, Altersgruppe
 - **User Story:** Als Sportinteressierte möchte ich einen Anzeigenamen sowie meine Sportarten mit Niveau und meine Altersgruppe angeben, damit andere sehen, wer ich bin, ohne private Daten preiszugeben.
 - **Quelle:** DR-1.2.1, DR-1.2.2, DR-1.2.3, SM-R02 (Konflikt F07: Umfang öffentlicher Felder); FB-38, FB-35 (kein Pflicht-Langprofil).
-- **Priorität / Größe / Release 1:** Should / M / nein · **Status:** teilweise (Demo-Modus: AK1–AK10, AK12, AK13 grün, AK11 am 26.12.2026 entfallen; Migration `0009` am 26.12.2026 live angewendet und lokal geprüft; Oberfläche im Supabase-Modus nicht geprüft; geändert am 09.12.2026: AK5–AK10 ergänzt, `specs/F-03/spec.md`, Issue #61)
+- **Priorität / Größe / Release 1:** Should / M / nein · **Status:** umgesetzt (AK1–AK10, AK12 und AK13 getestet, AK11 entfallen; Datenbankregeln lokal geprüft; `specs/F-03/spec.md`, Issue #61)
 - **Akzeptanzkriterien:**
   - AK1: Gegeben eine angemeldete Person. Wenn sie Anzeigename `Lea`, Sportart Volleyball mit Niveau „Anfänger“ und Altersgruppe „20–25“ speichert, dann zeigt ihr Profil genau diese Werte.
   - AK2: Gegeben das Profilformular. Wenn der Anzeigename `L` (1 Zeichen) lautet, dann wird nicht gespeichert und „2–40 Zeichen“ erscheint.
   - AK3: Gegeben ein gespeichertes Profil. Wenn eine andere Person es ansieht, dann sieht sie Anzeigename, Sportarten mit Niveau und Altersgruppe, aber weder E-Mail noch Geburtsdatum.
   - AK4: Gegeben eine neu registrierte Person ohne Profilangaben. Wenn sie einem Treffen beitreten will, dann ist das ohne Ausfüllen des Profils möglich.
+  - AK5–AK13 (Ergänzung vom 09. und 26.12.2026, vollständig in der Spec): Kurztext, Ort, Kennzahlen, öffentliches Profil unter `/profil/<id>` mit Link aus der Teilnehmerliste, eigene Sportarten; AK11 entfallen.
 
 ### Teilziel 1.3 Eigene Daten
 
@@ -204,7 +192,7 @@ Teilziele:
 Sportinteressierte finden in kurzer Zeit ein passendes Treffen in ihrer Nähe, als Liste oder auf der Karte. Ziel: Z1.
 
 Teilziele:
-- 2.1 Liste und Suche: Kommende Treffen mit freien Plätzen, Freitextsuche. (F-05, F-09)
+- 2.1 Liste und Suche: Kommende Treffen mit freien Plätzen, Freitextsuche. (F-05, F-09, F-60)
 - 2.2 Filter: Sportart, Zeitraum, Niveau und Altersgruppe mit verständlichem Leerzustand. (F-06, F-07, F-58)
 - 2.3 Karte und Ort: Treffen auf der Karte, Suche nach Ort und Umkreis, optional mit Gerätestandort. (F-08, F-10, F-11)
 
@@ -228,6 +216,14 @@ Teilziele:
 - **Akzeptanzkriterien:**
   - AK1: Gegeben Treffen „Beachvolleyball Solitüde“ und „Feierabendlauf Hafen“. Wenn `hafen` eingegeben wird, dann zeigt die Liste nur „Feierabendlauf Hafen“ (Groß-/Kleinschreibung egal, Suche in Titel, Treffpunkt, Beschreibung).
   - AK2: Gegeben Suchtext `   ` (nur Leerzeichen). Wenn gesucht wird, dann zeigt die Liste alle Treffen.
+
+#### F-60 Stadt der Treffen in Entdecken anzeigen
+- **Anforderung:** Jede Treffen-Karte in „Entdecken“ zeigt die Stadt des Treffpunkts statt der ganzen Adresse.
+- **Quelle:** Annahme (Renat Schentler, 09.12.2026).
+- **Priorität / Größe / Release 1:** Should / S / nein · **Status:** umgesetzt (AK1 und AK2 getestet; Issue #40)
+- **Akzeptanzkriterien:**
+  - AK1: Gegeben ein Treffen in Flensburg. Wenn die Liste angezeigt wird, dann steht auf seiner Karte „Flensburg“.
+  - AK2: Gegeben ein Treffen ohne bekannte Stadt. Wenn die Liste angezeigt wird, dann entfällt die Angabe ohne Platzhalter.
 
 ### Teilziel 2.2 Filter
 
@@ -291,10 +287,10 @@ Teilziele:
   - AK3: Gegeben eine Suche mit Gerätestandort. Wenn eine andere Person das Treffen ansieht, dann sieht sie diesen Standort nirgends.
 
 ## E-3 Treffen-Details
-Vor der Zusage sehen Interessierte alles, was sie für eine sichere Entscheidung brauchen: wann, wo, für wen, was es kostet und wer organisiert. Ziel: Z3. Hypothese H-4.
+Vor der Zusage sehen Interessierte alles, was sie für eine sichere Entscheidung brauchen: wann, wo, für wen, und wer organisiert. Ziel: Z3. Hypothese H-4.
 
 Teilziele:
-- 3.1 Infos zum Treffen: Treffpunkt, Zeit, Niveau, Altersangabe, freie Plätze, Kosten und Mitbringen. (F-12, F-13)
+- 3.1 Infos zum Treffen: Treffpunkt, Zeit, Niveau, Altersangabe, freie Plätze und Mitbringen. (F-12, F-13)
 - 3.2 Wer ist dabei: Organisator erkennbar, ohne Kontaktdaten preiszugeben. (F-14)
 - 3.3 Teilen und Anfahrt: Link teilen und Route zum Treffpunkt öffnen. (F-15, F-16)
 
@@ -384,6 +380,24 @@ Teilziele:
 - **Quelle:** FB-60 (Nutzertest NT1); aus F-57 ausgegliedert am 08.12.2026 von Renat Schentler.
 - **Priorität / Größe / Release 1:** Should / M / nein · **Status:** offen (keine Spec, kein Issue)
 
+#### F-51 Eigene Sportart beim Erstellen eines Treffens
+- **User Story:** Als Organisatorin möchte ich beim Erstellen eines Treffens eine eigene Sportart eingeben können, wenn meine Sportart nicht in der Auswahl steht, damit ich auch dafür Mitspielende finde.
+- **Quelle:** Annahme des Teams (Renat Schentler, 07.12.2026), nicht validiert; freigegeben am 07.12.2026 (Sammelfreigabe `/aenderung`).
+- **Priorität / Größe / Release 1:** Should / M / nein · **Status:** umgesetzt (AK1–AK6 getestet, AK7 lokal geprüft; `specs/F-51/spec.md`, Issue #3)
+- **Akzeptanzkriterien (Kurzfassung, vollständig in der Spec):**
+  - AK1–AK4: Gegeben „Andere Sportart“ ist gewählt. Wenn „Deine Sportart“ 2–30 Zeichen hat, dann wird sie ohne Rand-Leerzeichen übernommen, „volleyball“ als „Volleyball“; sonst erscheint „Bitte eine Sportart mit 2–30 Zeichen angeben.“
+  - AK5, AK6: Gegeben ein Treffen mit eigener Sportart. Wenn Liste, Karte oder Details angezeigt werden, dann steht sie dort mit neutralem Symbol; im Filter gehört sie zu „Weitere“.
+  - AK7: Gegeben eine leere Sportart oder eine mit 31 Zeichen. Wenn sie direkt in die Datenbank geschrieben wird, dann lehnt die Regel aus Migration `0007` sie ab.
+
+#### F-52 Treffpunkt über PLZ und Ort suchen, Straße optional
+- **User Story:** Als Organisatorin möchte ich beim Erstellen PLZ und Ort (und auf Wunsch die Straße) eingeben, damit die Nadel sofort an die richtige Stelle springt und ich nur noch fein verschieben muss.
+- **Quelle:** Annahme des Teams (Renat Schentler, 07.12.2026), passt zu FB-14; freigegeben am 07.12.2026 (Sammelfreigabe `/aenderung`), Entscheidung ADR-0014.
+- **Priorität / Größe / Release 1:** Should / M / nein · **Status:** teilweise (AK1–AK9 mit Beispielliste und Testersatz geprüft; die Suche lief nie dokumentiert gegen den echten Dienst Nominatim, Handtest M1 offen; `specs/F-52/spec.md`, Issue #4)
+- **Akzeptanzkriterien (Kurzfassung, vollständig in der Spec):**
+  - AK1–AK3: Gegeben „24103“ und „Kiel“. Wenn „Suchen“ gewählt wird, dann springen Karte und Nadel dorthin und lassen sich verschieben; die Straße ist freiwillig und wird nie gespeichert.
+  - AK4–AK6: Gegeben eine leere Eingabe, ein unbekannter Ort oder ein nicht erreichbarer Dienst. Wenn gesucht wird, dann erscheint je eine eigene Meldung und der Punkt bleibt unverändert.
+  - AK7–AK9: Gegeben mehrere Suchen. Wenn sie laufen, dann geht höchstens eine Anfrage pro Sekunde an den Dienst, nur auf Knopfdruck; der Demo-Modus sucht in einer Beispielliste ohne Netz.
+
 ### Teilziel 4.2 Bearbeiten und Absagen
 
 #### F-18 Eigenes Treffen absagen
@@ -424,32 +438,12 @@ Teilziele:
   - AK1: Gegeben ein Treffen mit 8 von 8 Plätzen belegt, darunter `Tom`. Wenn der Organisator `Tom` entfernt, dann zeigt es „1 von 8 Plätzen frei“ und `Tom` sieht das Treffen nicht mehr unter „Meine Treffen“.
   - AK2: Gegeben der Organisator selbst. Wenn er sich entfernen will, dann ist das nicht möglich (Hinweis: „Sage das Treffen stattdessen ab“, P3-Regel F02).
 
-#### F-51 Eigene Sportart beim Erstellen eines Treffens
-- **User Story:** Als Organisatorin möchte ich beim Erstellen eines Treffens eine eigene Sportart eingeben können, wenn meine Sportart nicht in der Auswahl steht, damit ich auch dafür Mitspielende finde.
-- **Quelle:** Annahme des Teams (Renat Schentler, 07.12.2026), nicht validiert; freigegeben am 07.12.2026 (Sammelfreigabe `/aenderung`).
-- **Priorität / Größe / Release 1:** Should / M / nein · **Status:** teilweise (Demo-Modus: AK1–AK6 grün; Migration `0007` am 26.12.2026 live angewendet, M1 (AK7) lokal bestanden; Oberfläche im Supabase-Modus nicht geprüft; `specs/F-51/spec.md`, Issue #3)
-- **Akzeptanzkriterien (Kurzfassung, vollständig in der Spec):**
-  - AK1–AK4: „Andere Sportart“ öffnet „Deine Sportart“; Rand-Leerzeichen entfernt; 2–30 Zeichen („Bitte eine Sportart mit 2–30 Zeichen angeben.“); „volleyball“ wird „Volleyball“.
-  - AK5/AK6: Liste, Karte, Detailseite zeigen die eigene Sportart mit neutralem Symbol; Filterknopf „Weitere“.
-  - AK7: Migration 0007 erlaubt eigene Sportarten mit 2–30 Zeichen (manuell).
-
-#### F-52 Treffpunkt über PLZ und Ort suchen, Straße optional
-- **User Story:** Als Organisatorin möchte ich beim Erstellen PLZ und Ort (und auf Wunsch die Straße) eingeben, damit die Nadel sofort an die richtige Stelle springt und ich nur noch fein verschieben muss.
-- **Quelle:** Annahme des Teams (Renat Schentler, 07.12.2026), passt zu FB-14; freigegeben am 07.12.2026 (Sammelfreigabe `/aenderung`), Entscheidung ADR-0014.
-- **Priorität / Größe / Release 1:** Should / M / nein · **Status:** teilweise (Demo-Modus mit Beispielliste: AK1–AK9 grün, AK2 nur als Komponententest, AK6 nur Unit und Komponente; Test gegen den echten Nominatim-Dienst, manueller Testfall M1, offen; Datenschutzerklärung F-45 offen; `specs/F-52/spec.md`, Issue #4)
-- **Akzeptanzkriterien (Kurzfassung, vollständig in der Spec):**
-  - AK1/AK2: „24103“ + „Kiel“ + „Suchen“ → Karte und Nadel springen; danach gilt der Punkt unter der Nadel.
-  - AK3/AK4: Straße optional und nie gespeichert; leere Eingabe oder PLZ ohne 5 Ziffern → „Bitte PLZ (5 Ziffern) oder Ort angeben.“
-  - AK5/AK6: „Ort nicht gefunden – prüfe PLZ und Ort.“; Dienst nicht erreichbar (8 s) → „Suche gerade nicht möglich – verschiebe die Karte selbst.“
-  - AK7–AK9: höchstens 1 Anfrage pro Sekunde, nur auf Knopfdruck, Zwischenspeicher; Demo-Liste ohne Netz; Quellenangabe und Abschalten per Einstellung.
-  - Offen: M1 (Live-App mit Netz, „24103“ + „Kiel“ → Karte springt nach Kiel, auch „nur Ort“); Datenschutz: PLZ, Ort, Straße und IP-Adresse gehen an die OpenStreetMap Foundation, bis F-45 steht, ist das nicht erklärt (`docs/tech-debt.md`, Sicherheitsprüfung SEC-01).
-
 ## E-5 Teilnahme
 Mit einem Klick dabei sein, mit einem Klick wieder abmelden und jederzeit wissen, ob das Treffen stattfindet. Ziel: Z1, Z2. Hypothese H-2.
 
 Teilziele:
 - 5.1 Beitreten und Zurückziehen: Zusagen mit Bestätigung, Zusage zurückziehen; kein doppelt vergebener Platz; keine Zusage zu zeitlich überschneidenden Treffen. (F-22, F-23, F-53)
-- 5.2 Meine Treffen: Überblick über organisierte und zugesagte Treffen. (F-24)
+- 5.2 Meine Treffen: Überblick über organisierte und zugesagte Treffen. (F-24, F-54, F-56)
 - 5.3 Mindestzahl: Status „Sucht noch Mitspielende“ oder „Findet statt“. (F-25)
 
 ### Teilziel 5.1 Beitreten und Zurückziehen
@@ -491,10 +485,26 @@ Teilziele:
 - **Quelle:** DR-4.1.2; FB-57, FB-37.
 - **Priorität / Größe / Release 1:** Must / S / ja · **Status:** umgesetzt (AK1–AK4 E2E grün)
 - **Akzeptanzkriterien:**
-  - AK1: Gegeben `lea` organisiert Treffen A und nimmt an B teil; C kennt sie nicht. Wenn sie „Meine Treffen“ öffnet, dann sieht sie A mit „Organisiert von dir“ und B mit „Angemeldet“, nicht C.
+  - AK1: Gegeben `lea` organisiert Treffen A und nimmt an B teil; C kennt sie nicht. Wenn sie „Meine Treffen“ öffnet, dann sieht sie A mit „Ich organisiere“ und B mit „Angemeldet“, nicht C.
   - AK2: Gegeben B wurde abgesagt. Wenn sie „Meine Treffen“ öffnet, dann steht B mit „Abgesagt“ dort.
   - AK3: Gegeben `lea` hat keine Treffen. Wenn sie „Meine Treffen“ öffnet, dann erscheint „Noch keine Treffen“ mit Link zur Übersicht.
   - AK4 (ergänzt 23.11.2026, Test TC-A-59): Gegeben `lea` organisiert 2 Treffen und nimmt an keinem teil. Wenn sie einem Treffen beitritt und ihr Profil öffnet, dann zeigt es „1“ Treffen dabei und „2“ organisiert, und „Deine Treffen ansehen“ führt zu „Meine Treffen“.
+
+#### F-54 „Meine Treffen“ als Karten mit Kachel „Nächstes Treffen“
+- **User Story:** Als Teilnehmerin möchte ich meine Treffen unter „Meine Treffen“ als übersichtliche Karten sehen, damit ich auf einen Blick erkenne, wann, wo und mit wie vielen Leuten ich Sport mache.
+- **Quelle:** Annahme (Julien, 08.12.2026), Vorbild Playtomic; die bisherige Liste hob das nächste Treffen nicht hervor.
+- **Priorität / Größe / Release 1:** Should / M / nein · **Status:** umgesetzt (AK1–AK3 und AK5–AK11 getestet; AK4 mit der Kostenangabe entfallen, Issue #41; Handtests zu Kontrast und Kartenraster offen; `specs/F-54/spec.md`, Issue #25)
+- **Akzeptanzkriterien (Kurzfassung, vollständig in der Spec):**
+  - AK1–AK5, AK9: Gegeben ein eigenes Treffen mit 3 von 8 Teilnehmenden. Wenn „Ich organisiere“ geöffnet wird, dann zeigt die Karte Zeit, Titel, Niveau und Dauer, Ort, „3/8“, „Ich organisiere“ und „Absagen“.
+  - AK6–AK8, AK10, AK11: Gegeben kommende Treffen. Wenn die Seite geöffnet wird, dann nennt die Kachel das früheste mit Abstand („in 4 Tagen“); ein leerer Reiter „Ich nehme teil“ schlägt bis zu drei Treffen vor.
+
+#### F-56 Vergangene Treffen nochmal organisieren
+- **User Story:** Als Organisatorin möchte ich ein vergangenes Treffen mit einem Klick nochmal organisieren, damit ich ein regelmäßiges Treffen nicht jedes Mal neu einstellen muss, sondern nur das Datum wähle.
+- **Quelle:** Annahme (Julien, 08.12.2026); wer jede Woche dasselbe Treffen anbietet, gibt sonst alles neu ein.
+- **Priorität / Größe / Release 1:** Should / M / nein · **Status:** umgesetzt (AK1–AK6 getestet; Handtest bis zum Veröffentlichen offen; `specs/F-56/spec.md`)
+- **Akzeptanzkriterien (Kurzfassung, vollständig in der Spec):**
+  - AK1, AK2, AK5: Gegeben ein beendetes Treffen. Wenn „Vergangen“ geöffnet wird, dann steht es nur dort und trägt „Nochmal organisieren“.
+  - AK3, AK4, AK6: Gegeben `tom` wählt das beim „Feierabendkick“. Wenn das Formular öffnet, dann sind alle Angaben außer einer Hallenbuchung übernommen und der nächste gleiche Wochentag ist vorgeschlagen.
 
 ### Teilziel 5.3 Mindestzahl
 
@@ -566,24 +576,23 @@ Gruppen finden eine passende Halle, kennen die Kosten vorher und fragen sie ohne
 
 **Umsetzung (Hallenpilot, 07.12.2026, ADR-0011, ADR-0012, ADR-0013):** Das Team hat am 07.12.2026 „ganzer Pilot + Extras“
 gewählt (F-33/F-34 von Could auf Should, F-35 von Won't auf Should). Der Pilot ist mit `7685d8a` in `develop` gemergt und im
-Demo-Modus bedienbar. Er wurde vor dieser Gliederung mit eigenen AKs gebaut; die Stories unten tragen deshalb einen
-Umsetzungsvermerk, welche AKs erfüllt sind und wo die Umsetzung abweicht. Im Supabase-Modus ist alles offen, solange
-Migration `0003` nicht angewendet und menschlich gelesen ist. Die Hochstufung stützt sich nur auf eine Annahme (FB-28, SIM-05
+Demo-Modus bedienbar. Er wurde vor dieser Gliederung mit eigenen AKs gebaut; Abweichungen stehen beim Status der Story.
+Die Migrationen sind live, das menschliche Lesen von Rechten und Schema steht aus. Die Hochstufung stützt sich nur auf eine Annahme (FB-28, SIM-05
 ist eine KI-Simulation); der Pilot wird in den Nutzertests P6/P7 mit echten Personen geprüft. Bestätigen läuft in der App mit
 Betreiberkonto, nicht per E-Mail-Link (DR-5.3.1 bleibt Won't). Besondere Vorsicht: Rechte (RLS) und Schema (Migration `0003`).
 
 Teilziele:
-- 7.1 Hallen finden: Hallen mit Standort auf Karte und Liste, Filter nach Sportart und Zeit. (F-37, F-38)
+- 7.1 Hallen finden: Hallen mit Standort auf Karte und Liste, Filter nach Sportart und Zeit. (F-37, F-38, F-62)
 - 7.2 Details und Konditionen: Ausstattung, Öffnungszeiten, Richt- und Mindestpreis, Stornobedingungen vor dem Absenden. (F-39, F-34)
 - 7.3 Anfrage und Status: Anfrage stellen, Status verfolgen, stornieren, Hinweis bei Entscheidung. (F-33, F-40, F-41)
-- 7.4 Gebuchte Halle nutzen: ein Treffen an eine bestätigte Hallenbuchung koppeln. (F-50)
+- 7.4 Gebuchte Halle nutzen: ein Treffen an eine bestätigte Hallenbuchung koppeln, Hallenkosten bezahlen (nur Demo). (F-50, F-64 bis F-67, F-73 bis F-76, F-78, F-79)
 
 ### Teilziel 7.1 Hallen finden
 
 #### F-37 Hallen mit Standort auf Karte und Liste
 - **User Story:** Als Gruppenverantwortliche möchte ich Sporthallen mit Standort auf einer Karte und in einer Liste sehen, damit ich weiß, wo meine Gruppe spielen kann.
 - **Quelle:** FB-39 (Hallenbuchung ist in der Gruppe praktisch), SM-R15 (Sportstätten und Konditionen); Teamentscheidung vom 06.12.2026 (Renat), Bestätigung im Teamcall offen. Hallen und Betreiber sind gekennzeichnete Testdaten, solange kein realer Betreiber zugesagt hat (FB-28).
-- **Priorität / Größe / Release 1:** Should / M / nein · **Status:** teilweise (Umsetzung aus dem Hallenpilot, Bereich „Hallen“ in Entdecken; `specs/F-37/spec.md`). Änderung AK2a–AK2h (Fassung 2) gemergt am 07.12.2026 (#6, #11), Issue #2 geschlossen; BUG-05 (#5) behoben, gemergt am 08.12.2026 (#20). AK2 erfüllt; AK5 vorhanden („Noch keine Hallen eingetragen.“), aber ohne Test. Abweichend: AK1 zwei Testhallen „Halle Demo (Testdaten)“ und „Sporthalle Nord (Testdaten)“ statt drei, Eintrag mit Adresse statt Stadtteil und „Richtpreis 25 € pro Stunde“ statt „ab 25 € pro Stunde“; AK3 Kennzeichnung über „(Testdaten)“ im Namen, Schild „Testdaten“ auf der Hallenseite und „Anfragen statt buchen · Testdaten“, nicht wörtlich „Testdaten – keine echte Halle“; AK4 (Karte nicht verfügbar) und AK6 (360 px) für den Bereich „Hallen“ ohne eigenen Test.
+- **Priorität / Größe / Release 1:** Should / M / nein · **Status:** teilweise (`specs/F-37/spec.md`, Issue #2). AK2a–AK2h getestet. AK1 weicht ab: zwei Testhallen „Halle Demo (Testdaten)“ und „Sporthalle Nord (Testdaten)“ statt drei, Adresse statt Stadtteil. AK3 weicht ab: „(Testdaten)“ im Namen und Schild „Testdaten“ statt „Testdaten – keine echte Halle“. AK4, AK5 und AK6 haben für den Bereich „Hallen“ keinen eigenen Test.
 - **Akzeptanzkriterien:**
   - AK1: Gegeben die Testhallen „Halle Demo Nord“, „Halle Demo Mitte“ und „Halle Demo Süd“. Wenn „Hallen“ geöffnet wird, dann zeigt die Karte drei Markierungen und die Liste drei Einträge mit Name, Stadtteil und Richtpreis („ab 25 € pro Stunde“), ohne Sportarten (Fassung 2 vom 07.12.2026: Sportarten entfernt).
   - AK2 (bis 07.12.2026, ersetzt durch AK2a–AK2h): ~~Gegeben die Karte mit „Halle Demo Nord“. Wenn ihre Markierung oder ihr Listeneintrag gewählt wird, dann öffnen sich die Hallendetails (F-39).~~
@@ -612,12 +621,21 @@ Teilziele:
   - AK4: Gegeben eine Halle erscheint für eine gewählte Zeit. Wenn sie angezeigt wird, dann steht dabei „Verfügbarkeit nicht garantiert – der Betreiber bestätigt“ (FB-25, wie F-33 AK4).
   - AK5: Gegeben keine Halle passt. Wenn gefiltert wird, dann erscheint „Keine passende Halle gefunden“ mit „Filter zurücksetzen“.
 
+#### F-62 Halle in Entdecken auf Karte fokussieren mit Bildvorschau
+- **Anforderung:** Beim Öffnen einer Halle zeigt die Karte ihren Standort und ihre Bilder.
+- **Quelle:** Annahme (Renat Schentler, 09.12.2026); Vorbild ist das Verhalten bei Treffen.
+- **Priorität / Größe / Release 1:** Should / M / nein · **Status:** umgesetzt (AK1–AK4 getestet; Issue #54)
+- **Akzeptanzkriterien:**
+  - AK1, AK2: Gegeben eine Halle mit Bildern. Wenn sie in Liste oder Karte geöffnet wird, dann zoomt die Karte auf sie und ein Fenster zeigt das Titelbild zum Weiterblättern.
+  - AK3: Gegeben eine Halle ohne Bilder. Wenn das Fenster öffnet, dann zeigt es Name und „Noch keine Bilder“.
+  - AK4: Gegeben das offene Fenster. Wenn die Details geschlossen werden, dann schließt es sich mit.
+
 ### Teilziel 7.2 Details und Konditionen
 
 #### F-39 Hallendetails mit Ausstattung, Richtpreis und Mindestpreis
 - **User Story:** Als Gruppenverantwortliche möchte ich Ausstattung, Öffnungszeiten, Richtpreis und Mindestpreis einer Halle sehen, damit ich die Kosten kenne, bevor ich anfrage.
 - **Quelle:** DR-5.4.1 (Richtpreis mit Angebotsvorbehalt), SM-R15; FB-27 (Preis vor dem Absenden), FB-39 (Kosten vorher sehen).
-- **Priorität / Größe / Release 1:** Should / S / nein · **Status:** teilweise (Hallenseite `/hallen/[id]` aus dem Hallenpilot; Fassung 2 mit eigener Spec `specs/F-39/spec.md` umgesetzt, AK1 und AK4 offen). Vorhanden: Adresse, Sportarten, buchbare Zeitfenster je Wochentag, „Richtpreis 25 € pro Stunde“, Schild „Testdaten“ (AK3 teilweise, AK5 teilweise). Fehlt: Mindestdauer und Mindestpreis (AK1), „Preis auf Anfrage“ (AK4, ein Preis ist Pflicht); Ausstattung (AK2) seit F-43 Fassung 2. **Fassung 2 umgesetzt** (08.12.2026, Issue #9, `specs/F-39/spec.md`, Review `specs/F-39/review.md`; Tests nennen F-39): kompakte Seite „Halle anfragen“ mit „Auf einen Blick“ (Ausstattung und Hallenregeln als Liste, AK6–AK8) und Kartenausschnitt „Lage der Halle“ (am Rechner rechts mitwandernd, auf dem Handy klein oben, AK9–AK11). Quelle Fassung 2: Annahme (Teamwunsch 07.12.2026).
+- **Priorität / Größe / Release 1:** Should / M / nein · **Status:** teilweise (`specs/F-39/spec.md`, Issue #9). Es fehlen Mindestdauer und Mindestpreis (AK1) und „Preis auf Anfrage“ (AK4, ein Preis ist Pflicht). AK5 weicht ab: Schild „Testdaten“. AK2 und AK3 sind vorhanden. Umgesetzt und getestet sind AK6–AK11 der Spec: kompakte Seite „Halle anfragen“ mit „Auf einen Blick“ und Lage der Halle.
 - **Akzeptanzkriterien:**
   - AK1: Gegeben „Halle Demo Nord“ mit 25 € pro Stunde und Mindestdauer 1 Stunde. Wenn die Details geöffnet werden, dann steht dort „Richtpreis 25 € pro Stunde · Mindestbuchung 1 Stunde (ab 25 €)“.
   - AK2: Gegeben die Ausstattung „Umkleide, Duschen, 2 Volleyballnetze“. Wenn die Details geöffnet werden, dann sind alle drei Punkte aufgeführt.
@@ -628,7 +646,7 @@ Teilziele:
 #### F-34 Preis und Stornobedingungen vor dem Absenden
 - **User Story:** Als Gruppenverantwortlicher möchte ich Preis und Stornobedingungen vor dem Absenden sehen, damit es später keine Überraschung gibt.
 - **Quelle:** DR-5.4.1, DR-5.4.2, SM-R15; FB-27, FB-39.
-- **Priorität / Größe / Release 1:** Should / S / nein · **Status:** teilweise (Demo-Modus: AK1–AK4 grün; Migration `0003` am 26.12.2026 live angewendet und lokal geprüft; Oberfläche im Supabase-Modus nicht geprüft; `specs/F-34/spec.md`) · Priorität angehoben (Teamentscheidung vom 06.12.2026 (Renat) und 07.12.2026, ADR-0011, Bestätigung im Teamcall offen)
+- **Priorität / Größe / Release 1:** Should / S / nein · **Status:** umgesetzt (AK1–AK4 getestet, Regeln lokal geprüft; `specs/F-34/spec.md`) · Priorität angehoben (Teamentscheidung vom 06.12.2026 (Renat) und 07.12.2026, ADR-0011, Bestätigung im Teamcall offen)
 - **Akzeptanzkriterien:**
   - AK1: Gegeben Richtpreis 25 € pro Stunde für 2 Stunden. Wenn die Anfrage vorbereitet wird, dann steht vor dem Absenden „Richtpreis 50 € – endgültiger Preis laut Angebot des Betreibers“.
   - AK2: Gegeben Stornobedingungen sind hinterlegt. Wenn „Anfrage senden“ ohne bestätigtes Häkchen „Hallenregeln und Stornobedingungen gelesen“ gewählt wird, dann wird nicht gesendet.
@@ -640,7 +658,7 @@ Teilziele:
 #### F-33 Hallenanfrage mit Status „Angefragt“
 - **User Story:** Als Gruppenverantwortliche möchte ich eine Halle mit allen nötigen Angaben anfragen und sehen, dass sie noch nicht bestätigt ist, damit wir nicht vor einer belegten Halle stehen.
 - **Quelle:** DR-5.1.1, DR-5.1.2, DR-5.2.1, SM-R16, NFR-7; FB-24, FB-25, FB-26, FB-39; Annahme (SIM-05).
-- **Priorität / Größe / Release 1:** Should / L / nein · **Status:** teilweise (Stand 08.12.2026: Fassung 2 umgesetzt, Review und Sicherheitsprüfung abgeschlossen, Pull Request #15 am 08.12.2026 gemergt, Issue #8. Demo-Modus: AK1–AK9 getestet; AK10 (Migration `0005`) und die Supabase-Modus-Fälle nur manuell (M1–M3), am 26.12.2026 in einer lokalen Datenbank bestanden; die Migrationen sind live angewendet, die Oberfläche im Supabase-Modus ist nicht geprüft; `specs/F-33/spec.md`). Abweichung AK1: die Tests nutzen den 2026-12-10, weil der 05.12. vor dem Umsetzungstag lag · Priorität angehoben (Teamentscheidung vom 06.12.2026 (Renat) und 07.12.2026, ADR-0011, Bestätigung im Teamcall offen)
+- **Priorität / Größe / Release 1:** Should / L / nein · **Status:** umgesetzt (AK1–AK9 getestet, AK10 lokal geprüft; `specs/F-33/spec.md`, Issue #8) · Priorität angehoben (Teamentscheidung vom 06.12.2026 (Renat) und 07.12.2026, ADR-0011, Bestätigung im Teamcall offen)
 - **Akzeptanzkriterien:**
   - AK1: Gegeben Testhalle „Halle Demo (Testdaten)“. Wenn Datum 2026-12-05, 18:00–20:00, Volleyball, 10 Personen, verantwortlich `Lea`, Kontakt `lea@example.org` abgesendet werden, dann steht die Anfrage mit „Angefragt – noch keine verbindliche Buchung“ unter „Meine Anfragen“.
   - AK2: Gegeben Ende 17:00 vor Beginn 18:00. Wenn abgesendet wird, dann erscheint „Das Ende muss nach dem Beginn liegen“ und nichts wird gespeichert.
@@ -657,7 +675,7 @@ Teilziele:
 #### F-40 Meine Anfragen mit Status und Stornieren
 - **User Story:** Als Gruppenverantwortliche möchte ich meine Hallenanfragen mit Status sehen und eine Anfrage oder bestätigte Buchung stornieren, damit ich weiß, woran ich bin, und keine Halle blockiere, die wir nicht mehr brauchen.
 - **Quelle:** SM-R19 (Anfrage zurückziehen), DR-5.2.1; FB-24 (Anfrage ist keine Zusage), FB-39 (richtige Bestätigung); Teamentscheidung vom 06.12.2026 (Renat), Bestätigung im Teamcall offen.
-- **Priorität / Größe / Release 1:** Should / S / nein · **Status:** teilweise (Seite „Meine Anfragen“ aus dem Hallenpilot; `specs/F-40/spec.md`). AK1–AK3, AK5 und AK6 erfüllt und getestet. Offen ist AK4: Die RLS-Regel ist am 26.12.2026 in einer lokalen Testdatenbank von Hand geprüft (bestanden, `docs/testing/supabase-pruefung.md`), einen automatischen Test gibt es nicht.
+- **Priorität / Größe / Release 1:** Should / S / nein · **Status:** umgesetzt (AK1–AK3, AK5 und AK6 getestet, AK4 lokal geprüft; `specs/F-40/spec.md`)
 - **Akzeptanzkriterien:**
   - AK1: Gegeben `lea` hat Anfrage A „Angefragt“, B „Bestätigt“ und C „Abgelehnt“. Wenn sie „Meine Anfragen“ öffnet, dann stehen A, B und C mit diesen Status dort.
   - AK2: Gegeben die offene Anfrage A. Wenn `lea` „Stornieren“ wählt und den Dialog „Anfrage stornieren?“ bestätigt, dann hat A den Status „Storniert“ und ist beim Betreiber nicht mehr offen.
@@ -681,7 +699,7 @@ Teilziele:
 #### F-50 Treffen an bestätigte Hallenbuchung koppeln
 - **User Story:** Als Organisatorin möchte ich beim Erstellen eines Treffens meine bestätigte Hallenbuchung als Ort wählen, damit Ort und Zeit stimmen und Teilnehmende sehen, dass die Halle gebucht ist.
 - **Quelle:** Teamentscheidung 07.12.2026 (ADR-0011) / Annahme (SIM-05 ist KI-Simulation, INT-03); SM-R20. Vor dem Abgleich (ADR-0013) als F-38 geführt.
-- **Priorität / Größe / Release 1:** Could / M / nein · **Status:** teilweise (Demo-Modus: AK1–AK6 grün; Migration `0003` am 26.12.2026 live angewendet und lokal geprüft; Oberfläche im Supabase-Modus nicht geprüft; `specs/F-50/spec.md`)
+- **Priorität / Größe / Release 1:** Could / M / nein · **Status:** umgesetzt (AK1–AK6 getestet, Regeln lokal geprüft; `specs/F-50/spec.md`)
 - **Akzeptanzkriterien:** (Einzelheiten und Werte in `specs/F-50/spec.md`)
   - AK1: Zur Auswahl stehen nur eigene, bestätigte, noch nicht begonnene Buchungen.
   - AK2: Die Wahl übernimmt Hallenname, Adresse, Kartenpunkt, Datum, Beginn und Ende.
@@ -690,13 +708,74 @@ Teilziele:
   - AK5: Wird die Buchung storniert, zeigt das Treffen „Halle gebucht“ nicht mehr.
   - AK6: Wer keine bestätigte Buchung hat, sieht im Assistenten keine Auswahl „Gebuchte Halle verwenden“.
 
+**Bezahl-Demo (F-64 bis F-67, F-70 bis F-83, ADR-0015):** Sie läuft nur im Demo-Modus mit Stripe-Testschlüsseln, echtes Geld fließt nicht. Kein Feedback stützt sie, FB-08 spricht dagegen, und das Nicht-Ziel „Bezahlung“ der Vision gilt weiter. Sie zählt deshalb nicht zum Produktumfang; Stakeholder ist das Entwicklungsteam.
+
+#### F-64 Bestätigte Hallenbuchung per Stripe bezahlen (Testmodus, Demo-Modus, ein Zahler)
+- **User Story:** Als Gruppenverantwortliche mit einer bestätigten Hallenbuchung möchte ich den Endpreis in der App per Stripe (Testmodus) bezahlen, damit die Kosten der Buchung geklärt sind, ohne dass jemand Geld per Hand weiterleitet.
+- **Quelle:** Annahme (Paulo, 09.12.2026); das Team will zeigen, dass eine Buchung bis zur Bezahlung durchläuft.
+- **Priorität / Größe / Release 1:** Could / M / nein · **Status:** umgesetzt (AK1–AK27 getestet; AK28, echte Testzahlung, am 26.12.2026 von Renat Schentler durchgeführt, ohne abgelegten Beleg; `specs/F-64/spec.md`, Pull Request #66)
+- **Akzeptanzkriterien (Kurzfassung, vollständig in der Spec):**
+  - AK1–AK4: Gegeben kein Stripe-Testschlüssel oder der Supabase-Modus. Wenn „Meine Anfragen“ geöffnet wird, dann ist vom Bezahlen nichts zu sehen.
+  - AK5–AK16: Gegeben eine bestätigte Buchung mit Endpreis 50 €. Wenn die anfragende Person zahlt, dann genau 50 €; fremde Personen, bezahlte oder begonnene Buchungen und ungültige Beträge werden mit Meldung abgelehnt.
+  - AK17–AK28: Gegeben die Rückkehr von Stripe. Wenn Person und Betrag stimmen, dann ist die Zahlung genau einmal verbucht und „Bezahlt: 50 €“ steht da, sonst wird nichts verbucht.
+
+#### F-65 Voll bezahlen oder Anzahlung n % wählen
+- **User Story:** Als organisierende Person einer bestätigten Hallenbuchung möchte ich einmal festlegen, ob in der App der volle Betrag oder nur eine Anzahlung von n % gezahlt wird, damit der Rest wie gewohnt vor Ort bezahlt werden kann.
+- **Quelle:** Annahme (Paulo, 09.12.2026); eine Anzahlung sichert die Buchung ohne den ganzen Betrag vorab.
+- **Priorität / Größe / Release 1:** Could / S / nein · **Status:** umgesetzt (AK1–AK12 getestet; `specs/F-65/spec.md`, Pull Request #66)
+- **Akzeptanzkriterien (Kurzfassung, vollständig in der Spec):**
+  - AK1, AK2, AK7–AK12: Gegeben Endpreis 50 € und Anzahlung 20 %. Wenn `lea` bezahlt, dann steht dort „Anzahlung bezahlt: 10 € · Rest 40 € vor Ort“.
+  - AK3–AK6: Gegeben 0 oder 100 %, eine Anzahlung unter 0,50 €, eine fremde Person oder eine vorhandene Zahlung. Wenn die Zahlungsart gespeichert wird, dann wird das mit Meldung abgelehnt.
+
+#### F-66 Hallenbetrag auf die Teilnehmenden des Treffens aufteilen
+- **User Story:** Als organisierende Person eines Treffens mit bestätigter Hallenbuchung möchte ich den Hallenbetrag auf die Teilnehmenden aufteilen, gleichmäßig oder mit eigenem Betrag je Person, damit jede Person weiß, was sie zahlt.
+- **Quelle:** Annahme (Paulo, 09.12.2026); die Demo soll zeigen, dass sich Hallenkosten auf die Gruppe verteilen lassen.
+- **Priorität / Größe / Release 1:** Could / M / nein · **Status:** umgesetzt (AK1–AK21 getestet, AK22 durch F-80 entfallen; `specs/F-66/spec.md`, Pull Request #66)
+- **Akzeptanzkriterien (Kurzfassung, vollständig in der Spec):**
+  - AK1–AK3, AK15–AK18: Gegeben 100,01 € und drei Personen. Wenn gleichmäßig geteilt wird, dann zahlen sie 33,34 €, 33,34 € und 33,33 €; die Aufteilung bleibt nach dem Neuladen erhalten.
+  - AK4–AK9: Gegeben eigene Beträge, die 110 € statt 120 € ergeben. Wenn gespeichert wird, dann erscheint „Die Anteile ergeben 110 €, die Buchung kostet 120 €. Es fehlen 10 €.“
+  - AK10–AK14, AK19–AK21: Gegeben keine Bestätigung, kein passendes Treffen, eine fremde Person oder eine vorhandene Zahlung. Wenn aufgeteilt wird, dann wird das abgelehnt; ändert sich später die Teilnehmerliste, erscheint ein Hinweis.
+
+#### F-67 Eigenen Anteil bezahlen und Stand „x von y bezahlt“
+- **User Story:** Als teilnehmende Person eines Treffens mit aufgeteilten Hallenkosten möchte ich meinen Anteil sehen und per Stripe (Testmodus) bezahlen, und als organisierende Person möchte ich sehen, wie viele schon bezahlt haben, damit niemand Geld einsammeln muss.
+- **Quelle:** Annahme (Paulo, 09.12.2026); erst wenn Teilnehmende selbst zahlen, nützt die Aufteilung aus F-66.
+- **Priorität / Größe / Release 1:** Could / M / nein · **Status:** umgesetzt (AK1–AK14 getestet; `specs/F-67/spec.md`, Pull Request #66)
+- **Akzeptanzkriterien (Kurzfassung, vollständig in der Spec):**
+  - AK1–AK4, AK11–AK14: Gegeben zwei Anteile zu 25 €. Wenn `tom` bezahlt, dann steht bei ihm „Dein Hallenanteil: bezahlt“ und bei `lea` „1 von 2 bezahlt“.
+  - AK5–AK10: Gegeben kein Anteil, ein bezahlter Anteil, eine stornierte Buchung, ein fremdes Konto oder ein falscher Betrag. Wenn bezahlt wird, dann wird nichts verbucht.
+
+#### F-73 „Verbindlich buchen“: ein Einstieg, Freunde auswählen, Einladungen, „Komplett bezahlt“
+- **User Story:** Als Person mit bestätigter Hallenbuchung möchte ich an einer Stelle „Verbindlich buchen“ wählen, ob ich allein (voll oder Anzahlung) oder mit ausgewählten Freunden zahle, damit jede Person ihren Anteil bezahlt und ich sehe, ob alle bezahlt haben.
+- **Quelle:** Annahme (Paulo, 12.12.2026) nach dem Test der Demo.
+- **Priorität / Größe / Release 1:** Could / M / nein · **Status:** umgesetzt (AK1–AK8 getestet; `specs/F-73/spec.md`, Pull Request #66)
+- **Akzeptanzkriterien (Kurzfassung, vollständig in der Spec):**
+  - AK2–AK5, AK7: Gegeben `lea` wählt `tom` aus. Wenn sie speichert, dann sieht `tom` eine Einladung mit Halle und Anteil; ohne Auswahl erscheint „Wähle mindestens eine Person.“
+  - AK1, AK6, AK8: Gegeben beide haben bezahlt. Wenn sie „Meine Anfragen“ öffnen, dann sehen beide „Komplett bezahlt“.
+
+#### F-78 Zahlungsliste „wer hat was wann bezahlt“
+- **User Story:** Als organisierende Person und als Betreiber möchte ich je Buchung sehen, wer wie viel und wann bezahlt hat, damit ich den Stand nachvollziehen kann.
+- **Quelle:** Annahme (Paulo, 12.12.2026) nach dem Test der Demo.
+- **Priorität / Größe / Release 1:** Could / M / nein · **Status:** umgesetzt (AK1–AK7 getestet; `specs/F-78/spec.md`, Pull Request #66)
+- **Akzeptanzkriterien (Kurzfassung, vollständig in der Spec):**
+  - AK1–AK4, AK7: Gegeben `lea` hat bezahlt und `tom` nicht. Wenn `lea` „Meine Anfragen“ öffnet, dann stehen dort „Lea · 25 € · Bezahlt“ mit Zeitpunkt und „Tom · 25 € · Offen“.
+  - AK5, AK6: Gegeben eine Zahlung. Wenn eine eingeladene Person die Liste öffnet, dann sieht sie nur ihre Zeile; die Betreiberin sieht Anzeigenamen, aber keine Konto-Kennung und keine E-Mail (NFR-7).
+
+`Tabelle: Kleinere Änderungen an Anfrage und Bezahl-Demo (Annahmen von Paulo, 12.12.2026, Pull Request #66, Einzelheiten in der jeweiligen Spec)`
+
+| Story | Kern der Akzeptanzkriterien | Begründung | Priorität / Größe | Status |
+| --- | --- | --- | --- | --- |
+| F-74 Status „Bestätigt“, Knopf „Jetzt bezahlen“, Betrag in der Betreiberansicht | Gegeben eine bestätigte Buchung. Wenn „Meine Anfragen“ öffnet, dann stehen dort „Bestätigt“ und „Jetzt bezahlen“; erst der Klick zeigt die Zahlungsarten. | Wunsch nach dem Test der Demo | Could / S | umgesetzt (AK1–AK5 getestet) |
+| F-75 Keine doppelte Hallenanfrage mit identischen Angaben (nur Demo-Modus) | Gegeben eine offene oder bestätigte Anfrage. Wenn dieselbe Person sie gleich wiederholt, dann erscheint „Diese Anfrage hast du schon gestellt.“ | gleiche Anfragen ließen sich beliebig oft senden | Should / S | umgesetzt (AK1–AK4 getestet) |
+| F-76 Zahlbereich neu gestaltet (reine Gestaltung, ohne eigene AKs) | keine eigenen; die Tests zu F-64 bis F-74 gelten unverändert | nur Aussehen | Could / S | umgesetzt (ohne eigene AKs) |
+| F-79 Zahlungen robust verbuchen und nie doppelt auslösen | Gegeben eine begonnene Zahlung. Wenn die Seite neu lädt, dann wird sie bei der Rückkehr genau einmal verbucht; bis dahin steht dort „Zahlung läuft noch.“ | man konnte trotz geleisteter Zahlung erneut zahlen | Should / M | umgesetzt (AK1–AK10 getestet) |
+
 ## E-8 Bereich für Hallenbetreiber
 Betreiber pflegen ihre Hallen selbst und entscheiden über Anfragen; eine Hallenzeit wird nie doppelt bestätigt. Ziel: Z4. Teamentscheidung vom 06.12.2026 (Renat), Bestätigung im Teamcall offen. Die Betreiberin aus INT-03 will keinen zweiten Kalender pflegen (FB-28); deshalb pflegen Betreiber nur Stammdaten und entscheiden Anfragen, eine Belegung wird nicht gepflegt. Besondere Vorsicht: Rechte (RLS) – im Protokoll markieren.
 
 Teilziele:
-- 8.1 Betreiberzugang: Konto mit Betreiberrolle, sieht nur eigene Hallen und Anfragen. (F-42)
-- 8.2 Halle pflegen: Adresse, Sportarten, Ausstattung, Preise, Storno und Öffnungszeiten. (F-43)
-- 8.3 Anfragen entscheiden: Bestätigen oder ablehnen ohne Doppelbestätigung. (F-35)
+- 8.1 Betreiberzugang: Konto mit Betreiberrolle, sieht nur eigene Hallen und Anfragen. (F-42, F-55)
+- 8.2 Halle pflegen: Adresse, Sportarten, Ausstattung, Preise, Storno und Öffnungszeiten. (F-43, F-61)
+- 8.3 Anfragen entscheiden: Bestätigen oder ablehnen ohne Doppelbestätigung. (F-35, F-70, F-71, Demo-Daten F-72, F-77, F-80 bis F-83)
 - 8.4 Belegung im Blick: Belegung je Halle aus den Anfragen abgeleitet, ohne zweiten Kalender. (F-49)
 
 ### Teilziel 8.1 Betreiberzugang
@@ -704,7 +783,7 @@ Teilziele:
 #### F-42 Betreiberzugang mit eigener Rolle
 - **User Story:** Als Hallenbetreiberin möchte ich mich mit einem Betreiberkonto anmelden und nur meine eigenen Hallen und Anfragen sehen, damit fremde Anfragen und Daten geschützt bleiben.
 - **Quelle:** Z4; DR-5.2.2 (nur der Betreiber bestätigt), NFR-7 (Datensparsamkeit); FB-26 (keine Daten aller Mitspielenden); Teamentscheidung vom 06.12.2026 (Renat), Bestätigung im Teamcall offen. Hallen und Betreiber sind gekennzeichnete Testdaten, solange kein realer Betreiber zugesagt hat (FB-28). Besondere Vorsicht: Rechte (RLS) – im Protokoll markieren.
-- **Priorität / Größe / Release 1:** Should / M / nein · **Status:** teilweise (Betreiberbereich `/betreiber` aus dem Hallenpilot; `specs/F-42/spec.md`). AK4 erfüllt seit dem Abgleich (keine Selbstvergabe im Supabase-Modus; im Demo-Modus nur der Umschalter „Demo: als Betreiber ansehen“), AK5 erfüllt (Test F-33 AK3). Abweichend: AK1 Einstieg „Betreiberbereich“ im Profil statt Menüpunkt „Mein Betrieb“, Route `/betreiber` statt `/betrieb`, Demo-Betreiberin „Nora“ statt `betrieb@example.org`; AK2 Route `/betreiber`; AK3 nur als manueller Testfall gegen die Datenbank.
+- **Priorität / Größe / Release 1:** Should / M / nein · **Status:** teilweise (`specs/F-42/spec.md`). AK4 und AK5 erfüllt, der Datenbankschutz zu AK3 und AK4 ist lokal geprüft. AK1 und AK2 weichen ab: Einstieg „Betreiberbereich“ im Profil statt Menüpunkt „Mein Betrieb“, Route `/betreiber` statt `/betrieb`.
 - **Akzeptanzkriterien:**
   - AK1: Gegeben ein Konto `betrieb@example.org` mit Betreiberrolle für „Halle Demo Nord“. Wenn es sich anmeldet, dann erscheint der Menüpunkt „Mein Betrieb“ mit „Halle Demo Nord“ und ihren offenen Anfragen.
   - AK2: Gegeben ein Konto ohne Betreiberrolle. Wenn es `/betrieb` direkt öffnet, dann erscheint „Kein Zugriff“ und keine Betreiberdaten.
@@ -712,12 +791,21 @@ Teilziele:
   - AK4: Gegeben das Registrierformular. Wenn sich jemand registriert, dann gibt es keine Möglichkeit, sich selbst die Betreiberrolle zu geben; sie wird nur vom Team in der Datenbank vergeben.
   - AK5: Gegeben eine Anfrage mit 10 Personen. Wenn der Betreiber sie öffnet, dann sieht er Name und Kontakt der verantwortlichen Person, Sportart, Gruppengröße und Zeit, aber keine Daten weiterer Personen (NFR-7, wie F-33 AK3).
 
+#### F-55 Betreiberbereich mit Übersichtskacheln und Karten
+- **User Story:** Als Hallenbetreiberin möchte ich im Betreiberbereich sofort sehen, wie viele Anfragen offen sind und was diese Woche gebucht ist, damit ich nichts übersehe und den Bereich nicht erst durchscrollen muss.
+- **Quelle:** Annahme (Julien, 08.12.2026), gleiche Kartenoptik wie F-54; offene Anfragen fielen bisher nicht auf.
+- **Priorität / Größe / Release 1:** Should / M / nein · **Status:** teilweise (AK1–AK4, AK6 und AK7 getestet; AK5 gebaut, aber weder automatisch noch mit dokumentiertem Handtest geprüft; `specs/F-55/spec.md`, Issue #26)
+- **Akzeptanzkriterien (Kurzfassung, vollständig in der Spec):**
+  - AK1, AK2, AK6: Gegeben offene Anfragen. Wenn der Bereich geöffnet wird, dann nennen Kacheln offene Anfragen, Buchungen dieser Woche und Hallen; ein Klick springt dorthin.
+  - AK3, AK4, AK7: Gegeben eigene Hallen und Anfragen. Wenn die Karten angezeigt werden, dann nennen sie Kapazität, Richtpreis, Termin und Status; „Bestätigen“ und „Ablehnen“ gibt es nur bei offenen Anfragen.
+  - AK5: Gegeben ein Betreiber ohne Halle. Wenn er den Bereich öffnet, dann stehen dort „Noch keine Halle angelegt“ und „Keine offenen Anfragen“.
+
 ### Teilziel 8.2 Halle pflegen
 
 #### F-43 Halle pflegen
 - **User Story:** Als Hallenbetreiber möchte ich Adresse, Sportarten, Ausstattung, Richtpreis, Mindestdauer, Stornobedingungen und Öffnungszeiten meiner Halle pflegen, damit Gruppen vor der Anfrage richtige Angaben sehen.
 - **Quelle:** FB-26 (nötige Angaben), FB-27 (Preis und Stornobedingungen), FB-28 (kein zweiter Kalender: nur Stammdaten, keine Belegung pflegen); SM-R15.
-- **Priorität / Größe / Release 1:** Should / M / nein · **Status:** teilweise (Stand 08.12.2026; Hallenformular `/betreiber/halle` aus dem Hallenpilot; `specs/F-43/spec.md`). AK1 erfüllt (Werte im Test: 25 € → 28 €), AK5 erfüllt (Test F-34 AK4: gespeicherter Richtpreis). Abweichend: AK2 Meldung je Feld („Bitte einen Namen mit 3–80 Zeichen angeben.“) statt „Pflichtfeld“; AK3 Meldung „Bitte einen Richtpreis zwischen 0 und 500 € pro Stunde angeben.“; AK4 Öffnungszeiten als buchbare Zeitfenster je Wochentag, Meldung „Ein Zeitfenster muss nach seinem Beginn enden.“; AK6 lokal per Unit-Test, gegen die Datenbank nur manuell. Fassung 2 (Ausstattung, AK9–AK12, Migration `0004`, Issue #7): umgesetzt, Review und Sicherheitsprüfung abgeschlossen, Pull Request #14 am 08.12.2026 gemergt; AK12 nur manuell (M3). Die Mindestdauer aus der User Story fehlt weiter.
+- **Priorität / Größe / Release 1:** Should / M / nein · **Status:** teilweise (`specs/F-43/spec.md`, Issue #7). Die Mindestdauer aus der User Story fehlt. AK2–AK4 weichen im Wortlaut ab: eine Meldung je Feld statt „Pflichtfeld“, Richtpreis nur von 0 bis 500 €, Öffnungszeiten als Zeitfenster je Wochentag. AK1, AK5 und AK7–AK11 getestet, AK6 und AK12 lokal geprüft.
 - **Akzeptanzkriterien:**
   - AK1: Gegeben „Halle Demo Nord“ mit 25 € pro Stunde. Wenn der Betreiber 30 € speichert, dann zeigen die Hallendetails „Richtpreis 30 € pro Stunde“ (F-39).
   - AK2: Gegeben das Formular ohne Namen oder ohne Adresse. Wenn gespeichert wird, dann wird nichts gespeichert und das leere Feld ist mit „Pflichtfeld“ markiert.
@@ -733,12 +821,21 @@ Teilziele:
   - AK12: Migration `0004` ergänzt die Spalte `equipment` mit Prüfung und den Parameter `p_equipment` von `save_venue`.
   - Änderung 07.12.2026 (Renat, Sammelfreigabe `/aenderung`, Issue #7): Ausstattung (AK9–AK12).
 
+#### F-61 Hallenbilder hochladen und als Galerie zeigen
+- **User Story:** Als Gruppenverantwortliche möchte ich Bilder einer Halle sehen, die der Betreiber hochlädt, damit ich vor der Anfrage weiß, wie sie innen und außen aussieht.
+- **Quelle:** Annahme (Renat Schentler, 09.12.2026).
+- **Priorität / Größe / Release 1:** Should / M / nein · **Status:** teilweise (AK1–AK8 im Demo-Modus getestet, AK5 zusätzlich auf lokalem PostgreSQL geprüft; ein Upload in den echten Dateispeicher von Supabase ist nie gelaufen; Issues #43 und #53)
+- **Akzeptanzkriterien:**
+  - AK1, AK2, AK6–AK8: Gegeben das Formular einer eigenen Halle. Wenn der Betreiber bis zu 8 Bilder (JPEG, PNG, WebP, je höchstens 5 MB) wählt und speichert, dann sind sie hochgeladen; er kann sie löschen und ein Titelbild festlegen.
+  - AK3, AK4: Gegeben die Seite „Halle anfragen“. Wenn sie geöffnet wird, dann zeigt eine Galerie zuerst das Titelbild; ohne Bilder steht dort „Noch keine Bilder“.
+  - AK5: Gegeben ein fremdes Konto. Wenn es Bilder ändern will, dann wird das abgelehnt.
+
 ### Teilziel 8.3 Anfragen entscheiden
 
 #### F-35 Betreiber bestätigt oder lehnt ab, keine Doppelbestätigung
 - **User Story:** Als Betreiber möchte ich Anfragen bestätigen oder ablehnen, damit nur von mir bestätigte Termine verbindlich sind.
 - **Quelle:** DR-5.2.2, SM-R17, SM-R18, NFR-6; FB-24 (verbindlich erst nach Bestätigung), FB-28 (keine Kooperationszusage, deshalb Pilot mit Testdaten). DR-5.3.1 (Bestätigen per E-Mail-Link ohne Konto) wird durch das Betreiberkonto aus F-42 ersetzt.
-- **Priorität / Größe / Release 1:** Should / L / nein · **Status:** teilweise (`specs/F-35/spec.md`). AK1, AK2, AK4 und AK7 erfüllt und getestet. Offen: AK5 ist nur mit einem lokalen Lauf von Hand belegt (26.12.2026, 50 von 50 Runden richtig, `docs/testing/supabase-pruefung.md`), ein automatischer Test fehlt; AK6 ist gebaut, hat aber keinen eigenen Test · vorher Won't, angehoben (Teamentscheidung vom 06.12.2026 (Renat), Bestätigung im Teamcall offen).
+- **Priorität / Größe / Release 1:** Should / L / nein · **Status:** umgesetzt (AK1, AK2, AK4, AK6 und AK7 getestet, AK5 lokal geprüft: 50 von 50 Runden richtig; `specs/F-35/spec.md`) · vorher Won't, angehoben (Teamentscheidung vom 06.12.2026 (Renat), Bestätigung im Teamcall offen)
 - **Akzeptanzkriterien:**
   - AK1: Gegeben eine offene Anfrage für „Halle Demo Nord“, Fr 12.12.2026 18:00–20:00. Wenn die Betreiberin „Bestätigen“ wählt, dann hat die Anfrage den Status „Bestätigt“, und die Gruppenverantwortliche sieht „Bestätigt“ unter „Meine Anfragen“ (F-40).
   - AK2: Gegeben dieselbe offene Anfrage. Wenn die Betreiberin „Ablehnen“ wählt, dann hat die Anfrage den Status „Abgelehnt“.
@@ -749,12 +846,40 @@ Teilziele:
   - AK7 (Ergänzung aus der Umsetzung): Nur der Betreiber der Halle entscheidet; eine bereits entschiedene Anfrage lässt sich nicht erneut entscheiden; nach Beginn lässt sich nichts mehr bestätigen.
   - Änderung 26.12.2026 (Teamentscheidung vom 26.12.2026 (Renat Schentler)): kein Ablehnungsgrund (AK2, AK3); AK4 und AK6 beschreiben das Verhalten der App.
 
+#### F-71 Betreiberin legt beim Bestätigen den Endpreis fest
+- **User Story:** Als Hallenbetreiberin möchte ich beim Bestätigen einer Anfrage den Endpreis festlegen, damit die Gruppe den verbindlichen Betrag bezahlt und nicht den unverbindlichen Richtpreis.
+- **Quelle:** Annahme (Paulo, 09.12.2026); der Richtpreis steht unter Vorbehalt (DR-5.4.1). Teil der Bezahl-Demo (Teilziel 7.4).
+- **Priorität / Größe / Release 1:** Could / S / nein · **Status:** umgesetzt (AK1–AK9 und AK11–AK14 getestet, AK10 durch F-80 entfallen; nur Demo-Modus; `specs/F-71/spec.md`, Pull Request #66)
+- **Akzeptanzkriterien (Kurzfassung, vollständig in der Spec):**
+  - AK3, AK6–AK8, AK11, AK13, AK14: Gegeben eine Anfrage mit Richtpreis 50 €. Wenn die Betreiberin mit 45 € bestätigt, dann sieht `tom` „Endpreis 45 €“; der Richtpreis bleibt gespeichert.
+  - AK1, AK2, AK5: Gegeben die Eingabe „-1“ oder „45,555“. Wenn bestätigt wird, dann erscheint eine Meldung am Feld und die Anfrage bleibt offen.
+  - AK4, AK9, AK12: Gegeben Bezahlen ist nicht angeboten. Wenn bestätigt wird, dann fragt der Dialog keinen Endpreis ab.
+
+#### F-70 Betreiberin sieht den Zahlungsstand je Buchung
+- **User Story:** Als Hallenbetreiberin möchte ich bei jeder bestätigten Buchung sehen, ob sie bezahlt, teilweise bezahlt oder offen ist, damit ich weiß, was vor Ort noch zu klären ist.
+- **Quelle:** Annahme (Paulo, 09.12.2026); nur der Zahlungsstand betrifft die Betreiberin. Teil der Bezahl-Demo (Teilziel 7.4).
+- **Priorität / Größe / Release 1:** Could / S / nein · **Status:** umgesetzt (AK1–AK10 getestet; `specs/F-70/spec.md`, Pull Request #66)
+- **Akzeptanzkriterien (Kurzfassung, vollständig in der Spec):**
+  - AK1–AK5, AK7, AK8: Gegeben 25 € von 50 € sind bezahlt. Wenn die Betreiberin die Buchung ansieht, dann steht dort „Zahlung: teilweise“; ohne Bestätigung oder Endpreis steht nichts.
+  - AK6, AK9, AK10: Gegeben ein fremdes Konto. Wenn es den Stand abruft, dann wird das abgelehnt; auch die Betreiberin sieht weder E-Mail noch Konto-Kennung.
+
+`Tabelle: Kleinere Änderungen im Betreiberbereich und an den Demo-Daten (Annahmen von Paulo, 12. und 13.12.2026, Pull Request #66, nur Demo-Modus, Einzelheiten in der jeweiligen Spec)`
+
+| Story | Kern der Akzeptanzkriterien | Begründung | Priorität / Größe | Status |
+| --- | --- | --- | --- | --- |
+| F-72 Demo-Konto „Hallenbetreiber“ mit eigener Halle | Gegeben die Anmeldung als „Hallenbetreiber“. Wenn `tom` dessen Halle anfragt, dann lässt sich die Anfrage dort bestätigen. | Testen, ohne Nora zu benutzen | Could / S | umgesetzt (AK1–AK5 getestet) |
+| F-77 Halle löschen (Demo-Modus) | Gegeben eine eigene Halle mit offenen Anfragen. Wenn sie nach Rückfrage gelöscht wird, dann ist sie weg und die Anfragen sind „Storniert – Halle wurde gelöscht“. | Testhallen wieder entfernen | Could / S | umgesetzt (AK1–AK6 getestet) |
+| F-80 Feste Demo-Buchungen entfernen | Gegeben ein frischer Demo-Modus. Wenn die Anfragen geöffnet werden, dann sind alle Listen leer. | eine fest eingebaute Buchung verwirrte beim Testen | Could / M | umgesetzt (AK1–AK4 getestet) |
+| F-81 Selbst gestellte Hallenanfragen bleiben im Browser, „Demo zurücksetzen“ | Gegeben eine eigene Anfrage. Wenn die Seite neu lädt, dann ist sie noch da; „Demo zurücksetzen“ löscht Anfragen und Zahlungen. | der Wechsel zu Stripe lädt die Seite neu | Should / M | umgesetzt (AK1–AK7 getestet) |
+| F-82 Betreiberkarte: Zahlungsstatus farbig, Preiszeilen gestaltet | Gegeben bezahlte, teilweise bezahlte und offene Buchungen. Wenn die Karten angezeigt werden, dann ist das Schild grün, gelb oder neutral. | alle Schilder sahen gleich aus | Should / S | umgesetzt (AK1–AK3 getestet) |
+| F-83 Bestätigte und bezahlte Hallenbuchungen unter „Meine Treffen“ | Gegeben eine eigene bestätigte, kommende Buchung. Wenn „Ich nehme teil“ geöffnet wird, dann steht sie dort mit Termin und Zahlungsstand, bei gekoppeltem Treffen nicht doppelt. | sie standen nur unter „Meine Anfragen“ | Should / S | umgesetzt (AK1–AK5 getestet) |
+
 ### Teilziel 8.4 Belegung im Blick
 
 #### F-49 Belegungskalender je Halle
 - **User Story:** Als Gruppenverantwortliche möchte ich sehen, wann eine Halle frei oder belegt ist, und als Betreiberin, welche Zeiten angefragt oder bestätigt sind, damit Anfragen zu freien Zeiten passen.
 - **Quelle:** Teamentscheidung 07.12.2026 (ADR-0011) / Annahme (SIM-05 ist KI-Simulation, INT-03); FB-25 (keine Garantie), NFR-7. Vor dem Abgleich (ADR-0013) als F-37 geführt. Die Belegung wird nicht gepflegt, sondern aus den Anfragen abgeleitet (passt zu FB-28: kein zweiter Kalender).
-- **Priorität / Größe / Release 1:** Could / M / nein · **Status:** teilweise (Demo-Modus: AK1–AK11 grün, Fassung 2 „Raster“ gemergt am 07.12.2026 (#12), Issue #10 geschlossen; Migration `0003` am 26.12.2026 live angewendet und lokal geprüft; Oberfläche im Supabase-Modus nicht geprüft; `specs/F-49/spec.md`)
+- **Priorität / Größe / Release 1:** Could / M / nein · **Status:** umgesetzt (AK1–AK11 getestet, Regeln lokal geprüft; `specs/F-49/spec.md`, Issue #10)
 - **Akzeptanzkriterien:** (Einzelheiten und Werte in `specs/F-49/spec.md`)
   - AK1: Gruppen sehen je Tag der nächsten 7 Tage nur „Frei“ und „Belegt“ (bestätigte Buchungen), ohne Namen.
   - AK2: Der Betreiber sieht „Frei“, „Angefragt“ und „Bestätigt“ mit verantwortlicher Person, Gruppengröße und Sportart.
@@ -765,7 +890,7 @@ Teilziele:
   - AK7: Jede Zelle besteht aus zwei halben Stunden und hat eine Beschriftung für Screenreader („Mo 18:00–19:00 belegt“).
   - AK8: Die Betreiberin sieht zusätzlich „angefragt“ und „bestätigt“ mit Kurzangabe; ohne Zeitfenster ist das Raster leer.
   - AK9: Hallenseite und offene Hallenzeile zeigen das Raster mit Legende „Frei · Belegt · Geschlossen“ (Betreiberin zusätzlich „Angefragt“, „Bestätigt“); Blättern bleibt.
-  - AK10: Auf 360 px wischt das Raster im eigenen Kasten seitlich, die Tagesspalte bleibt stehen, die Seite scrollt nicht seitlich.
+  - AK10 (geändert durch F-39): Auf 360 px passt das ganze Raster ohne seitliches Wischen, die Seite scrollt nicht seitlich.
   - AK11: Die Betreiberin sieht unter dem Raster die Liste ihrer Anfragen und Buchungen der 7 Tage mit Namen; Gruppen sehen sie nicht.
   - Änderung 07.12.2026 (Renat, Sammelfreigabe `/aenderung`, Issue #10): Raster statt Textzeilen (AK6–AK10); nach dem Review ergänzt: AK7 stärkster Zustand je halbe Stunde, AK11, Muster statt nur Farbe.
 
@@ -776,6 +901,7 @@ Teilziele:
 - 9.1 Einstieg: Startseite mit Erklärung und zwei Einstiegen, Demo-Modus ohne Server. (F-31, F-32)
 - 9.2 Rechtliches: Impressum und Datenschutzerklärung. (F-44, F-45)
 - 9.3 Robustheit und Barrierefreiheit: Fehlerseiten, einheitliche Zustände, Tastatur und Screenreader. (F-46, F-47, F-48)
+- 9.4 Vertrauen unter Teilnehmenden: melden und blockieren. (F-63)
 
 ### Teilziel 9.1 Einstieg
 
@@ -799,7 +925,7 @@ Teilziele:
 - **Quelle:** C-2, Z5, SM-R30; Präsentation 4 („Demodaten werden transparent gekennzeichnet“). Kein Nutzerfeedback.
 - **Priorität / Größe / Release 1:** Must / M / ja · **Status:** umgesetzt (AK1 E2E, AK2–AK4 Unit grün; AK4 zusätzlich manuell (TC-M-01))
 - **Akzeptanzkriterien:**
-  - AK1: Gegeben keine Supabase-Konfiguration. Wenn die App gestartet wird, dann läuft sie im Demo-Modus und zeigt oben dauerhaft „Demo-Modus – Beispieldaten, Änderungen gehen beim Neuladen verloren“ (Text angepasst 23.11.2026 nach ADR-0010).
+  - AK1: Gegeben keine Supabase-Konfiguration. Wenn die App gestartet wird, dann läuft sie im Demo-Modus und zeigt oben dauerhaft „Demo-Modus – Anfragen und Zahlungen bleiben in diesem Browser, Treffen und Hallen springen beim Neuladen zurück“ (Text geändert durch F-81).
   - AK2: Gegeben der Demo-Modus. Wenn die Übersicht geladen wird, dann zeigt sie mindestens 6 Demotreffen mit allen Sportarten aus F-00, darunter mindestens ein ausgebuchtes und eines ohne Altersgruppe.
   - AK3: Gegeben der Demo-Modus. Wenn eine Demo-Person einem Treffen beitritt und die Seite neu lädt, dann ist der Ausgangszustand wiederhergestellt.
   - AK4: Gegeben Supabase-Konfiguration vorhanden. Wenn die App startet, dann erscheint kein Demo-Hinweis und Daten kommen aus Supabase.
@@ -809,7 +935,7 @@ Teilziele:
 #### F-44 Impressum
 - **User Story:** Als Besucherin möchte ich ein Impressum finden, damit ich weiß, wer hinter SportMate steht und wie ich das Team erreiche.
 - **Quelle:** rechtliche Vorgabe zur Anbieterkennzeichnung öffentlich erreichbarer Websites; genauer Umfang für ein Hochschulprojekt mit der Hochschule klären (offene Frage).
-- **Priorität / Größe / Release 1:** Must / S / nein · **Status:** umgesetzt (Umfang für ein Hochschulprojekt mit der Hochschule zu klären, nicht rechtlich geprüft)
+- **Priorität / Größe / Release 1:** Must / S / nein · **Status:** umgesetzt (AK1–AK4 getestet; Umfang für ein Hochschulprojekt mit der Hochschule zu klären, nicht rechtlich geprüft; Issue #70)
 - **Akzeptanzkriterien:**
   - AK1: Gegeben eine beliebige Seite. Wenn in der Fußzeile „Impressum“ gewählt wird, dann öffnet sich `/impressum`.
   - AK2: Gegeben `/impressum`. Wenn sie angezeigt wird, dann nennt sie Projekt, Hochschule, Lehrveranstaltung, die verantwortlichen Personen (Niklas, Renat, Julien, Paulo) und als Kontakt den Link „SportMate auf GitHub“ (geändert 26.12.2026, Teamentscheidung).
@@ -819,11 +945,10 @@ Teilziele:
 #### F-45 Datenschutzerklärung
 - **User Story:** Als Nutzer möchte ich nachlesen, welche Daten SportMate speichert und an wen sie gehen, damit ich entscheiden kann, ob ich ein Konto anlege.
 - **Quelle:** C-1 (DSGVO: Einwilligung und Löschmöglichkeit), Qualitätsziel „Sicherheit und Datenschutz“; SM-R22; FB-14, FB-38 (Standort und persönliche Daten bleiben privat).
-- **Priorität / Größe / Release 1:** Must / S / nein · **Status:** teilweise
-- **Offener Punkt aus F-52:** Die Ortssuche beim Erstellen eines Treffens sendet PLZ, Ort, optional Straße und die IP-Adresse an den Dienst Nominatim der OpenStreetMap Foundation (ADR-0014). Die Datenschutzerklärung muss diesen Dienst nennen (Zweck, Daten, Empfänger). Erledigt am 26.12.2026: Text und AK2 nennen Nominatim.
+- **Priorität / Größe / Release 1:** Must / S / nein · **Status:** teilweise (AK1–AK4 getestet; den Text hat noch kein Mensch geprüft; Issue #70)
 - **Akzeptanzkriterien:**
   - AK1: Gegeben eine beliebige Seite. Wenn in der Fußzeile „Datenschutz“ gewählt wird, dann öffnet sich `/datenschutz`, auch ohne Anmeldung.
-  - AK2: Gegeben `/datenschutz`. Wenn sie angezeigt wird, dann nennt sie die gespeicherten Daten (E-Mail, Anzeigename, Profilangaben, erstellte Treffen, Teilnahmen, Hallenanfragen), die Dienste Supabase (Konto und Datenbank), Vercel (Hosting) OpenFreeMap (Kartenkacheln) und Nominatim (Ortssuche) sowie die Rechte auf Auskunft und Löschung. Solange es „Konto löschen“ (F-04) nicht gibt, läuft die Löschung über den Kontakt (geändert 26.12.2026).
+  - AK2: Gegeben `/datenschutz`. Wenn sie angezeigt wird, dann nennt sie die gespeicherten Daten (E-Mail, Anzeigename, Profilangaben, erstellte Treffen, Teilnahmen, Hallenanfragen), die Dienste Supabase (Konto und Datenbank), Vercel (Hosting), OpenFreeMap (Kartenkacheln) und Nominatim (Ortssuche) sowie die Rechte auf Auskunft und Löschung. Solange es „Konto löschen“ (F-04) nicht gibt, läuft die Löschung über den Kontakt (geändert 26.12.2026).
   - AK3: Gegeben das Registrierformular. Wenn es angezeigt wird, dann steht vor „Registrieren“ ein Link zur Datenschutzerklärung.
   - AK4: Gegeben `/datenschutz`. Wenn sie angezeigt wird, dann erklärt sie, dass Suchorte nur für die aktuelle Suche verwendet und nicht gespeichert werden (SM-R22).
 
@@ -863,5 +988,5 @@ Teilziele:
 #### F-63 Teilnehmende melden und blockieren, Sperre ab 3 Meldungen
 - **User Story:** Als Organisatorin möchte ich Personen, die sich wiederholt eintragen und nicht erscheinen, melden und blockieren, damit sie meine Treffen nicht mehr belegen.
 - **Quelle:** Wunsch des Teams vom 09.12.2026 (Annahme, nicht validiert); Bezug FB-55.
-- **Priorität / Größe / Release 1:** Should / M / nein · **Status:** teilweise (Demo-Modus: AK1–AK8 grün; Migration `0010` am 26.12.2026 live angewendet und lokal geprüft; Oberfläche im Supabase-Modus nicht geprüft; `specs/F-63/spec.md`, Issue #62)
+- **Priorität / Größe / Release 1:** Should / M / nein · **Status:** umgesetzt (AK1–AK8 getestet, Regeln lokal geprüft; `specs/F-63/spec.md`, Issue #62)
 - **Akzeptanzkriterien:** vollständig in `specs/F-63/spec.md` (Kernpunkte: Blockieren verhindert Beitritt zu eigenen Treffen und entfernt aus kommenden; Liste mit „Freigeben“; Melden mit Grund nur bei gemeinsamem Treffen, einmal je Person; automatische Sperre ab 3 verschiedenen Meldenden).

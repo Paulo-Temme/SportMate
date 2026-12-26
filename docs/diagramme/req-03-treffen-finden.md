@@ -5,7 +5,7 @@
 - Notation: Ein Use-Case-Diagramm zeigt die Abläufe des Bereichs und wie sie aufeinander verweisen.
 - Quellen: `docs/requirements/use-cases.md` (Epic 2 und Epic 3), `docs/backlog.md` (F-05–F-16)
 - Verwendet in: requirements 6.2
-- Stand: 92d070d · 2026-12-06
+- Stand: 26.12.2026
 
 ```mermaid
 flowchart LR
@@ -13,7 +13,7 @@ flowchart LR
   person(["👤 Sportinteressierte"])
   teilnehmende(["👤 Teilnehmende"])
   subgraph system["SportMate"]
-    uc21("UC 2.1 Treffen in der Liste finden und filtern<br/>F-05, F-06, F-07, F-09")
+    uc21("UC 2.1 Treffen in der Liste finden und filtern<br/>F-05, F-06, F-07, F-09, F-60")
     uc22("UC 2.2 Treffen auf der Karte finden<br/>F-08")
     uc23("UC 2.3 Treffen in der Nähe suchen<br/>F-10, F-11 (geplant)")
     uc31("UC 3.1 Treffendetails ansehen<br/>F-12–F-14, F-20, F-25")
