@@ -330,7 +330,7 @@ Alle im lokalen Demo-Modus mit den Demo-Personen Lea, Tom, Kim (Anfragende) und 
 | `f-33-hallenanfrage.spec.ts` | F-34 AK1: vor dem Absenden steht „Richtpreis 50 € – endgültiger Preis laut Angebot des Betreibers“ |
 | `f-33-hallenanfrage.spec.ts` | F-34 AK2: ohne Häkchen wird nicht gesendet und das Häkchen ist markiert |
 | `f-33-hallenanfrage.spec.ts` | F-34 AK3: Stornobedingungen und Hallenregeln stehen über dem Knopf „Anfrage senden“ |
-| `f-35-betreiber-entscheidet.spec.ts` | F-35 AK1: Nora bestätigt Toms Anfrage, sie steht als „Bestätigt – verbindlich gebucht“ |
+| `f-35-betreiber-entscheidet.spec.ts` | F-35 AK1: Nora bestätigt Toms Anfrage, sie steht als „Bestätigt“ |
 | `f-35-betreiber-entscheidet.spec.ts` | F-35 AK4: Kims überlappende Anfrage meldet den Konflikt und bleibt angefragt; AK2: Ablehnen |
 | `f-35-betreiber-entscheidet.spec.ts` | F-40 AK2: Lea storniert ihre bestätigte Buchung unter „Meine Anfragen“ |
 | `f-43-halle-pflegen.spec.ts` | F-42 AK4: nur der Demo-Umschalter im Profil zeigt und verbirgt den Betreiberbereich |
