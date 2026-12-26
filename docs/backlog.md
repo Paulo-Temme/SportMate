@@ -119,9 +119,8 @@ Gemeinsame Begriffe für alle Akzeptanzkriterien:
 
 Gründe für „teilweise“ bei den Stories ohne eigenen Abschnitt unten (Stand 26.12.2026):
 - F-61: AK1–AK8 im Demo-Modus getestet; im Supabase-Modus erst nach Migration `0008`, Test gegen die Datenbank offen.
-- F-45: AK1–AK4 getestet; Kontakt für Auskunft und Löschung ist GitHub (Teamentscheidung 26.12.2026, wie F-44); der Text ist noch nicht von einem Menschen gelesen.
-
-F-44 ist umgesetzt (AK1–AK4 getestet, 26.12.2026). Offen bleibt der Umfang für ein Hochschulprojekt: mit der Hochschule zu klären, nicht rechtlich geprüft.
+- F-44: AK1, AK3 getestet; zu AK2 fehlen die vom Team freigegebenen Personen, Anschrift und E-Mail (`src/lib/legal/contact.ts`).
+- F-45: AK1–AK4 getestet; der Kontakt für Auskunft und Löschung fehlt (wie F-44), der Text ist noch nicht von einem Menschen gelesen.
 
 F-64 AK28 (echte Testzahlung mit Stripe-Testschlüssel) hat das Team durchgeführt (Renat Schentler, 26.12.2026); ein Beleg ist nicht abgelegt.
 Durch F-80 entfallen: F-66 AK22 und F-71 AK10 (feste Demo-Buchung und Demo-Treffen).
