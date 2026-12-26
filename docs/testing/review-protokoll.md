@@ -52,7 +52,7 @@
 
 ## Nachprüfung Endstand 23.11.2026 (tester/reporter)
 Geprüfter Commit `004a9fa` (Branch `develop`). Status je Befund aus `git log` und Lesen des Codes; Prüfläufe siehe
-`docs/testing/testbericht.md`, Abschnitt „Endlauf 23.11.2026“ (Vitest 283/2 übersprungen, mit DB 285/285; Playwright 117/1 übersprungen; tsc 0; ESLint 0).
+`docs/testing/testbericht.md`, Abschnitt „Vergleich mit früheren Läufen“ (Vitest 283/2 übersprungen, mit DB 285/285; Playwright 117/1 übersprungen; tsc 0; ESLint 0).
 
 | Status | Anzahl | Befunde |
 | --- | ---: | --- |
