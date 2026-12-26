@@ -57,7 +57,7 @@ describe('F-35: Entscheidungen im Demo-Modus', () => {
     await expect(repository.decideRequest('gibt-es-nicht', 'confirm')).rejects.toThrow('Diese Anfrage gibt es nicht.');
   });
 
-  it('F-40 AK2: Lea storniert ihre bestätigte Buchung, danach lässt sich Kims Anfrage bestätigen', async () => {
+  it('F-40 AK3: Lea storniert ihre bestätigte Buchung, danach lässt sich Kims Anfrage bestätigen', async () => {
     const { repository, as, leaId, kimId } = await setup();
     as('nora');
     as('lea');

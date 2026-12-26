@@ -43,18 +43,18 @@ describe('F-35: Betreiberin entscheidet über Anfragen', () => {
   });
 });
 
-describe('F-40 AK2: Stornieren durch die anfragende Person', () => {
-  it('F-40 AK2: Lea storniert ihre bestätigte und eine angefragte Buchung vor Beginn', () => {
+describe('F-40 AK2/AK3: Stornieren durch die anfragende Person', () => {
+  it('F-40 AK2/AK3: Lea storniert ihre bestätigte und eine angefragte Buchung vor Beginn', () => {
     expect(cancelBooking(leaConfirmed, 'lea', now)).toMatchObject({ status: 'cancelled' });
     expect(cancelBooking({ ...leaConfirmed, status: 'requested' }, 'lea', now)).toMatchObject({ status: 'cancelled' });
   });
 
-  it('F-40 AK2: nach der Stornierung lässt sich die überlappende Anfrage bestätigen', () => {
+  it('F-40 AK3: nach der Stornierung lässt sich die überlappende Anfrage bestätigen', () => {
     const cancelled = cancelBooking(leaConfirmed, 'lea', now);
     expect(confirmBooking(kimRequest, testVenue, [cancelled, tomRequest, kimRequest], 'nora', now).status).toBe('confirmed');
   });
 
-  it('F-40 AK2: Fehlerfälle beim Stornieren', () => {
+  it('F-40 AK3: Fehlerfälle beim Stornieren', () => {
     expect(() => cancelBooking(leaConfirmed, 'tom', now)).toThrow('Nur die anfragende Person darf die Anfrage stornieren.');
     expect(() => cancelBooking({ ...leaConfirmed, status: 'declined' }, 'lea', now)).toThrow('Diese Anfrage ist bereits abgeschlossen.');
     expect(() => cancelBooking({ ...leaConfirmed, status: 'cancelled' }, 'lea', now)).toThrow('Diese Anfrage ist bereits abgeschlossen.');

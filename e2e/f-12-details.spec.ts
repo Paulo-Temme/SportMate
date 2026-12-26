@@ -25,7 +25,7 @@ test.describe('F-12 Detailansicht', () => {
     await expect(detail.getByText('Empfohlen: 20–25', { exact: true })).toHaveCount(0);
   });
 
-  test('F-12 AK2 (FB-45): Treffen ohne Altersgrenze zeigt "Alter: offen für alle"', async ({ page }) => {
+  test('F-12 AK3 (FB-45): Treffen ohne Altersgrenze zeigt "Alter: offen für alle"', async ({ page }) => {
     await openDiscover(page);
     await openEventFromList(page, 'Lockere Laufrunde im Volkspark');
     await expect(page.getByTestId('event-detail').getByText('Alter: offen für alle', { exact: true })).toBeVisible();

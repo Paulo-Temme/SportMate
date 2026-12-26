@@ -51,7 +51,7 @@ describe('F-00 AK4: Alters-, Platz- und Statusangaben', () => {
     for (const age of [undefined, null, 'unbekannt', 22]) expect(describeAgeGroup(age)).toBe('Alter: nicht angegeben');
   });
 
-  it('F-12 AK2 (FB-45): Treffen ohne Altersgrenze heißt "Alter: offen für alle"', () => {
+  it('F-12 AK3 (FB-45): Treffen ohne Altersgrenze heißt "Alter: offen für alle"', () => {
     expect(describeAgeGroup('')).toBe('Alter: offen für alle');
   });
 
