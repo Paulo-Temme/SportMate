@@ -17,21 +17,22 @@ Eine Besucherin öffnet die Karte, scrollt ans Ende der Trefferliste und wählt 
 
 ## Akzeptanzkriterien (funktional)
 - AK1 (Integration, E2E): Gegeben eine beliebige Seite. Wenn in der Fußzeile „Impressum“ gewählt wird, dann öffnet sich `/impressum`.
-- AK2 (Integration): Gegeben `/impressum` mit gesetzten Angaben. Wenn sie angezeigt wird, dann nennt sie Projekt, Hochschule, Lehrveranstaltung und die verantwortlichen Personen mit Anschrift und Kontakt-E-Mail.
+- AK2 (Integration): Gegeben `/impressum`. Wenn sie angezeigt wird, dann nennt sie Projekt, Hochschule, Lehrveranstaltung, die verantwortlichen Personen (Niklas, Renat, Julien, Paulo) und als Kontakt den Link „SportMate auf GitHub“ (geändert 26.12.2026, Teamentscheidung).
 - AK3 (E2E): Gegeben eine nicht angemeldete Person im Demo-Modus. Wenn sie `/impressum` öffnet, dann ist die Seite ohne Anmeldung lesbar.
-- AK4 (Integration, Fehlerfall): Gegeben leere Angaben (heutiger Stand). Wenn `/impressum` angezeigt wird, dann steht bei Personen, Anschrift und E-Mail sichtbar „Angabe folgt vom Team“, ohne Link.
+- AK4 (Integration, Fehlerfall): Gegeben Anschrift und E-Mail sind leer (bewusst nicht genannt). Wenn `/impressum` angezeigt wird, dann fehlen ihre Zeilen, ohne Platzhalter. Nur wenn die Personen fehlen, steht dort „Angabe folgt vom Team“ (geändert 26.12.2026, Teamentscheidung).
 
 ## Qualitätsanforderungen
 - Q1: Kein waagerechtes Scrollen bei 375 px; genau eine Überschrift der Ebene 1.
 
 ## Randbedingungen
-- Personen, Anschrift und E-Mail trägt nur das Team ein, an genau einer Stelle: `src/lib/legal/contact.ts`. Nichts davon wird erfunden oder abgeleitet.
+- Die Angaben bestimmt nur das Team, an genau einer Stelle: `src/lib/legal/contact.ts`. Nichts davon wird erfunden oder abgeleitet.
+- Teamentscheidung (Renat Schentler, 26.12.2026, im Chat): nur die vier Vornamen, bewusst keine Anschrift und keine E-Mail.
 
 ## Nicht enthalten
 - Rechtliche Prüfung des Umfangs (mit der Hochschule zu klären), englische Fassung.
 
 ## Entwurf
-- `src/lib/legal/contact.ts`: `LegalContact`, `legalContact` (leer), `missingContactText`.
+- `src/lib/legal/contact.ts`: `LegalContact`, `legalContact`, `missingContactText`.
 - `src/components/legal/`: `ImprintView({ contact? })`, `LegalContactDetails({ contact })`, `LegalFooter()`, gemeinsamer Stil.
 - `src/app/impressum/page.tsx`; Fußzeile in `page-frame.tsx`, `discover-screen.tsx`, `landing-footer.tsx`.
 - Datenmodell: keine Änderung.
@@ -40,8 +41,7 @@ Eine Besucherin öffnet die Karte, scrollt ans Ende der Trefferliste und wählt 
 Statischer Text, keine Lade- oder Fehlerzustände. Links mit Tastatur erreichbar, mindestens 44 px hoch.
 
 ## Offene Fragen
-- Wer ist verantwortlich, welche Anschrift und welche E-Mail werden genannt? (Team)
-- Welcher Umfang gilt für ein Hochschulprojekt? (Hochschule)
+- Welcher Umfang gilt für ein Hochschulprojekt, reichen Vornamen ohne Anschrift und E-Mail? Mit der Hochschule zu klären; nicht rechtlich geprüft.
 
 ## Zuordnung Kriterium → Ebene → Test → Datei
 | Kriterium | Ebene | Test | Datei |

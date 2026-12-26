@@ -4,7 +4,7 @@ import { cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { PageFrame } from '@/components/app/page-frame';
 import { LandingFooter } from '@/components/landing/landing-footer';
-import type { LegalContact } from '@/lib/legal/contact';
+import { legalContact, type LegalContact } from '@/lib/legal/contact';
 import { ImprintView } from './imprint-view';
 import { PrivacyView } from './privacy-view';
 
@@ -15,8 +15,16 @@ const testContact: LegalContact = {
   responsiblePersons: ['Test Person Eins', 'Test Person Zwei'],
   addressLines: ['Teststraße 1', '00000 Teststadt'],
   email: 'kontakt@example.org',
+  projectUrl: 'https://example.org/projekt',
 };
-const emptyContact: LegalContact = { responsiblePersons: [], addressLines: [], email: '' };
+const contactWithoutAddress: LegalContact = { ...testContact, addressLines: [], email: '' };
+const emptyContact: LegalContact = { responsiblePersons: [], addressLines: [], email: '', projectUrl: 'https://example.org/projekt' };
+
+function expectProjectLink(link: HTMLElement, href: string) {
+  expect(link.getAttribute('href')).toBe(href);
+  expect(link.getAttribute('target')).toBe('_blank');
+  expect(link.getAttribute('rel')).toBe('noreferrer');
+}
 
 function pageText(): string {
   return document.body.textContent ?? '';
@@ -49,10 +57,28 @@ describe('ImprintView', () => {
     expect(pageText()).not.toContain('Angabe folgt vom Team');
   });
 
-  it('F-44 AK4: leere Angaben zeigen dreimal „Angabe folgt vom Team“ und keinen E-Mail-Link', () => {
-    render(<ImprintView contact={emptyContact} />);
-    expect(screen.getAllByText('Angabe folgt vom Team')).toHaveLength(3);
+  it('F-44 AK2: nennt die vom Team freigegebenen Personen und GitHub als Kontakt', () => {
+    render(<ImprintView />);
+    const persons = screen.getByText('Verantwortliche Personen', { selector: 'dt' }).nextElementSibling;
+    expect(Array.from(persons?.children ?? []).map((line) => line.textContent)).toEqual(['Niklas', 'Renat', 'Julien', 'Paulo']);
+    expect(screen.getByText('Kontakt', { selector: 'dt' })).toBeTruthy();
+    expectProjectLink(screen.getByRole('link', { name: 'SportMate auf GitHub' }), 'https://github.com/Paulo-Temme/SportMate');
+  });
+
+  it('F-44 AK4: Anschrift und E-Mail sind bewusst leer und erscheinen weder als Zeile noch als Platzhalter', () => {
+    expect(legalContact.addressLines).toEqual([]);
+    expect(legalContact.email).toBe('');
+    render(<ImprintView />);
+    expect(screen.queryByText('Anschrift')).toBeNull();
+    expect(screen.queryByText('E-Mail')).toBeNull();
+    expect(pageText()).not.toContain('Angabe folgt vom Team');
     expect(document.querySelector('a[href^="mailto:"]')).toBeNull();
+  });
+
+  it('F-44 AK4: nur fehlende Personen zeigen „Angabe folgt vom Team“', () => {
+    render(<ImprintView contact={emptyContact} />);
+    expect(screen.getAllByText('Angabe folgt vom Team')).toHaveLength(1);
+    expect(screen.getByText('Verantwortliche Personen', { selector: 'dt' }).nextElementSibling?.textContent).toBe('Angabe folgt vom Team');
   });
 });
 
@@ -89,11 +115,16 @@ describe('PrivacyView', () => {
     }
     expect(rights.textContent).toMatch(/noch keinen Knopf „Konto löschen“/);
     expect(within(rights).getByRole('link', { name: 'kontakt@example.org' })).toBeTruthy();
+    expect(within(rights).queryByRole('link', { name: 'SportMate auf GitHub' })).toBeNull();
   });
 
-  it('F-45 AK2: ohne freigegebene Angaben steht der Platzhalter statt einer Adresse', () => {
-    render(<PrivacyView contact={emptyContact} />);
-    expect(screen.getAllByText('Angabe folgt vom Team').length).toBeGreaterThanOrEqual(3);
+  it('F-45 AK2: ohne E-Mail führt der Kontakt zu GitHub, mit Hinweis auf öffentliche Tickets', () => {
+    render(<PrivacyView contact={contactWithoutAddress} />);
+    const rights = screen.getByRole('region', { name: 'Deine Rechte' });
+    expectProjectLink(within(rights).getByRole('link', { name: 'SportMate auf GitHub' }), 'https://example.org/projekt');
+    expect(rights.textContent).toMatch(/Tickets auf GitHub sind öffentlich/);
+    expect(rights.textContent).toMatch(/keine persönlichen Daten/);
+    expect(pageText()).not.toContain('Angabe folgt vom Team');
     expect(document.querySelector('a[href^="mailto:"]')).toBeNull();
   });
 

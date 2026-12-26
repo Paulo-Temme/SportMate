@@ -29,6 +29,8 @@ test('F-44 AK3: /impressum ist im Demo-Modus ohne Anmeldung lesbar, eine h1, kei
   await page.goto('/impressum');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Impressum');
   await expect(page.getByRole('main')).toContainText('Hochschule Flensburg');
+  await expect(page.getByRole('link', { name: 'SportMate auf GitHub' })).toBeVisible();
+  await expect(page.getByRole('main')).not.toContainText('Angabe folgt vom Team');
   await expectNoHorizontalOverflow(page);
 });
 
