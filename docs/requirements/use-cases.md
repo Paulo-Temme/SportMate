@@ -194,7 +194,7 @@ Stand: 06.12.2026; Stand der Use Cases 7.1–8.2 am 07.12.2026 nach dem Abgleich
 
 - **Ziel:** Ein Treffen veröffentlichen, damit fehlende Mitspieler beitreten.
 - **Akteure:** Organisator
-- **Stories:** F-17, F-25, F-51, F-52, F-53 · **Stand:** teilweise (F-53: Supabase erst nach Migration 0006; F-51: Supabase erst nach Migration 0007; F-52: Test gegen den echten Ortssuchdienst offen)
+- **Stories:** F-17, F-25, F-51, F-52, F-53 · **Stand:** teilweise (F-51: Oberfläche im Supabase-Modus offen; F-52: Test gegen den echten Ortssuchdienst offen)
 - **Ablauf im Entwurf:** [design-05](../diagramme/design-05-treffen-erstellen.md)
 - **Vorbedingung:** Die Person ist angemeldet; sonst zuerst Use Case 1.2.
 - **Schritte:**
@@ -384,24 +384,24 @@ Im Pilot sind alle Hallen gekennzeichnete Testdaten („Testdaten – keine echt
 - **Ergebnis:** Die Anfrage steht unter „Meine Anfragen“. Der Betreiber sieht nur Name und Kontakt der verantwortlichen
   Person, Gruppengröße, Zeit und, falls angegeben, die Sportart, keine Daten weiterer Personen.
 
-### Use Case 7.3: Anfrage verfolgen und zurückziehen
+### Use Case 7.3: Anfrage verfolgen und stornieren
 
 - **Ziel:** Wissen, woran man ist, und keine Halle blockieren, die man nicht mehr braucht.
 - **Akteure:** Gruppenverantwortliche
-- **Stories:** F-40, F-41 · **Stand:** teilweise (F-40 als „Stornieren“ im Pilot; F-41 geplant)
+- **Stories:** F-40, F-41 · **Stand:** teilweise (F-40 im Pilot umgesetzt; F-41 geplant)
 - **Ablauf im Entwurf:** [design-31](../diagramme/design-31-anfrage-verfolgen.md)
 - **Vorbedingung:** Die Person ist angemeldet.
 - **Schritte:**
   1. Die Person öffnet „Meine Anfragen“; das System zeigt jede Anfrage mit Status „Angefragt“, „Bestätigt“,
-     „Abgelehnt“ (mit Grund) oder „Zurückgezogen“.
+     „Abgelehnt“ oder „Storniert“.
      - a) Keine Anfragen: „Noch keine Anfragen“ mit Link zu „Hallen“.
   2. Entscheidet der Betreiber, erhält sie einen Hinweis, zum Beispiel „Halle Demo Nord: Anfrage für Fr, 12.12.,
      18:00–20:00 bestätigt“.
-  3. Bei einer offenen Anfrage wählt sie „Anfrage zurückziehen“ und bestätigt.
-     - a) Die Anfrage ist schon bestätigt: kein Zurückziehen; das System zeigt die Stornobedingungen und
-       „Zum Stornieren wende dich an den Betreiber“.
-  4. Das System setzt den Status auf „Zurückgezogen“.
-- **Ergebnis:** Die Gruppe kennt den Stand; zurückgezogene Anfragen erscheinen beim Betreiber nicht mehr als offen.
+  3. Bei einer offenen oder bestätigten Anfrage wählt sie „Stornieren“ und bestätigt den Dialog „Anfrage stornieren?“, der auf
+     die Stornobedingungen der Halle hinweist.
+     - a) Der Termin hat schon begonnen: Stornieren ist nicht mehr möglich.
+  4. Das System setzt den Status auf „Storniert“; die Zeit ist wieder frei.
+- **Ergebnis:** Die Gruppe kennt den Stand; stornierte Anfragen erscheinen beim Betreiber nicht mehr als offen.
   Andere Personen können die Anfragen nicht lesen.
 
 ## Epic 8: Bereich für Hallenbetreiber
@@ -428,21 +428,20 @@ Im Pilot sind alle Hallen gekennzeichnete Testdaten („Testdaten – keine echt
 
 - **Ziel:** Nur selbst bestätigte Termine sind verbindlich; eine Hallenzeit wird nie doppelt vergeben.
 - **Akteure:** Hallenbetreiber; beteiligt: Gruppenverantwortliche
-- **Stories:** F-35, F-41, F-42 · **Stand:** teilweise (Bestätigen und Ablehnen ohne Grund im Pilot; F-41 geplant)
+- **Stories:** F-35, F-41, F-42 · **Stand:** teilweise (Bestätigen und Ablehnen im Pilot; F-41 geplant)
 - **Ablauf im Entwurf:** [design-33](../diagramme/design-33-anfrage-entscheiden.md)
 - **Vorbedingung:** Der Betreiber ist angemeldet; es gibt eine offene Anfrage für seine Halle.
 - **Schritte:**
   1. Der Betreiber öffnet „Mein Betrieb“; das System zeigt die offenen Anfragen seiner Hallen mit Zeit, Sportart,
      Gruppengröße sowie Name und Kontakt der verantwortlichen Person.
   2. Er öffnet eine Anfrage.
-     - a) Die Anfrage wurde inzwischen zurückgezogen: „Anfrage wurde zurückgezogen“, keine Schaltflächen zum Entscheiden.
-  3. Er wählt „Bestätigen“ oder „Ablehnen“ mit kurzem Grund.
-     - a) Ablehnen ohne Grund: „Bitte gib einen kurzen Grund an“, der Status bleibt „Angefragt“.
-     - b) Die Zeit überschneidet sich mit einer bestätigten Anfrage: „Bestätigen“ ist gesperrt mit
-       „Überschneidet sich mit einer bestätigten Anfrage“.
-     - c) Zwei sich überschneidende Anfragen werden gleichzeitig bestätigt: Genau eine wird bestätigt, die andere bleibt „Angefragt“.
+     - a) Die Anfrage wurde inzwischen storniert: Sie steht als „Storniert“ da, ohne Schaltflächen zum Entscheiden.
+  3. Er wählt „Bestätigen“ oder „Ablehnen“.
+     - a) Die Zeit überschneidet sich mit einer bestätigten Anfrage: Beim Bestätigen erscheint „In dieser Zeit ist die Halle
+       bereits bestätigt vergeben.“, die Anfrage bleibt „Angefragt“.
+     - b) Zwei sich überschneidende Anfragen werden gleichzeitig bestätigt: Genau eine wird bestätigt, die andere bleibt „Angefragt“.
   4. Das System speichert die Entscheidung; die Gruppenverantwortliche erhält einen Hinweis (Use Case 7.3).
-- **Ergebnis:** Die Anfrage ist „Bestätigt“ oder „Abgelehnt“ mit Grund.
+- **Ergebnis:** Die Anfrage ist „Bestätigt“ oder „Abgelehnt“.
 
 ## Epic 9: Vertrauen, Recht und Bedienbarkeit
 
@@ -506,7 +505,7 @@ Im Pilot sind alle Hallen gekennzeichnete Testdaten („Testdaten – keine echt
 | 6.2 Organisator über Zusagen, Absagen und fehlende Mindestzahl informieren | F-27, F-28 | geplant |
 | 7.1 Passende Halle finden | F-37, F-38, F-39 | teilweise |
 | 7.2 Halle anfragen | F-33, F-34, F-39 | teilweise |
-| 7.3 Anfrage verfolgen und zurückziehen | F-40, F-41 | teilweise |
+| 7.3 Anfrage verfolgen und stornieren | F-40, F-41 | teilweise |
 | 8.1 Halle pflegen | F-42, F-43 | teilweise |
 | 8.2 Anfrage entscheiden | F-35, F-41, F-42 | teilweise |
 | 9.1 SportMate kennenlernen | F-31, F-32, F-44, F-45 | teilweise |

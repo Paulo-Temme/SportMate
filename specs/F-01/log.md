@@ -14,3 +14,4 @@
 - **Besondere Vorsicht – Login: Mensch muss selbst lesen:** `src/components/auth/auth-form.tsx`, `src/lib/data/supabase-auth-gateway.ts`.
 - Offen für planner: `F-01 AK6` fehlt im Backlog.
 - Gesamtlauf am Ende: `npx tsc --noEmit` 0 Fehler · `npx eslint src e2e tests` 0 Befunde · `npx vitest run` 28 Dateien bestanden, 1 übersprungen; 283 Tests bestanden, 2 übersprungen (Supabase-Integration ohne Zugangsdaten) · `npx playwright test` 117 bestanden, 1 übersprungen (nur-mobil-Test im Desktop-Projekt). E2E lief in einer Kopie des Arbeitsstands auf Port 3040, weil im Repo bereits ein Dev-Server des Orchestrators lief.
+- 26.12.2026: Mindestlänge des Passworts bleibt 8 Zeichen (Teamentscheidung Renat Schentler); Konflikt F04 geschlossen.

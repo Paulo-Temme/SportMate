@@ -11,7 +11,9 @@ Lokale Testumgebung mit PGlite (PostgreSQL im Prozess), leere Datenbank. Rollen 
 
 ## Grenzen
 
-- Das ist nicht die Live-Datenbank. Ob `0003` bis `0010` dort angewendet sind, zeigt die Abfrage in `supabase/README.md`.
+- Das ist nicht die Live-Datenbank. Dort hat die Abfrage aus `supabase/README.md` am 26.12.2026 alle Migrationen `0001` bis `0010`
+  als angewendet gezeigt. Die Regeln zu BUG-11 sind live korrigiert, der Seed ist neu eingespielt; Betreiberkonten: 0.
+  Die Prüfungen unten liefen nur lokal.
 - Gleichzeitige Zugriffe sind mit PGlite nicht prüfbar; dafür gibt es den eigenen Lauf unten.
 - Die Oberfläche im Supabase-Modus, der echte Datei-Upload und die Anmeldung sind nicht geprüft.
 - Das Lesen der Migrationen durch einen Menschen ersetzt die Prüfung nicht.

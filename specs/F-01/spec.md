@@ -27,7 +27,7 @@ Später meldet sie sich ab und mit falschem Passwort wieder an; das schlägt mit
 - Q1 Sicherheit: Supabase-Modus speichert keine Passwörter in der App; lokal nur SHA-256-Hash mit Salz (Demo, keine Sicherheitsgrenze).
 
 ## Randbedingungen
-- Mindestlänge 8 (DR-1.1.2), Konflikt F04 (8 oder 12) offen. Anzeigename 2–40 wie `profiles_display_name_length`.
+- Mindestlänge 8 (DR-1.1.2; Teamentscheidung vom 26.12.2026 (Renat Schentler), Konflikt F04 geschlossen). Anzeigename 2–40 wie `profiles_display_name_length`.
 
 ## Nicht enthalten
 - Passwort vergessen, E-Mail-Bestätigung (für die Demo aus), Profilbearbeitung (F-03).
@@ -41,7 +41,6 @@ Neue Dateien: `src/lib/data/auth-gateway.ts`, `local-auth-gateway.ts`, `supabase
 Änderungen am Datenmodell: keine (Schema 0001 unverändert).
 
 ## Offene Fragen
-- Mindestlänge 8 oder 12 (F04).
 - Lokale Konten bleiben im localStorage, Treffen nicht (F-32 AK3). Passt das zum Banner „nichts wird gespeichert“?
 
 ## Zuordnung Kriterium → Ebene → Test → Datei

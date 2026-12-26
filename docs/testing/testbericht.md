@@ -169,7 +169,7 @@ beschreiben nicht den hier getesteten Commit).
 - **Mutation Score:** 7,69 % bei 100 % Zeilen-Coverage in `src/lib/events` und exakten Orakeln ist nicht plausibel; sehr wahrscheinlich
   ein Messfehler der Stryker-Vitest-Kopplung (perTest-Coverage) unter Windows, Ursache nicht abschließend geklärt. Keine Aussage über
   Testwirksamkeit daraus ableiten; Wiederholung unter Linux/CI offen.
-- **Kein Lasttest, kein automatischer Paralleltest** auf den letzten Platz; Schutz durch Zeilensperre `select … for update` und
+- **Kein Lasttest, kein automatischer Paralleltest** auf den letzten Platz (Lauf von Hand am 26.12.2026: `docs/testing/supabase-pruefung.md`); Schutz durch Zeilensperre `select … for update` und
   Check-Constraint, geprüft im Review; sequenzieller Vollstand getestet (TC-I-08, TC-M-06).
 - **Supabase-Integration nicht in CI** und im Standardlauf übersprungen (REV-02).
 - **E2E nur lokaler Modus, Offline-Karte, nur Chromium.** Supabase-Modus und Online-Karte nur manuell (TC-M-01 … TC-M-03).
@@ -201,3 +201,16 @@ Coverage `src/lib` mit Integrationslauf: Anweisungen 95,52 %, Zweige 91,07 %, Fu
 Übersprungen: zwei Integrationstests gegen eine echte Supabase-Datenbank und zwei E2E-Tests, die nur für das andere Gerät gelten.
 Im E2E-Lauf davor fiel F-40 AK2 (Desktop) einmal in der Vorbereitung durch Zeitüberschreitung aus; in der Wiederholung lief der Test
 durch, die Ursache ist nicht belegt. Prüfung der Datenbankregeln: `docs/testing/supabase-pruefung.md`. Coverage wurde nicht neu gemessen.
+
+## Nachtrag: Handtest Hallenbild und Anfrage im Demo-Modus (26.12.2026)
+
+Durchgeführt von Claude (KI) im Auftrag von Renat Schentler. Das ist kein Nutzertest.
+
+| Schritt | Ergebnis |
+| --- | --- |
+| Hallenbetreiber lädt ein Bild hoch | erscheint als Titelbild auf der Hallenseite und auf der Karte in der Liste |
+| Lea fragt die Halle an: 10 Personen, 2 Stunden | Richtpreis 60 €, Anfrage gestellt |
+| Hallenbetreiber bestätigt | Anfrage ist bestätigt |
+
+In der Live-App sind Betreiberbereich und Bild-Upload nicht mit einem echten Konto getestet (Teamentscheidung vom 26.12.2026).
+Dort gibt es noch kein Betreiberkonto. Der echte Datei-Upload zu Supabase ist damit nicht belegt.
