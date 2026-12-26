@@ -1,3 +1,3 @@
-Repository: https://github.com/Paulo-Temme/SportMate (Branch develop)
+Repository: https://github.com/Paulo-Temme/SportMate (Branch main)
 Lauffähige Version: https://sportmate-gamma.vercel.app
-Quellcode-Stand im Archiv: Commit 338ad26
+Quellcode-Stand im Archiv: Commit 8be503d
