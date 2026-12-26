@@ -190,3 +190,14 @@ Nach Korrektur der Demo-Koordinaten (F-08) und der Landing Page (F-31) erneut au
 | Statik | `npx tsc --noEmit`, `npx eslint src e2e tests` | 0 Fehler, 0 Befunde |
 
 Coverage `src/lib` mit Integrationslauf: Anweisungen 95,52 %, Zweige 91,07 %, Funktionen 98,73 %, Zeilen 97,29 %. se-eval wurde danach nicht erneut gemessen (letzte Messung 004a9fa).
+
+## Nachtrag: Stand 26.12.2026 (Commit `989acf6`)
+
+| Ebene | bestanden | fehlgeschlagen | übersprungen |
+| --- | ---: | ---: | ---: |
+| Unit, Komponente, Integration (`npx vitest run`) | 1663 | 0 | 2 |
+| Akzeptanz / E2E (`npx playwright test`, mobil und Desktop) | 364 | 0 | 2 |
+
+Übersprungen: zwei Integrationstests gegen eine echte Supabase-Datenbank und zwei E2E-Tests, die nur für das andere Gerät gelten.
+Im E2E-Lauf davor fiel F-40 AK2 (Desktop) einmal in der Vorbereitung durch Zeitüberschreitung aus; in der Wiederholung lief der Test
+durch, die Ursache ist nicht belegt. Prüfung der Datenbankregeln: `docs/testing/supabase-pruefung.md`. Coverage wurde nicht neu gemessen.
