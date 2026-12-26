@@ -7,6 +7,8 @@ export type LegalContact = {
   /** Ladungsfähige Anschrift, je Eintrag eine Zeile. */
   addressLines: readonly string[];
   email: string;
+  /** Öffentliche Projektseite als Kontaktweg. */
+  projectUrl: string;
 };
 
 /** Vom Team auszufüllen. Solange ein Wert leer ist, zeigen die Seiten `missingContactText`. */
@@ -14,6 +16,7 @@ export const legalContact: LegalContact = {
   responsiblePersons: [],
   addressLines: [],
   email: '',
+  projectUrl: 'https://github.com/Paulo-Temme/SportMate',
 };
 
 /** Sichtbarer Platzhalter für Angaben, die das Team noch nicht eingetragen hat. */

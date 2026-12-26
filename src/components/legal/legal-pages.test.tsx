@@ -15,8 +15,9 @@ const testContact: LegalContact = {
   responsiblePersons: ['Test Person Eins', 'Test Person Zwei'],
   addressLines: ['Teststraße 1', '00000 Teststadt'],
   email: 'kontakt@example.org',
+  projectUrl: 'https://example.org/projekt',
 };
-const emptyContact: LegalContact = { responsiblePersons: [], addressLines: [], email: '' };
+const emptyContact: LegalContact = { responsiblePersons: [], addressLines: [], email: '', projectUrl: 'https://example.org/projekt' };
 
 function pageText(): string {
   return document.body.textContent ?? '';
