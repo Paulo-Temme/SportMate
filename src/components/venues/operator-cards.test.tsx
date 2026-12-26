@@ -176,6 +176,15 @@ describe('OperatorRequestCard', () => {
     expect(screen.queryByRole('button')).toBeNull();
   });
 
+  it('F-35 AK6: eine stornierte Anfrage steht als "Storniert" da und hat keine Schaltflächen zum Entscheiden', () => {
+    render(<OperatorRequestCard request={buildRequest({ status: 'cancelled' })} busy={false} onDecide={vi.fn()} />);
+    const card = screen.getByTestId('operator-request');
+    expect(within(card).getAllByText('Storniert').length).toBeGreaterThan(0);
+    expect(within(card).queryByText('Offen')).toBeNull();
+    expect(within(card).queryByRole('button', { name: /Bestätigen/ })).toBeNull();
+    expect(within(card).queryByRole('button', { name: /Ablehnen/ })).toBeNull();
+  });
+
   it('F-55 AK4: ohne Sportart steht nur die Gruppengröße (NFR-7, keine erfundenen Angaben)', () => {
     render(<OperatorRequestCard request={buildRequest({ sport: null })} busy={false} onDecide={vi.fn()} />);
     expect(screen.getByText('8 Personen')).toBeTruthy();

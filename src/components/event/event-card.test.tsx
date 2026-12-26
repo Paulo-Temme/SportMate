@@ -30,7 +30,7 @@ describe('EventCard', () => {
     expect(screen.queryByText(/Alter: 20–25 Jahre/)).toBeNull();
   });
 
-  it('F-12 AK2 (FB-45): ohne Altersgrenze steht "Alter: offen für alle"', () => {
+  it('F-12 AK3 (FB-45): ohne Altersgrenze steht "Alter: offen für alle"', () => {
     renderCard({ ageGroup: '' });
     expect(screen.getByText('Alter: offen für alle')).toBeTruthy();
     expect(screen.queryByText(/Altersgruppe/)).toBeNull();

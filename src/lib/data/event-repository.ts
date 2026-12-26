@@ -22,7 +22,7 @@ export interface EventRepository {
   /** Legt ein Treffen an; die angemeldete Person organisiert und nimmt teil. Fehler: Gast, ungültige Eingabe. */
   createEvent(input: EventInput): Promise<SportEvent>;
 
-  /** Trägt die angemeldete Person ein. Fehler: Gast, unbekanntes Treffen, abgesagt, begonnen, ausgebucht. */
+  /** Trägt die angemeldete Person ein. Fehler: Gast, unbekanntes Treffen, abgesagt, begonnen, ausgebucht, Überschneidung (F-53). */
   joinEvent(eventId: string): Promise<SportEvent>;
 
   /** Trägt die angemeldete Person aus. Fehler: Gast, unbekanntes Treffen, Person organisiert das Treffen. */

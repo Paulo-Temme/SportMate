@@ -27,6 +27,6 @@ Gleichzeitig ist die echte App (Vercel-Deployment) mit Supabase verbunden und mu
 ## Konsequenzen
 - Positiv: reproduzierbare Vorführungen und E2E-Tests ohne Aufräumen.
 - Negativ: Im Demo-Modus erstellte Treffen gehen beim Neuladen verloren; das Banner muss das deutlich sagen.
-- Präzisiert ADR-0003 (Speicherort im Demo-Modus). `docs/architecture.md` nennt beim `LocalEventRepository`
-  noch `localStorage` und sollte vom architect angepasst werden (offen).
+- Präzisiert ADR-0003 (Speicherort im Demo-Modus). Selbst gestellte Hallenanfragen (F-81) und
+  Zahlungsdaten (ADR-0015) liegen inzwischen im `localStorage`.
 - Neu prüfen, wenn Nutzertests zeigen, dass Personen im Demo-Modus eigene Treffen über ein Neuladen hinweg brauchen.

@@ -3,7 +3,7 @@
 Quelle aller Epics. Inhalt aus den Projektunterlagen (Präsentation 1–4, `SportMate – Anforderungen.docx`,
 `P3/traceability.csv`), den Interviews, der Umfrage und der Feedbackrunde zum MVP. Nichts davon ist neu erfunden;
 Lücken stehen als „offen“ da.
-Status: Entwurf vom 2026-11-23 (analyst/planner) · freigegeben am <Datum> von <Name>
+Status: Entwurf vom 2026-11-23 (analyst/planner) · Freigabe durch das Team offen
 
 ## Problem
 Wer spontan Sport machen will, findet oft keine passende Gruppe. Ort und Termin brauchen zusätzliche Abstimmung
@@ -21,7 +21,7 @@ so kaum kennen (FB-29).
 
 ## Wertversprechen
 SportMate zeigt offene Sporttreffen in Flensburg mit allen Angaben, die man vor dem Mitmachen mit Fremden braucht
-(Niveau, Alter, Kosten, Mitbringen, Treffpunkt, Organisator, freie Plätze), und man tritt mit einem Klick bei.
+(Niveau, Alter, Mitbringen, Treffpunkt, Organisator, freie Plätze), und man tritt mit einem Klick bei.
 Wer Mitspieler sucht, stellt ein Treffen in wenigen Schritten ein und sieht automatisch, wer kommt.
 
 ## Hypothesen
@@ -31,7 +31,7 @@ Annahmen, die erst im Feedback sichtbar wurden. Status: offen · bestätigt · w
 | ID | Annahme | Wie prüfen wir sie | Status | Beleg |
 | --- | --- | --- | --- | --- |
 | H-1 | Bedarf: Sportinteressierte in Flensburg haben Schwierigkeiten, passende Mitspieler oder Treffen zu finden. | Umfrage und Interviews nach vergangenem Verhalten | bestätigt (vorläufig, n = 4 Umfrage + Interviews) | FB-01, FB-02, FB-29, FB-12 |
-| H-2 | Bedienbarkeit: Neue Personen finden ohne Hilfe in höchstens 2 Minuten ein passendes Treffen und treten bei (NFR-1). | Nutzertest mit 5 Personen, Ziel mindestens 4 von 5 | offen; Gegenhinweise zur MVP-Version: Teilnahme-Weg und Zweck der Seite waren unklar | FB-44, FB-58, FB-54, FB-11 (keine Testfreiwilligen) |
+| H-2 | Bedienbarkeit: Neue Personen finden ohne Hilfe in höchstens 2 Minuten ein passendes Treffen und treten bei (NFR-1). | Nutzertest mit 5 Personen, Ziel mindestens 4 von 5 | offen; Gegenhinweise zur MVP-Version: Teilnahme-Weg und Zweck der Seite waren unklar; erster positiver Hinweis durch NT1 (1 Person) | FB-44, FB-58, FB-54, FB-11, FB-66 |
 | H-3a | Lokales Angebot (Organisatoren): Personen würden selbst ein Treffen einstellen, wenn Mitspieler fehlen. | Umfrage; Interviews; später Pilot-Treffen | bestätigt als Absicht (3 von 4 „Ja“, 1 „Vielleicht“); tatsächliches Verhalten offen | FB-05, FB-37, FB-53, FB-21 |
 | H-3b | Lokales Angebot (Betreiber): Betreiber sind offen für einen Buchungstest über SportMate. | Gespräch mit realem Betreiber | offen; Betreiberin will keine doppelte Datenpflege und gibt keine Kooperationszusage. SIM-05 ist KI-Simulation und zählt nicht | FB-24, FB-25, FB-28 |
 | H-4 | Vertrauen: Klare Angaben zu Niveau, Kosten, Mitbringen, Treffpunkt und Organisator senken die Hemmschwelle, mit Fremden Sport zu machen. | Interviews, Feedbackrunde, Nutzertest | bestätigt durch mehrere unabhängige Aussagen | FB-03, FB-12, FB-15, FB-31, FB-49, FB-51 |
@@ -62,7 +62,7 @@ Zielbaum aus `SportMate – Anforderungen.docx` §3. Messgrößen aus den NFR, s
 | Weitere Quelle ohne Person: DSGVO | Datensparsamkeit, Einwilligung, Löschung | Randbedingung C-1 |
 
 ## Kontext
-- Kartendaten: OpenStreetMap-Kacheln (Leaflet) wie im Prototyp aus P3; Online-Kacheln übertragen IP und Ausschnitt (P3, F08).
+- Kartendaten: Vektorkarte mit MapLibre und OpenFreeMap (ADR-0004), Daten von OpenStreetMap; Online-Kacheln übertragen IP und Ausschnitt (P3, F08).
 - Backend: Supabase (Auth mit E-Mail und Passwort, Postgres mit Row Level Security). Hosting: Vercel.
 - Lokaler Demo-Modus ohne Server mit klar gekennzeichneten Demodaten (P4: „Demodaten werden transparent gekennzeichnet“).
 - Bestehende Kommunikationswege der Zielgruppe: WhatsApp-Gruppen (FB-29, FB-21, FB-56). SportMate ersetzt sie nicht.
@@ -92,23 +92,22 @@ Messbare Qualitätsanforderungen (aus `P3/traceability.csv`, Werte sind Teamfest
 
 | ID | Merkmal | Anforderung | Prüfung | Stand |
 | --- | --- | --- | --- | --- |
-| NFR-1 | Bedienbarkeit | Neue Nutzer finden ohne Hilfe in höchstens 2 Minuten ein passendes Treffen und treten bei. | Nutzertest, erfüllt bei mind. 4 von 5 Personen | offen |
+| NFR-1 | Bedienbarkeit | Neue Nutzer finden ohne Hilfe in höchstens 2 Minuten ein passendes Treffen und treten bei. | Nutzertest, erfüllt bei mind. 4 von 5 Personen | offen (bisher 1 von 1 Person, Ziel 5) |
 | NFR-2 | Bedienbarkeit | Ein Treffen ist in höchstens 6 Eingabeschritten erstellt. | Klickpfad zählen (Messdefinition offen) | offen |
-| NFR-3 | Kompatibilität | Alle Kernabläufe ab 360 px Breite ohne horizontales Scrollen bedienbar. | Playwright mit 360-px-Viewport | offen |
-| NFR-4 | Performance | Karte mit bis zu 100 Treffen über 4G in höchstens 3 Sekunden geladen. | Lighthouse | offen |
-| NFR-5 | Zuverlässigkeit | Ein Platz wird auch bei gleichzeitigem Beitritt nie doppelt vergeben. | Paralleltest mit 2 Clients gegen Supabase | offen |
-| NFR-6 | Zuverlässigkeit | Eine Hallenzeit hat nie zweimal den Status „Bestätigt“. | nur bei Buchungspilot | Won't (Pilot) |
-| NFR-7 | Datenschutz | An Betreiber gehen nur Name und Kontakt der verantwortlichen Person. | Inhalt der Anfrage prüfen | nur bei Buchungspilot |
-| NFR-8 | Wartbarkeit | Jede Must-Story hat mindestens einen automatisierten Test (Vitest oder Playwright). | CI-Bericht | offen |
-| SM-R25 | Zugänglichkeit | Suchen, Details, Anmelden, Absagen per Tastatur mit sichtbarem Fokus. | Playwright Tastaturtest | offen |
-| SM-R22 | Datenschutz | Suchkoordinaten werden nur für die aktuelle Suche verarbeitet, nicht im Konto gespeichert. | Code-Review, Integrationstest | offen |
+| NFR-3 | Kompatibilität | Alle Kernabläufe ab 360 px Breite ohne horizontales Scrollen bedienbar. | Playwright mit 360-px-Viewport | getestet für F-08 AK4 und F-17 AK5 |
+| NFR-4 | Performance | Karte mit bis zu 100 Treffen über 4G in höchstens 3 Sekunden geladen. | Lighthouse | offen, nicht gemessen |
+| NFR-5 | Zuverlässigkeit | Ein Platz wird auch bei gleichzeitigem Beitritt nie doppelt vergeben. | Paralleltest mit 2 gleichzeitigen Sitzungen | lokal geprüft am 26.12.2026 (100 von 100) |
+| NFR-6 | Zuverlässigkeit | Eine Hallenzeit hat nie zweimal den Status „Bestätigt“. | Paralleltest mit 2 gleichzeitigen Sitzungen | lokal geprüft am 26.12.2026 (50 von 50) |
+| NFR-7 | Datenschutz | An Betreiber gehen nur Name und Kontakt der verantwortlichen Person. | Inhalt der Anfrage prüfen | getestet (F-33 AK3), Datenbankregeln lokal geprüft |
+| NFR-8 | Wartbarkeit | Jede Must-Story hat mindestens einen automatisierten Test (Vitest oder Playwright). | CI-Bericht | Tests für alle Must-Stories aus Release 1 vorhanden |
+| SM-R25 | Zugänglichkeit | Suchen, Details, Anmelden, Absagen per Tastatur mit sichtbarem Fokus. | Playwright Tastaturtest | teilweise (Fokus in Dialogen getestet), Rest offen (F-48) |
+| SM-R22 | Datenschutz | Suchkoordinaten werden nur für die aktuelle Suche verarbeitet, nicht im Konto gespeichert. | Code-Review, Integrationstest | offen (Umkreissuche F-10 nicht umgesetzt) |
 
 ## Randbedingungen
 - C-1 Recht: DSGVO – personenbezogene Daten nur mit Einwilligung, mit Löschmöglichkeit; Geburtsdatum nie öffentlich (DR-1.2.3).
 - C-2 Technik: Next.js mit TypeScript, Vitest, Playwright (SE-Eval-tauglich); Supabase (Auth E-Mail/Passwort,
   Postgres mit RLS); Hosting auf Vercel; zusätzlich lokaler Demo-Modus ohne Server.
-- C-3 Zeit: Iterationen von zwei Wochen; feste Präsentationstermine, nächste: P5 „Qualität & Tests“ am 25.11.2026.
-  Termine P6/P7: offen (laut Kursplan).
+- C-3 Zeit: Iterationen von zwei Wochen; feste Präsentationstermine laut Kursplan.
 - C-4 Ressourcen: 4 Teammitglieder, kein Budget für kostenpflichtige Dienste (Free-Tarife von Supabase und Vercel).
 - C-5 Prozess: Tests zuerst, eine Story = ein Branch = ein Pull Request, Review durch zweite Person (CLAUDE.md).
 - A-1 Annahme: Nicht alle Nutzer geben den Standort frei; Suche muss ohne Standortfreigabe funktionieren (FB-14).
@@ -120,7 +119,7 @@ Termine sind fest, deshalb wird bei Zeitnot zuerst Could, dann Should verschoben
 
 ## Nicht-Ziele
 - Bezahlung, Kostenaufteilung in der Gruppe und direkte Hallenbuchung (Präsentation 1/2; Umfrage zeigt bestehende
-  Lösung per PayPal, FB-08).
+  Lösung per PayPal, FB-08). Die Bezahl-Demo im Stripe-Testmodus (ADR-0015) zählt nicht zum Produktumfang.
 - Verbindliche Hallenreservierung ohne Bestätigung des Betreibers; Kalenderintegration (FB-24, FB-25).
 - Eigener Chat, Gruppen-Nachrichten und Social Feed (FB-40, FB-17, FB-21; Gegenwunsch FB-56 bewusst zurückgestellt).
 - Bewertungen von Personen (0 von 4 Nennungen in der Umfrage).

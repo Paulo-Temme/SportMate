@@ -214,8 +214,8 @@ Erzeugt von `make trace`. Nicht von Hand ändern.
 | F-33 | DR-5.1.1–2, DR-5.2.1, SM-R16, FB-24, FB-26, FB-39; Änderung 07.12.2026: Annahme (Renat) | nein | AK9 | Unit + Integration | src/lib/data/booking-row-mapping.test.ts<br>src/lib/data/local-booking-requests.test.ts<br>src/lib/data/supabase-venue-repository.test.ts<br>src/lib/venues/booking-request.test.ts<br>tests/integration/local-venue-flow.int.test.ts |
 | F-33 | DR-5.1.1–2, DR-5.2.1, SM-R16, FB-24, FB-26, FB-39; Änderung 07.12.2026: Annahme (Renat) | nein | AK10 | manuell, Migration | src/lib/data/supabase-error-translation.test.ts |
 | F-40 | SM-R19, DR-5.2.1, FB-24, FB-39 | nein | AK1 | Unit + E2E | – |
-| F-40 | SM-R19, DR-5.2.1, FB-24, FB-39 | nein | AK2 | Unit + Integration + E2E | src/lib/data/local-booking-decisions.test.ts<br>src/lib/data/supabase-venue-repository.test.ts<br>src/lib/venues/booking-decision.test.ts<br>e2e/f-35-betreiber-entscheidet.spec.ts |
-| F-40 | SM-R19, DR-5.2.1, FB-24, FB-39 | nein | AK3 | Unit + Integration + E2E | – |
+| F-40 | SM-R19, DR-5.2.1, FB-24, FB-39 | nein | AK2 | Unit + Integration + E2E | src/lib/data/supabase-venue-repository.test.ts<br>src/lib/venues/booking-decision.test.ts<br>e2e/f-35-betreiber-entscheidet.spec.ts |
+| F-40 | SM-R19, DR-5.2.1, FB-24, FB-39 | nein | AK3 | Unit + Integration + E2E | src/lib/data/local-booking-decisions.test.ts<br>src/lib/venues/booking-decision.test.ts<br>tests/integration/local-venue-flow.int.test.ts<br>e2e/f-35-betreiber-entscheidet.spec.ts |
 | F-40 | SM-R19, DR-5.2.1, FB-24, FB-39 | nein | AK4 | manuell, Datenbank | manueller Testfall in der Spec |
 | F-40 | SM-R19, DR-5.2.1, FB-24, FB-39 | nein | AK5 | Komponente | src/components/venues/my-requests-view.test.tsx |
 | F-40 | SM-R19, DR-5.2.1, FB-24, FB-39 | nein | AK6 | Komponente, neu 26.12.2026; Quelle: Wunsch Renat Schentler, 26.12.2026 | src/components/venues/my-requests-view.test.tsx |
@@ -360,7 +360,7 @@ Erzeugt von `make trace`. Nicht von Hand ändern.
 | F-35 | DR-5.2.2, SM-R17–18, NFR-6, FB-24, FB-28 | nein | AK3 | ? | – |
 | F-35 | DR-5.2.2, SM-R17–18, NFR-6, FB-24, FB-28 | nein | AK4 | Unit + Integration + E2E | src/lib/data/local-booking-decisions.test.ts<br>src/lib/data/supabase-venue-repository.test.ts<br>src/lib/venues/booking-conflict.test.ts<br>src/lib/venues/booking-decision.test.ts<br>e2e/f-35-betreiber-entscheidet.spec.ts |
 | F-35 | DR-5.2.2, SM-R17–18, NFR-6, FB-24, FB-28 | nein | AK5 | manuell, Datenbank | manueller Testfall in der Spec |
-| F-35 | DR-5.2.2, SM-R17–18, NFR-6, FB-24, FB-28 | nein | AK6 | offen | – |
+| F-35 | DR-5.2.2, SM-R17–18, NFR-6, FB-24, FB-28 | nein | AK6 | Komponente + E2E | src/components/venues/operator-cards.test.tsx<br>e2e/f-35-betreiber-entscheidet.spec.ts |
 | F-35 | DR-5.2.2, SM-R17–18, NFR-6, FB-24, FB-28 | nein | AK7 | Unit, Ergänzung aus der Umsetzung | src/lib/data/local-booking-decisions.test.ts<br>src/lib/data/supabase-venue-repository.test.ts<br>src/lib/venues/booking-decision.test.ts |
 | F-55 | Annahme (Julien, 08.12.2026), gleiche Kartenoptik wie F-54 | nein | AK1 | Unit, Komponente | src/components/venues/operator-cards.test.tsx<br>src/lib/venues/operator-overview.test.ts |
 | F-55 | Annahme (Julien, 08.12.2026), gleiche Kartenoptik wie F-54 | nein | AK2 | Komponente | – |
@@ -479,6 +479,7 @@ Erzeugt von `make trace`. Nicht von Hand ändern.
 - F-18 AK1: Test verweist auf ein Kriterium, das in keiner Spec steht.
 - F-05 AK2: Test verweist auf ein Kriterium, das in keiner Spec steht.
 - F-12 AK2: Test verweist auf ein Kriterium, das in keiner Spec steht.
+- F-12 AK3: Test verweist auf ein Kriterium, das in keiner Spec steht.
 - F-13 AK2: Test verweist auf ein Kriterium, das in keiner Spec steht.
 - F-60 AK1: Test verweist auf ein Kriterium, das in keiner Spec steht.
 - F-60 AK2: Test verweist auf ein Kriterium, das in keiner Spec steht.

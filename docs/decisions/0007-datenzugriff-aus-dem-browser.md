@@ -25,3 +25,5 @@ Seiten sind Client-Komponenten für alles mit Daten; Server-Komponenten nur für
 - Anon key ist öffentlich (beabsichtigt); Sicherheit hängt vollständig an korrekten Grants/RLS → Review.
 - Sitzung liegt im Browser-Speicher von supabase-js. Für spätere serverseitige Seiten ggf. `@supabase/ssr`
   ergänzen (neu prüfen, wenn SEO oder geschützte Server-Seiten nötig werden).
+
+Quelle: Supabase-Dokumentation, „API keys“, <https://supabase.com/docs/guides/api/api-keys> (geprüft am 26.12.2026).

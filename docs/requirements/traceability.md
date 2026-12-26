@@ -43,26 +43,26 @@ Konflikte F01–F13 aus `project/P3/06_Quellen_Scope_und_offene_Punkte.md` sind 
 | DR-4.1.4 | Keine Mehrfachteilnahme | F-22 | übernommen |
 | DR-4.2.1 | Absage gibt Platz frei und informiert Ersteller | F-23, F-27 | Zurückziehen Must; Organisator-Hinweis Could |
 | DR-4.3.1 | Organisator binnen 60s über Beitritt informieren | F-27 | übernommen als Could; 60-Sekunden-Ziel offen |
-| DR-5.1.1 | Nur vollständige Hallenanfrage absenden | F-33 | Could (Buchungspilot) |
-| DR-5.1.2 | Anfrage-Ende nach Beginn | F-33 | Could |
-| DR-5.1.3 | Betreiber erhält Anfrage-E-Mail | – | bewusst offen: E-Mail an Betreiber erst mit realem Partner und E-Mail-Dienst (F-35 Won't) |
-| DR-5.2.1 | Angefragt ist keine verbindliche Buchung | F-33 | Could |
-| DR-5.2.2 | Nur Betreiber bestätigt | F-35 | Won't: kein realer Betreiber (FB-28) |
-| DR-5.3.1 | Bestätigen/Ablehnen per E-Mail-Link ohne Konto | F-35 | Won't: keine sicheren Aktionslinks/E-Mail-Dienst |
-| DR-5.4.1 | Richtpreis mit Angebotsvorbehalt | F-34 | Could |
-| DR-5.4.2 | Hallen-/Stornoregeln vor Absenden bestätigen | F-34 | Could |
+| DR-5.1.1 | Nur vollständige Hallenanfrage absenden | F-33 | Should (Hallenanfrage, seit 06.12.2026) |
+| DR-5.1.2 | Anfrage-Ende nach Beginn | F-33 | Should; im Pilot umgesetzt |
+| DR-5.1.3 | Betreiber erhält Anfrage-E-Mail | – | bewusst offen: Betreiber sieht Anfragen im Betreiberbereich (F-35, F-42); E-Mail erst mit realem Partner und E-Mail-Dienst |
+| DR-5.2.1 | Angefragt ist keine verbindliche Buchung | F-33 | Should; im Pilot umgesetzt |
+| DR-5.2.2 | Nur Betreiber bestätigt | F-35, F-42 | Should: Betreiberrolle mit RLS; im Pilot mit Testbetreiber, weil kein realer Betreiber zugesagt hat (FB-28) |
+| DR-5.3.1 | Bestätigen/Ablehnen per E-Mail-Link ohne Konto | F-42 | ersetzt durch Betreiberzugang mit eigenem Konto (F-42): sichere Aktionslinks ohne Konto und E-Mail-Dienst fehlen |
+| DR-5.4.1 | Richtpreis mit Angebotsvorbehalt | F-34, F-39 | Should; im Pilot umgesetzt |
+| DR-5.4.2 | Hallen-/Stornoregeln vor Absenden bestätigen | F-34 | Should; im Pilot umgesetzt |
 
 ## Qualitätsanforderungen (NFR)
 
 | ID | Anforderung (Kurzname) | Story | Entscheidung |
 | --- | --- | --- | --- |
-| NFR-1 | Neue Nutzer müssen ohne Hilfe in höchstens 2 Minuten ein passendes Treffen finden und beitreten können. | F-05, F-12, F-22, F-31 | Qualitätsziel; Prüfung im Nutzertest P6 (offen) |
+| NFR-1 | Neue Nutzer müssen ohne Hilfe in höchstens 2 Minuten ein passendes Treffen finden und beitreten können. | F-05, F-12, F-22, F-31 | Qualitätsziel; Prüfung im Nutzertest (bisher 1 Person, Ziel 5) |
 | NFR-2 | Das Erstellen eines Treffens muss in höchstens 6 Eingabeschritten möglich sein. | F-17 | Qualitätsziel; Messdefinition „Eingabeschritt“ offen |
 | NFR-3 | Alle Kernabläufe müssen ab 360 px Bildschirmbreite ohne horizontales Scrollen bedienbar sein. | alle Stories mit Oberfläche (AK in F-08, F-17) | Definition of Done: Playwright 360 px |
 | NFR-4 | Die Karte mit bis zu 100 Treffen muss über 4G in höchstens 3 Sekunden geladen sein. | F-08 | Qualitätsziel, Messung offen |
 | NFR-5 | Ein Platz in einem Treffen darf auch bei gleichzeitigem Beitritt nie doppelt vergeben werden. | F-22 (AK4) | übernommen, Integrationstest gegen Supabase |
-| NFR-6 | Eine Hallenzeit darf nie zweimal den Status Bestätigt haben. | F-35 | Won't mit Buchungspilot |
-| NFR-7 | An Betreiber dürfen nur Name und Kontakt der verantwortlichen Person gehen, keine Daten weiterer Teilnehmender. | F-33 (AK3) | nur bei Buchungspilot |
+| NFR-6 | Eine Hallenzeit darf nie zweimal den Status Bestätigt haben. | F-35 (AK4, AK5) | Should seit 06.12.2026; im Pilot Prüfung in der Kernlogik, Zeilensperre und Exclusion-Constraint (ADR-0012) |
+| NFR-7 | An Betreiber dürfen nur Name und Kontakt der verantwortlichen Person gehen, keine Daten weiterer Teilnehmender. | F-33 (AK3), F-42 (AK5), F-49 | Should seit 06.12.2026 |
 | NFR-8 | Jede Must-Story muss durch mindestens einen automatisierten Test (Vitest oder Playwright) abgedeckt sein. | alle Must-Stories | Definition of Done |
 
 ## Ergänzende Systemanforderungen (SM-R)
@@ -83,12 +83,12 @@ Konflikte F01–F13 aus `project/P3/06_Quellen_Scope_und_offene_Punkte.md` sind 
 | SM-R12 | Teilnahme absagen | F-23 | übernommen |
 | SM-R13 | Teilnehmerliste | F-20 | übernommen (Should) |
 | SM-R14 | Änderungshinweise | F-26 | übernommen (Should) |
-| SM-R15 | Sportstätten und Konditionen | F-34 | Could |
-| SM-R16 | Buchungsanfrage senden | F-33 | Could |
-| SM-R17 | Betreiberentscheidung | F-35 | Won't |
-| SM-R18 | Buchungskonflikte | F-35 | Won't |
+| SM-R15 | Sportstätten und Konditionen | F-34, F-37, F-39, F-43 | Should |
+| SM-R16 | Buchungsanfrage senden | F-33 | Should |
+| SM-R17 | Betreiberentscheidung | F-35 | Should |
+| SM-R18 | Buchungskonflikte | F-35 | Should (keine Doppelbestätigung) |
 | SM-R19 | Anfrage zurückziehen | F-40 | Should; in der App „Stornieren“ (F-40 AK2) |
-| SM-R20 | Event mit Buchung verknüpfen | F-35 | Won't: Verknüpfung Treffen–Buchung erst mit bestätigten Buchungen |
+| SM-R20 | Event mit Buchung verknüpfen | F-50 | Could seit 07.12.2026 (ADR-0011): nur mit bestätigter Buchung |
 | SM-R21 | Serverseitige Berechtigungen | F-18, F-19, F-02 | als AK (RLS) in den betroffenen Stories, keine eigene Story |
 | SM-R22 | Standortdatensparsamkeit | F-10, F-11 | übernommen (AK4 bzw. AK3) |
 | SM-R23 | Eingaben und sichere Ausgabe | F-17, F-13 | als AK (serverseitige Prüfung, Ausgabe als Text) |
@@ -98,7 +98,7 @@ Konflikte F01–F13 aus `project/P3/06_Quellen_Scope_und_offene_Punkte.md` sind 
 | SM-R27 | Eventlink teilen | F-15, F-02 | Link teilen Should; Rücksprung nach Anmeldung in F-02 |
 | SM-R28 | Keine Treffer | F-06 | übernommen (AK4) |
 | SM-R29 | Bestätigte Buchung stornieren | F-40 | Should: seit 26.12.2026 erlaubt (Teamentscheidung, F-40 AK3) |
-| SM-R30 | Reproduzierbarer Start | F-32 | Startanleitung und Demodaten; Abgabe-Anleitung beim reporter |
+| SM-R30 | Reproduzierbarer Start | F-32 | Startanleitung und Demodaten; Abgabe-Anleitung im Dokument „Installation“ |
 
 ## Stories ohne Altanforderung
 
@@ -112,9 +112,22 @@ Konflikte F01–F13 aus `project/P3/06_Quellen_Scope_und_offene_Punkte.md` sind 
 | F-30 Nachricht an alle (Won't) | neu aus FB-56 |
 | F-31 Startseite | neu aus FB-58 |
 | F-32 Demo-Modus | Randbedingung C-2, Ziel Z5 |
+| F-36 Passwort zurücksetzen | Annahme (Teamentscheidung 06.12.2026) |
+| F-37, F-38, F-39 Hallen finden und Details | Z4; SM-R15, DR-5.4.1; FB-25, FB-27 |
+| F-40 Meine Anfragen, F-41 Hinweis zur Entscheidung | Z4; SM-R19, DR-5.2.1 |
+| F-42 Betreiberzugang, F-43 Halle pflegen | Z4; DR-5.2.2, DR-5.3.1 (ersetzt); FB-28 |
+| F-44 Impressum, F-45 Datenschutzerklärung | C-1 DSGVO, Z3 |
+| F-46, F-47, F-48 Fehlerseiten, Zustände, Barrierefreiheit | SM-R25, SM-R26, NFR-1, Z3 |
+| F-49 Belegungskalender, F-50 Treffen an Hallenbuchung | Teamentscheidung 07.12.2026 (ADR-0011) / Annahme (SIM-05 ist KI-Simulation, INT-03); FB-25, NFR-7, SM-R20 |
+| F-57, F-58, F-59 Änderungen nach dem Nutzertest | FB-59 bis FB-63 (NT1) |
+| F-63 Melden und blockieren | Annahme, Bezug FB-55 |
+| F-51 bis F-56, F-60 bis F-62 | Annahmen des Teams (07. bis 09.12.2026) |
+| F-64 bis F-67, F-70 bis F-83 Bezahl-Demo | Annahmen des Teams (ADR-0015), kein Feedback |
 
 ## Zusammenfassung
 
 - 81 Altanforderungen, alle zugeordnet. Bewusst offen ohne Story: DR-5.1.3, SM-R24, SM-R26 (Querschnitt).
-- Won't (Buchungspilot Betreiberseite, F-35): DR-5.2.2, DR-5.3.1, NFR-6, SM-R17, SM-R18, SM-R20. SM-R19 und SM-R29 stehen seit 26.12.2026 bei F-40.
+- Seit 06.12.2026 Should statt Won't (Betreiberseite, F-35, F-42): DR-5.2.2, NFR-6, SM-R17, SM-R18; SM-R19 → F-40.
+  DR-5.3.1 ersetzt durch F-42. SM-R20 seit 07.12.2026 Could als F-50 (ADR-0011). SM-R29 (bestätigte Buchung
+  stornieren) ist seit 26.12.2026 erlaubt (Teamentscheidung, F-40 AK3).
 - Querschnitt über Definition of Done statt eigener Story: NFR-3, NFR-8, SM-R25; RLS (SM-R21) und Eingabeprüfung (SM-R23) als AK in den Stories.

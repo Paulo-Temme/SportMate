@@ -40,6 +40,6 @@ Diese Abweichung vom Wortlaut der Projektregel ist freigegeben (Renat Schentler,
   gemeinsame Vertragstests für beide Umsetzungen; SQL-Seite manuell bzw. später per Integrationstest.
 - Das Domänenmodell `SportEvent` muss aus beiden Quellen befüllbar sein. Im Supabase-Modus ist die
   Teilnehmerliste fremder Personen nicht lesbar (RLS); das Modell braucht dafür eine Belegungszahl
-  (`participantCount`) statt nur `participants: string[]` (offen, siehe docs/architecture.md).
-- Anmelden/Registrieren gehört nicht in `EventRepository`; dafür folgt eine eigene Schnittstelle
-  (`AuthGateway`), sobald die Anmelde-Story ansteht.
+  (`participantCount`) statt nur `participants: string[]` (umgesetzt).
+- Anmelden/Registrieren gehört nicht in `EventRepository`; dafür gibt es die eigene Schnittstelle
+  `AuthGateway`.

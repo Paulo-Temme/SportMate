@@ -5,7 +5,7 @@
 - Notation: Ein Use-Case-Diagramm zeigt auf einen Blick, wer welche Abläufe nutzt und welche Abläufe aufeinander aufbauen.
 - Quellen: `docs/requirements/use-cases.md` (Epic 1 und Epic 9), `docs/backlog.md` (F-01–F-04, F-31, F-32, F-36, F-44–F-48)
 - Verwendet in: requirements 6.2
-- Stand: 92d070d · 2026-12-06
+- Stand: 26.12.2026
 
 ```mermaid
 flowchart LR
@@ -18,7 +18,7 @@ flowchart LR
     uc14("UC 1.4 Profil pflegen<br/>F-03")
     uc15("UC 1.5 Konto löschen<br/>F-04 (geplant)")
     uc91("UC 9.1 SportMate kennenlernen<br/>F-31, F-32")
-    rechtliches("Impressum und Datenschutz lesen<br/>F-44, F-45 (geplant)")
+    rechtliches("Impressum und Datenschutz lesen<br/>F-44, F-45")
     uc92("UC 9.2 Mit Fehlern und Wartezeiten umgehen<br/>F-46–F-48 (geplant)")
   end
   gast --- uc11
@@ -34,7 +34,7 @@ flowchart LR
   uc15 --- person
   uc92 --- person
   classDef geplant stroke-dasharray: 5 4
-  class uc13,uc14,uc15,rechtliches,uc92 geplant
+  class uc13,uc15,uc92 geplant
 ```
 
 **Legende / Lesehilfe:** Links steht der Gast ohne Konto, rechts die angemeldete Person. Abgerundete Kästen sind

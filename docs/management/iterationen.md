@@ -13,7 +13,7 @@ Tabelle: Arbeitsabschnitte mit geplantem und erreichtem Umfang
 | 3 | 07.12.2026–09.12.2026 | Hallenpilot verbessern, Nutzertest auswerten, Präsentation 6 | 9 Issues im Meilenstein „P7 – Abschluss & Abgabe“, dazu 23 weitere Issues vom 08. und 09.12. | die 9 Issues des Meilensteins und 18 der weiteren bis 09.12. geschlossen; Nutzertest mit 1 Person | 4 von 5 Testpersonen; F-59 (Überblick vor dem Veröffentlichen); BUG-06 und BUG-07 erst am 26.12. behoben | Issues #2–#62, Pull Requests #6–#65 |
 | 4 | 09.12.2026–14.12.2026 | Bezahlen einer Halle als Demo zeigen | Stories F-64 bis F-67, F-70 und F-71 (ADR-0015); F-72 bis F-83 kamen am 12. und 13.12. dazu | Bezahlen, Anteile und Zahlungsstand im Stripe-Testmodus | kein echtes Bezahlen (bewusst); nur im Demo-Modus | ADR-0015, Pull Request #66 |
 | 5 | 15.12.2026 | Präsentation 7 vorbereiten, Tests reparieren | kein schriftlicher Plan gefunden | Präsentation 7; Tests an die Zahlungs-Demo angepasst | menschliches Review und weitere Nutzertests | 5 Commits vom 15.12. |
-| 6 | 26.12.2026 | Abgabe vorbereiten | Issues #67, #70 und #71 | Impressum, Datenschutz, Fehler BUG-06, BUG-07 und BUG-11, Datenbankprüfung, Migrationen live | bei Redaktionsschluss offen: Pull Requests #74 bis #76, Nutzertests, Zeiterfassung | Issues, Pull Requests #68–#76 |
+| 6 | 26.12.2026 | Abgabe vorbereiten | Issues #67, #70 und #71 | Impressum, Datenschutz, Fehler BUG-06, BUG-07 und BUG-11, Datenbankprüfung, Migrationen live | Nutzertests, Zeiterfassung | Issues, Pull Requests #68, #69, #72–#77 |
 
 ## So lässt sich die Übersicht prüfen
 

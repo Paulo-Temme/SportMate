@@ -42,7 +42,7 @@ sequenceDiagram
     else Dienst erreichbar, Ort gefunden
       PS->>N: GET /search (höchstens 1 Anfrage pro Sekunde, 8 s)
       N-->>PS: lat, lon
-      PS-->>W: Punkt, Karte springt, Nadel setzt den Entwurfspunkt
+      PS-->>W: FoundPlace (Punkt, PLZ, Stadt), Karte springt, Nadel setzt den Entwurfspunkt
     else nicht gefunden
       PS-->>W: „Ort nicht gefunden – prüfe PLZ und Ort.“
     else nicht erreichbar oder abgeschaltet

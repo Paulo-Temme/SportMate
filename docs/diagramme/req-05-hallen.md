@@ -5,19 +5,19 @@
 - Notation: Ein Use-Case-Diagramm zeigt beide Seiten der Anfrage und die Abläufe, die sie verbinden.
 - Quellen: `docs/requirements/use-cases.md` (Epic 7 und Epic 8), `docs/backlog.md` (F-33–F-35, F-37–F-43, F-49, F-50)
 - Verwendet in: requirements 6.2
-- Stand: Abgleich mit dem Hallenpilot (ADR-0013) · 2026-12-07
+- Stand: 26.12.2026
 
 ```mermaid
 flowchart LR
   gruppe(["👤 Gruppenverantwortliche"])
   gast(["👤 Gast"])
   betreiber(["👤 Hallenbetreiber"])
-  subgraph system["SportMate (Hallenpilot, im Demo-Modus teilweise umgesetzt, Hallen als Testdaten)"]
-    uc71("UC 7.1 Passende Halle finden<br/>F-37, F-38, F-39")
-    uc72("UC 7.2 Halle anfragen<br/>F-33, F-34")
+  subgraph system["SportMate (Hallenpilot, Hallen als Testdaten)"]
+    uc71("UC 7.1 Passende Halle finden<br/>F-37, F-38, F-39, F-62")
+    uc72("UC 7.2 Halle anfragen<br/>F-33, F-34, F-75")
     uc73("UC 7.3 Anfrage verfolgen und stornieren<br/>F-40, F-41")
-    uc81("UC 8.1 Halle pflegen<br/>F-42, F-43")
-    uc82("UC 8.2 Anfrage entscheiden<br/>F-35, F-41, F-42")
+    uc81("UC 8.1 Halle pflegen<br/>F-42, F-43, F-61, F-77")
+    uc82("UC 8.2 Anfrage entscheiden<br/>F-35, F-41, F-42, F-55")
     anmelden("UC 1.2 Anmelden<br/>siehe req-02")
     rolle("Betreiberzugang prüfen<br/>F-42")
     uc49("Belegung ansehen<br/>F-49")
@@ -45,6 +45,5 @@ flowchart LR
 
 **Legende / Lesehilfe:** Links die Gruppe, die eine Halle sucht, rechts der Betreiber. Eine Anfrage ist nie eine
 verbindliche Buchung: Sie bleibt „Angefragt“, bis der Betreiber sie bestätigt oder ablehnt. Die
-durchgezogenen Pfeile zeigen, wie die Anfrage zwischen beiden Seiten weiterläuft. Seit dem 07.12.2026 sind die Abläufe
-im Demo-Modus teilweise umgesetzt (Abweichungen je Story in `docs/backlog.md`); Belegung (F-49) und Treffen mit gebuchter
-Halle (F-50) kamen mit dem Pilot dazu. Die Hallen sind gekennzeichnete Testdaten.
+durchgezogenen Pfeile zeigen, wie die Anfrage zwischen beiden Seiten weiterläuft. Offen sind der
+Filter (F-38) und der Hinweis zur Entscheidung (F-41). Die Hallen sind gekennzeichnete Testdaten.

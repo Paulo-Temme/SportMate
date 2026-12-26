@@ -4,14 +4,14 @@ Pflicht laut Aufgabenstellung (§3.1, §9): Jede Person verantwortet eine der f�
 und Vollständigkeit, nicht Alleinarbeit. Diese Datei pflegt nur das Team. Der tracker liest sie, um Issues zuzuweisen
 und Reviewer für Pull Requests vorzuschlagen; der reporter übernimmt sie ins Management-Dokument.
 
-Stand der Rollen: aus Präsentation 1 (Folie 5, 30.09.2026), **vom Team zu bestätigen**. GitHub-Konten: **vom Team einzutragen**.
+Rollen aus Präsentation 1 (Folie 5, 30.09.2026), vom Team am 07.12.2026 bestätigt.
 
-| Person | GitHub-Konto | Hauptverantwortung | Label im Board | Vertretung / zweite Review-Person |
-| --- | --- | --- | --- | --- |
-| Julien | offen | Anforderungen und Kundenfeedback | `bereich:anforderungen` | offen |
-| Renat | offen | Architektur und Entwurf | `bereich:architektur` | offen |
-| Paulo | offen | Implementierung | `bereich:implementierung` | offen |
-| Niklas | offen | Qualitätssicherung und Management | `bereich:qa`, `bereich:management` | offen |
+| Person | GitHub-Konto | Hauptverantwortung | Label im Board |
+| --- | --- | --- | --- |
+| Julien | Julien0550 | Anforderungen und Kundenfeedback | `bereich:anforderungen` |
+| Renat | renatuni | Architektur und Entwurf | `bereich:architektur` |
+| Paulo | Paulo-Temme | Implementierung | `bereich:implementierung` |
+| Niklas | nife1060 | Qualitätssicherung und Management | `bereich:qa`, `bereich:management` |
 
 ## Regeln für die Zusammenarbeit
 

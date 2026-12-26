@@ -27,7 +27,7 @@ oder in Tests: neutrale Fallback-Fläche mit Markern, gekennzeichnet "Karte offl
 - MapLibre braucht WebGL und das DOM: Kartenkomponente nur im Browser laden (dynamischer Import ohne SSR).
 - Abhängigkeit von einem kostenlosen Dienst ohne Verfügbarkeitszusage → Fallback ist Pflicht, Liste zeigt
   immer dieselben Treffer wie die Karte.
-- Kachelabrufe übertragen IP-Adresse und Kartenausschnitt an OpenFreeMap (Datenschutzhinweis nötig, offen).
+- Kachelabrufe übertragen IP-Adresse und Kartenausschnitt an OpenFreeMap (steht in der Datenschutzerklärung, F-45).
 - Kartenlogik ohne DOM (z. B. Stil-Anpassung, Marker-Daten aus Treffen) liegt testbar in `src/lib/map`;
   die MapLibre-Anbindung in `src/components/map`. Playwright-Tests nutzen den Fallback.
 - Neu prüfen bei öffentlichem Betrieb mit Last oder wenn OpenFreeMap seine Bedingungen ändert.

@@ -2,12 +2,12 @@
 
 SportMate ist eine mobile Web-App, mit der Menschen in Flensburg spontan Sporttreffen finden und ihnen mit einem Klick
 beitreten können. Jedes Treffen zeigt vorab, was man vor dem ersten Treffen mit Fremden wissen will: Niveau, Alter,
-Kosten, Mitbringen, Treffpunkt, Organisator und freie Plätze. Wer Mitspielerinnen und Mitspieler sucht, stellt selbst
+Mitbringen, Treffpunkt, Organisator und freie Plätze. Wer Mitspielerinnen und Mitspieler sucht, stellt selbst
 ein Treffen in drei Schritten ein.
 
 Hochschul-Softwareprojekt im Wintersemester 2026/27 · Team: Julien, Renat, Paulo, Niklas.
 
-- **Live-App:** <https://sportmate-gamma.vercel.app> (Vercel, Daten in Supabase)
+- **Live-App:** <https://sportmate-gamma.vercel.app> (Vercel, Daten in Supabase; zeigte am 26.12.2026 noch nicht den Stand von `main`)
 - **Repository:** <https://github.com/Paulo-Temme/SportMate> (Arbeitsbranch `develop`)
 
 ## Screenshots
@@ -20,24 +20,24 @@ Hochschul-Softwareprojekt im Wintersemester 2026/27 · Team: Julien, Renat, Paul
 | --- | --- |
 | ![Entdecken Desktop](docs/testing/screenshots/entdecken-desktop.png) | ![Detail Desktop](docs/testing/screenshots/detail-desktop.png) |
 
-## Funktionsumfang Release 1 (Stand 23.11.2026)
+## Funktionsumfang (Stand 26.12.2026)
 
-Release 1 ist der Umfang für Präsentation 5 am 25.11.2026 (`docs/backlog.md`). Stand nach dem Endlauf vom 23.11.2026:
-11 von 14 Release-1-Stories umgesetzt (jedes Akzeptanzkriterium mit grünem Test), 3 teilweise – F-12 (Wortlaut von Termin und
-Altersangabe weicht vom AK ab), F-13 (Kostenhinweis und reiner Text ohne Test), F-22 (kein automatischer Paralleltest auf den
-letzten Platz). Tests je Kriterium: `docs/testing/testfaelle.md`.
+Alle 14 Stories von Release 1 sind umgesetzt. Stand je Story: `docs/backlog.md`, Tests je Kriterium: `docs/testing/testfaelle.md`.
 
 | Bereich | Was die App kann | Stories |
 | --- | --- | --- |
 | Entdecken | Vollbild-Karte (MapLibre, OpenFreeMap) mit Bottom Sheet und Trefferliste; Karte und Liste zeigen dieselben Treffer; überlappende Marker werden zu Gruppen mit Anzahl, Klick fächert auf; „x von y Plätzen frei“, Ausgebuchte zuletzt; Offline-Karte als Rückfall | F-05, F-08 |
 | Suchen und Filtern | Suchleiste, Sportarten-Chips, Filterdialog mit Zeitraum, Niveau und Altersgruppe, Leerzustand mit „Selbst ein Treffen erstellen“ | F-06, F-07, F-09 |
-| Details | Termin mit Dauer, Treffpunkt, Niveau, eindeutige Altersangabe, Plätze, Kosten, Mitbringen, „Was erwartet dich?“, Organisator, Hinweis „Sucht noch Mitspielende (noch n)“; eigene Adresse je Treffen (`/treffen/<id>`), unbekannte Adresse zeigt „Treffen nicht gefunden“ | F-12, F-13, F-14, F-25 (AK1), F-15 (AK3) |
+| Details | Termin mit Dauer, Treffpunkt, Niveau, eindeutige Altersangabe, Plätze, Mitbringen, „Was erwartet dich?“, Organisator, Hinweis „Sucht noch Mitspielende (noch n)“; eigene Adresse je Treffen (`/treffen/<id>`), unbekannte Adresse zeigt „Treffen nicht gefunden“ | F-12, F-13, F-14, F-25 (AK1), F-15 (AK3) |
 | Konto | Registrieren, Anmelden, Abmelden, Profil mit Zählern „dabei“/„organisiert“; Stöbern ohne Konto, Anmeldung erst beim Mitmachen mit Rücksprung | F-01, F-02 |
 | Organisieren | Erstellen-Assistent in drei Schritten mit Ortswahl auf der Karte und Feldvalidierung; eigenes Treffen absagen | F-17, F-18 |
 | Teilnahme | „Jetzt teilnehmen“, Teilnahme zurückziehen, „Meine Treffen“ mit Reitern; Überbuchungsschutz in der Datenbank | F-22, F-23, F-24 |
+| Hallen (Pilot, nur Testhallen) | Hallen finden, Belegung sehen, anfragen, als Betreiber bestätigen oder ablehnen, Hallenbilder | F-33, F-35, F-37, F-39, F-40, F-42, F-43, F-49, F-61 |
+| Bezahlen (nur Demo-Modus) | Bestätigte Halle im Stripe-Testmodus bezahlen, Kosten auf Teilnehmende aufteilen | F-64 bis F-83 |
+| Profil und Schutz | Profil bearbeiten, Personen blockieren und melden | F-03, F-63 |
 | Betrieb | Lokaler Demo-Modus ohne Server mit gekennzeichneten Beispieldaten; Erstbesuch-Hinweis „So funktioniert's“ | F-32, F-31 |
 
-Bewusst nicht enthalten (siehe `docs/backlog.md`, Abschnitt Nicht-Ziele in `docs/vision.md`): Bezahlung, Hallenbuchung,
+Bewusst nicht enthalten (siehe `docs/backlog.md`, Abschnitt Nicht-Ziele in `docs/vision.md`): Bezahlen mit echtem Geld,
 Chat, Bewertungen, Benachrichtigungen, Treffen bearbeiten, Umkreissuche.
 
 ## Tech-Stack
@@ -71,8 +71,8 @@ Die App läuft dann unter <http://localhost:3000>.
 ### Demo-Modus (ohne Konfiguration)
 
 Ohne Umgebungsvariablen startet die App im **lokalen Demo-Modus**: Beispieltreffen in Flensburg, Demo-Personen zum
-Anmelden, oben der dauerhafte Hinweis „Demo-Modus – Beispieldaten, Änderungen gehen beim Neuladen verloren“. Treffen liegen nur im
-Arbeitsspeicher des Browsers; Neuladen stellt den Ausgangszustand wieder her. Kein Server und kein Konto nötig.
+Anmelden, oben der dauerhafte Hinweis „Demo-Modus – Anfragen und Zahlungen bleiben in diesem Browser, Treffen und Hallen springen beim
+Neuladen zurück“. Kein Server und kein Konto nötig.
 
 ### Supabase-Modus (mit echtem Konto)
 
@@ -86,7 +86,8 @@ Arbeitsspeicher des Browsers; Neuladen stellt den Ausgangszustand wieder her. Ke
    ```
 3. `npm run dev` neu starten. Sind beide Variablen gesetzt, nutzt die App Supabase, sonst den Demo-Modus.
 
-Der `service_role`-Schlüssel wird nie benötigt und gehört nicht in die App.
+Freiwillig: `NEXT_PUBLIC_PLACE_SEARCH=off` schaltet die Ortssuche ab, `STRIPE_SECRET_KEY` (nur `sk_test_…`) schaltet das Bezahlen im
+Demo-Modus ein (`stripe/ZUGAENGE.md`). Der `service_role`-Schlüssel wird nie benötigt und gehört nicht in die App.
 
 ## Tests ausführen
 
@@ -103,18 +104,13 @@ Playwright startet selbst einen Dev-Server auf Port 3010 im Demo-Modus mit Offli
 Dev-Server je Projektordner; läuft bereits `npm run dev`, diesen vorher beenden.
 Die Supabase-Integrationstests werden ohne `SUPABASE_INTEGRATION=1` übersprungen und laufen nicht in der CI.
 
-Stand 08.12.2026: Vitest 817 bestanden / 2 übersprungen (72 Dateien); Playwright 280 bestanden / 2 übersprungen
-(141 Tests × 2 Geräteprofile).
-
-Früherer Endlauf (`docs/testing/testbericht.md`, 23.11.2026, Commit `004a9fa`): Vitest 283 bestanden / 2 übersprungen (29 Dateien),
-mit echter Supabase-DB 285/285; Playwright 117 bestanden / 1 gewollt übersprungen (59 Tests × 2 Geräteprofile, 48,1 s);
-`tsc` 0 Fehler, ESLint 0 Befunde; Coverage `src/lib` 90,66 % Zeilen / 85,31 % Zweige. Gefundene Fehler: 4, alle behoben.
-Review: 15 Befunde, 10 behoben, 5 offen.
+Stand 26.12.2026: Vitest 1.666 bestanden / 2 übersprungen, Playwright 366 bestanden / 2 übersprungen
+(`docs/testing/testbericht.md`).
 
 ## Deployment
 
-- Vercel baut das Repository als Next.js-Projekt (`npm run build`). Es gibt keine eigene Serverlogik; Vercel liefert
-  nur Seiten und JavaScript aus.
+- Vercel baut das Repository als Next.js-Projekt (`npm run build`). Eigene Serverlogik haben nur die
+  drei Stripe-Routen (`src/app/api/stripe/`).
 - Umgebungsvariablen in Vercel (Project Settings → Environment Variables): `NEXT_PUBLIC_SUPABASE_URL`,
   `NEXT_PUBLIC_SUPABASE_ANON_KEY`. Fehlen sie, läuft auch die gehostete Version im Demo-Modus.
 - In Supabase unter Authentication → URL Configuration die Vercel-Adresse als Site URL eintragen
@@ -125,15 +121,15 @@ Review: 15 Befunde, 10 behoben, 5 offen.
 
 ```
 src/
-  app/            Routen: Entdecken (/), treffen/[id], meine-treffen, erstellen, profil, anmelden
-  components/     Oberfläche: map, sheet, discover, event, create-event, auth, my-events, navigation, profile, app
+  app/            Routen: Startseite (/), entdecken, treffen, erstellen, hallen, betreiber, profil, api/stripe u. a.
+  components/     Oberfläche: je Bereich ein Ordner, z. B. map, discover, event, venues, payments, profile
   lib/events/     Kernlogik ohne Oberfläche und I/O: Modell, Validierung, Suche, Teilnahme, Anzeige, Demodaten
-  lib/auth/       Regeln für Anmeldedaten
-  lib/data/       Datenzugriff: EventRepository und AuthGateway, je lokal und Supabase
+  lib/venues/, lib/payments/, lib/profile/, lib/moderation/, lib/auth/  Regeln für Hallen, Bezahlen, Profil, Melden, Anmeldung
+  lib/data/       Datenzugriff: Repositories und AuthGateway, lokal und Supabase
   lib/map/, lib/ui/  reine Karten- und Sheet-Logik
 e2e/              Playwright-Akzeptanztests
 tests/            Integrationstests und Testdaten
-supabase/         Migration, Seed, Anleitung
+supabase/         Migrationen, Seed, Anleitung
 docs/             Projektdokumentation (siehe unten)
 specs/            Spec, Protokoll und Review je Story
 abgabe/           Entwürfe der Abgabedokumente und PDF-Erzeugung
@@ -145,11 +141,11 @@ abgabe/           Entwürfe der Abgabedokumente und PDF-Erzeugung
 | Thema | Datei |
 | --- | --- |
 | Ziele, Hypothesen, Stakeholder, Qualitätsziele | [docs/vision.md](docs/vision.md) |
-| Kundenfeedback (Register FB-01 … FB-58) und Rohmaterial | [docs/feedback.md](docs/feedback.md), [docs/feedback/roh/](docs/feedback/roh/) |
+| Kundenfeedback (Register FB-01 … FB-67) und Rohmaterial | [docs/feedback.md](docs/feedback.md), [docs/feedback/roh/](docs/feedback/roh/) |
 | Epics, Stories, Akzeptanzkriterien | [docs/backlog.md](docs/backlog.md) |
 | Altanforderungen → Stories | [docs/requirements/traceability.md](docs/requirements/traceability.md) |
 | Architektur | [docs/architecture.md](docs/architecture.md) |
-| Entscheidungen (ADR 0001–0009) | [docs/decisions/](docs/decisions/) |
+| Entscheidungen (ADR 0001–0015) | [docs/decisions/](docs/decisions/) |
 | Designleitlinien | [docs/design.md](docs/design.md) |
 | Coding-Standards | [docs/coding-standards.md](docs/coding-standards.md) |
 | Teststrategie, Testfälle, Testbericht, Fehler, Reviews | [docs/teststrategie.md](docs/teststrategie.md), [docs/testing/](docs/testing/), [docs/review-leitfaden.md](docs/review-leitfaden.md) |
@@ -169,7 +165,7 @@ und Spec frei und führt Push und Merge selbst aus. Details: [docs/prozess.md](d
 
 ## Team
 
-| Person | Hauptverantwortung (laut Präsentation 1, 30.09.2026) |
+| Person | Hauptverantwortung (bestätigt am 07.12.2026) |
 | --- | --- |
 | Julien | Anforderungen: Interviews, User Stories, Akzeptanzkriterien, Kundenfeedback |
 | Renat | Architektur und Entwurf: Systemstruktur, Datenmodell, Oberflächenentwurf |

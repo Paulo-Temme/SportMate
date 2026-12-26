@@ -82,7 +82,7 @@ export function declineBooking(request: BookingRequest, venue: Pick<Venue, 'oper
  * Storniert eine angefragte oder bestätigte Buchung durch die anfragende Person vor Beginn (SM-R19, SM-R29).
  * Eingaben: Anfrage, handelnde Person, aktueller Zeitpunkt. Rückgabe: neue Anfrage mit Status `cancelled`.
  * Fehler: `VenueError` (andere Person, bereits abgeschlossen, begonnen).
- * Feature: F-35
+ * Feature: F-40
  */
 export function cancelBooking(request: BookingRequest, actorId: string, now: Date): BookingRequest {
   if (actorId === '') throw new VenueError(venueAccessMessages.authRequired);

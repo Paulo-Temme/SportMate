@@ -8,7 +8,7 @@ Quelle: `docs/teststrategie.md` (Stand 26.12.2026).
 | --- | --- | --- | --- | --- | --- |
 | Unit | TC-U-xx | eine Funktion der Kernlogik ohne Oberfläche, Netz und Uhr: Validierung, Suche/Filter, Teilnahmeregeln, Anzeigetexte, Fehlerübersetzung, Zeilen-Abbildung, lokaler Datenzugriff | `src/lib/**/*.test.ts` neben der Datei | Vitest, Umgebung `node` | `make test`, `make check`, CI |
 | Komponente | TC-K-xx | eine React-Komponente oder reine UI-Hilfsfunktion: Beschriftung, Zustände, Ereignisse, Feldfehler mit `aria-invalid` | `src/components/**/*.test.ts(x)` | Vitest + Testing Library, Kopfkommentar `@vitest-environment jsdom` | `make test`, `make check`, CI |
-| Integration | TC-I-xx | Zusammenspiel mehrerer Bausteine: Anmeldung + Repository + Sitzung im lokalen Modus; Supabase-Repository gegen die **echte Datenbank** (RLS, RPC, Trigger, Überbuchungsschutz) | `tests/integration/*.int.test.ts` | Vitest; Supabase-Tests nur mit `SUPABASE_INTEGRATION=1` und gesetzten `NEXT_PUBLIC_SUPABASE_*`, sonst `skipIf` (übersprungen, nicht rot) | lokal: `make test`; Supabase: von Hand vor Änderungen an Schema, RPC oder Datenzugriff |
+| Integration | TC-I-xx | Zusammenspiel mehrerer Bausteine: Anmeldung + Repository + Sitzung im lokalen Modus; Supabase-Repository gegen die **echte Datenbank** (RLS, RPC, Trigger, Überbuchungsschutz) | `tests/integration/` und `*.int.test.ts(x)` neben der Datei | Vitest; Supabase-Tests nur mit `SUPABASE_INTEGRATION=1` und gesetzten `NEXT_PUBLIC_SUPABASE_*`, sonst `skipIf` (übersprungen, nicht rot) | lokal: `make test`; Supabase: von Hand vor Änderungen an Schema, RPC oder Datenzugriff |
 | Akzeptanz (E2E) | TC-A-xx | ein Akzeptanzkriterium als Nutzerweg durch die laufende App | `e2e/*.spec.ts`, gemeinsame Schritte in `e2e/support.ts` | Playwright 1.65, Projekte „Mobile Chrome“ (Pixel 7) und „Desktop Chrome“; Dev-Server Port 3010 im **lokalen Modus** (Supabase-Variablen leer) mit **Offline-Karte** (`NEXT_PUBLIC_MAP_MODE=offline`), `locale de-DE`, `timezoneId Europe/Berlin` | `make e2e`, lokal vor jedem Merge, nicht in der CI (Begründung unter „Grenzen“) |
 | Manuell / explorativ | TC-M-xx | was automatisch nicht sinnvoll oder noch nicht prüfbar ist: Supabase-Modus im Browser, Smoke-Test der RPCs, Darstellung | Katalog `docs/testing/testfaelle.md`, Ergebnis im Testbericht | Browser (mobil 375×812), Skript gegen die DB | vor Präsentationen, nach Schemaänderungen |
 | Nutzertest | – | echte Personen lösen Aufgaben | `docs/feedback/roh/`, Register `docs/feedback.md` | Aufgabenliste, eigener Fragebogen | Runde 1 am 08.12.2026 mit 1 Person |
@@ -21,17 +21,17 @@ hätte BUG-01 nicht gefunden.
 
 Von unten nach oben werden die Tests
 weniger, langsamer und näher an der echten Nutzung. Die Zahlen sind die automatisch gezählten Testfälle aus Abschnitt 2
-bzw. 4.2a (JSON-Auswertung des Vitest-Laufs vom 07.12.2026); die Spitze (Nutzertest mit echten Personen)
+(Stand 26.12.2026); die Spitze (Nutzertest mit echten Personen)
 hat erst eine Runde mit einer Person (Abschnitt 8). Die zweite Zeile jeder Ebene sagt, wo sie läuft.
 
 ```mermaid
 flowchart TB
   NT["Nutzertest mit echten Personen<br/>Runde 1: 1 Person, Ziel 5"]
-  MAN["Manuell / explorativ: 10 durchgeführt + 9 für E-8 offen<br/>von Hand, vor Präsentationen"]
-  E2E["Akzeptanz / E2E (Playwright): 94 Tests × 2 Browserprojekte<br/>make e2e, lokal vor dem Merge (nicht in der CI)"]
-  INT["Integration (Vitest): 15 Fälle, davon 2 gegen die echte Supabase-DB<br/>make test und CI; Supabase-Teil nur von Hand"]
-  KOMP["Komponente (Vitest + Testing Library): 47 Fälle<br/>make test, make coverage, CI"]
-  UNIT["Unit (Vitest, Kernlogik src/lib): 444 Fälle<br/>make test, make coverage, CI"]
+  MAN["Manuell / explorativ: 10 am 23.11.2026, 12 lokal in der Datenbank, 1 offen<br/>von Hand"]
+  E2E["Akzeptanz / E2E (Playwright): 184 Tests × 2 Browserprojekte<br/>make e2e, lokal vor dem Merge (nicht in der CI)"]
+  INT["Integration (Vitest): 92 Fälle, davon 2 gegen die echte Supabase-DB<br/>make test und CI; Supabase-Teil nur von Hand"]
+  KOMP["Komponente (Vitest + Testing Library): 361 Fälle<br/>make test, make coverage, CI"]
+  UNIT["Unit (Vitest, Kernlogik src/lib): 1215 Fälle<br/>make test, make coverage, CI"]
   NT --- MAN --- E2E --- INT --- KOMP --- UNIT
   classDef few fill:#fde7df,stroke:#c2431f
   classDef mid fill:#f5f4f0,stroke:#555b63
@@ -41,7 +41,7 @@ flowchart TB
   class KOMP,UNIT many
 ```
 
-Abbildung: Testpyramide von SportMate (Aufteilung nach Ebenen: Stand `7685d8a`, 07.12.2026; aktuelle Gesamtzahlen in Abschnitt 4.2)
+Abbildung: Testpyramide von SportMate (Stand 26.12.2026)
 
 
 Mermaid kennt keine Pyramidenform; die Ebenen sind deshalb als Stapel dargestellt, die Farbe zeigt die Menge
@@ -52,7 +52,7 @@ Mermaid kennt keine Pyramidenform; die Ebenen sind deshalb als Stapel dargestell
 
 | Quelle | Inhalt | Genutzt von |
 | --- | --- | --- |
-| `src/lib/events/demo-events.ts`, `demo-people.ts` | Demotreffen **relativ zu „jetzt“** (heute/morgen, Berliner Zeit), darunter ein ausgebuchtes (`Volleyball an der Hafenspitze`), ein abgesagtes (`Beachvolleyball am Ostseebad`), eines ohne Altersgruppe, eines mit Kosten (`Badminton zu zweit`, 3,50 €); Demopersonen Lea, Tom usw. ohne E-Mail | lokaler Modus, alle Akzeptanztests, Unit-Tests |
+| `src/lib/events/demo-events.ts`, `demo-people.ts` | Demotreffen **relativ zu „jetzt“** (heute/morgen, Berliner Zeit), darunter ein ausgebuchtes (`Volleyball an der Hafenspitze`), ein abgesagtes (`Beachvolleyball am Ostseebad`), eines ohne Altersgruppe; Demopersonen Lea, Tom usw. ohne E-Mail | lokaler Modus, alle Akzeptanztests, Unit-Tests |
 | `tests/fixtures/sample-events.ts` | gültige `EventInput` (`validInput`) und Beispieltreffen | Unit- und Integrationstests |
 | `src/components/test-support/sample-viewer-event.ts` | Treffen aus Sicht einer Person (Teilnahme/Organisation) | Komponententests |
 | feste Zeitpunkte im Test | z. B. `jetzt = 2026-10-26 08:00` inkl. Zeitumstellung 25.10./29.03. | `event-search`, `demo-events`, `event-presentation` |
@@ -64,7 +64,7 @@ Regeln: Keine echten personenbezogenen Daten, keine Passwörter im Code. Akzepta
 ### Regeln für Testfälle
 
 - **Name:** Jeder Test nennt das Akzeptanzkriterium: `F-XX AKn: <was geprüft wird>`, z. B.
-  `F-22 AK2: lehnt Beitritt bei vollem Treffen ab`. Mehrere Kriterien: `F-12 AK1/AK3`. Feedback-Bezug in Klammern: `F-12 AK2 (FB-45)`.
+  `F-22 AK2: lehnt Beitritt bei vollem Treffen ab`. Mehrere Kriterien: `F-12 AK1/AK3`. Feedback-Bezug in Klammern: `F-12 AK3 (FB-45)`.
 - **Orakel sichtbar im Test:** Eingabe und erwartetes Ergebnis stehen im Testrumpf (z. B. `5 von 10 Plätzen frei`,
   Fehlermeldung wörtlich, `aria-invalid="true"`, URL `/anmelden?weiter=%2Ferstellen`). Hilfsfunktionen in `e2e/support.ts`
   bedienen nur, sie prüfen kein Ergebnis.
@@ -73,7 +73,7 @@ Regeln: Keine echten personenbezogenen Daten, keine Passwörter im Code. Akzepta
 - **Wiederholbar:** keine Abhängigkeit von Reihenfolge, echter Uhrzeit, Zufall oder Netz. Zeit wird übergeben (`now`),
   E2E läuft mit fester Zeitzone und Offline-Karte. Ausnahme mit Absicht: Supabase-Integration (echtes Netz, eigene Freigabe).
 - **Fehler zuerst als Test:** Ein gefundener Fehler bekommt zuerst einen Test, der ihn zeigt (rot), dann die Behebung.
-- Kein `skip`/`todo`/`only` außer dem bedingten `describe.skipIf(!enabled)` der Supabase-Tests.
+- Kein `skip`/`todo`/`only`. Ausnahmen: `describe.skipIf(!enabled)` der Supabase-Tests und zwei E2E-Tests, die nur für ein Gerät gelten.
 
 ### Eintritts- und Austrittskriterien
 
@@ -87,309 +87,93 @@ Regeln: Keine echten personenbezogenen Daten, keine Passwörter im Code. Akzepta
 
 ## 2. Testfälle je Ebene
 
-Quelle: Testfallkatalog `docs/testing/testfaelle.md` (Stand Endlauf 23.11.2026, Commit `004a9fa`). Jede Zeile nennt Story/AK,
-Vorbedingung, Eingabe, erwartetes Ergebnis (Orakel, steht so im Test) und die Fundstelle.
+Insgesamt gibt es 1852 automatische Testfälle: 1668 mit Vitest und 184 Akzeptanztests, die je einmal mobil und am Rechner laufen.
+Dieses Kapitel zeigt eine Auswahl über alle Ebenen. Der vollständige Katalog mit 175 einzeln beschriebenen Fällen und den Zahlen je
+Story steht in `docs/testing/testfaelle.md`.
 
-| Ebene | IDs | Anzahl Testfälle (automatisch) | davon im Katalog einzeln |
-| --- | --- | --- | --- |
-| Unit (`src/lib`) | TC-U-01 … TC-U-37 | 243 in 20 Dateien | 37 (repräsentativ) |
-| Unit/Komponente (`src/components`) | TC-K-01 … TC-K-21 | 34 in 6 Dateien (21 Komponententests in jsdom, 13 Unit-Tests reiner Hilfsfunktionen) | 21 (repräsentativ) |
-| Integration (`tests/integration`) | TC-I-01 … TC-I-08 | 8 in 3 Dateien (2 davon nur gegen echte DB) | 8 (vollständig) |
-| Akzeptanz / E2E (`e2e`) | TC-A-01 … TC-A-59 | 59 Tests × 2 Projekte = 118 Läufe (1 davon gewollt übersprungen) | 59 (vollständig) |
-| Manuell / explorativ | TC-M-01 … TC-M-10 | – | 10 |
+Tabelle: Automatische Testfälle je Ebene (26.12.2026)
 
-Vitest gesamt: 243 + 34 + 8 = 285 Fälle in 29 Dateien; im Standardlauf 283 bestanden, 2 übersprungen (Supabase ohne
-`SUPABASE_INTEGRATION=1`); mit echter DB 285/285 (Orchestrator, 23.11.2026). Hinweis: `sheet-snap.test.ts` und `map-theme.test.ts`
-liegen seit `ebe3eb4` unter `src/lib/ui` bzw. `src/lib/map` und zählen jetzt zu `src/lib` (im ersten Katalog unter Komponente).
+| Ebene | Testfälle | Dateien | Schwerpunkt |
+| --- | ---: | ---: | --- |
+| Unit | 1215 | 95 | Regeln für Treffen, Hallen, Zahlungen, Ortssuche und Datenzugriff |
+| Komponente | 361 | 48 | Formulare, Karten, Dialoge, Fehlermeldungen |
+| Integration | 92, davon 2 nur mit echter Datenbank | 17 | Zusammenspiel von Anmeldung, Datenzugriff und Zahlungsrouten |
+| Akzeptanz / E2E | 184 (368 Läufe) | 35 | Nutzerwege je Akzeptanzkriterium |
 
-**Stand 07.12.2026 (Commit `7685d8a`, nach Startseite F-31 und Hallenpilot E-8), gezählt aus dem Vitest-JSON-Bericht:**
+Jede Zeile der folgenden Tabellen nennt Vorbedingung, Eingabe und erwartetes Ergebnis. Dieses Ergebnis steht als Orakel im Test.
 
-| Ebene | Fälle | Dateien | davon mit „F-33“ … „F-50“ im Testnamen |
-| --- | ---: | ---: | ---: |
-| Unit `src/lib` | 444 | 40 | 189 |
-| Komponente `src/components` | 47 | 7 | 0 |
-| Integration `tests/integration` | 15 (2 nur mit echter DB) | 5 | 7 |
-| **Vitest gesamt** | **506** (504 bestanden, 2 übersprungen) | **52** | **196** |
-| Akzeptanz / E2E `e2e` | 94 Tests × 2 Projekte = 188 Läufe | 15 | 22 Tests (44 Läufe) |
+### 2.1 Unit-Tests
 
-Der Testfallkatalog `docs/testing/testfaelle.md` und der Testbericht `docs/testing/testbericht.md` enthalten die Tests seit
-`004a9fa` (F-31, E-8) noch nicht (offen); die Zuordnung AK → Test für E-8 steht in `specs/F-33/spec.md` … `specs/F-50/spec.md`
-und in den Reviews. Die E-8-Akzeptanztests stehen vollständig in Abschnitt 2.6.
-
-**Stand 08.12.2026 (Branch `feature/F-53-keine-ueberschneidung`, nach der Überschneidungsregel F-53):** Vitest 662 Fälle bestanden, 2 übersprungen
-(`make check`); Playwright 252 Läufe bestanden, 2 übersprungen (vollständiger Lauf). Neu ist
-`e2e/f-53-ueberschneidung.spec.ts` mit 4 Tests (Ende von Abschnitt 2.6). Die manuellen Fälle F-53 M1 und M2 gegen Migration `0006`
-sind offen (Abschnitt 3.1). Die Aufteilung nach Ebenen ist für diesen Stand nicht neu gezählt.
-
-**Stand 08.12.2026 (Branch `feature/F-51-eigene-sportart`, nach der eigenen Sportart F-51):** Vitest 713 Fälle bestanden, 2 übersprungen
-(`make check`); Playwright 264 Läufe bestanden, 2 übersprungen (vollständiger Lauf). Neu ist
-`e2e/f-51-eigene-sportart.spec.ts` mit 5 Tests (Ende von Abschnitt 2.6). Der manuelle Fall F-51 M1 gegen Migration `0007`
-ist offen (Abschnitt 3.1). Die Aufteilung nach Ebenen ist für diesen Stand nicht neu gezählt.
-
-**Stand 08.12.2026 (Branch `feature/F-52-ortssuche`, nach der Ortssuche F-52):** Vitest 817 Fälle bestanden, 2 übersprungen
-(`make check`); Playwright 280 Läufe bestanden, 2 übersprungen (vollständiger Lauf). Neu ist
-`e2e/f-52-ortssuche.spec.ts` mit 8 Tests (Ende von Abschnitt 2.6). Der manuelle Fall F-52 M1 gegen den echten Nominatim-Dienst
-ist offen (Abschnitt 3.1). Die Aufteilung nach Ebenen ist für diesen Stand nicht neu gezählt.
-
-### 2.1 Unit-Tests: Anzahl je Datei (Stand `004a9fa`)
-
-Neu seit `004a9fa` für E-8 (Stand `7685d8a`): `src/lib/venues/` – `booking-validation.test.ts` 25, `venue-validation.test.ts` 25,
-`berlin-clock.test.ts` 13, `booking-decision.test.ts` 11, `booking-conflict.test.ts` 10, `booking-link.test.ts` 10,
-`booking-request.test.ts` 9, `occupancy-calendar.test.ts` 9, `venue-presentation.test.ts` 6, `booking-price.test.ts` 5;
-`src/lib/data/` – `supabase-venue-repository.test.ts` 30 (gemockter Client), `local-venue-repository.test.ts` 7,
-`local-booking-decisions.test.ts` 7, `local-booking-requests.test.ts` 6, `event-booking-mapping.test.ts` 6,
-`local-occupancy.test.ts` 5, `venue-row-mapping.test.ts` 3, `booking-row-mapping.test.ts` 2. Die Tabelle unten zeigt den
-Stand des Endlaufs vom 23.11.2026.
-
-| Datei | Tests | Gegenstand |
-| --- | ---: | --- |
-| `src/lib/events/event-creation.test.ts` | 48 | Erstellen, Feldvalidierung, Randwerte, Höchstdauer 12 h (BUG-04) |
-| `src/lib/data/supabase-error-translation.test.ts` | 33 | Datenbank- und Auth-Codes → deutsche Meldungen |
-| `src/lib/events/event-presentation.test.ts` | 30 | Plätze, Status, Alter, Kosten, Termin mit Dauer, Heute/Morgen |
-| `src/lib/events/demo-events.test.ts` | 14 | Demodaten relativ zu „jetzt“, Zeitumstellung |
-| `src/lib/auth/credential-validation.test.ts` | 13 | Registrierungseingaben |
-| `src/lib/map/marker-grouping.test.ts` | 12 | Marker-Gruppen ohne Überlappung, Auffächern, Offline-Projektion |
-| `src/lib/data/supabase-gateways.test.ts` | 12 | Supabase-Gateways mit gemocktem Client, Abbestellen (REV-12) |
-| `src/lib/events/event-search.test.ts` | 11 | Suche, Filter, Zeitraum, Berliner Kalendertag |
-| `src/lib/events/participation.test.ts` | 11 | Teilnehmen, Verlassen, Absagen, Vorabprüfung |
-| `src/lib/data/local-auth-gateway.test.ts` | 11 | lokale Anmeldung |
-| `src/lib/data/local-event-repository.test.ts` | 10 | lokaler Datenzugriff |
-| `src/lib/data/data-services.test.ts` | 9 | Wahl lokal/Supabase |
-| `src/lib/ui/sheet-snap.test.ts` | 7 | Rastpunkte des Bottom Sheets |
-| `src/lib/data/local-session.test.ts` | 6 | geteilte Sitzung |
-| `src/lib/data/event-row-mapping.test.ts` | 5 | Zeile ↔ Modell |
-| `src/lib/ui/focus-trap.test.ts` | 3 | Fokusfalle für Dialoge (REV-05/06) |
-| `src/lib/map/map-theme.test.ts` | 2 | Kartenfarben aus Tokens |
-| `src/lib/events/failure-message.test.ts` | 2 | Fehlertexte nie roh |
-| `src/lib/events/list-order.test.ts` | 2 | Ausgebuchte zuletzt |
-| `src/lib/events/viewer-events.test.ts` | 2 | Aufteilung organisiert/dabei (F-24) |
-| **Summe** | **243** | |
-
-### 2.2 Unit-Tests (Auswahl)
+Tabelle: Unit-Tests (Auswahl)
 
 | ID | Story/AK | Vorbedingung | Eingabe | Erwartetes Ergebnis (Orakel) | Datei › Test |
 | --- | --- | --- | --- | --- | --- |
-| TC-U-01 | F-00 AK1 / F-17 AK1 | gültiger `EventInput`, angemeldete Person | Treffen erstellen | Organisator zählt mit (Belegung 1), Zeit normalisiert | `event-creation.test.ts › F-00 AK1: zählt die organisierende Person automatisch mit und normalisiert die Zeit` |
-| TC-U-02 | F-00 AK1 | Gast | Kennung `""` bzw. `"   "` | Fehler, kein Treffen | `event-creation.test.ts › F-00 AK1: verweigert das Erstellen für Gäste (Kennung "")` |
-| TC-U-03 | F-17 AK4 | gültiger Entwurf | `capacity` 1, 51, 2.5 | Fehler mit Feld `capacity` | `event-creation.test.ts › F-00 AK1: weist ungültige Daten mit Feldangabe ab: {"capacity":51}` (u. a.) |
 | TC-U-04 | F-17 AK4 | gültiger Entwurf | Randwerte `capacity` 2 und 50, Titel 3 und 80 Zeichen | akzeptiert | `event-creation.test.ts › F-00 AK1: akzeptiert Randwerte: {"capacity":50}` (u. a.) |
 | TC-U-05 | F-13 | gültiger Entwurf | `costCents` −1, 5001, 1.5 | Fehler mit Feld `costCents` | `event-creation.test.ts › F-00 AK1: weist ungültige Daten mit Feldangabe ab: {"costCents":5001}` |
-| TC-U-06 | F-25 AK3 | Kapazität 10 | Mindestzahl 11 | verständliche Feldmeldung „Mindestzahl darf die Plätze nicht übersteigen.“ | `event-creation.test.ts › F-25 AK3: meldet eine Mindestzahl über der Kapazität verständlich` |
 | TC-U-07 | F-00 AK2 / F-22 AK2 | Treffen mit 1 freien Platz | Lea tritt bei, Lea erneut, dann Tom | Lea dabei; Wiederholung liefert dasselbe Objekt; Tom → „Leider gerade ausgebucht.“; Status „Ausgebucht“ | `participation.test.ts › F-00 AK2: verhindert Doppelteilnahme und Überbelegung, ohne die Eingabe zu ändern` |
-| TC-U-08 | F-18 AK3 | Treffen von Alex | `cancelEvent` durch Lea; Alex verlässt | Fehler „Nur …“ bzw. „organisierende …“; Absage durch Alex → `cancelled`, idempotent | `participation.test.ts › F-00 AK2: prüft die Rechte der organisierenden Person unabhängig von der Oberfläche` |
 | TC-U-09 | F-00 AK2 | jetzt = Beginn | beitreten, verlassen, absagen | jeweils Fehler „begonnen“ | `participation.test.ts › F-00 AK2: sperrt Änderungen ab Beginn des Treffens` |
-| TC-U-10 | F-22 AK2 | 6 Treffen in je einem Sperrzustand | `checkJoinAvailability` | `{canJoin:false, reason, message}` je Fall, Eingabe unverändert | `participation.test.ts › F-22 AK2: nennt den Grund, warum Beitritt nicht geht (0…5)` |
-| TC-U-11 | F-06 AK1 | 3 Treffen | Sportarten Fußball+Badminton; kombiniert mit Niveau | 2 Treffer (ODER); kombiniert nur `badminton` (UND) | `event-search.test.ts › F-00 AK3: verknüpft Sportarten per ODER und Filtergruppen per UND` |
 | TC-U-12 | F-06 AK2/AK3 | jetzt fest (26.10.2026) | Zeitraum heute/morgen/Woche/Datum 2026-10-28 | 0 / 2 / 3 / `['badminton']` | `event-search.test.ts › F-00 AK3: filtert heute, morgen, Woche und konkretes Datum` |
-| TC-U-13 | F-06 AK2 | Treffen Sonntag und Montag | Zeitraum „Woche“ | nur `sonntag` | `event-search.test.ts › F-00 AK3: Woche endet am Sonntag` |
-| TC-U-14 | F-05 AK4 | Treffen hat begonnen | keine Filter | leere Liste | `event-search.test.ts › F-00 AK3: blendet begonnene Treffen aus` |
 | TC-U-15 | F-05 | UTC-Grenzen | `2026-10-26T23:30:00Z`, `2026-07-01T22:30:00Z`, `…21:59:00Z` | `2026-10-27`, `2026-07-02`, `2026-07-01` | `event-search.test.ts › F-00 AK3: berechnet den Kalendertag in Europe/Berlin auch an UTC-Grenzen` |
-| TC-U-16 | F-05 AK3 | Liste mit vollen und freien Treffen | Sortierung | nur volle ans Ende, relative Reihenfolge bleibt | `list-order.test.ts › F-00 AK5: verschiebt nur volle Treffen und lässt Quelle und relative Reihenfolge unverändert` |
-| TC-U-17 | F-12 AK2 (FB-45) | Treffen ohne Altersgruppe | `describeAgeGroup('')` | „Alter: offen für alle“ | `event-presentation.test.ts › F-12 AK2 (FB-45): Treffen ohne Altersgrenze heißt "Alter: offen für alle"` |
-| TC-U-18 | F-00 AK4 | unvollständige Daten, z. B. `{capacity:10}`, `{capacity:2,participantCount:"1"}` | `summarizePlaces` | keine erfundene Verfügbarkeit | `event-presentation.test.ts › F-00 AK4: erfindet keine Verfügbarkeit für unvollständige Daten` (12 Fälle) |
-| TC-U-19 | F-13 AK2 | `costCents` 350 | `describeCost` | Betrag in Euro „pro Person“ | `event-presentation.test.ts › F-13 AK2: zeigt Kosten in Euro pro Person` |
-| TC-U-20 | F-01 AK2 | Registrierung | Passwort `kurz12` | Fehler „Mindestens 8 Zeichen“ | `credential-validation.test.ts › F-01 AK2: lehnt Passwörter unter 8 Zeichen ab` |
-| TC-U-21 | F-01 | Registrierung | E-Mail `""`, `lea`, `lea@`, `@example.org`, `lea example@org.de`, `lea@example` | jeweils abgelehnt | `credential-validation.test.ts › F-01: lehnt ungültige E-Mail ab (…)` (6 Fälle) |
-| TC-U-22 | F-01 AK1 | leerer Speicher | Registrierung Lea | Speicher enthält E-Mail, aber nicht das Klartext-Passwort | `local-auth-gateway.test.ts › F-01 AK1: speichert das Passwort nur als Hash` |
-| TC-U-23 | F-22 AK4 | DB-Fehler `EVENT_FULL` | `translateEventError` | `EventError` „Leider gerade ausgebucht.“ | `supabase-error-translation.test.ts › F-22 AK4: übersetzt EVENT_FULL` |
-| TC-U-24 | F-17 AK4 | DB-Fehler `INVALID_INPUT`, detail `events_capacity_range` | `translateEventError` | Feldmeldung für `capacity` aus `event-validation` | `supabase-error-translation.test.ts › F-17 AK4: INVALID_INPUT mit events_capacity_range ergibt eine Feldmeldung` |
-| TC-U-25 | F-22 | Supabase-Repository mit Mock-Client | `getEvent('demo-fussball')`, `joinEvent('kein-uuid')` | `null` bzw. „Dieses Treffen gibt es nicht.“, kein RPC-Aufruf | `supabase-gateways.test.ts › F-22: unbekannte Kennungen ohne UUID-Form gibt es nicht` |
 | TC-U-26 | F-17 AK4 (BUG-04) | gültiger Entwurf | Dauer 12 h bzw. 12 h 1 min | 12 h akzeptiert; 12 h 1 min abgelehnt mit eigener Meldung zur Höchstdauer | `event-creation.test.ts › F-17 AK4: 12 Stunden sind erlaubt, 12 Stunden und 1 Minute nicht – mit eigener Meldung` |
-| TC-U-27 | F-17 AK3/AK4 (BUG-04) | gültiger Entwurf | Ende vor Beginn | Meldung zur Reihenfolge, nicht zur Dauer | `event-creation.test.ts › F-17 AK4: Ende vor Beginn meldet weiterhin die Reihenfolge, nicht die Dauer` |
-| TC-U-28 | F-17 AK4 (BUG-04) | DB-Fehler `INVALID_INPUT`, detail `events_max_duration` | `translateEventError` | Meldung zur Höchstdauer statt „Das Ende muss nach dem Beginn liegen.“ | `supabase-error-translation.test.ts › F-17 AK4 (BUG-04): events_max_duration ergibt die Meldung zur Höchstdauer, nicht die zur Reihenfolge` |
-| TC-U-29 | F-12 AK1 | Beginn/Ende in Berliner Zeit | `formatEventSchedule` | Wochentag, Datum, Uhrzeit und Dauer, z. B. „… 17:00–19:00 Uhr · 2 Std.“; Minuten, „1 Std.“, Sommerzeit, über Mitternacht; ohne Dauer, wenn Ende ≤ Beginn; Fehler bei ungültigem Datum | `event-presentation.test.ts › F-12 AK1: zeigt Wochentag, Datum, Uhrzeit und Dauer in Stunden` (+ 4 weitere) |
-| TC-U-30 | F-05 AK1 (REV-04) | festes „jetzt“ | `describeDayLabel` heute/morgen/später, Herbst- und Frühjahrsumstellung | „Heute“, „Morgen“, sonst kurzes Datum; über die Zeitumstellung richtig; Fehler bei ungültigem Datum | `event-presentation.test.ts › F-05 AK1: rechnet über die Zeitumstellung im Herbst und Frühjahr richtig` (+ 2 weitere) |
-| TC-U-31 | F-08 AK5 | Marker mit Bildschirmfeldern | `groupOverlappingMarkers` | weit entfernte bleiben einzeln, überlappende werden Gruppe, Feldgrenze ist keine Überlappung, Gruppe im Mittel, wachsende Gruppe nimmt Nachzügler auf, Ergebnis ohne Überlappung, leere Eingabe → keine Gruppen | `marker-grouping.test.ts › F-08 AK5: im Ergebnis überlappt keine Gruppe eine andere` (+ 6 weitere) |
-| TC-U-32 | F-08 AK6 | Gruppe mit verschiedenen bzw. gleichen Orten | `canSpreadGroup`, `findMarkerBounds` | verschiedene Orte auffächerbar, gleicher Ort nicht; Ausdehnung korrekt | `marker-grouping.test.ts › F-08 AK6: Gruppe mit verschiedenen Orten lässt sich auffächern, gleicher Ort nicht` (+ 1) |
-| TC-U-33 | F-08 AK3 | Offline-Karte, Fläche fester Größe | `placeOnOfflinePlane` | Ecken/Mitte auf feste Anteile, Norden oben, skaliert mit Fläche, Einzelort mittig | `marker-grouping.test.ts › F-08 AK3: legt Ecken und Mitte auf feste Anteile der Fläche (Norden oben)` (+ 2) |
-| TC-U-34 | F-24 AK1/AK3 | Treffen eigener, besuchter, fremder Art | `splitViewerEvents` | organisiert / dabei getrennt, fremde ignoriert; ohne eigene beide leer | `viewer-events.test.ts › F-24 AK1: trennt organisierte von besuchten Treffen und ignoriert fremde` |
-| TC-U-35 | F-18 AK1 (REV-05) | Dialog mit fokussierbaren Elementen | `findTrapTarget`: Tab am letzten / Shift+Tab am ersten, Fokus außerhalb | springt zyklisch; Fokus wird hineingeholt; ohne Ziele bleibt er im Dialog | `focus-trap.test.ts › F-18 AK1: springt vom letzten zum ersten Element und rückwärts vom ersten zum letzten` (+ 2) |
-| TC-U-36 | F-01 AK5 (REV-12) | Supabase-Auth-Gateway mit Mock | Listener abbestellen, bevor der geplante Rückruf läuft | Listener wird nicht mehr aufgerufen | `supabase-gateways.test.ts › F-01 AK5: nach dem Abbestellen erreicht ein schon geplanter Rückruf den Listener nicht mehr` |
-| TC-U-37 | F-22 AK4 | Fach- bzw. technischer Fehler | `describeActionFailure` | Fachfehler behalten deutsche Meldung; Netz-/unbekannte Fehler zeigen nie die Rohmeldung | `failure-message.test.ts › F-22 AK4: technische Fehler (Netz, unbekannt) zeigen nie die Rohmeldung` |
+| TC-U-40 | F-34 AK1 | Halle mit 25 € je Stunde | 18:00–20:00 Uhr | 5000 Cent, „Richtpreis 50 € – endgültiger Preis laut Angebot des Betreibers“ | `booking-price.test.ts › F-34 AK1: 25 € pro Stunde für 18:00–20:00 ergibt „Richtpreis 50 € – endgültiger Preis laut Angebot des Betreibers“` |
+| TC-U-43 | F-53 AK4 | Lea ist bei Tom 17–19 Uhr dabei | eigenes Treffen 18–20 Uhr erstellen | abgelehnt, nichts gespeichert | `local-event-repository.test.ts › F-53 AK4: createEvent prüft auch gegen ein Treffen, dem Lea nur beigetreten ist` |
+| TC-U-45 | F-57 AK1 | Beginn 18:00, Ende 20:00 | neuer Beginn 19:30 | Ende 21:30 | `end-time.test.ts › F-57 AK1: Beginn 18:00, Ende 20:00, neuer Beginn 19:30 ergibt Ende 21:30` |
+| TC-U-48 | F-66 AK5 | Buchung über 120 € | Anteile 50, 40 und 20 € | „Es fehlen 10 €.“ | `cost-split.test.ts › F-66 AK5: Summe 11 000 bei 12 000 meldet „Es fehlen 10 €.“` |
 
-### 2.3 Komponententests (Auswahl)
+### 2.2 Komponententests
 
-Anzahl je Datei: `event-draft.test.ts` 11 · `event-card.test.tsx` 8 · `filter-controls.test.tsx` 7 · `confirm-dialog.test.tsx` 3 ·
-`step-fields.test.tsx` 3 · `return-path.test.ts` 2 = **34** (davon 21 Komponententests in jsdom).
+Tabelle: Komponententests (Auswahl)
 
 | ID | Story/AK | Vorbedingung | Eingabe | Erwartetes Ergebnis (Orakel) | Datei › Test |
 | --- | --- | --- | --- | --- | --- |
 | TC-K-01 | F-05 AK2 | Treffen Kapazität 10, Belegung 5 | `EventCard` rendern | Text „5 von 10 Plätzen frei“ | `event-card.test.tsx › F-05 AK2: zeigt die freien Plätze als "5 von 10 Plätzen frei"` |
-| TC-K-02 | F-12 AK2 | Altersgruppe „20–25“ | rendern | Altersangabe mit „Jahre“ | `event-card.test.tsx › F-12 AK2: beschriftet die Altersangabe eindeutig mit Jahren` |
-| TC-K-03 | F-22 AK5 | freie Plätze | rendern | sichtbarer Button „Jetzt teilnehmen“ | `event-card.test.tsx › F-22 AK5: trägt bei freien Plätzen einen sichtbaren Button "Jetzt teilnehmen"` |
 | TC-K-04 | F-22 AK2 | ausgebucht | rendern | „Ausgebucht“, kein Beitritt möglich | `event-card.test.tsx › F-22 AK2: ausgebuchtes Treffen zeigt "Ausgebucht" ohne Beitrittsmöglichkeit` |
-| TC-K-05 | F-22 AK1 | Person nimmt teil | rendern | „Dabei“ statt Button | `event-card.test.tsx › F-22 AK1: wer schon teilnimmt, sieht "Dabei" statt des Buttons` |
-| TC-K-06 | F-08 AK2 | Liste | Klick auf Karte | Auswahl-Callback mit dem Treffen | `event-card.test.tsx › F-08 AK2: Klick auf die Karte wählt das Treffen aus` |
 | TC-K-07 | F-17 AK2 | Assistent Schritt 3 | Treffpunkt leer, Veröffentlichen | Feld `aria-invalid`, Meldung verknüpft | `step-fields.test.tsx › F-17 AK2: fehlender Treffpunkt markiert das Feld und verknüpft die Meldung` |
-| TC-K-08 | F-17 AK4 | Schritt 3 | Kapazität 51 | Grenze am Feld „Plätze insgesamt“ | `step-fields.test.tsx › F-17 AK4: Kapazität 51 zeigt die Grenze am Feld "Plätze insgesamt"` |
-| TC-K-09 | F-17 AK3 | Entwurf | Ende vor Beginn | Fehler in Schritt 2 | `event-draft.test.ts › findStepErrors F-17 AK3: Ende vor Beginn wird in Schritt 2 gemeldet` |
-| TC-K-10 | F-17 AK1 | Entwurf | Datum, Uhrzeit, Zahlen, Kosten als Text | korrekter `EventInput` | `event-draft.test.ts › buildEventInput F-17 AK1: wandelt Datum, Uhrzeit, Zahlen und Kosten in die Eingabe der Kernlogik um` |
-| TC-K-11 | F-06 AK1 | Filterleiste | Volleyball an, Laufen an, Volleyball aus | Filter `sports` entsprechend | `filter-controls.test.tsx › F-06 AK1: Sportarten lassen sich mehrfach wählen und wieder abwählen` |
-| TC-K-12 | F-06 AK5 | gesetzte Filter | „Filter zurücksetzen“ | alle Filter leer | `filter-controls.test.tsx › F-06 AK5: "Filter zurücksetzen" leert alle Filter` |
-| TC-K-13 | F-02 AK3 | Rücksprungziel | `weiter=/treffen/<id>` bzw. fremdes Ziel (z. B. andere Domain) | Rücksprung zu den Details bzw. Ersatzziel (kein offener Redirect) | `return-path.test.ts › F-02 AK3: lehnt fremde Ziele ab und nutzt das Ersatzziel` |
-| TC-K-14 | F-05 AK1 | Sheet (jetzt `src/lib/ui`) | Tastatur Pfeil hoch/runter | ein Rastpunkt weiter | `sheet-snap.test.ts › stepSnapPoint F-05 AK1: Tastatur bewegt das Sheet um einen Rastpunkt` |
-| TC-K-15 | F-08 AK1 | Positron-Stil (jetzt `src/lib/map`) | `buildMapTheme` | Wasser bläulich-grau, Grün blass, Straßen weiß (Token-Farben) | `map-theme.test.ts › F-08 AK1: Wasser bläulich-grau, Grünflächen blass, Straßen weiß` |
 | TC-K-16 | F-18 AK1 (REV-05) | Bestätigungsdialog offen | Tab / Shift+Tab | Fokus bleibt im Dialog | `confirm-dialog.test.tsx › F-18 AK1 (REV-05): Tab und Shift+Tab bleiben im Dialog` |
-| TC-K-17 | F-18 AK1 (REV-05) | Dialog über Auslöser geöffnet | Schließen | Fokus wieder auf dem Auslöser | `confirm-dialog.test.tsx › F-18 AK1 (REV-05): nach dem Schließen liegt der Fokus wieder auf dem Auslöser` |
-| TC-K-18 | F-18 AK1 (REV-05) | Dialog, Aktion läuft bzw. nicht | Escape | bricht ab, außer während die Aktion läuft | `confirm-dialog.test.tsx › F-18 AK1 (REV-05): Escape bricht ab, außer während die Aktion läuft` |
-| TC-K-19 | F-06 AK1 (REV-06) | Filterdialog offen | Tab am letzten Element | Fokus bleibt im Filterdialog | `filter-controls.test.tsx › F-06 AK1 (REV-06): Tab bleibt im Filterdialog` |
-| TC-K-20 | F-12 AK2 (FB-45) | Treffen ohne Altersgruppe | `EventCard` rendern | „Alter: offen für alle“ | `event-card.test.tsx › F-12 AK2 (FB-45): ohne Altersgrenze steht "Alter: offen für alle"` |
-| TC-K-21 | F-06 AK2/AK3 | Filterleiste | „Heute“, „Morgen“, „Diese Woche“; Datum wählen | Zeitraum-Filter entsprechend bzw. `date` mit diesem Tag | `filter-controls.test.tsx › F-06 AK2: Zeitraum "Heute", "Morgen" und "Diese Woche" setzen den Filter` (+ AK3) |
+| TC-K-24 | F-45 AK3 | Anmeldeseite | Reiter „Registrieren“ | Link „Datenschutzerklärung“ vor dem Knopf, beim Anmelden nicht | `auth-form.test.tsx › F-45 AK3: beim Registrieren steht der Link zur Datenschutzerklärung vor dem Knopf, beim Anmelden nicht` |
+| TC-K-25 | F-52 AK4 | leere Ortssuche | „Suchen“ | „Bitte PLZ (5 Ziffern) oder Ort angeben.“, keine Anfrage | `place-search-fields.test.tsx › F-52 AK4: sind PLZ und Ort leer, erscheint die Meldung und es geht keine Anfrage hinaus` |
+| TC-K-29 | F-74 AK2 | bestätigte Buchung | „Meine Anfragen“ rendern | „Bestätigt“, „Jetzt bezahlen“, Optionen zugeklappt | `jetzt-bezahlen.test.tsx › F-74 AK2: zeigt „Bestätigt“ und „Jetzt bezahlen“, die Optionen sind zugeklappt` |
 
-### 2.4 Integrationstests (vollständig)
+### 2.3 Integrationstests
+
+Tabelle: Integrationstests (Auswahl)
 
 | ID | Story/AK | Vorbedingung | Eingabe | Erwartetes Ergebnis (Orakel) | Datei › Test |
 | --- | --- | --- | --- | --- | --- |
-| TC-I-01 | F-02 AK2, F-01, F-22 | lokale Dienste, Gast, ≥ 6 Demotreffen | Gast tritt `demo-badminton-halle` bei; dann Registrierung „Lea Neu“ und Beitritt | Gast: Fehler „anmelden“, Belegung 1; danach Belegung 2, Teilnehmende `['Alex','Lea Neu']` | `local-auth-flow.int.test.ts › F-02 AK2: Gast stöbert, wird beim Mitmachen abgewiesen und kann nach der Registrierung beitreten` |
 | TC-I-02 | F-22 AK2 | angemeldet, `demo-volleyball-hafen` voll (4/4) | beitreten | „Leider gerade ausgebucht.“, Belegung bleibt 4 | `local-auth-flow.int.test.ts › F-22 AK2: lehnt Beitritt bei vollem Treffen ab` |
-| TC-I-03 | F-22 AK3 | angemeldet | zweimal `demo-laufen-volkspark` beitreten | Belegung 3 bleibt 3 | `local-auth-flow.int.test.ts › F-22 AK3: erneuter Beitritt ändert die Teilnehmerzahl nicht` |
-| TC-I-04 | F-23 AK3 | Lea und Tom nehmen teil | Lea zieht zurück | Belegung 3, Tom bleibt Teilnehmer | `local-auth-flow.int.test.ts › F-23 AK3: Rückzug von lea lässt tom als Teilnehmer` |
-| TC-I-05 | F-18 AK1 | eigenes Treffen mit Teilnehmenden | absagen, dann Beitritt versuchen | unter „Meine Treffen“ mit Status `cancelled`; Beitritt → „abgesagt“ | `local-auth-flow.int.test.ts › F-18 AK1: abgesagtes Treffen bleibt bei Teilnehmenden unter "Meine Treffen"` |
-| TC-I-06 | F-22 AK1, F-23, F-18 | lokales Repository | erstellen → finden → beitreten → verlassen → absagen | jeder Schritt liefert den erwarteten Stand | `local-event-repository.int.test.ts › F-22 AK1: erstellen, finden, beitreten, verlassen und absagen greifen ineinander` |
 | TC-I-07 | F-17 AK1, F-20, F-22 AK1/AK3, F-23 AK1, F-24 AK1, F-18 AK1–AK3 | **echte Supabase-DB**, `SUPABASE_INTEGRATION=1`; zwei Wegwerf-Konten | Organisator erstellt (Kapazität 2), Mitglied tritt zweimal bei, Gast liest, Liste der Namen, Meine Treffen, Rückzug, Absage durch Fremde per RPC **und** direktem `update`, Absage durch Organisator, Beitritt danach | Belegung 1 → 2 → 2; Gast sieht „voll“; Namen `['Test orga','Test mitglied']`, Gast `[]`; Rückzug → 1; Fremde: „Nur die organisierende Person darf das Treffen absagen.“, direktes Update wirkungslos (`published`); danach `cancelled`, Beitritt „Das Treffen ist abgesagt.“ | `supabase-event-repository.int.test.ts › F-22 AK1: Beitritt, Vollstand, Rückzug und Absage mit Rechteprüfung` |
 | TC-I-08 | F-22 AK2 | echte DB, volles Treffen | dritter Beitritt | Ablehnung `EVENT_FULL` → „Leider gerade ausgebucht.“ | `supabase-event-repository.int.test.ts › F-22 AK2: lehnt Beitritt bei vollem Treffen ab (EVENT_FULL)` |
+| TC-I-9 | F-50 AK3 | Leas bestätigte Buchung | Treffen endet 30 Minuten zu spät bzw. Tom nutzt Leas Buchung | „Das Treffen muss im Zeitraum der Hallenbuchung liegen.“ bzw. „Nur eigene Hallenbuchungen können verknüpft werden.“ | `event-booking-link.int.test.ts › F-50 AK3: Treffen außerhalb der Buchungszeit oder mit fremder Buchung wird abgelehnt (Feld Beginn)` |
+| TC-I-10 | F-64 AK13 | Bezahlen eingeschaltet | Checkout mit 49 Cent | Status 400, Stripe wird nicht aufgerufen | `stripe-routes.int.test.ts › F-64 AK13: amountCents 49 ergibt 400 und keinen Gateway-Aufruf` |
+| TC-I-13 | F-77 AK2 | je eine offene, bestätigte und abgelehnte Anfrage | Betreiber löscht die Halle | die ersten beiden storniert mit Grund, die abgelehnte bleibt | `local-venue-delete.int.test.ts › F-77 AK2: offene Anfragen werden storniert mit Grund, die abgelehnte bleibt, Tom sieht Hallenname und Grund` |
 
-### 2.5 Akzeptanztests (vollständig)
+### 2.4 Akzeptanztests
 
-Spalte „Vorbedingung“: „Entdecken“ = Startseite geöffnet, Erstbesuch-Hinweis geschlossen; „Lea/Tom“ = als Demo-Person angemeldet.
+„Entdecken“ heißt: Die Übersicht ist geöffnet. „Lea“ oder „Tom“ heißt: als diese Demo-Person angemeldet. In den Tests ist Stripe
+ersetzt, es fließt kein Geld.
+
+Tabelle: Akzeptanztests (Auswahl)
 
 | ID | Story/AK | Vorbedingung | Eingabe | Erwartetes Ergebnis (Orakel) | Datei › Test |
 | --- | --- | --- | --- | --- | --- |
-| TC-A-01 | F-00 AK8 | – | `/` öffnen | Titel enthält „SportMate“, Navigation „Hauptnavigation“, Trefferzahl sichtbar | `smoke.spec.ts › F-00 AK8: Startseite lädt mit Titel und Hauptnavigation` |
-| TC-A-02 | F-01 AK1 | `/anmelden`, Reiter Registrieren | Lea, `lea@example.org`, `sportmate1` | URL `/profil`, E-Mail sichtbar, Button „Abmelden“ | `f-01-anmeldung.spec.ts › F-01 AK1: Registrierung meldet an und zeigt "Abmelden"` |
-| TC-A-03 | F-01 AK2 | Registrieren | Passwort `kurz12` | „Mindestens 8 Zeichen“, URL bleibt `/anmelden` | `f-01-anmeldung.spec.ts › F-01 AK2: zu kurzes Passwort legt kein Konto an` |
 | TC-A-04 | F-01 AK3 | Konto `lea@example.org` vorhanden, abgemeldet | erneut registrieren | „Diese E-Mail wird bereits verwendet.“ | `f-01-anmeldung.spec.ts › F-01 AK3: bereits verwendete E-Mail legt kein zweites Konto an` |
-| TC-A-05 | F-01 AK4 | Konto vorhanden, abgemeldet | Anmeldung mit `falsch123` | „E-Mail oder Passwort falsch.“ | `f-01-anmeldung.spec.ts › F-01 AK4: falsches Passwort lässt die Person abgemeldet` |
-| TC-A-06 | F-01 AK5 | registriert | „Abmelden“, dann „Treffen erstellen“ | Link „Anmelden“ sichtbar; URL `/anmelden?weiter=%2Ferstellen` | `f-01-anmeldung.spec.ts › F-01 AK5: nach dem Abmelden führt "Treffen erstellen" wieder zur Anmeldung` |
-| TC-A-07 | F-02 AK1 | Gast, Entdecken | Details „Basketball auf dem Exe“ | ≥ 3 Treffer; Details offen; URL ohne `anmelden` | `f-02-gast.spec.ts › F-02 AK1: Gäste sehen Treffen und Details ohne Anmeldeaufforderung` |
 | TC-A-08 | F-02 AK2/AK3 | Gast, Details „Badminton zu zweit“ | „Jetzt teilnehmen“; Anmeldung als Lea; erneut „Jetzt teilnehmen“ | URL `/anmelden?weiter=%2Ftreffen%2Fdemo-badminton-halle`; danach `/treffen/demo-badminton-halle` mit „1 von 2 Plätzen frei“ (kein Auto-Beitritt); nach Klick Status „Du bist dabei“ (BUG-02 behoben), Hinweis „Du bist dabei“ in den Details | `f-02-gast.spec.ts › F-02 AK2/AK3: "Jetzt teilnehmen" führt zur Anmeldung und danach zurück, ohne automatisch beizutreten` |
-| TC-A-09 | F-02 AK4 | Gast, Entdecken | „Treffen erstellen“ | URL `/anmelden`, Überschrift „Anmelden“ | `f-02-gast.spec.ts › F-02 AK4: Gäste landen bei "Treffen erstellen" in der Anmeldung` |
-| TC-A-10 | F-31 AK1/AK2 | Erstbesuch | Hinweis lesen, „Treffen entdecken“, neu laden | drei Schritte „Sportart auswählen“, „Treffen finden“, „Gemeinsam Sport machen“; nach Schließen und Neuladen kein Hinweis | `f-02-gast.spec.ts › F-31 AK1/AK2: Erstbesuch-Hinweis erklärt SportMate in drei Schritten und bleibt nach dem Schließen weg` |
-| TC-A-11 | F-32 AK1 | lokaler Modus | `/` und `/profil` | „Demo-Modus – Beispieldaten, Änderungen gehen beim Neuladen verloren“ auf beiden | `f-02-gast.spec.ts › F-32 AK1: im lokalen Modus steht dauerhaft der Demo-Hinweis` |
-| TC-A-12 | F-05 AK1 | Entdecken | – | Karten sichtbar; abgesagtes „Beachvolleyball am Ostseebad“ fehlt | `f-05-liste.spec.ts › F-05 AK1: zeigt nur kommende, nicht abgesagte Treffen` |
-| TC-A-13 | F-05 AK2 | Entdecken | Karte „Fußball am Campus“ | „5 von 10 Plätzen frei“ | `f-05-liste.spec.ts › F-05 AK2: Karte zeigt "x von y Plätzen frei"` |
-| TC-A-14 | F-05 AK3 | Entdecken | letzte Karte | „Volleyball an der Hafenspitze“ mit „Ausgebucht“ | `f-05-liste.spec.ts › F-05 AK3: ausgebuchte Treffen stehen am Ende und tragen "Ausgebucht"` |
-| TC-A-15 | F-06 AK1 | Entdecken | Chips Volleyball + Laufen | kein Basketball; Kartenzahl = Trefferzahl > 1; jede Karte Volleyball oder Laufen; Marker = Trefferzahl | `f-06-filter.spec.ts › F-06 AK1: Volleyball und Laufen zeigen genau diese Sportarten (Liste = Karte)` |
-| TC-A-16 | F-06 AK2 | Entdecken | Filter „Morgen“ | jede Karte trägt Tag „Morgen“ | `f-06-filter.spec.ts › F-06 AK2: "Morgen" zeigt nur Treffen von morgen` |
 | TC-A-17 | F-06 AK4 | Entdecken | Tischtennis + „Heute“ | „Keine Treffen gefunden“, Link „Selbst ein Treffen erstellen“, 0 Marker | `f-06-filter.spec.ts › F-06 AK4: ohne Treffer erscheint der Leerzustand mit "Selbst ein Treffen erstellen"` |
-| TC-A-18 | F-06 AK5 | Filter Tischtennis + Heute | „Filter zurücksetzen“ | Trefferzahl und Marker = Ausgangszahl | `f-06-filter.spec.ts › F-06 AK5: "Filter zurücksetzen" zeigt wieder alle Treffen` |
-| TC-A-19 | F-07 AK1 | Entdecken | Niveau „Anfänger“ | Basketball und Strandlauf fehlen; „Fußball am Campus“, „Lockere Laufrunde im Volkspark“ sichtbar | `f-06-filter.spec.ts › F-07 AK1: "Anfänger" zeigt Anfänger- und Alle-Niveaus-Treffen` |
-| TC-A-20 | F-07 AK2 | Entdecken | Alter „20–25“ | Tischtennis fehlt; Basketball und Laufrunde (ohne Altersgruppe) sichtbar | `f-06-filter.spec.ts › F-07 AK2: "20–25" zeigt passende Treffen und solche ohne Altersgruppe` |
-| TC-A-21 | F-07 AK3 | Entdecken | Tischtennis + „Fortgeschritten“ | „Keine Treffen gefunden“ | `f-06-filter.spec.ts › F-07 AK3: kein passendes Treffen ergibt den Leerzustand` |
-| TC-A-22 | F-09 AK1 | Entdecken | Suche `duburg` | Trefferzahl 1, „Tischtennis in der Duburg“ | `f-06-filter.spec.ts › F-09 AK1: "duburg" findet nur das Treffen in der Duburg` |
-| TC-A-23 | F-09 AK2 | Entdecken | Suche `"   "` | Trefferzahl = Ausgangszahl | `f-06-filter.spec.ts › F-09 AK2: nur Leerzeichen zeigt alle Treffen` |
 | TC-A-24 | F-08 AK1 | Entdecken | Chip Fußball | Kennungen auf der Karte (Marker und Gruppen) = Kennungen der Liste = Trefferzahl; nach Filter weniger, wieder gleich | `f-08-karte.spec.ts › F-08 AK1: Karte zeigt genau die Treffen der Liste (einzeln oder gruppiert), auch nach dem Filtern` |
-| TC-A-25 | F-08 AK2 | Entdecken, mobil Sheet auf „peek“ | Klick Marker `demo-tischtennis-duburg` | URL `/treffen/demo-tischtennis-duburg`, Überschrift, Marker `aria-pressed="true"` | `f-08-karte.spec.ts › F-08 AK2: Klick auf einen Marker öffnet die Details und markiert ihn` |
-| TC-A-26 | F-08 AK3 | Offline-Karte | Details über die Liste öffnen | „Karte offline“, „Karte nicht verfügbar“; Liste bedienbar | `f-08-karte.spec.ts › F-08 AK3: ohne Kartenkacheln bleibt die Liste bedienbar und die Karte ist als offline gekennzeichnet` |
-| TC-A-27 | F-08 AK4 | Viewport 360×740 | Entdecken, Details, `/anmelden` | `scrollWidth − clientWidth ≤ 0` auf allen drei | `f-08-karte.spec.ts › F-08 AK4: bei 360 px Breite gibt es kein seitliches Scrollen` |
-| TC-A-28 | F-12 AK1 | Entdecken | Details „Fußball am Campus – Anfänger willkommen“ | „Fußball“, Termin im Format `Wt, TT.MM., 17:00–19:00 Uhr · 2 Std.` (regulärer Ausdruck), „Campus Flensburg, Sportplatz (Beispiel)“, „Niveau: Anfänger“, „Anfänger willkommen“, „5 von 10 Plätzen frei“ | `f-12-details.spec.ts › F-12 AK1: zeigt Sportart, Zeit, Treffpunkt, Niveau und freie Plätze` |
-| TC-A-29 | F-12 AK2 | Entdecken | Details „Basketball auf dem Exe“ | „Alter: 20–25 Jahre“ | `f-12-details.spec.ts › F-12 AK2: Altersangabe ist eindeutig mit Jahren beschriftet` |
-| TC-A-30 | F-12 AK4 | Entdecken | Details „Volleyball an der Hafenspitze“ | Button „Ausgebucht“ deaktiviert; kein „0 von 4 Plätzen frei“ | `f-12-details.spec.ts › F-12 AK4: ausgebuchtes Treffen zeigt "Ausgebucht" statt "0 von 4 Plätzen frei"` |
-| TC-A-31 | F-12 AK5 | – | Direktlink `/treffen/demo-volleyball-ostseebad` | „Abgesagt“, kein „Jetzt teilnehmen“ | `f-12-details.spec.ts › F-12 AK5: abgesagtes Treffen per Direktlink zeigt "Abgesagt" ohne Teilnahme-Button` |
-| TC-A-32 | F-13 AK1/AK3 | Entdecken | Details Fußball am Campus | „Kostenlos“, „Mitbringen: Sportschuhe, Getränk“, Überschrift „Was erwartet dich?“ | `f-12-details.spec.ts › F-13 AK1/AK3: kostenloses Treffen zeigt "Kostenlos" und was mitzubringen ist` |
-| TC-A-33 | F-13 AK2 | Entdecken | Details „Badminton zu zweit“ | „3,50 € pro Person“ | `f-12-details.spec.ts › F-13 AK2: kostenpflichtiges Treffen zeigt den Preis pro Person` |
-| TC-A-34 | F-13 AK3 | Entdecken | Details Volleyball an der Hafenspitze | „Mitbringen: nichts Besonderes“ | `f-12-details.spec.ts › F-13 AK3: ohne Angabe steht "Mitbringen: nichts Besonderes"` |
-| TC-A-35 | F-14 AK1 | Entdecken | Details Basketball | „Organisiert von Tom“; kein „@“ in den Details | `f-12-details.spec.ts › F-14 AK1: Details nennen den Organisator ohne Kontaktdaten` |
-| TC-A-36 | F-15 AK3 | – | `/treffen/gibt-es-nicht` | Überschrift „Treffen nicht gefunden“, Link „Zur Übersicht“ | `f-12-details.spec.ts › F-15 AK3: unbekannter Link zeigt "Treffen nicht gefunden" mit Weg zur Übersicht` |
-| TC-A-37 | F-25 AK1 | Entdecken | Details Fußball am Campus | „(noch 1)“ | `f-12-details.spec.ts › F-25 AK1: Mindestzahl nicht erreicht zeigt "noch 1"` |
 | TC-A-38 | F-17 AK1 | Lea, Assistent | Volleyball, „Volleyball am Abend“, Treffpunkt „Halle Sandberg, Eingang Nord“, 8 Plätze, Veröffentlichen | URL `/treffen/<id>`, Überschrift, „7 von 8 Plätzen frei“, „Organisiert von dir“ | `f-17-erstellen.spec.ts › F-17 AK1: veröffentlichtes Treffen erscheint mit "7 von 8 Plätzen frei", Lea ist dabei` |
-| TC-A-39 | F-17 AK1 | Lea, Schritt 1 | Titel `V`, Weiter | „Bitte einen Titel mit 3–80 Zeichen“, Titel `aria-invalid="true"` | `f-17-erstellen.spec.ts › F-17 AK1: zu kurzer Titel wird in Schritt 1 am Feld gemeldet` |
-| TC-A-40 | F-17 AK2 | Lea, Schritt 3 | Treffpunkt leer, Veröffentlichen | „Bitte den Treffpunkt …“, `aria-invalid="true"`, URL bleibt `/erstellen` | `f-17-erstellen.spec.ts › F-17 AK2: ohne Treffpunkt wird nichts gespeichert und das Feld ist markiert` |
-| TC-A-41 | F-17 AK3 | Lea, Schritt 2 | Beginn 18:00, Ende 17:00 | „Das Ende muss nach dem Beginn liegen.“ | `f-17-erstellen.spec.ts › F-17 AK3: Ende vor Beginn wird in Schritt 2 gemeldet` |
 | TC-A-42 | F-17 AK4 | Lea, Schritt 3 | Plätze 51 | „zwischen 2 und 50“, URL bleibt `/erstellen` | `f-17-erstellen.spec.ts › F-17 AK4: 51 Plätze werden abgelehnt` |
-| TC-A-43 | F-17 AK5 | 360×740 | `/` | Link „Treffen erstellen“ im sichtbaren Bereich | `f-17-erstellen.spec.ts › F-17 AK5: "Treffen erstellen" ist auf 360 px ohne Scrollen sichtbar` |
-| TC-A-44 | F-22 AK5 | Gast | Karte Basketball | Button „Jetzt teilnehmen“ sichtbar | `f-22-teilnahme.spec.ts › F-22 AK5: Karten mit freien Plätzen tragen "Jetzt teilnehmen"` |
 | TC-A-45 | F-22 AK1, F-24 | Lea, Details Badminton zu zweit | „Jetzt teilnehmen“, dann Meine Treffen | Status „Du bist dabei“; „Ausgebucht“; Eintrag mit „Angemeldet“ | `f-22-teilnahme.spec.ts › F-22 AK1: Beitritt zeigt "Du bist dabei", danach ausgebucht und unter Meine Treffen` |
-| TC-A-46 | F-22 AK1 | Lea, Entdecken | „Jetzt teilnehmen“ auf Karte Basketball | Status „Du bist dabei“, „Dabei“, „5 von 10 Plätzen frei“ | `f-22-teilnahme.spec.ts › F-22 AK1: Beitritt direkt aus der Liste` |
-| TC-A-47 | F-22 AK2 | Lea | Karte und Details Volleyball an der Hafenspitze | Button „Ausgebucht“ deaktiviert, kein „Jetzt teilnehmen“ | `f-22-teilnahme.spec.ts › F-22 AK2: ausgebuchtes Treffen bietet keinen Beitritt` |
 | TC-A-48 | F-23 AK1 | Tom, Details „Strandlauf Solitüde“ (10 von 12 frei) | „Teilnahme zurückziehen“, Dialog „Zurückziehen“ | Status „Du bist nicht mehr dabei“, „11 von 12 Plätzen frei“, nicht mehr unter Meine Treffen | `f-22-teilnahme.spec.ts › F-23 AK1: Teilnahme zurückziehen gibt den Platz frei und entfernt das Treffen aus Meine Treffen` |
-| TC-A-49 | F-24 AK1/AK2 | Lea | Meine Treffen › „Ich organisiere“ | Strandlauf mit „Organisiert von dir“, Beachvolleyball mit „Abgesagt“ | `f-22-teilnahme.spec.ts › F-24 AK1/AK2: zeigt organisierte Treffen mit "Organisiert von dir" und abgesagte mit "Abgesagt"` |
-| TC-A-50 | F-24 AK3 | Lea ohne Teilnahmen | Meine Treffen | „Noch keine Treffen“, Link „Zur Übersicht“ | `f-22-teilnahme.spec.ts › F-24 AK3: ohne Teilnahmen erscheint "Noch keine Treffen" mit Link zur Übersicht` |
 | TC-A-51 | F-18 AK1 | Lea, Details Strandlauf Solitüde | „Treffen absagen“, Dialog bestätigen, „Alle Treffen“ | Status „Treffen abgesagt“, „Abgesagt“; nicht mehr in Liste, kein Marker `demo-laufen-solitude` | `f-22-teilnahme.spec.ts › F-18 AK1: Organisatorin sagt ab; Treffen ist abgesagt und verschwindet aus Liste und Karte` |
-| TC-A-52 | F-12 AK3 (FB-45) | Entdecken | Details „Lockere Laufrunde im Volkspark“ | „Alter: offen für alle“ (exakt) | `f-12-details.spec.ts › F-12 AK2 (FB-45): Treffen ohne Altersgrenze zeigt "Alter: offen für alle"` |
-| TC-A-53 | F-01 AK6 | Lea angemeldet | `/anmelden` erneut öffnen, „Zum Profil“ | „Du bist bereits angemeldet als Lea.“, kein E-Mail-Feld; Link führt zu `/profil` | `f-01-anmeldung.spec.ts › F-01 AK6: wer angemeldet ist und /anmelden öffnet, sieht einen Hinweis mit Link zum Profil statt des Formulars` |
-| TC-A-54 | F-05 AK2 | Viewport 320×640 | Entdecken | mindestens eine Meta-Zeile bricht um; Trennpunkt am Zeilenanfang liegt im abgeschnittenen Rand (unsichtbar); kein Element bricht in sich um (< 24 px hoch) | `f-05-liste.spec.ts › F-05 AK2: Meta-Angaben brechen ohne Trennpunkt am Zeilenanfang um (320 px)` |
-| TC-A-55 | F-05 AK2 | nur Mobile Chrome (Desktop: gewollt übersprungen) | Karte „Basketball auf dem Exe“ | Niveau, „Alter: 20–25 Jahre“ und Kosten: 3 Elemente auf gleicher Höhe | `f-05-liste.spec.ts › F-05 AK2: Niveau, Alter und Kosten passen auf Mobilgeräten in eine Zeile` |
-| TC-A-56 | F-05 AK5 | `/` | Tab-Leiste: Meine Treffen → Treffen erstellen → Profil → Entdecken (echte Klicks) | jeweils passende URL; „Entdecken“ mit `aria-current="page"`; kein Next.js-Dev-Tools-Knopf | `smoke.spec.ts › F-05 AK5: Tab-Leiste führt per Klick zu allen vier Zielen und zurück zu Entdecken` |
-| TC-A-57 | F-08 AK5 | Entdecken, Karte sichtbar | – | Karte = Liste; keine zwei Marker-/Gruppen-Pillen überlappen (Bounding Boxes paarweise) | `f-08-karte.spec.ts › F-08 AK5: Marker und Gruppen überlappen sich nicht` |
-| TC-A-58 | F-08 AK6 | Entdecken, Karte sichtbar | Klick auf erste Gruppe, dann „Alle Treffen auf der Karte zeigen“ | Gruppe trägt ihre Anzahl; danach jedes Mitglied als einzelner Marker sichtbar; zurück: Karte = Liste | `f-08-karte.spec.ts › F-08 AK6: Klick auf eine Gruppe mit Anzahl fächert ihre Treffen einzeln auf` |
-| TC-A-59 | F-24 AK4 | Lea angemeldet | Profil; dann Beitritt Basketball; Profil; „Deine Treffen ansehen“ | Zähler „dabei“ 0 → 1, „organisiert“ 2; Link führt zu `/meine-treffen` mit 1 Eintrag | `f-22-teilnahme.spec.ts › F-24 AK4: Profil zählt Treffen "dabei" und "organisiert" wie Meine Treffen und verlinkt dorthin` |
-
-### 2.6 Akzeptanztests Hallenpilot E-8 (vollständig, Stand `7685d8a`)
-
-Alle im lokalen Demo-Modus mit den Demo-Personen Lea, Tom, Kim (Anfragende) und Nora (Demo-Betreiberin) und der Testhalle
-„Halle Demo (Testdaten)“; jeder Test läuft in „Mobile Chrome“ und „Desktop Chrome“. Ergebnis im Endlauf 07.12.2026: alle
-44 Läufe bestanden.
-
-| Datei | Test (Titel = AK) |
-| --- | --- |
-| `f-33-hallenanfrage.spec.ts` | F-33 AK1: gesendete Anfrage steht unter „Meine Anfragen“ mit „Angefragt – noch keine verbindliche Buchung“ |
-| `f-33-hallenanfrage.spec.ts` | F-33 AK2: Ende vor Beginn wird am Feld gemeldet, nichts wird gesendet |
-| `f-33-hallenanfrage.spec.ts` | F-33 AK4: bei der Belegung steht „Verfügbarkeit nicht garantiert – der Betreiber bestätigt“ |
-| `f-33-hallenanfrage.spec.ts` | F-33 AK6: Gäste sehen statt des Formulars den Weg zur Anmeldung |
-| `f-33-hallenanfrage.spec.ts` | F-34 AK1: vor dem Absenden steht „Richtpreis 50 € – endgültiger Preis laut Angebot des Betreibers“ |
-| `f-33-hallenanfrage.spec.ts` | F-34 AK2: ohne Häkchen wird nicht gesendet und das Häkchen ist markiert |
-| `f-33-hallenanfrage.spec.ts` | F-34 AK3: Stornobedingungen und Hallenregeln stehen über dem Knopf „Anfrage senden“ |
-| `f-35-betreiber-entscheidet.spec.ts` | F-35 AK1: Nora bestätigt Toms Anfrage, sie steht als „Bestätigt“ |
-| `f-35-betreiber-entscheidet.spec.ts` | F-35 AK4: Kims überlappende Anfrage meldet den Konflikt und bleibt angefragt; AK2: Ablehnen |
-| `f-35-betreiber-entscheidet.spec.ts` | F-40 AK2: Lea storniert ihre bestätigte Buchung unter „Meine Anfragen“ |
-| `f-43-halle-pflegen.spec.ts` | F-42 AK4: nur der Demo-Umschalter im Profil zeigt und verbirgt den Betreiberbereich |
-| `f-43-halle-pflegen.spec.ts` | F-42 AK2: ohne Rolle zeigt der Betreiberbereich „Kein Zugriff“ und keine Betreiberdaten |
-| `f-43-halle-pflegen.spec.ts` | F-43 AK7: angelegte Halle steht unter „Deine Hallen“ und in Entdecken unter „Hallen“ |
-| `f-43-halle-pflegen.spec.ts` | F-43 AK2: zu kurzer Name wird am Feld gemeldet und nichts gespeichert |
-| `f-43-halle-pflegen.spec.ts` | F-37 AK1: Bereich „Hallen“ in Entdecken zeigt Liste und Hallen-Marker |
-| `f-37-hallen-aufklappen.spec.ts` | F-37 AK2a–AK2h: Zeile mit Richtpreis, aufklappen mit Kalender, zuklappen, andere Halle schließt, Klick außerhalb, Marker, „Halle anfragen“, Tastatur (11 Tests je Gerät) |
-| `f-43-halle-pflegen.spec.ts` | F-43 Q2: Betreiberbereich und Formular ohne seitliches Scrollen auf 390 px |
-| `f-49-belegung.spec.ts` | F-49 AK5: Lea sieht „belegt“, aber keine Namen anderer Gruppen |
-| `f-49-belegung.spec.ts` | F-49 AK5: Nora sieht „angefragt“ und „bestätigt“ mit verantwortlicher Person |
-| `f-49-belegung.spec.ts` | F-49 AK5: blättert um 7 Tage vor und zurück |
-| `f-49-belegung.spec.ts` | F-49 AK9: Raster mit 7 Tageszeilen und Legende; Betreiberin sieht zusätzlich „Angefragt“; Blättern (3 Tests) |
-| `f-49-belegung.spec.ts` | F-49 AK10: bei 360 px scrollt nur das Raster im eigenen Kasten, die Tagesspalte bleibt sichtbar |
-| `f-49-belegung.spec.ts` | F-49 AK11: Nora sieht die Liste der Anfragen und Buchungen, Lea nicht (2 Tests) |
-| `f-50-treffen-mit-halle.spec.ts` | F-50 AK2/AK4: gebuchte Halle übernimmt Ort und Zeit, das Treffen zeigt „Halle gebucht“ |
-| `f-50-treffen-mit-halle.spec.ts` | F-50 AK6: ohne bestätigte Buchung gibt es keine Auswahl „Gebuchte Halle verwenden“ |
-| `f-50-treffen-mit-halle.spec.ts` | F-50 AK4: Treffen ohne Buchung zeigen „Halle gebucht“ nicht |
-| `f-39-anfrageseite.spec.ts` | F-39 AK7: „Auf einen Blick“ steht nach dem Kopf mit fünf Ausstattungs- und zwei Regelpunkten, vor Belegung und Anfrage |
-| `f-39-anfrageseite.spec.ts` | F-39 AK8: der Kasten über „Anfrage senden“ zeigt Stornobedingungen und den Verweis auf „Auf einen Blick“ (Gast und angemeldet, 2 Tests) |
-| `f-39-anfrageseite.spec.ts` | F-39 AK9: „Lage der Halle“ mit genau einer Hallennadel, Adresse am Rechner und Ersatzfläche „Karte offline“; Kartenausschnitt ohne Tastaturfokus (2 Tests) |
-| `f-39-anfrageseite.spec.ts` | F-39 AK10: am Rechner (1280 × 800) rechts neben dem Inhalt und beim Scrollen sichtbar |
-| `f-39-anfrageseite.spec.ts` | F-39 AK11: am Handy (360 und 390 px) über der Überschrift, höchstens 180 px hoch, ohne horizontale Scrollleiste (2 Tests) |
-
-Überschneidungsregel F-53 (lokaler Demo-Modus, ebenfalls in „Mobile Chrome“ und „Desktop Chrome“):
-
-| Datei | Test (Titel = AK) |
-| --- | --- |
-| `f-53-ueberschneidung.spec.ts` | F-53 AK5: wer morgen 18:00–20:00 ein eigenes Treffen hat, sieht beim Fußball 17:00–19:00 die Meldung statt „Jetzt teilnehmen“ |
-| `f-53-ueberschneidung.spec.ts` | F-53 AK5: ein Klick auf „Jetzt teilnehmen“ in der Liste zeigt bei Überschneidung die Meldung als Fehler |
-| `f-53-ueberschneidung.spec.ts` | F-53 AK5: nach eigenem Treffen morgen 15:00–17:00 kann Lea dem Fußball beitreten und sieht „Du bist dabei“ (direkt anschließend) |
-| `f-53-ueberschneidung.spec.ts` | F-53 AK4: ein zweites Treffen zur selben Zeit wird beim Absenden mit `role="alert"` abgelehnt |
-
-Eigene Sportart F-51 (lokaler Demo-Modus, ebenfalls in „Mobile Chrome“ und „Desktop Chrome“):
-
-| Datei | Test (Titel = AK) |
-| --- | --- |
-| `f-51-eigene-sportart.spec.ts` | F-51 AK1: „Andere Sportart“ zeigt das Feld „Deine Sportart“ mit Fokus und wählt keine feste Sportart |
-| `f-51-eigene-sportart.spec.ts` | F-51 AK3: „P“ wird am Feld gemeldet, Schritt 2 öffnet sich nicht |
-| `f-51-eigene-sportart.spec.ts` | F-51 AK1 (REV-06): nach „Weiter“ und „Zurück“ ist „Andere Sportart“ gewählt und das Feld zeigt „Padel“ |
-| `f-51-eigene-sportart.spec.ts` | F-51 AK5: „Padel“ erscheint auf der Detailseite mit neutralem Symbol |
-| `f-51-eigene-sportart.spec.ts` | F-51 AK5/AK6: „Weitere“ zeigt das Padel-Treffen (Liste mit neutralem Symbol, Karte), „Volleyball“ nicht |
-
-Ortssuche F-52 (lokaler Demo-Modus mit fester Beispielliste, ohne Netz; ebenfalls in „Mobile Chrome“ und „Desktop Chrome“):
-
-| Datei | Test (Titel = AK) |
-| --- | --- |
-| `f-52-ortssuche.spec.ts` | F-52 AK1: „24103“ und „Kiel“ lassen die Karte nach Kiel springen, der Punkt des Entwurfs ist dieser Punkt |
-| `f-52-ortssuche.spec.ts` | F-52 AK1: Enter im Feld „Ort“ startet die Suche |
-| `f-52-ortssuche.spec.ts` | F-52 AK1: der Suchtreffer bleibt beim Weitergehen und Zurückgehen erhalten |
-| `f-52-ortssuche.spec.ts` | F-52 AK1 (Q2): „Suchen“ ist mindestens 44 px hoch, die Quelle „Suche: © OpenStreetMap-Mitwirkende“ steht daneben (AK9) |
-| `f-52-ortssuche.spec.ts` | F-52 AK4: leere Felder zeigen die Meldung und der Punkt bleibt |
-| `f-52-ortssuche.spec.ts` | F-52 AK5: „99999“ und „Nirgendwo“ zeigen „Ort nicht gefunden – prüfe PLZ und Ort.“ und die Karte bleibt |
-| `f-52-ortssuche.spec.ts` | F-52 AK8: „24937“ und „Flensburg“ aus der Beispielliste finden den Punkt ohne Netz |
-| `f-52-ortssuche.spec.ts` | F-52 AK8: erst Kiel, dann Flensburg: der Punkt folgt der letzten Suche |
-
-AK2 und AK6 sind nur als Unit- bzw. Komponententest abgedeckt (Festlegung des testers in `specs/F-52/spec.md`).
-
-Die AK-Nummern in den Titeln folgen den Specs (`specs/F-XX/spec.md`), die bei F-49 und F-50 mehr Kriterien haben als das Backlog.
+| TC-A-61 | F-33 AK1 | Lea, Halle Demo, Häkchen gesetzt | 18:00–20:00 Uhr, „Anfrage senden“ | `/meine-anfragen`, „Angefragt – noch keine verbindliche Buchung“ | `f-33-hallenanfrage.spec.ts › F-33 AK1: gesendete Anfrage steht unter "Meine Anfragen" mit "Angefragt – noch keine verbindliche Buchung"` |
+| TC-A-62 | F-35 AK4, AK2 | Lea bestätigt 18–20 Uhr, Kim angefragt 19–21 Uhr | Nora wählt „Bestätigen“, dann „Ablehnen“ | „In dieser Zeit ist die Halle bereits bestätigt vergeben.“, danach „Abgelehnt“ | `f-35-betreiber-entscheidet.spec.ts › F-35 AK4: Kims überlappende Anfrage meldet den Konflikt und bleibt angefragt; AK2: Ablehnen` |
+| TC-A-63 | F-35 AK6, F-40 AK2 | Lea hat eine offene Anfrage | Lea storniert, Nora öffnet den Betreiberbereich | „Storniert“, weder „Bestätigen“ noch „Ablehnen“, „Keine offenen Anfragen.“ | `f-35-betreiber-entscheidet.spec.ts › F-35 AK6, F-40 AK2: Lea storniert ihre offene Anfrage, Nora sieht sie als "Storniert" ohne Schaltflächen` |
+| TC-A-66 | F-43 AK7 | Sam mit Demo-Betreiberrolle | Halle mit 24 Personen, 30 € je Stunde, Mo 17–22 Uhr speichern | steht unter „Deine Hallen“ und in Entdecken | `f-43-halle-pflegen.spec.ts › F-43 AK7: angelegte Halle steht unter "Deine Hallen" und in Entdecken unter "Hallen"` |
+| TC-A-67 | F-49 AK5 | Lea bestätigt, Tom und Kim angefragt | Lea öffnet den Kalender | 18:00–19:00 „belegt“, kein „Tom“, kein „Angefragt“ | `f-49-belegung.spec.ts › F-49 AK5: Lea sieht "belegt", aber keine Namen anderer Gruppen` |
+| TC-A-70 | F-53 AK5 | Lea hat morgen ein eigenes Treffen 16–18 Uhr | Fußball 17–19 Uhr öffnen | „Zur selben Zeit bist du schon bei „Abendrunde Sandberg“ dabei.“, kein „Jetzt teilnehmen“ | `f-53-ueberschneidung.spec.ts › F-53 AK5: wer morgen 16:00–18:00 eigenes Treffen hat, sieht beim Fußball 17:00–19:00 die Meldung statt "Jetzt teilnehmen"` |
+| TC-A-73 | F-61 AK1 | Betreiberin in der Bildpflege | `bewegt.gif` wählen | „bewegt.gif: Nur Bilder im Format JPEG, PNG oder WebP.“, „0 von 8 Bildern“ | `f-61-hallenbilder.spec.ts › F-61 AK1: eine GIF-Datei wird mit Meldung abgelehnt` |
+| TC-A-74 | F-64 AK27 | Stripe-Antwort ersetzt, bezahlt hat Tom | Lea öffnet die Rückkehrseite | „Diese Zahlung gehört zu einem anderen Konto.“, Zahlknopf bleibt | `f-64-halle-bezahlen.spec.ts › F-64 AK27: fremde Session (payerId tom) wird abgelehnt, der Knopf bleibt` |
+| TC-A-79 | F-73 AK8 | Buchung über 50 €, Lea wählt Tom als Freund | beide zahlen 25 € | beide sehen „Komplett bezahlt“ | `f-73-verbindlich-buchen.spec.ts › F-73 AK8: Lea und Tom zahlen je 25 €, beide sehen „Komplett bezahlt“` |
 
 ## 3. Manuelle Testfälle und Ergebnisse
 
@@ -435,11 +219,12 @@ Hinweis für die Durchführung: Testhallen im Seed haben kein Betreiberkonto; f�
 Testkonto als Betreiber zuordnen (Anleitung im Kommentar von `supabase/seed.sql`) oder eine Halle mit einem Testkonto neu
 anlegen (F-43 M1).
 
-Für F-53 ist die Sperre bei gleichzeitigen Beitritten lokal geprüft. Weitere negative Fälle N1–N10 stehen in `specs/F-53/sicherheit.md`.
+Weitere negative Fälle stehen in `specs/F-53/sicherheit.md` und `specs/F-51/sicherheit.md`.
 
-Weitere negative Fälle N1–N8 stehen in `specs/F-51/sicherheit.md`.
+Von Hand spielte Claude (KI) im Auftrag von Renat Schentler am 26.12.2026 auch den Hallenablauf im Demo-Modus durch: Bild hochladen,
+Halle für 10 Personen und 2 Stunden anfragen (Richtpreis 60 €), bestätigen. Das ist kein Nutzertest.
 
-Alle Befunde aus den manuellen Tests (BUG-02, BUG-03) sind inzwischen behoben (Abschnitt 7).
+Die Befunde aus den manuellen Tests (BUG-02, BUG-03) sind behoben (Abschnitt 7).
 
 ## 4. Ausführung, Ergebnis des letzten Laufs, Coverage
 
@@ -453,10 +238,6 @@ Alle Befunde aus den manuellen Tests (BUG-02, BUG-03) sind inzwischen behoben (A
 | Akzeptanz (beide Projekte) | `make e2e` (= `npx playwright test`); einzeln: `npx playwright test --project="Mobile Chrome"` |
 | Typen, Lint | `npx tsc --noEmit`, `npx eslint src e2e tests` (`make check` = lint + typecheck + test) |
 | Nachvollziehbarkeit AK → Test | `make trace` |
-
-Hinweis: Next.js 16 erlaubt je Projektordner nur einen Dev-Server. Läuft bereits `npm run dev` (anderer Port),
-startet Playwright seinen Server nicht („Another next dev server is already running“). Dann den eigenen Server
-beenden oder den Lauf auf einer sauberen Kopie des Commits ausführen (`git worktree add`, `npm ci`; so im Endlauf vom 23.11.2026).
 
 Vorbereitung einmalig: `npm ci` und `npx playwright install chromium`. Playwright startet selbst einen Dev-Server auf
 Port 3010 im Demo-Modus mit Offline-Karte. Läuft bereits `npm run dev`, diesen vorher beenden (Next.js 16 erlaubt nur
@@ -493,164 +274,63 @@ Abbildung: CI-Pipeline und Prüfungen außerhalb der CI
 
 
 Folge: Ein Fehler, der nur im Browser (E2E) oder nur gegen die echte Datenbank auftritt, wird von der CI nicht gefunden
-(vgl. BUG-01, REV-02). Ob die CI auf GitHub für jeden Commit tatsächlich grün gelaufen ist, ist in diesem Dokument nicht
-belegt; die Läufe sind auf GitHub unter „Actions“ einsehbar (Nachweis offen).
+(vgl. BUG-01, REV-02). Am 26.12.2026 lief die CI für den gemergten Stand auf `develop` und `main` auf GitHub grün.
 
 ### 4.2 Letzter Lauf: 26.12.2026
 
-Tabelle: Testlauf vom 26.12.2026 (Commit `989acf6`)
+Stand: Commit `a99f8ad` mit den Tests dieses Abgleichs. Umgebung: macOS, Vitest 5.1.1, Playwright 1.65.1 mit Chromium, Demo-Modus mit
+Offline-Karte. Durchgeführt von Claude (KI).
+
+Tabelle: Testlauf vom 26.12.2026
 
 | Ebene | Befehl | bestanden | fehlgeschlagen | übersprungen |
 | --- | --- | ---: | ---: | ---: |
-| Unit, Komponente, Integration (lokal) | `npx vitest run` | 1663 | 0 | 2 |
-| Akzeptanz / E2E, mobil und Desktop | `npx playwright test` | 364 | 0 | 2 |
+| Unit, Komponente, Integration (lokal) | `make coverage` | 1666 | 0 | 2 |
+| Akzeptanz / E2E, erster Lauf auf dem Entwicklungsserver | `npx playwright test` | 356 | 10 | 2 |
+| Akzeptanz / E2E, zweiter Lauf auf dem Produktions-Build | `npx playwright test` | 366 | 0 | 2 |
 
-Übersprungen sind zwei Fälle gegen eine echte Supabase-Datenbank und zwei E2E-Tests, die nur für das andere Gerät gelten. Im Lauf davor
-brach ein E2E-Test (F-40 AK2, Desktop) einmal durch Zeitüberschreitung ab; die Wiederholung bestand. Die Coverage haben wir nicht neu
-gemessen. Die Aufteilung nach Ebenen und der Testfallkatalog in Abschnitt 2 stammen von den dort genannten früheren Ständen.
+Übersprungen sind zwei Fälle gegen eine echte Supabase-Datenbank und zwei E2E-Tests, die nur für das andere Gerät gelten.
 
-Von Hand spielte Claude (KI) im Auftrag von Renat Schentler am selben Tag den Hallenablauf im Demo-Modus durch: Der Hallenbetreiber lädt
-ein Bild hoch, es erscheint als Titelbild auf Hallenseite und Karte. Lea fragt die Halle für 10 Personen und 2 Stunden an, der Richtpreis
-beträgt 60 €. Der Betreiber bestätigt. Das ist kein Nutzertest. In der Live-App sind Betreiberbereich und Bild-Upload nicht mit einem
-echten Konto getestet.
+Im ersten E2E-Lauf schlugen 10 von 368 Läufen fehl: F-67 AK13 und AK14 und F-70 AK10 auf beiden Geräten, F-37 AK2a und AK2c und
+F-73 AK8 mobil, F-49 AK11 am Desktop. Acht davon erreichten das Zeitlimit von 30 Sekunden. Der Rechner war ausgelastet, und während
+des Laufs änderten sich Kommentare im Quellcode, worauf der Entwicklungsserver neu lädt. Eine Wiederholung der betroffenen Dateien auf
+einer festen Kopie ergab 45 bestandene und 7 fehlgeschlagene Läufe. Einzeln nacheinander bestanden F-67 und F-70 (6 von 6), brauchten
+aber 19 bis 26 Sekunden. Auf dem Produktions-Build derselben Kopie bestand die ganze Suite. Wahrscheinliche Ursache ist
+deshalb der langsame Entwicklungsserver. Belegt ist sie nicht für jeden Fall.
 
-#### Früherer Lauf: 08.12.2026
+#### Vergleich mit früheren Läufen
 
-Am 08.12.2026 haben wir auf dem Stand mit F-51 bis F-53 gemessen.
+Tabelle: Läufe im Vergleich
 
-| Ebene | Befehl | bestanden | fehlgeschlagen | übersprungen | Bemerkung (Ausgabe) |
-| --- | --- | ---: | ---: | ---: | --- |
-| Lint | `make check` (Teil `eslint .`) | – | 0 Befunde | – | Exit 0 |
-| Typprüfung | `make check` (Teil `tsc --noEmit`) | – | 0 Fehler | – | Exit 0 |
-| Unit + Komponente + Integration (lokal) | `make check` (Teil `vitest run`) | 817 | 0 | 2 | „Test Files 72 passed \| 1 skipped (73) · Tests 817 passed \| 2 skipped (819)“; übersprungen: 2 Supabase-Fälle ohne `SUPABASE_INTEGRATION=1` |
-| Akzeptanz / E2E | `npx playwright test` | 280 | 0 | 2 | 141 Tests × 2 Projekte = 282 Läufe; übersprungen gewollt: je ein Test, der nur mobil oder nur auf dem Desktop gilt |
-| Integration gegen echte Supabase-DB | `SUPABASE_INTEGRATION=1 npx vitest run` | – | – | – | nicht gelaufen (keine Zugangsdaten) |
+| Datum | Commit | Vitest bestanden / übersprungen | E2E bestanden / übersprungen | Coverage `src/lib` Zeilen / Zweige |
+| --- | --- | ---: | ---: | ---: |
+| 23.11.2026 | `004a9fa` | 283 / 2 | 117 / 1 | 90,66 % / 85,31 % |
+| 07.12.2026 | `7685d8a` | 504 / 2 | 186 / 2 | 94,96 % / 87,46 % |
+| 26.12.2026 | `989acf6` | 1663 / 2 | 364 / 2 | nicht gemessen |
+| 26.12.2026 | `a99f8ad` | 1666 / 2 | 366 / 2 (zweiter Lauf) | 95,55 % / 89,26 % |
 
-Die Coverage haben wir nach F-37 nicht neu gemessen (offen); die letzten Werte stehen in Abschnitt 4.3 mit Datum. Der
-Playwright-Lauf stammt vom Entwicklungsstand mit F-52; bei der Konsistenzprüfung am selben Tag war der Testport belegt, die Zahl ist
-dort nicht wiederholt worden (offen).
-
-### 4.2a Früherer Lauf: Endlauf 07.12.2026 auf `7685d8a` (Hallenpilot gemergt)
-
-Durchgeführt am 07.12.2026 im Projektordner auf Branch `develop`, Commit `7685d8a`
-(Arbeitsbaum ohne Codeänderungen). Umgebung: Windows 11 Pro, Node.js 22.22.3, Vitest 5.1.1, Playwright 1.65.1 mit Chromium,
-Next.js 16 Dev-Server Port 3010 (von Playwright gestartet, lokaler Modus, Offline-Karte). Die Zahlen sind die Ausgaben der
-Befehle, nicht übernommen.
-
-| Ebene | Befehl | bestanden | fehlgeschlagen | übersprungen | Bemerkung (Ausgabe) |
-| --- | --- | ---: | ---: | ---: | --- |
-| Lint | `make check` (Teil `eslint .`) | – | 0 Befunde | – | keine Ausgabe, Exit 0 |
-| Typprüfung | `make check` (Teil `next typegen && tsc --noEmit`) | – | 0 Fehler | – | „✓ Types generated successfully“, Exit 0 |
-| Unit + Komponente + Integration (lokal) | `make check` (Teil `vitest run`) | 504 | 0 | 2 | „Test Files 51 passed \| 1 skipped (52) · Tests 504 passed \| 2 skipped (506)“, 2,83 s; übersprungen: 2 Supabase-Fälle ohne `SUPABASE_INTEGRATION=1` |
-| Coverage | `make coverage` (`vitest run --coverage`) | 504 | 0 | 2 | wie oben, 3,33 s; Werte in 4.3 |
-| Akzeptanz / E2E | `npx playwright test` | 186 | 0 | 2 | „Running 188 tests using 8 workers … 2 skipped, 186 passed (1.3m)“; übersprungen gewollt: `F-05 AK2 … in eine Zeile` (nur mobil) im Desktop-Projekt und `F-31 AK7 … Seitenleiste mit Logo` (nur Desktop) im Mobil-Projekt |
-| Integration gegen echte Supabase-DB | `SUPABASE_INTEGRATION=1 npx vitest run` | – | – | – | **nicht gelaufen** (keine Zugangsdaten in dieser Sitzung; für E-8 gibt es ohnehin noch keine Supabase-Integrationstests, Migration `0003` nicht angewendet) |
-
-Die Zahlen stimmen mit den Prüfläufen der Story-Reviews des Hallenpilots (`specs/F-33`, `F-34`, `F-35`, `F-43`, `F-49`, `F-50`) auf Stand `4b72335` überein (Vitest 504/2, Playwright
-186/2, Coverage gesamt 94,96 % Zeilen).
-
-**Lauf nach dem Merge von `origin/develop` und dem ID-Abgleich (07.12.2026, Stand `de30622`, ADR-0013):** `make check`
-grün (ESLint 0, tsc 0, Vitest „Test Files 52 passed | 1 skipped (53) · Tests 506 passed | 2 skipped (508)“; neu sind zwei
-statische Prüfungen zu F-42 AK4 in `tests/integration/migration-operator-role.int.test.ts`), `npm run build` grün,
-`npx playwright test` „2 skipped, 186 passed (1.4m)“. Coverage wurde nicht neu gemessen.
-
-**Lauf nach F-39 Fassung 2 (kompakte Hallenseite, 08.12.2026, Branch `feature/F-39-anfrageseite-kompakt`):** `make check` grün
-(Vitest 603 bestanden, 2 übersprungen), Playwright komplett 244 bestanden, 2 übersprungen (siehe
-`specs/F-39/review.md`, Nachtrag). Neu sind acht Akzeptanztests in `e2e/f-39-anfrageseite.spec.ts`. Den Kartenausschnitt mit echter
-Karte haben wir nur von Hand geprüft (Tastaturfokus, Quelle als Text, Abstand beim Scrollen); das Mausrad über dem Ausschnitt ist
-noch von keinem Menschen geprüft, und `venue-location-canvas.tsx` hat keinen automatischen Test (siehe `docs/tech-debt.md`).
-
-#### Vorher / Nachher (Endlauf `004a9fa` → Endlauf `7685d8a`)
-
-| Kennzahl | 23.11.2026 (`004a9fa`) | 07.12.2026 (`7685d8a`) |
-| --- | ---: | ---: |
-| Vitest bestanden / übersprungen | 283 / 2 | 504 / 2 |
-| Vitest-Dateien (bestanden + übersprungen) | 29 | 52 |
-| Akzeptanztests (Titel) / Läufe bestanden | 59 / 117 (+1 übersprungen) | 94 / 186 (+2 übersprungen) |
-| Coverage `src/lib` Zeilen / Zweige | 90,66 % / 85,31 % | 94,96 % / 87,46 % |
-| Coverage `src/lib/data` Zeilen / Zweige | 80,36 % / 72,44 % | 89,64 % / 77,93 % |
-| tsc / ESLint | 0 / 0 | 0 / 0 |
-| Vitest mit echter DB | 285/285 | nicht gemessen |
-
-### 4.2b Früherer Lauf: Endlauf 23.11.2026
-
-Quelle: `docs/testing/testbericht.md`, Abschnitt „Endlauf 23.11.2026“. Umgebung: Windows 11 Pro, Node.js 22.22.3, Vitest 5,
-Playwright 1.65.1 mit Chromium, Next.js 16 Dev-Server Port 3010.
-
-| | |
-| --- | --- |
-| Datum / Uhrzeit | 23.11.2026, 14:00–14:07 |
-| Commit | `004a9fa` (Branch `develop`, Arbeitsbaum sauber) |
-| Durchgeführt von | tester/reporter (Agent); Supabase-Integrationslauf und Live-Prüfung BUG-03: Orchestrator (ca. 14:00) |
-| Umgebung | siehe oben; Playwright lief in einer sauberen Arbeitskopie (`git worktree add`, `npm ci`), weil im Projektordner ein fremder Next-Dev-Server (Port 3020) lief. Vor dem Lauf fehlten die Playwright-Browser auf dem Rechner (1. Versuch: 118 Abbrüche „Executable doesn't exist“, kein Testergebnis); nach `npx playwright install chromium` lief die Suite vollständig. |
-
-| Ebene | Befehl | bestanden | fehlgeschlagen | übersprungen | Bemerkung |
-| --- | --- | ---: | ---: | ---: | --- |
-| Unit + Komponente + Integration (lokal) | `npx vitest run --coverage` | 283 | 0 | 2 | 28 von 29 Dateien bestanden, 1 übersprungen (Supabase-Integration ohne `SUPABASE_INTEGRATION=1`); Dauer 2,4 s |
-| davon Unit `src/lib` | (JSON-Auswertung desselben Stands) | 243 | 0 | 0 | 20 Dateien |
-| davon Unit/Komponente `src/components` | | 34 | 0 | 0 | 21 Komponententests (jsdom, 4 Dateien) + 13 Unit-Tests reiner Hilfsfunktionen (2 Dateien) |
-| davon Integration `tests/integration` | | 6 | 0 | 2 | 2 Supabase-Fälle nur mit echter DB |
-| Integration gegen echte Supabase-DB | `SUPABASE_INTEGRATION=1 npx vitest run` (Orchestrator) | 285 | 0 | 0 | 29 Dateien; danach alle 4 neu angelegten „[Test] …“-Treffen in der DB `cancelled` (BUG-03 live verifiziert) |
-| Akzeptanz / E2E | `npx playwright test --reporter=list` | 117 | 0 | 1 | 59 Tests × 2 Projekte = 118 Läufe, 48,1 s; übersprungen: `F-05 AK2: Niveau, Alter und Kosten passen auf Mobilgeräten in eine Zeile` im Projekt Desktop Chrome (`test.skip(!isMobile)`, gewollt) |
-| Typprüfung | `npx tsc --noEmit` | – | 0 Fehler | – | Exit 0 |
-| Lint | `npx eslint src e2e tests` | – | 0 Befunde | – | Exit 0 |
-
-Coder-Endlauf (vom Orchestrator übermittelt, gleicher Stand): tsc 0, ESLint 0, Vitest 283/2 übersprungen, Playwright 117/1 übersprungen – stimmt mit diesem Lauf überein.
-
-#### Vorher / Nachher (Review-Stand `9f79927` → Endlauf `004a9fa`)
-
-| Kennzahl | vorher | nachher |
-| --- | ---: | ---: |
-| Vitest bestanden / übersprungen | 243 / 2 | 283 / 2 |
-| Vitest-Dateien | 24 | 29 |
-| Vitest mit echter DB | 2/2 Integrationsfälle (Einzellauf) | 285/285 (voller Lauf) |
-| Akzeptanztests (Titel) / Läufe bestanden | 51 / 102 | 59 / 117 (+1 gewollt übersprungen) |
-| Coverage `src/lib` Zeilen / Zweige | 87,59 % / 84,01 % | 90,66 % / 85,31 % |
-| Coverage `src/lib/data` Zeilen / Zweige | 77,83 % / 70,96 % | 80,36 % / 72,44 % |
-| tsc / ESLint | 0 / 0 | 0 / 0 |
-| Fehler offen (BUG) | 3 von 4 | 0 von 4 |
-| Review-Befunde offen | 15 | 5 (REV-02, -09, -10, -13, -14) |
-
-Neue Tests seit dem Review: F-08 AK5/AK6 (Marker-Gruppen, `marker-grouping.test.ts` 12 + 2 E2E), F-01 AK6 (Hinweis für Angemeldete),
-F-24 AK4 (Profilzähler) und `viewer-events.test.ts`, F-05 AK5 (Tab-Leiste per Klick), F-05 AK2 (Meta-Zeile 320 px, mobil eine Zeile),
-F-12 AK1 (Termin mit Dauer, 5 Unit-Tests), F-12 AK2 (FB-45, „Alter: offen für alle“, E2E + Komponente), BUG-04 (2 Unit-Tests),
-REV-04 (3), REV-05/06 (Fokusfalle 3 + 3 + 1), REV-12 (2), F-22 AK4 (Fehlertexte nie roh, 2). Einzelheiten: `docs/testing/testfaelle.md`.
+Mit echter Supabase-Datenbank liefen die Tests zuletzt am 23.11.2026: 310 von 310 bestanden (`b98064f`).
 
 ### 4.3 Coverage
 
-**Stand 07.12.2026, `make coverage` auf `7685d8a`** (Messbereich `src/lib/**`, v8):
+`make coverage` misst nur `src/lib/**`. Die Oberfläche prüfen Komponenten- und E2E-Tests, sie zählt hier nicht mit.
+
+Tabelle: Coverage vom 26.12.2026
 
 | Bereich | Anweisungen | Zweige | Funktionen | Zeilen |
 | --- | ---: | ---: | ---: | ---: |
-| **gesamt = `src/lib`** | 92,82 % (1074/1157) | 87,46 % (698/798) | 97,14 % (408/420) | 94,96 % (868/914) |
-| `src/lib/events` | 100 % | 98,84 % | 100 % | 100 % |
-| `src/lib/venues` (E-8) | 98,41 % | 93,58 % | 98,98 % | 100 % |
-| `src/lib/data` | 86,47 % | 77,93 % | 93,96 % | 89,64 % |
-| `src/lib/map` | 92,78 % | 86 % | 100 % | 95,95 % |
-| `src/lib/ui` | 100 % | 100 % | 100 % | 100 % |
-| `src/lib/auth` | 100 % | 100 % | 100 % | 100 % |
+| **gesamt = `src/lib`** | 93,68 % (2343/2501) | 89,26 % (1605/1798) | 96,39 % (830/861) | 95,55 % (1848/1934) |
+| `src/lib/events` | 100 % | 98,67 % | 100 % | 100 % |
+| `src/lib/venues` | 99,09 % | 94,64 % | 99,43 % | 100 % |
+| `src/lib/payments` | 98,95 % | 96,85 % | 98,82 % | 99,5 % |
+| `src/lib/geocoding` | 96,94 % | 95,5 % | 94,44 % | 100 % |
+| `src/lib/map` | 92,78 % | 86 % | 100 % | 95,94 % |
+| `src/lib/data` | 86,34 % | 78,34 % | 91,96 % | 89,64 % |
 
-E-8-Dateien im Datenzugriff (Zeilen / Zweige): `local-venue-repository.ts` 100 % / 92,53 %, `supabase-venue-repository.ts`
-100 % / 75 % (nur gegen gemockten Client), `venue-row-mapping.ts` 100 % / 77,77 %, `booking-row-mapping.ts` 100 % / 100 %.
-Schwächste Zweigdeckung in `src/lib/venues`: `berlin-clock.ts` 68,75 %. Weiterhin schwach im Standardlauf:
-`supabase-event-repository.ts` 36,95 % / 32,43 %, `supabase-auth-gateway.ts` 71,42 % / 28,12 %, `supabase-client.ts` 75 % / 90 %,
-`data-services.ts` 84,61 % / 71,42 % (REV-02 offen). Die hohe Zeilen-Coverage von `supabase-venue-repository.ts` sagt nichts
-über die echte Datenbank: RLS, RPCs und Exclusion-Constraint sind nur lokal von Hand geprüft (Abschnitt 3.1).
-
-Stand 23.11.2026 (`004a9fa`) zum Vergleich:
-
-| Bereich | Anweisungen | Zweige | Funktionen | Zeilen |
-| --- | ---: | ---: | ---: | ---: |
-| **gesamt = `src/lib`** | 89,80 % (555/618) | 85,31 % (366/429) | 95,57 % (216/226) | 90,66 % (447/493) |
-| `src/lib/events` | 100 % | 98,80 % | 100 % | 100 % |
-| `src/lib/data` | 79,63 % | 72,44 % | 89,69 % | 80,36 % |
-| `src/lib/map` | 90,14 % | 80 % | 100 % | 94,23 % |
-| `src/lib/ui` | 100 % | 100 % | 100 % | 100 % |
-| `src/lib/auth` | 100 % | 100 % | 100 % | 100 % |
-
-Schwach gedeckt im Standardlauf (Zeilen / Zweige): `supabase-event-repository.ts` 36,95 % / 32,43 %, `supabase-auth-gateway.ts`
-71,42 % / 28,12 %, `supabase-client.ts` 75 % / 90 %, `data-services.ts` 81,81 % / 71,42 %. Diese Teile laufen im Integrationslauf
-gegen die echte DB mit (285/285), dessen Coverage wurde nicht gemessen (REV-02 offen).
+Schwach gedeckt (Zeilen): `stripe-checkout-gateway.ts` und `checkout-client.ts` 0 %, `supabase-event-repository.ts` 39,13 %,
+`supabase-auth-gateway.ts` 71,42 %, `supabase-client.ts` 75 %. Diese Dateien sprechen mit Stripe oder Supabase, die im Standardlauf
+ersetzt sind (REV-02 offen). Eine hohe Coverage der übrigen Supabase-Dateien sagt nichts über die echte Datenbank, denn dort ist der
+Client ersetzt.
 
 ## 5. Leitfaden für Reviews und Inspektionen
 
@@ -687,7 +367,7 @@ Geprüft wird der Code, nicht die Person. Jeder Befund braucht einen Beleg (Date
 - **A3** Fehlerfälle und Randwerte der Spec sind getestet (leer, Minimum, Maximum, eins darüber).
 - **A4** Nichts gebaut, was nicht in der Spec steht. Nichts aus der Spec fehlt.
 - **A5** Tests wurden vor dem Code committet. Alle Commits beginnen mit der Feature-ID.
-- **A6** Keine umgangenen Regeln: `skip`, `todo`, `only`, `any`, `@ts-ignore`, `@ts-expect-error`, `eslint-disable`. Erlaubt ist nur `describe.skipIf(!enabled)` für die Supabase-Integration.
+- **A6** Keine umgangenen Regeln: `skip`, `todo`, `only`, `any`, `@ts-ignore`, `@ts-expect-error`, `eslint-disable`. Erlaubt sind nur `describe.skipIf(!enabled)` für die Supabase-Integration und E2E-Tests, die nur für ein Gerät gelten.
 - **A7** Manuelle Testfälle sind ausführbar beschrieben (Vorbedingung, Schritte, Eingaben, erwartetes Ergebnis).
 
 **Stufe 2: Entwurf (E1–E7)** – Code im vorgesehenen Baustein; Abhängigkeitsrichtung nach ADR-0003; Information Hiding
@@ -721,7 +401,7 @@ Einzelheiten im Dokument „Implementierung“, Abschnitte 5 und 6.
 **Stand nach Nachprüfung auf `004a9fa`: 10 behoben (je Befund ein Commit), 5 offen.**
 
 Geprüfter Commit `004a9fa` (Branch `develop`). Status je Befund aus `git log` und Lesen des Codes; Prüfläufe siehe
-`docs/testing/testbericht.md`, Abschnitt „Endlauf 23.11.2026“ (Vitest 283/2 übersprungen, mit DB 285/285; Playwright 117/1 übersprungen; tsc 0; ESLint 0).
+`docs/testing/testbericht.md`, Abschnitt „Vergleich mit früheren Läufen“ (Vitest 283/2 übersprungen, mit DB 285/285; Playwright 117/1 übersprungen; tsc 0; ESLint 0).
 
 | Status | Anzahl | Befunde |
 | --- | ---: | --- |
@@ -751,27 +431,32 @@ Anmerkungen:
 | REV-14 | `eslint.config.mjs:9-16` | C3 | Hinweis | Die Regel „kognitive Komplexität ≤ 15“ wird von ESLint im Projekt nicht geprüft (kein `sonarjs`/`complexity`); nur SE-Eval misst sie (letzte Messung: 0 Funktionen > 15). | Entweder `eslint-plugin-sonarjs` mit `cognitive-complexity: 15` aufnehmen (neue Abhängigkeit → ADR) oder in `docs/coding-standards.md` klarstellen, dass Review und SE-Eval durchsetzen (erledigt im Dokument). | offen (in `docs/coding-standards.md` klargestellt: Review und SE-Eval setzen durch; keine Lint-Regel) |
 | REV-15 | `e2e/f-22-teilnahme.spec.ts:26, 36`; `e2e/f-02-gast.spec.ts:23` | A2, Vorgehen | Hinweis | Akzeptanztests prüfen den mehrdeutigen Toast „Du bist angemeldet“ (BUG-02). Die Behebung ändert ein Orakel: zuerst müssen die Tests (Rolle tester) auf den neuen Text umgestellt und rot sein, dann die Umsetzung. | BUG-02 als Mini-Story mit Test-Commit vor Code-Commit abwickeln. | behoben `49eb701` (Tests rot) + `6b9a4d9` (Umsetzung) |
 
-Review je Story (`specs/F-XX/review.md`): bisher nicht vorhanden; nur die Vorlage `specs/_vorlage/review.md`.
+Für 13 Stories gibt es ein eigenes Review unter `specs/F-XX/review.md`: F-33 bis F-35, F-37, F-39, F-43, F-49 bis F-53, F-57 und F-58.
+Kleine Stories ohne Login, Rechte und Schema kommen ohne eigenen Review-Agenten aus.
 
 ## 7. Gefundene Fehler
 
-Quelle: `docs/testing/fehlerprotokoll.md` (Stand 26.12.2026). Bug-Tickets im Projekt-Board: Link offen.
+Quelle: `docs/testing/fehlerprotokoll.md` (Stand 26.12.2026). Schweregrade: `docs/teststrategie.md`, Abschnitt 6.
 
-| ID | Datum | Gefunden durch | Beschreibung | Ursache | Behebung | Status |
-| --- | --- | --- | --- | --- | --- | --- |
-| BUG-01 | 23.11.2026 | Integrationstest `tests/integration/supabase-event-repository.int.test.ts` (gegen echte Supabase-DB) | Im Supabase-Modus konnten keine Treffen geladen werden („Die Treffen konnten nicht geladen werden“). 2 von 2 Integrationstests rot, alle 85 Unit-Tests grün. | PostgREST-Fehler `PGRST201`: Einbettung `organizer:profiles(...)` mehrdeutig, da `events` über `organizer_id` und über `participations` mit `profiles` verbunden ist. Unit-Tests mit gemocktem Client konnten das nicht erkennen. | Beziehung explizit benannt: `profiles!events_organizer_id_fkey` in `src/lib/data/event-row-mapping.ts`. | behoben, Integrationstests 2/2 grün |
-| BUG-02 | 23.11.2026 | Manueller explorativer Test im Supabase-Modus (TC-M-03, Orchestrator, Browser mobil 375×812) | Nach dem Beitritt zu „Spontanes Kicken an der Hafenspitze“ lautet der Toast „Du bist angemeldet“. Erwartet: eindeutige Bestätigung der Teilnahme; tatsächlich klingt der Text nach Login. Beitritt selbst korrekt (DB: `participant_count` 1). Schweregrad: Hinweis (Fehler-Grad niedrig, Text). | Meldungstext mehrdeutig gewählt; die Akzeptanztests prüfen denselben Text (`e2e/f-22-teilnahme.spec.ts`, `e2e/f-02-gast.spec.ts`, siehe REV-15). | Akzeptanztests zuerst auf „Du bist dabei“ / „Du bist nicht mehr dabei“ umgestellt (`49eb701`, rot), dann Toast-Text in `src/hooks/use-participation.ts` geändert (`6b9a4d9`). | behoben; Nachweis: TC-A-08, TC-A-45, TC-A-46, TC-A-48 grün im Endlauf 23.11.2026 (Playwright 117/117 ausgeführte bestanden) |
-| BUG-03 | 23.11.2026 | Manueller explorativer Test im Supabase-Modus (TC-M-01, Orchestrator) | Veröffentlichte Treffen „Integrationstest Treffen“ aus den Supabase-Integrationstests waren in der App für alle sichtbar. Erwartet: Testläufe hinterlassen keine sichtbaren Daten. Schweregrad: wichtig (Fehler-Grad mittel, Testdaten in Produktivdaten). | `tests/integration/supabase-event-repository.int.test.ts` legt Treffen in der echten DB an und sagt sie nicht in jedem Fall ab (Kopfkommentar Z. 2; Fall „EVENT_FULL“). Siehe REV-03. | Altdaten vom Orchestrator gelöscht; Test sagt jedes erstellte Treffen in `afterEach` ab (auch bei Fehlschlag), Titel mit Präfix „[Test]“ (`d5d8a62`). | behoben; Nachweis: Integrationslauf mit echter DB (Orchestrator, 23.11.2026, 285/285 bestanden) – alle 4 neu angelegten „[Test] …“-Treffen in der DB `cancelled`, keine sichtbaren Testtreffen |
-| BUG-04 | 23.11.2026 | Code-Review (REV-01, reviewer) – durch Lesen gefunden, noch nicht durch Test belegt | Treffen länger als 12 Stunden: Schritte: im Supabase-Modus Treffen anlegen mit Beginn 06:00 und Ende 19:00 am selben Tag, sonst gültig. Erwartet: verständliche Meldung „höchstens 12 Stunden“ bereits im Formular (wie im lokalen Modus jede andere Regel). Tatsächlich (aus dem Code abgeleitet): Kernlogik nimmt an, die DB lehnt mit `INVALID_INPUT`/`events_max_duration` ab, angezeigt wird „Das Ende muss nach dem Beginn liegen.“ Im lokalen Modus wird das Treffen gespeichert (unterschiedliches Verhalten der Modi). Schweregrad: mittel. | Regel „Dauer ≤ 12 h“ steht nur in der Migration (Z. 115) und `docs/architecture.md`, nicht in `src/lib/events/event-validation.ts`; `supabase-error-translation.ts:35` bildet den Constraint auf das Feld `endsAt` ab und nimmt dessen erste Meldung. | Regel „höchstens 12 Stunden“ mit eigener Meldung in `src/lib/events/event-validation.ts`, `events_max_duration` in `supabase-error-translation.ts` darauf abgebildet (`ded1894`; Test und Umsetzung in einem Commit). | behoben; Nachweis: `event-creation.test.ts › F-17 AK4 (BUG-04): 12 Stunden sind erlaubt, 12 Stunden und 1 Minute nicht`, `supabase-error-translation.test.ts › F-17 AK4 (BUG-04): events_max_duration ergibt die Meldung zur Höchstdauer` grün im Endlauf |
-| BUG-05 | 07.12.2026 | Code-Review F-37 (REV-01, reviewer), bestätigt durch Probe auf Mobile und Desktop | Hallenliste in Entdecken: Ist der Fokus in den Details einer offenen Zeile (z. B. „Halle anfragen“) und wird Escape gedrückt, schließt die Zeile und der Fokus fällt auf `body` statt auf die Zeilen-Schaltfläche (Issue #5) | Beim Schließen werden die Details ausgehängt, ohne den Fokus zurückzusetzen (`venue-result-list.tsx:86`) | Beim Escape wird der Fokus vor dem Schließen auf die Zeilen-Schaltfläche gesetzt, wenn er in der offenen Zeile liegt (`useCloseOnOutside` in `venue-result-list.tsx`); Fokus außerhalb der Zeile bleibt. Tests: E2E `F-37 AK2h (BUG-05)` und Komponententest `venue-result-list.test.tsx`, rot in Commit 79a7e37, Fix 56e2c0b | behoben, gemergt am 08.12.2026 (Pull Request #20); Nachweis: `make check` 664 bestanden, E2E `f-37-hallen-aufklappen` 24/24 grün, Review Freigabe (`specs/F-37/review.md`, Abschnitt BUG-05) |
-| BUG-06 | 08.12.2026 | Review BUG-05 (REV-15, reviewer), Probe auf Mobile und Desktop | Belegungsraster: Wird „Vorherige 7 Tage“ gewählt und dadurch die erste Woche erreicht, wird der Knopf deaktiviert, während er den Fokus hat; der Fokus fällt auf `body` (Issue #19) | Knopf wird `disabled`, ohne den Fokus vorher zu versetzen (`occupancy-calendar.tsx:142`) | Wird durch Zurückblättern die erste Woche erreicht, geht der Fokus auf „Nächste 7 Tage“ (Commit 062ecea), Test zuerst (b45d1bb) | behoben, gemergt am 26.12.2026 (Pull Request #68); Nachweis: Komponententest vor dem Fix rot, danach grün; E2E `f-49-belegung` 20/20 (26.12.2026) |
-| BUG-07 | 09.12.2026 | E2E-Lauf zu F-57 | Smoke-Test „F-05 AK5: Tab-Leiste führt per Klick zu allen vier Zielen“ schlägt gelegentlich fehl: Die Adresse lautet `/anmelden?weiter=%2Ferstellen` statt `/erstellen` (Issue #35) | Kein Fehler der App: Gäste werden absichtlich zur Anmeldung geleitet (F-01 AK5). Der Test lief als Gast und prüfte die Adresse mal vor, mal nach der Umleitung | Der Test klickt als angemeldete Demo-Person (`e2e/smoke.spec.ts`) | behoben, gemergt am 26.12.2026 (Pull Request #68, Commit 9321d70); Nachweis: Smoke-Tests 15-mal wiederholt, 60/60 grün; ganze E2E-Suite 322 bestanden, 2 übersprungen (26.12.2026) |
-| BUG-08 | 09.12.2026 | Ausprobieren im Browser (Renat Schentler) | Nach dem Wechsel Entdecken → Erstellen → Entdecken fehlen die Treffen-Symbole auf der Karte (Issue #39) | Nach der Rückkehr wurden die Marker nicht auf die neu aufgebaute Karte gesetzt | Marker werden auf die frische Karte neu gesetzt (Commit b8c74e0), Test zuerst (b5429ec) | behoben, gemergt am 09.12.2026 (Pull Request #45) |
-| BUG-09 | 09.12.2026 | Ausprobieren im Browser (Renat Schentler) | Neue Treffen zeigen keine Stadt, und die Suche nach der Stadt findet sie nicht; über der Liste steht „in Flensburg“ trotz anderer Städte (Issue #51) | Der gewählte Standort wurde ohne PLZ und Stadt gespeichert | Stadt aus der Ortssuche wird mitgespeichert, die Suche trifft auch die Stadt, der Zusatz entfällt (Commit c7589bf), Tests zuerst (9a32488) | behoben, gemergt am 09.12.2026 (Pull Request #55) |
-| BUG-10 | 09.12.2026 | Ausprobieren durch das Team | Die Ortssuche beim Erstellen findet PLZ und Ort oft nicht oder übernimmt eine falsche PLZ (Issue #60) | Die Demo-Liste kannte nur zwei Orte; Nominatim ignoriert die PLZ, wenn auch der Ort angegeben ist, und die gelieferte PLZ überschrieb die getippte | PLZ hat Vorrang, die getippte PLZ bleibt, Demo-Liste mit allen Flensburger PLZ (Commit dde9227), Tests zuerst (7168544) | behoben, gemergt am 09.12.2026 (Pull Request #63) |
-| BUG-11 | 26.12.2026 | Durchlauf aller Migrationen in einer lokalen Testdatenbank (`docs/testing/supabase-pruefung.md`) | Eine Betreiberin kann im Supabase-Modus kein Bild in den Ordner ihrer eigenen Halle hochladen (Issue #71) | Die Regeln für Hochladen und Löschen lasen `name` in der Unterabfrage als Hallenname statt als Dateipfad | Regeln prüfen `objects.name` (Commit 185628c), Test zuerst (1b564dc); live korrigiert am 26.12.2026 | behoben, gemergt am 26.12.2026 (Pull Request #73); Nachweis: alle 58 lokalen Prüfungen bestanden; echter Upload in der Live-App nicht getestet |
+Tabelle: Gefundene Fehler
 
-11 Fehler gefunden, alle behoben und in `develop` gemergt. BUG-07 war ein Fehler im Test, nicht in der App. Die ersten vier fand der Endlauf vom 23.11.2026: Integrationstest gegen echte DB (1), manuelle explorative Tests (2), Code-Review (1); BUG-05 und BUG-06 fanden Code-Reviews mit Probe im Browser (Barrierefreiheit). Keiner der ersten vier wäre durch die Unit-Tests mit gemocktem Client allein aufgefallen.
+| ID | Datum | Schweregrad | Ticket | Gefunden durch | Beschreibung (Schritte, erwartet, tatsächlich) | Ursache | Behebung | Nachweis |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| BUG-01 | 23.11.2026 | kritisch | #79 (nachgetragen) | Integrationstest gegen die echte Supabase-Datenbank | Entdecken im Supabase-Modus öffnen. Erwartet: Treffen aus der Datenbank. Tatsächlich: „Die Treffen konnten nicht geladen werden“, 2 von 2 Integrationstests rot, alle 85 Unit-Tests grün. | PostgREST-Fehler `PGRST201`: `events` ist über `organizer_id` und über `participations` mit `profiles` verbunden, die Abfrage war mehrdeutig. | Beziehung in `src/lib/data/event-row-mapping.ts` genau benannt (`67a90f1`). | `tests/integration/supabase-event-repository.int.test.ts`, 2 von 2 grün |
+| BUG-02 | 23.11.2026 | niedrig | #80 (nachgetragen) | Test von Hand im Supabase-Modus (TC-M-03) | Einem Treffen beitreten. Erwartet: eindeutige Bestätigung der Teilnahme. Tatsächlich: „Du bist angemeldet“, das klingt nach Login. Der Beitritt selbst war richtig gespeichert. | Meldungstext mehrdeutig; die Akzeptanztests prüften denselben Text. | Zuerst Tests auf „Du bist dabei“ und „Du bist nicht mehr dabei“ umgestellt (`49eb701`), dann der Text in `use-participation.ts` (`6b9a4d9`). | TC-A-08, TC-A-45, TC-A-46 |
+| BUG-03 | 23.11.2026 | mittel | #81 (nachgetragen) | Test von Hand im Supabase-Modus (TC-M-01) | Nach dem Integrationslauf Entdecken öffnen. Erwartet: keine Testdaten. Tatsächlich: Treffen „Integrationstest Treffen“ waren für alle sichtbar. | Der Integrationstest sagte seine Treffen in der echten Datenbank nicht in jedem Fall ab. | Altdaten gelöscht; der Test sagt jedes Treffen in `afterEach` ab, Titel mit Präfix „[Test]“ (`d5d8a62`). | Lauf mit echter Datenbank am 23.11.2026: 285 von 285 bestanden, alle 4 neuen Testtreffen `cancelled` |
+| BUG-04 | 23.11.2026 | mittel | #82 (nachgetragen) | Code-Review (REV-01) | Treffen von 06:00 bis 19:00 Uhr anlegen. Erwartet: Meldung zur Höchstdauer von 12 Stunden. Tatsächlich, aus dem Code abgeleitet: Im Supabase-Modus erscheint „Das Ende muss nach dem Beginn liegen.“, im lokalen Modus wird das Treffen gespeichert. | Die Regel stand nur in der Datenbank, nicht in der Kernlogik; die Übersetzung nahm die erste Meldung des Feldes. | Regel mit eigener Meldung in `event-validation.ts`, Übersetzung darauf abgebildet (`ded1894`, Test und Code in einem Commit). | `event-creation.test.ts › F-17 AK4: 12 Stunden sind erlaubt, 12 Stunden und 1 Minute nicht – mit eigener Meldung`; `supabase-error-translation.test.ts › F-17 AK4 (BUG-04): events_max_duration ergibt die Meldung zur Höchstdauer, nicht die zur Reihenfolge` |
+| BUG-05 | 07.12.2026 | mittel | #5 | Code-Review F-37 mit Probe im Browser | Hallenzeile öffnen, mit Tab in die Details gehen, Escape drücken. Erwartet: Fokus auf der Zeilen-Schaltfläche. Tatsächlich: Der Fokus fällt auf `body`. | Beim Schließen wurden die Details entfernt, ohne den Fokus zurückzusetzen. | Fokus geht vor dem Schließen auf die Schaltfläche (`56e2c0b`, Test zuerst `79a7e37`, Pull Request #20). | `f-37-hallen-aufklappen.spec.ts › F-37 AK2h (BUG-05): Escape aus der aufgeklappten Zeile setzt den Fokus auf die Zeilen-Schaltfläche` |
+| BUG-06 | 08.12.2026 | mittel | #19 | Code-Review zu BUG-05 mit Probe im Browser | Im Belegungsraster per Tastatur eine Woche vor und zurück. Erwartet: Fokus bleibt auf einem bedienbaren Knopf. Tatsächlich: Der Fokus fällt auf `body`. | „Vorherige 7 Tage“ wurde deaktiviert, während der Knopf den Fokus hatte. | Fokus geht auf „Nächste 7 Tage“ (`062ecea`, Test zuerst `b45d1bb`, Pull Request #68). | `f-49-belegung.spec.ts › BUG-06: per Tastatur zurück zur ersten Woche bleibt der Fokus auf einem bedienbaren Knopf` |
+| BUG-07 | 09.12.2026 | niedrig | #35 | E2E-Lauf zu F-57 | Smoke-Test der Tab-Leiste mehrfach starten. Erwartet: immer grün. Tatsächlich: gelegentlich `/anmelden?weiter=%2Ferstellen` statt `/erstellen`. | Fehler im Test, nicht in der App: Er lief als Gast und prüfte die Adresse mal vor, mal nach der gewollten Umleitung. | Der Test klickt als angemeldete Demo-Person (`9321d70`, Pull Request #68). | TC-A-56; 15-mal wiederholt, 60 von 60 Läufen grün (26.12.2026) |
+| BUG-08 | 09.12.2026 | mittel | #39 | Ausprobieren im Browser (Renat Schentler) | Entdecken, dann Erstellen, dann zurück zu Entdecken. Erwartet: Symbole der Treffen auf der Karte. Tatsächlich: Die Karte ist leer. | Die Marker wurden nicht auf die neu aufgebaute Karte gesetzt. | Marker werden neu gesetzt (`b8c74e0`, Test zuerst `b5429ec`, Pull Request #45). | `maplibre-map.test.tsx › BUG-08: nach Verlassen und Wiederkehren (Seite versteckt und wieder gezeigt) stehen die Marker auf der neuen Karte` |
+| BUG-09 | 09.12.2026 | mittel | #51 | Ausprobieren im Browser (Renat Schentler) | Treffen neu anlegen und nach seiner Stadt suchen. Erwartet: Stadt wird angezeigt und gefunden. Tatsächlich: keine Stadt, kein Treffer; über der Liste steht „in Flensburg“ trotz anderer Städte. | Der Standort wurde ohne PLZ und Stadt gespeichert. | Stadt wird mitgespeichert und durchsucht, der Zusatz entfällt (`c7589bf`, Tests zuerst `9a32488`, Pull Request #55). | `event-draft.test.ts › BUG-09: die gefundene Adresse der Ortssuche landet im gespeicherten Treffpunkt` |
+| BUG-10 | 09.12.2026 | mittel | #60 | Ausprobieren durch das Team | „24943“ und „Flensburg“ suchen. Erwartet: Gebiet dieser PLZ. Tatsächlich: „Ort nicht gefunden“ (Demo-Modus) oder eine falsche PLZ (Nominatim). | Die Demo-Liste kannte nur zwei Orte; Nominatim ignoriert die PLZ, wenn auch der Ort angegeben ist. | PLZ hat Vorrang, die getippte PLZ bleibt, Demo-Liste ergänzt (`dde9227`, Tests zuerst `7168544`, Pull Request #63). | `demo-place-search.test.ts › BUG-10 AK5: Flensburger PLZ 24943 mit Ort wird gefunden und liefert ihr Gebiet` |
+| BUG-11 | 26.12.2026 | hoch | #71 | Durchlauf der Migrationen in einer lokalen Testdatenbank | Betreiberin lädt ein Bild in den Ordner ihrer Halle. Erwartet: Bild wird gespeichert. Tatsächlich: Die Datenbank lehnt ab. | Die Regel las `name` als Hallennamen statt als Dateipfad. | Regeln prüfen `objects.name` (`185628c`, Test zuerst `1b564dc`, Pull Request #73), live korrigiert am 26.12.2026. | `migration-venue-images-policies.int.test.ts › BUG-11: nirgends steht ein unqualifiziertes foldername(name), das Postgres als venues.name auflöst`; alle 58 lokalen Prüfungen bestanden; Upload in der Live-App nicht getestet |
+
+Alle 11 Fehler sind behoben und gemergt. BUG-07 war ein Fehler im Test, nicht in der App. BUG-01 bis BUG-04
+standen am 23.11.2026 nur im Fehlerprotokoll; ihre GitHub-Tickets haben wir am 26.12.2026 nachgetragen. Für BUG-07 und BUG-11 haben wir den Schweregrad erst am
+26.12.2026 zugeordnet. Keiner der ersten vier Fehler wäre durch die Unit-Tests allein aufgefallen.
 
 ## 8. Nutzertests mit echten Personen
 
@@ -853,7 +538,7 @@ Zwei Messpunkte liegen vor (Bericht `evaluation/results/bericht.md` außerhalb d
 | Mutation Score | 7,69 % (nicht verwertbar) | nicht gemessen (`--skip mutation`); der Bericht zeigt weiter den alten Wert |
 
 Die SE-Eval-Coverage bezieht die Oberfläche (`src/components`, `src/app`, `src/hooks`) ein, die nur durch Playwright geprüft
-wird; daher der Abstand zu den 90,66 % auf `src/lib`. „Fertige Punkte 0“ im SE-Eval-Bericht: `data/agentisch/abnahme.csv` ist
+wird; daher der Abstand zu den damals 90,66 % auf `src/lib`. „Fertige Punkte 0“ im SE-Eval-Bericht: `data/agentisch/abnahme.csv` ist
 vom Team nicht gefüllt, keine Aussage über den Umsetzungsstand.
 
 ---
@@ -872,9 +557,10 @@ vom Team nicht gefüllt, keine Aussage über den Umsetzungsstand.
   (`docs/testing/supabase-pruefung.md`).
 - **Supabase-Integration nicht in CI:** braucht echte Zugangsdaten; läuft von Hand (zuletzt voller Lauf 285/285, Orchestrator 23.11.2026). Ohne Variablen werden die 2 Fälle übersprungen (REV-02).
 - **E2E-Tests laufen nicht in der CI.** Die Pipeline prüft Lint, Typen, Unit-, Komponenten- und lokale Integrationstests mit Coverage, den
-  Build und bei Pull Requests die Doku. Die E2E-Tests starten wir lokal vor dem Merge (`make e2e`); zuletzt bestanden 364, 2 waren gewollt
-  übersprungen (26.12.2026). Zwei Unregelmäßigkeiten sind dokumentiert: Ein Test schlug gelegentlich fehl (BUG-07, behoben), ein
-  anderer lief einmal in eine Zeitüberschreitung (F-40 AK2, Desktop, Ursache nicht belegt). Ein blockierender Schritt in der CI hätte
+  Build und bei Pull Requests die Doku. Die E2E-Tests starten wir lokal vor dem Merge (`make e2e`). Zuletzt
+  bestanden 366, 2 waren gewollt übersprungen (26.12.2026, Produktions-Build). Drei Unregelmäßigkeiten sind dokumentiert: BUG-07
+  (behoben), eine einzelne Zeitüberschreitung bei F-40 AK3 (Desktop, Ursache nicht belegt) und 10 Fehlschläge auf dem ausgelasteten
+  Entwicklungsserver (Testbericht). Lange Abläufe wie F-67 liegen dort nah am Zeitlimit von 30 Sekunden. Ein blockierender Schritt in der CI hätte
   in solchen Fällen Pull Requests ohne Fehler in der App aufgehalten. Risiko: Niemand erzwingt den lokalen Lauf, und ein Fehler, der
   nur im Browser auftritt, kann bis `develop` kommen. Spätere Lösung: ein eigener CI-Job für Playwright, der den Merge zuerst nicht
   blockiert und nach stabilen Läufen Pflicht wird. Der Punkt steht als technische Schuld in `docs/tech-debt.md`.

@@ -1,24 +1,23 @@
 # Testfallkatalog SportMate
 
-Stand: Endlauf 23.11.2026, ermittelt aus den Testdateien von Commit `004a9fa` (Branch `develop`, Arbeitsbaum sauber); Zahlen aus dem
-Vitest-JSON-Lauf und dem Playwright-Lauf desselben Commits. Strategie und Regeln: `docs/teststrategie.md`. Ergebnisse der Läufe: `docs/testing/testbericht.md`.
+Stand 26.12.2026: Commit `a99f8ad` mit den Tests dieses Abgleichs, gezählt aus dem Vitest-JSON und `playwright test --list`.
+Strategie und Regeln: `docs/teststrategie.md`. Ergebnisse der Läufe: `docs/testing/testbericht.md`.
 
 Jede Zeile nennt Story/AK, Vorbedingung, Eingabe, das erwartete Ergebnis (Test-Orakel, steht so im Test) und die Fundstelle
 `Datei › Testname`. Gemeinsame Vorbedingung aller Akzeptanztests: Dev-Server im lokalen Modus mit Demodaten relativ zu „jetzt“,
 Offline-Karte, `de-DE`, `Europe/Berlin`; jeder Test läuft in beiden Projekten (Mobile Chrome = Pixel 7, Desktop Chrome).
 
-## Stand 26.12.2026: automatische Tests je Story
+## Automatische Tests je Ebene und Story
 
-Gezählt aus dem Vitest-JSON und `playwright test --list` auf Commit `989acf6`. Ein Test mit mehreren Story-IDs im Namen zählt bei jeder
-dieser Storys, die Spaltensummen sind deshalb höher als die Gesamtzahlen. Die einzeln beschriebenen Fälle weiter unten haben den Stand
-vom 23.11.2026; neuere Storys stehen nur in dieser Tabelle, ihre Fälle beschreiben die Testnamen und `specs/F-XX/spec.md`.
+| Ebene | Tests | Dateien | davon einzeln beschrieben |
+| --- | ---: | ---: | ---: |
+| Unit (`src/lib`) | 1215 | 95 | 50 |
+| Komponente (`src/components`) | 361 | 48 | 30 |
+| Integration (`tests/integration` und `*.int.test.ts(x)` in `src`) | 92 (2 nur mit echter Datenbank) | 17 | 15 |
+| **Vitest gesamt** | **1668** | **160** | |
+| Akzeptanz / E2E (`e2e`), je mobil und Desktop | 184 (368 Läufe) | 35 | 80 |
 
-| Ebene | Tests | Dateien |
-| --- | ---: | ---: |
-| Unit (`src/lib`) | 1251 | 103 |
-| Komponente (`src/components`, `src/app`, `src/hooks`) | 368 | 49 |
-| Integration (`tests/integration`) | 46 | 8 |
-| Akzeptanz / E2E (`e2e`, je mobil und Desktop) | 183 | 35 |
+Ein Test mit mehreren Story-IDs im Namen zählt bei jeder dieser Storys, die Spaltensummen sind deshalb höher als die Gesamtzahlen.
 
 | Story | Unit | Komponente | Integration | E2E |
 | --- | ---: | ---: | ---: | ---: |
@@ -44,17 +43,17 @@ vom 23.11.2026; neuere Storys stehen nur in dieser Tabelle, ihre Fälle beschrei
 | F-25 | 4 | 1 | 0 | 1 |
 | F-31 | 18 | 23 | 0 | 15 |
 | F-32 | 30 | 0 | 0 | 1 |
-| F-33 | 66 | 1 | 1 | 8 |
-| F-34 | 10 | 0 | 0 | 8 |
-| F-35 | 37 | 0 | 1 | 3 |
+| F-33 | 66 | 1 | 1 | 5 |
+| F-34 | 10 | 0 | 0 | 3 |
+| F-35 | 37 | 1 | 1 | 3 |
 | F-37 | 15 | 2 | 0 | 13 |
 | F-39 | 12 | 11 | 0 | 7 |
-| F-40 | 8 | 4 | 0 | 1 |
-| F-42 | 18 | 0 | 4 | 9 |
-| F-43 | 75 | 3 | 2 | 9 |
-| F-44 | 0 | 4 | 0 | 8 |
+| F-40 | 8 | 4 | 1 | 2 |
+| F-42 | 18 | 0 | 4 | 2 |
+| F-43 | 75 | 3 | 2 | 6 |
+| F-44 | 0 | 6 | 0 | 8 |
 | F-45 | 0 | 8 | 0 | 9 |
-| F-49 | 57 | 2 | 0 | 11 |
+| F-49 | 57 | 2 | 0 | 10 |
 | F-50 | 16 | 0 | 4 | 3 |
 | F-51 | 40 | 9 | 0 | 5 |
 | F-52 | 80 | 25 | 0 | 8 |
@@ -71,18 +70,18 @@ vom 23.11.2026; neuere Storys stehen nur in dieser Tabelle, ihre Fälle beschrei
 | F-64 | 39 | 9 | 25 | 3 |
 | F-65 | 42 | 7 | 0 | 1 |
 | F-66 | 54 | 11 | 0 | 1 |
-| F-67 | 22 | 11 | 0 | 2 |
+| F-67 | 22 | 10 | 1 | 2 |
 | F-70 | 12 | 5 | 0 | 1 |
 | F-71 | 45 | 12 | 0 | 1 |
-| F-72 | 5 | 0 | 0 | 0 |
-| F-73 | 19 | 11 | 0 | 1 |
+| F-72 | 3 | 0 | 2 | 0 |
+| F-73 | 14 | 11 | 5 | 1 |
 | F-74 | 6 | 9 | 0 | 0 |
-| F-75 | 6 | 1 | 0 | 0 |
-| F-77 | 8 | 7 | 0 | 0 |
-| F-78 | 14 | 3 | 0 | 0 |
-| F-79 | 21 | 24 | 0 | 1 |
-| F-80 | 14 | 0 | 0 | 0 |
-| F-81 | 11 | 5 | 0 | 0 |
+| F-75 | 5 | 1 | 1 | 0 |
+| F-77 | 3 | 7 | 5 | 0 |
+| F-78 | 12 | 3 | 2 | 0 |
+| F-79 | 14 | 14 | 17 | 1 |
+| F-80 | 9 | 0 | 5 | 0 |
+| F-81 | 2 | 5 | 9 | 0 |
 | F-82 | 4 | 4 | 0 | 0 |
 | F-83 | 10 | 1 | 0 | 0 |
 | BUG-04 | 3 | 0 | 0 | 0 |
@@ -92,46 +91,6 @@ vom 23.11.2026; neuere Storys stehen nur in dieser Tabelle, ihre Fälle beschrei
 | BUG-09 | 7 | 5 | 0 | 0 |
 | BUG-10 | 20 | 0 | 0 | 0 |
 | BUG-11 | 0 | 0 | 3 | 0 |
-
-## Übersicht (Stand 23.11.2026)
-
-| Ebene | IDs | Anzahl Testfälle (automatisch) | davon im Katalog einzeln |
-| --- | --- | --- | --- |
-| Unit (`src/lib`) | TC-U-01 … TC-U-37 | 243 in 20 Dateien | 37 (repräsentativ) |
-| Unit/Komponente (`src/components`) | TC-K-01 … TC-K-21 | 34 in 6 Dateien (21 Komponententests in jsdom, 13 Unit-Tests reiner Hilfsfunktionen) | 21 (repräsentativ) |
-| Integration (`tests/integration`) | TC-I-01 … TC-I-08 | 8 in 3 Dateien (2 davon nur gegen echte DB) | 8 (vollständig) |
-| Akzeptanz / E2E (`e2e`) | TC-A-01 … TC-A-59 | 59 Tests × 2 Projekte = 118 Läufe (1 davon gewollt übersprungen) | 59 (vollständig) |
-| Manuell / explorativ | TC-M-01 … TC-M-10 | – | 10 |
-
-Vitest gesamt: 243 + 34 + 8 = 285 Fälle in 29 Dateien; im Standardlauf 283 bestanden, 2 übersprungen (Supabase ohne
-`SUPABASE_INTEGRATION=1`); mit echter DB 285/285 (Orchestrator, 23.11.2026). Hinweis: `sheet-snap.test.ts` und `map-theme.test.ts`
-liegen seit `ebe3eb4` unter `src/lib/ui` bzw. `src/lib/map` und zählen jetzt zu `src/lib` (im ersten Katalog unter Komponente).
-
-## Unit-Tests: Anzahl je Datei
-
-| Datei | Tests | Gegenstand |
-| --- | ---: | --- |
-| `src/lib/events/event-creation.test.ts` | 48 | Erstellen, Feldvalidierung, Randwerte, Höchstdauer 12 h (BUG-04) |
-| `src/lib/data/supabase-error-translation.test.ts` | 33 | Datenbank- und Auth-Codes → deutsche Meldungen |
-| `src/lib/events/event-presentation.test.ts` | 30 | Plätze, Status, Alter, Kosten, Termin mit Dauer, Heute/Morgen |
-| `src/lib/events/demo-events.test.ts` | 14 | Demodaten relativ zu „jetzt“, Zeitumstellung |
-| `src/lib/auth/credential-validation.test.ts` | 13 | Registrierungseingaben |
-| `src/lib/map/marker-grouping.test.ts` | 12 | Marker-Gruppen ohne Überlappung, Auffächern, Offline-Projektion |
-| `src/lib/data/supabase-gateways.test.ts` | 12 | Supabase-Gateways mit gemocktem Client, Abbestellen (REV-12) |
-| `src/lib/events/event-search.test.ts` | 11 | Suche, Filter, Zeitraum, Berliner Kalendertag |
-| `src/lib/events/participation.test.ts` | 11 | Teilnehmen, Verlassen, Absagen, Vorabprüfung |
-| `src/lib/data/local-auth-gateway.test.ts` | 11 | lokale Anmeldung |
-| `src/lib/data/local-event-repository.test.ts` | 10 | lokaler Datenzugriff |
-| `src/lib/data/data-services.test.ts` | 9 | Wahl lokal/Supabase |
-| `src/lib/ui/sheet-snap.test.ts` | 7 | Rastpunkte des Bottom Sheets |
-| `src/lib/data/local-session.test.ts` | 6 | geteilte Sitzung |
-| `src/lib/data/event-row-mapping.test.ts` | 5 | Zeile ↔ Modell |
-| `src/lib/ui/focus-trap.test.ts` | 3 | Fokusfalle für Dialoge (REV-05/06) |
-| `src/lib/map/map-theme.test.ts` | 2 | Kartenfarben aus Tokens |
-| `src/lib/events/failure-message.test.ts` | 2 | Fehlertexte nie roh |
-| `src/lib/events/list-order.test.ts` | 2 | Ausgebuchte zuletzt |
-| `src/lib/events/viewer-events.test.ts` | 2 | Aufteilung organisiert/dabei (F-24) |
-| **Summe** | **243** | |
 
 ## Unit-Tests (repräsentative Auswahl)
 
@@ -146,18 +105,18 @@ liegen seit `ebe3eb4` unter `src/lib/ui` bzw. `src/lib/map` und zählen jetzt zu
 | TC-U-07 | F-00 AK2 / F-22 AK2 | Treffen mit 1 freien Platz | Lea tritt bei, Lea erneut, dann Tom | Lea dabei; Wiederholung liefert dasselbe Objekt; Tom → „Leider gerade ausgebucht.“; Status „Ausgebucht“ | `participation.test.ts › F-00 AK2: verhindert Doppelteilnahme und Überbelegung, ohne die Eingabe zu ändern` |
 | TC-U-08 | F-18 AK3 | Treffen von Alex | `cancelEvent` durch Lea; Alex verlässt | Fehler „Nur …“ bzw. „organisierende …“; Absage durch Alex → `cancelled`, idempotent | `participation.test.ts › F-00 AK2: prüft die Rechte der organisierenden Person unabhängig von der Oberfläche` |
 | TC-U-09 | F-00 AK2 | jetzt = Beginn | beitreten, verlassen, absagen | jeweils Fehler „begonnen“ | `participation.test.ts › F-00 AK2: sperrt Änderungen ab Beginn des Treffens` |
-| TC-U-10 | F-22 AK2 | 6 Treffen in je einem Sperrzustand | `checkJoinAvailability` | `{canJoin:false, reason, message}` je Fall, Eingabe unverändert | `participation.test.ts › F-22 AK2: nennt den Grund, warum Beitritt nicht geht (0…5)` |
+| TC-U-10 | F-22 AK2 | 6 Treffen in je einem Sperrzustand | `checkJoinAvailability` | `{canJoin:false, reason, message}` je Fall, Eingabe unverändert | `participation.test.ts › F-22 AK2: nennt den Grund, warum Beitritt nicht geht (0)` (bis 5) |
 | TC-U-11 | F-06 AK1 | 3 Treffen | Sportarten Fußball+Badminton; kombiniert mit Niveau | 2 Treffer (ODER); kombiniert nur `badminton` (UND) | `event-search.test.ts › F-00 AK3: verknüpft Sportarten per ODER und Filtergruppen per UND` |
 | TC-U-12 | F-06 AK2/AK3 | jetzt fest (26.10.2026) | Zeitraum heute/morgen/Woche/Datum 2026-10-28 | 0 / 2 / 3 / `['badminton']` | `event-search.test.ts › F-00 AK3: filtert heute, morgen, Woche und konkretes Datum` |
 | TC-U-13 | F-06 AK2 | Treffen Sonntag und Montag | Zeitraum „Woche“ | nur `sonntag` | `event-search.test.ts › F-00 AK3: Woche endet am Sonntag` |
 | TC-U-14 | F-05 AK4 | Treffen hat begonnen | keine Filter | leere Liste | `event-search.test.ts › F-00 AK3: blendet begonnene Treffen aus` |
 | TC-U-15 | F-05 | UTC-Grenzen | `2026-10-26T23:30:00Z`, `2026-07-01T22:30:00Z`, `…21:59:00Z` | `2026-10-27`, `2026-07-02`, `2026-07-01` | `event-search.test.ts › F-00 AK3: berechnet den Kalendertag in Europe/Berlin auch an UTC-Grenzen` |
 | TC-U-16 | F-05 AK3 | Liste mit vollen und freien Treffen | Sortierung | nur volle ans Ende, relative Reihenfolge bleibt | `list-order.test.ts › F-00 AK5: verschiebt nur volle Treffen und lässt Quelle und relative Reihenfolge unverändert` |
-| TC-U-17 | F-12 AK2 (FB-45) | Treffen ohne Altersgruppe | `describeAgeGroup('')` | „Alter: offen für alle“ | `event-presentation.test.ts › F-12 AK2 (FB-45): Treffen ohne Altersgrenze heißt "Alter: offen für alle"` |
-| TC-U-18 | F-00 AK4 | unvollständige Daten, z. B. `{capacity:10}`, `{capacity:2,participantCount:"1"}` | `summarizePlaces` | keine erfundene Verfügbarkeit | `event-presentation.test.ts › F-00 AK4: erfindet keine Verfügbarkeit für unvollständige Daten` (12 Fälle) |
-| TC-U-19 | F-13 AK2 | `costCents` 350 | `describeCost` | Betrag in Euro „pro Person“ | `event-presentation.test.ts › F-13 AK2: zeigt Kosten in Euro pro Person` |
+| TC-U-17 | F-12 AK3 (FB-45) | Treffen ohne Altersgruppe | `describeAgeGroup('')` | „Alter: offen für alle“ | `event-presentation.test.ts › F-12 AK3 (FB-45): Treffen ohne Altersgrenze heißt "Alter: offen für alle"` |
+| TC-U-18 | F-00 AK4 | unvollständige Daten, z. B. `{capacity:-1, participantCount:0}` | `summarizePlaces` | keine erfundene Verfügbarkeit | `event-presentation.test.ts › F-00 AK4: erfindet keine Verfügbarkeit für unvollständige Daten: {"capacity":-1,"participantCount":0}` (u. a.) |
+| TC-U-19 | F-13 AK3 (Issue #41) | Demodaten | alle Demotreffen lesen | jedes hat einen Ortsnamen und Kosten 0 | `demo-events.test.ts › F-13 AK3 (geändert, Issue #41): jedes Demotreffen hat einen Ortsnamen und ist kostenlos (Kosten 0)` |
 | TC-U-20 | F-01 AK2 | Registrierung | Passwort `kurz12` | Fehler „Mindestens 8 Zeichen“ | `credential-validation.test.ts › F-01 AK2: lehnt Passwörter unter 8 Zeichen ab` |
-| TC-U-21 | F-01 | Registrierung | E-Mail `""`, `lea`, `lea@`, `@example.org`, `lea example@org.de`, `lea@example` | jeweils abgelehnt | `credential-validation.test.ts › F-01: lehnt ungültige E-Mail ab (…)` (6 Fälle) |
+| TC-U-21 | F-01 | Registrierung | E-Mail `""`, `lea`, `lea@`, `@example.org`, `lea example@org.de`, `lea@example` | jeweils abgelehnt | `credential-validation.test.ts › F-01: lehnt ungültige E-Mail ab ("lea@")` (6 Fälle) |
 | TC-U-22 | F-01 AK1 | leerer Speicher | Registrierung Lea | Speicher enthält E-Mail, aber nicht das Klartext-Passwort | `local-auth-gateway.test.ts › F-01 AK1: speichert das Passwort nur als Hash` |
 | TC-U-23 | F-22 AK4 | DB-Fehler `EVENT_FULL` | `translateEventError` | `EventError` „Leider gerade ausgebucht.“ | `supabase-error-translation.test.ts › F-22 AK4: übersetzt EVENT_FULL` |
 | TC-U-24 | F-17 AK4 | DB-Fehler `INVALID_INPUT`, detail `events_capacity_range` | `translateEventError` | Feldmeldung für `capacity` aus `event-validation` | `supabase-error-translation.test.ts › F-17 AK4: INVALID_INPUT mit events_capacity_range ergibt eine Feldmeldung` |
@@ -165,7 +124,7 @@ liegen seit `ebe3eb4` unter `src/lib/ui` bzw. `src/lib/map` und zählen jetzt zu
 | TC-U-26 | F-17 AK4 (BUG-04) | gültiger Entwurf | Dauer 12 h bzw. 12 h 1 min | 12 h akzeptiert; 12 h 1 min abgelehnt mit eigener Meldung zur Höchstdauer | `event-creation.test.ts › F-17 AK4: 12 Stunden sind erlaubt, 12 Stunden und 1 Minute nicht – mit eigener Meldung` |
 | TC-U-27 | F-17 AK3/AK4 (BUG-04) | gültiger Entwurf | Ende vor Beginn | Meldung zur Reihenfolge, nicht zur Dauer | `event-creation.test.ts › F-17 AK4: Ende vor Beginn meldet weiterhin die Reihenfolge, nicht die Dauer` |
 | TC-U-28 | F-17 AK4 (BUG-04) | DB-Fehler `INVALID_INPUT`, detail `events_max_duration` | `translateEventError` | Meldung zur Höchstdauer statt „Das Ende muss nach dem Beginn liegen.“ | `supabase-error-translation.test.ts › F-17 AK4 (BUG-04): events_max_duration ergibt die Meldung zur Höchstdauer, nicht die zur Reihenfolge` |
-| TC-U-29 | F-12 AK1 | Beginn/Ende in Berliner Zeit | `formatEventSchedule` | Wochentag, Datum, Uhrzeit und Dauer, z. B. „… 17:00–19:00 Uhr · 2 Std.“; Minuten, „1 Std.“, Sommerzeit, über Mitternacht; ohne Dauer, wenn Ende ≤ Beginn; Fehler bei ungültigem Datum | `event-presentation.test.ts › F-12 AK1: zeigt Wochentag, Datum, Uhrzeit und Dauer in Stunden` (+ 4 weitere) |
+| TC-U-29 | F-12 AK1 | Beginn/Ende in Berliner Zeit | `formatEventSchedule` | Wochentag, Datum, Uhrzeit und Dauer, z. B. „Do, 26.11., 18:00–20:00 Uhr · 2 Std.“; Minuten, „1 Std.“, Sommerzeit, über Mitternacht; ohne Dauer, wenn Ende ≤ Beginn; Fehler bei ungültigem Datum | `event-presentation.test.ts › F-12 AK1: zeigt Wochentag, Datum, Uhrzeit und Dauer in Stunden` (+ 4 weitere) |
 | TC-U-30 | F-05 AK1 (REV-04) | festes „jetzt“ | `describeDayLabel` heute/morgen/später, Herbst- und Frühjahrsumstellung | „Heute“, „Morgen“, sonst kurzes Datum; über die Zeitumstellung richtig; Fehler bei ungültigem Datum | `event-presentation.test.ts › F-05 AK1: rechnet über die Zeitumstellung im Herbst und Frühjahr richtig` (+ 2 weitere) |
 | TC-U-31 | F-08 AK5 | Marker mit Bildschirmfeldern | `groupOverlappingMarkers` | weit entfernte bleiben einzeln, überlappende werden Gruppe, Feldgrenze ist keine Überlappung, Gruppe im Mittel, wachsende Gruppe nimmt Nachzügler auf, Ergebnis ohne Überlappung, leere Eingabe → keine Gruppen | `marker-grouping.test.ts › F-08 AK5: im Ergebnis überlappt keine Gruppe eine andere` (+ 6 weitere) |
 | TC-U-32 | F-08 AK6 | Gruppe mit verschiedenen bzw. gleichen Orten | `canSpreadGroup`, `findMarkerBounds` | verschiedene Orte auffächerbar, gleicher Ort nicht; Ausdehnung korrekt | `marker-grouping.test.ts › F-08 AK6: Gruppe mit verschiedenen Orten lässt sich auffächern, gleicher Ort nicht` (+ 1) |
@@ -175,15 +134,12 @@ liegen seit `ebe3eb4` unter `src/lib/ui` bzw. `src/lib/map` und zählen jetzt zu
 | TC-U-36 | F-01 AK5 (REV-12) | Supabase-Auth-Gateway mit Mock | Listener abbestellen, bevor der geplante Rückruf läuft | Listener wird nicht mehr aufgerufen | `supabase-gateways.test.ts › F-01 AK5: nach dem Abbestellen erreicht ein schon geplanter Rückruf den Listener nicht mehr` |
 | TC-U-37 | F-22 AK4 | Fach- bzw. technischer Fehler | `describeActionFailure` | Fachfehler behalten deutsche Meldung; Netz-/unbekannte Fehler zeigen nie die Rohmeldung | `failure-message.test.ts › F-22 AK4: technische Fehler (Netz, unbekannt) zeigen nie die Rohmeldung` |
 
-## Komponententests
-
-Anzahl je Datei: `event-draft.test.ts` 11 · `event-card.test.tsx` 8 · `filter-controls.test.tsx` 7 · `confirm-dialog.test.tsx` 3 ·
-`step-fields.test.tsx` 3 · `return-path.test.ts` 2 = **34** (davon 21 Komponententests in jsdom).
+## Komponententests (Auswahl)
 
 | ID | Story/AK | Vorbedingung | Eingabe | Erwartetes Ergebnis (Orakel) | Datei › Test |
 | --- | --- | --- | --- | --- | --- |
 | TC-K-01 | F-05 AK2 | Treffen Kapazität 10, Belegung 5 | `EventCard` rendern | Text „5 von 10 Plätzen frei“ | `event-card.test.tsx › F-05 AK2: zeigt die freien Plätze als "5 von 10 Plätzen frei"` |
-| TC-K-02 | F-12 AK2 | Altersgruppe „20–25“ | rendern | Altersangabe mit „Jahre“ | `event-card.test.tsx › F-12 AK2: beschriftet die Altersangabe eindeutig mit Jahren` |
+| TC-K-02 | F-12 AK2, F-58 AK3 | Altersgruppe „20–25“ | `EventCard` rendern | „Empfohlen: 20–25 Jahre“, nicht „Alter: 20–25 Jahre“ | `event-card.test.tsx › F-58 AK3 (geändert, Issue #52): Karte mit Altersgruppe „20–25“ zeigt „Empfohlen: 20–25 Jahre“, nicht „Alter: 20–25 Jahre“` |
 | TC-K-03 | F-22 AK5 | freie Plätze | rendern | sichtbarer Button „Jetzt teilnehmen“ | `event-card.test.tsx › F-22 AK5: trägt bei freien Plätzen einen sichtbaren Button "Jetzt teilnehmen"` |
 | TC-K-04 | F-22 AK2 | ausgebucht | rendern | „Ausgebucht“, kein Beitritt möglich | `event-card.test.tsx › F-22 AK2: ausgebuchtes Treffen zeigt "Ausgebucht" ohne Beitrittsmöglichkeit` |
 | TC-K-05 | F-22 AK1 | Person nimmt teil | rendern | „Dabei“ statt Button | `event-card.test.tsx › F-22 AK1: wer schon teilnimmt, sieht "Dabei" statt des Buttons` |
@@ -191,7 +147,7 @@ Anzahl je Datei: `event-draft.test.ts` 11 · `event-card.test.tsx` 8 · `filter-
 | TC-K-07 | F-17 AK2 | Assistent Schritt 3 | Treffpunkt leer, Veröffentlichen | Feld `aria-invalid`, Meldung verknüpft | `step-fields.test.tsx › F-17 AK2: fehlender Treffpunkt markiert das Feld und verknüpft die Meldung` |
 | TC-K-08 | F-17 AK4 | Schritt 3 | Kapazität 51 | Grenze am Feld „Plätze insgesamt“ | `step-fields.test.tsx › F-17 AK4: Kapazität 51 zeigt die Grenze am Feld "Plätze insgesamt"` |
 | TC-K-09 | F-17 AK3 | Entwurf | Ende vor Beginn | Fehler in Schritt 2 | `event-draft.test.ts › findStepErrors F-17 AK3: Ende vor Beginn wird in Schritt 2 gemeldet` |
-| TC-K-10 | F-17 AK1 | Entwurf | Datum, Uhrzeit, Zahlen, Kosten als Text | korrekter `EventInput` | `event-draft.test.ts › buildEventInput F-17 AK1: wandelt Datum, Uhrzeit, Zahlen und Kosten in die Eingabe der Kernlogik um` |
+| TC-K-10 | F-17 AK1 | Entwurf | Datum, Uhrzeit, Zahlen als Text | korrekter `EventInput` | `event-draft.test.ts › buildEventInput F-17 AK1: wandelt Datum, Uhrzeit und Zahlen in die Eingabe der Kernlogik um` |
 | TC-K-11 | F-06 AK1 | Filterleiste | Volleyball an, Laufen an, Volleyball aus | Filter `sports` entsprechend | `filter-controls.test.tsx › F-06 AK1: Sportarten lassen sich mehrfach wählen und wieder abwählen` |
 | TC-K-12 | F-06 AK5 | gesetzte Filter | „Filter zurücksetzen“ | alle Filter leer | `filter-controls.test.tsx › F-06 AK5: "Filter zurücksetzen" leert alle Filter` |
 | TC-K-13 | F-02 AK3 | Rücksprungziel | `weiter=/treffen/<id>` bzw. fremdes Ziel (z. B. andere Domain) | Rücksprung zu den Details bzw. Ersatzziel (kein offener Redirect) | `return-path.test.ts › F-02 AK3: lehnt fremde Ziele ab und nutzt das Ersatzziel` |
@@ -201,10 +157,10 @@ Anzahl je Datei: `event-draft.test.ts` 11 · `event-card.test.tsx` 8 · `filter-
 | TC-K-17 | F-18 AK1 (REV-05) | Dialog über Auslöser geöffnet | Schließen | Fokus wieder auf dem Auslöser | `confirm-dialog.test.tsx › F-18 AK1 (REV-05): nach dem Schließen liegt der Fokus wieder auf dem Auslöser` |
 | TC-K-18 | F-18 AK1 (REV-05) | Dialog, Aktion läuft bzw. nicht | Escape | bricht ab, außer während die Aktion läuft | `confirm-dialog.test.tsx › F-18 AK1 (REV-05): Escape bricht ab, außer während die Aktion läuft` |
 | TC-K-19 | F-06 AK1 (REV-06) | Filterdialog offen | Tab am letzten Element | Fokus bleibt im Filterdialog | `filter-controls.test.tsx › F-06 AK1 (REV-06): Tab bleibt im Filterdialog` |
-| TC-K-20 | F-12 AK2 (FB-45) | Treffen ohne Altersgruppe | `EventCard` rendern | „Alter: offen für alle“ | `event-card.test.tsx › F-12 AK2 (FB-45): ohne Altersgrenze steht "Alter: offen für alle"` |
+| TC-K-20 | F-12 AK3 (FB-45) | Treffen ohne Altersgruppe | `EventCard` rendern | „Alter: offen für alle“ | `event-card.test.tsx › F-12 AK3 (FB-45): ohne Altersgrenze steht "Alter: offen für alle"` |
 | TC-K-21 | F-06 AK2/AK3 | Filterleiste | „Heute“, „Morgen“, „Diese Woche“; Datum wählen | Zeitraum-Filter entsprechend bzw. `date` mit diesem Tag | `filter-controls.test.tsx › F-06 AK2: Zeitraum "Heute", "Morgen" und "Diese Woche" setzen den Filter` (+ AK3) |
 
-## Integrationstests (vollständig)
+## Integrationstests (Auswahl)
 
 | ID | Story/AK | Vorbedingung | Eingabe | Erwartetes Ergebnis (Orakel) | Datei › Test |
 | --- | --- | --- | --- | --- | --- |
@@ -217,13 +173,13 @@ Anzahl je Datei: `event-draft.test.ts` 11 · `event-card.test.tsx` 8 · `filter-
 | TC-I-07 | F-17 AK1, F-20, F-22 AK1/AK3, F-23 AK1, F-24 AK1, F-18 AK1–AK3 | **echte Supabase-DB**, `SUPABASE_INTEGRATION=1`; zwei Wegwerf-Konten | Organisator erstellt (Kapazität 2), Mitglied tritt zweimal bei, Gast liest, Liste der Namen, Meine Treffen, Rückzug, Absage durch Fremde per RPC **und** direktem `update`, Absage durch Organisator, Beitritt danach | Belegung 1 → 2 → 2; Gast sieht „voll“; Namen `['Test orga','Test mitglied']`, Gast `[]`; Rückzug → 1; Fremde: „Nur die organisierende Person darf das Treffen absagen.“, direktes Update wirkungslos (`published`); danach `cancelled`, Beitritt „Das Treffen ist abgesagt.“ | `supabase-event-repository.int.test.ts › F-22 AK1: Beitritt, Vollstand, Rückzug und Absage mit Rechteprüfung` |
 | TC-I-08 | F-22 AK2 | echte DB, volles Treffen | dritter Beitritt | Ablehnung `EVENT_FULL` → „Leider gerade ausgebucht.“ | `supabase-event-repository.int.test.ts › F-22 AK2: lehnt Beitritt bei vollem Treffen ab (EVENT_FULL)` |
 
-## Akzeptanztests (vollständig)
+## Akzeptanztests (Auswahl)
 
 Spalte „Vorbedingung“: „Entdecken“ = Startseite geöffnet, Erstbesuch-Hinweis geschlossen; „Lea/Tom“ = als Demo-Person angemeldet.
 
 | ID | Story/AK | Vorbedingung | Eingabe | Erwartetes Ergebnis (Orakel) | Datei › Test |
 | --- | --- | --- | --- | --- | --- |
-| TC-A-01 | F-00 AK8 | – | `/` öffnen | Titel enthält „SportMate“, Navigation „Hauptnavigation“, Trefferzahl sichtbar | `smoke.spec.ts › F-00 AK8: Startseite lädt mit Titel und Hauptnavigation` |
+| TC-A-01 | F-00 AK8 | – | `/entdecken` öffnen | Titel enthält „SportMate“, Navigation „Hauptnavigation“, Trefferzahl sichtbar | `smoke.spec.ts › F-00 AK8: Entdecken lädt mit Titel und Hauptnavigation` |
 | TC-A-02 | F-01 AK1 | `/anmelden`, Reiter Registrieren | Lea, `lea@example.org`, `sportmate1` | URL `/profil`, E-Mail sichtbar, Button „Abmelden“ | `f-01-anmeldung.spec.ts › F-01 AK1: Registrierung meldet an und zeigt "Abmelden"` |
 | TC-A-03 | F-01 AK2 | Registrieren | Passwort `kurz12` | „Mindestens 8 Zeichen“, URL bleibt `/anmelden` | `f-01-anmeldung.spec.ts › F-01 AK2: zu kurzes Passwort legt kein Konto an` |
 | TC-A-04 | F-01 AK3 | Konto `lea@example.org` vorhanden, abgemeldet | erneut registrieren | „Diese E-Mail wird bereits verwendet.“ | `f-01-anmeldung.spec.ts › F-01 AK3: bereits verwendete E-Mail legt kein zweites Konto an` |
@@ -232,8 +188,8 @@ Spalte „Vorbedingung“: „Entdecken“ = Startseite geöffnet, Erstbesuch-Hi
 | TC-A-07 | F-02 AK1 | Gast, Entdecken | Details „Basketball auf dem Exe“ | ≥ 3 Treffer; Details offen; URL ohne `anmelden` | `f-02-gast.spec.ts › F-02 AK1: Gäste sehen Treffen und Details ohne Anmeldeaufforderung` |
 | TC-A-08 | F-02 AK2/AK3 | Gast, Details „Badminton zu zweit“ | „Jetzt teilnehmen“; Anmeldung als Lea; erneut „Jetzt teilnehmen“ | URL `/anmelden?weiter=%2Ftreffen%2Fdemo-badminton-halle`; danach `/treffen/demo-badminton-halle` mit „1 von 2 Plätzen frei“ (kein Auto-Beitritt); nach Klick Status „Du bist dabei“ (BUG-02 behoben), Hinweis „Du bist dabei“ in den Details | `f-02-gast.spec.ts › F-02 AK2/AK3: "Jetzt teilnehmen" führt zur Anmeldung und danach zurück, ohne automatisch beizutreten` |
 | TC-A-09 | F-02 AK4 | Gast, Entdecken | „Treffen erstellen“ | URL `/anmelden`, Überschrift „Anmelden“ | `f-02-gast.spec.ts › F-02 AK4: Gäste landen bei "Treffen erstellen" in der Anmeldung` |
-| TC-A-10 | F-31 AK1–AK8 | Landing Page (ersetzt Erstbesuch-Hinweis, 23.11.2026) | `/` öffnen; Einstiege wählen; 360 px; Reduced Motion; keine Treffen/Ladefehler | Hero „Sport in Flensburg“, Schritte „Finden → Mitmachen → Spielen“, „Treffen entdecken“ → `/entdecken`, „Treffen erstellen“ → Anmeldung (Gast), 1–4 Marker ohne Überlappung, kein Überlauf, keine Konsolenfehler | `e2e/f-31-landing.spec.ts` (9 Tests je Projekt) |
-| TC-A-11 | F-32 AK1 | lokaler Modus | `/` und `/profil` | „Demo-Modus – Beispieldaten, Änderungen gehen beim Neuladen verloren“ auf beiden | `f-02-gast.spec.ts › F-32 AK1: im lokalen Modus steht dauerhaft der Demo-Hinweis` |
+| TC-A-10 | F-31 AK1 | Gast | `/` öffnen | Überschrift mit Sportzeile, Scroll-Story mit drei Schritten, Einstiege „Treffen entdecken“ und „Treffen erstellen“, keine Tab-Leiste | `f-31-landing.spec.ts › F-31 AK1: "/" zeigt Überschrift mit Sportzeile, Scroll-Story mit drei Schritten und beide Einstiege, ohne Tab-Leiste` |
+| TC-A-11 | F-32 AK1 | lokaler Modus | `/entdecken` und `/profil` | „Demo-Modus – Anfragen und Zahlungen bleiben in diesem Browser, Treffen und Hallen springen beim Neuladen zurück“ auf beiden | `f-02-gast.spec.ts › F-32 AK1: im lokalen Modus steht dauerhaft der Demo-Hinweis` |
 | TC-A-12 | F-05 AK1 | Entdecken | – | Karten sichtbar; abgesagtes „Beachvolleyball am Ostseebad“ fehlt | `f-05-liste.spec.ts › F-05 AK1: zeigt nur kommende, nicht abgesagte Treffen` |
 | TC-A-13 | F-05 AK2 | Entdecken | Karte „Fußball am Campus“ | „5 von 10 Plätzen frei“ | `f-05-liste.spec.ts › F-05 AK2: Karte zeigt "x von y Plätzen frei"` |
 | TC-A-14 | F-05 AK3 | Entdecken | letzte Karte | „Volleyball an der Hafenspitze“ mit „Ausgebucht“ | `f-05-liste.spec.ts › F-05 AK3: ausgebuchte Treffen stehen am Ende und tragen "Ausgebucht"` |
@@ -250,12 +206,12 @@ Spalte „Vorbedingung“: „Entdecken“ = Startseite geöffnet, Erstbesuch-Hi
 | TC-A-25 | F-08 AK2 | Entdecken, mobil Sheet auf „peek“ | Klick Marker `demo-tischtennis-duburg` | URL `/treffen/demo-tischtennis-duburg`, Überschrift, Marker `aria-pressed="true"` | `f-08-karte.spec.ts › F-08 AK2: Klick auf einen Marker öffnet die Details und markiert ihn` |
 | TC-A-26 | F-08 AK3 | Offline-Karte | Details über die Liste öffnen | „Karte offline“, „Karte nicht verfügbar“; Liste bedienbar | `f-08-karte.spec.ts › F-08 AK3: ohne Kartenkacheln bleibt die Liste bedienbar und die Karte ist als offline gekennzeichnet` |
 | TC-A-27 | F-08 AK4 | Viewport 360×740 | Entdecken, Details, `/anmelden` | `scrollWidth − clientWidth ≤ 0` auf allen drei | `f-08-karte.spec.ts › F-08 AK4: bei 360 px Breite gibt es kein seitliches Scrollen` |
-| TC-A-28 | F-12 AK1 | Entdecken | Details „Fußball am Campus – Anfänger willkommen“ | „Fußball“, Termin im Format `Wt, TT.MM., 17:00–19:00 Uhr · 2 Std.` (regulärer Ausdruck), „Campus Flensburg, Sportplatz (Beispiel)“, „Niveau: Anfänger“, „Anfänger willkommen“, „5 von 10 Plätzen frei“ | `f-12-details.spec.ts › F-12 AK1: zeigt Sportart, Zeit, Treffpunkt, Niveau und freie Plätze` |
-| TC-A-29 | F-12 AK2 | Entdecken | Details „Basketball auf dem Exe“ | „Alter: 20–25 Jahre“ | `f-12-details.spec.ts › F-12 AK2: Altersangabe ist eindeutig mit Jahren beschriftet` |
+| TC-A-28 | F-12 AK1 | Entdecken | Details „Fußball am Campus – Anfänger willkommen“ | „Fußball“, Termin im Format `Wt, TT.MM., 17:00–19:00 Uhr · 2 Std.` (regulärer Ausdruck), „Campus, Sportplatz, 24937 Flensburg (Beispiel)“, „Niveau: Anfänger“, „Anfänger willkommen“, „5 von 10 Plätzen frei“ | `f-12-details.spec.ts › F-12 AK1: zeigt Sportart, Zeit, Treffpunkt, Niveau und freie Plätze` |
+| TC-A-29 | F-12 AK2, F-58 AK3 | Entdecken | Details „Basketball auf dem Exe“ | „Empfohlen: 20–25 Jahre“, nicht „Alter: 20–25 Jahre“ | `f-12-details.spec.ts › F-12 AK2 / F-58 AK3: Altersangabe in den Details ist als Empfehlung in Langform mit Jahren beschriftet` |
 | TC-A-30 | F-12 AK4 | Entdecken | Details „Volleyball an der Hafenspitze“ | Button „Ausgebucht“ deaktiviert; kein „0 von 4 Plätzen frei“ | `f-12-details.spec.ts › F-12 AK4: ausgebuchtes Treffen zeigt "Ausgebucht" statt "0 von 4 Plätzen frei"` |
 | TC-A-31 | F-12 AK5 | – | Direktlink `/treffen/demo-volleyball-ostseebad` | „Abgesagt“, kein „Jetzt teilnehmen“ | `f-12-details.spec.ts › F-12 AK5: abgesagtes Treffen per Direktlink zeigt "Abgesagt" ohne Teilnahme-Button` |
-| TC-A-32 | F-13 AK1/AK3 | Entdecken | Details Fußball am Campus | „Kostenlos“, „Mitbringen: Sportschuhe, Getränk“, Überschrift „Was erwartet dich?“ | `f-12-details.spec.ts › F-13 AK1/AK3: kostenloses Treffen zeigt "Kostenlos" und was mitzubringen ist` |
-| TC-A-33 | F-13 AK2 | Entdecken | Details „Badminton zu zweit“ | „3,50 € pro Person“ | `f-12-details.spec.ts › F-13 AK2: kostenpflichtiges Treffen zeigt den Preis pro Person` |
+| TC-A-32 | F-13 AK2/AK3 (Issue #41) | Entdecken | Details Fußball am Campus | „Mitbringen: Sportschuhe, Getränk“, Überschrift „Was erwartet dich?“, weder „Kostenlos“ noch „pro Person“ | `f-12-details.spec.ts › F-13 AK2 (geändert, Issue #41) / AK3: Details zeigen keine Kosten, aber was mitzubringen ist` |
+| TC-A-33 | F-13 AK2 (Issue #41) | Entdecken | Details „Badminton zu zweit“ | kein €-Zeichen in den Details | `f-12-details.spec.ts › F-13 AK2 (geändert, Issue #41): das Treffen in der Halle zeigt keinen Preis` |
 | TC-A-34 | F-13 AK3 | Entdecken | Details Volleyball an der Hafenspitze | „Mitbringen: nichts Besonderes“ | `f-12-details.spec.ts › F-13 AK3: ohne Angabe steht "Mitbringen: nichts Besonderes"` |
 | TC-A-35 | F-14 AK1 | Entdecken | Details Basketball | „Organisiert von Tom“; kein „@“ in den Details | `f-12-details.spec.ts › F-14 AK1: Details nennen den Organisator ohne Kontaktdaten` |
 | TC-A-36 | F-15 AK3 | – | `/treffen/gibt-es-nicht` | Überschrift „Treffen nicht gefunden“, Link „Zur Übersicht“ | `f-12-details.spec.ts › F-15 AK3: unbekannter Link zeigt "Treffen nicht gefunden" mit Weg zur Übersicht` |
@@ -271,17 +227,74 @@ Spalte „Vorbedingung“: „Entdecken“ = Startseite geöffnet, Erstbesuch-Hi
 | TC-A-46 | F-22 AK1 | Lea, Entdecken | „Jetzt teilnehmen“ auf Karte Basketball | Status „Du bist dabei“, „Dabei“, „5 von 10 Plätzen frei“ | `f-22-teilnahme.spec.ts › F-22 AK1: Beitritt direkt aus der Liste` |
 | TC-A-47 | F-22 AK2 | Lea | Karte und Details Volleyball an der Hafenspitze | Button „Ausgebucht“ deaktiviert, kein „Jetzt teilnehmen“ | `f-22-teilnahme.spec.ts › F-22 AK2: ausgebuchtes Treffen bietet keinen Beitritt` |
 | TC-A-48 | F-23 AK1 | Tom, Details „Strandlauf Solitüde“ (10 von 12 frei) | „Teilnahme zurückziehen“, Dialog „Zurückziehen“ | Status „Du bist nicht mehr dabei“, „11 von 12 Plätzen frei“, nicht mehr unter Meine Treffen | `f-22-teilnahme.spec.ts › F-23 AK1: Teilnahme zurückziehen gibt den Platz frei und entfernt das Treffen aus Meine Treffen` |
-| TC-A-49 | F-24 AK1/AK2 | Lea | Meine Treffen › „Ich organisiere“ | Strandlauf mit „Organisiert von dir“, Beachvolleyball mit „Abgesagt“ | `f-22-teilnahme.spec.ts › F-24 AK1/AK2: zeigt organisierte Treffen mit "Organisiert von dir" und abgesagte mit "Abgesagt"` |
+| TC-A-49 | F-24 AK1/AK2 | Lea | Meine Treffen › „Ich organisiere“ | Strandlauf mit „Ich organisiere“, Beachvolleyball mit „Abgesagt“ | `f-22-teilnahme.spec.ts › F-24 AK1/AK2 (Text nach F-54): zeigt organisierte Treffen mit "Ich organisiere" und abgesagte mit "Abgesagt"` |
 | TC-A-50 | F-24 AK3 | Lea ohne Teilnahmen | Meine Treffen | „Noch keine Treffen“, Link „Zur Übersicht“ | `f-22-teilnahme.spec.ts › F-24 AK3: ohne Teilnahmen erscheint "Noch keine Treffen" mit Link zur Übersicht` |
 | TC-A-51 | F-18 AK1 | Lea, Details Strandlauf Solitüde | „Treffen absagen“, Dialog bestätigen, „Alle Treffen“ | Status „Treffen abgesagt“, „Abgesagt“; nicht mehr in Liste, kein Marker `demo-laufen-solitude` | `f-22-teilnahme.spec.ts › F-18 AK1: Organisatorin sagt ab; Treffen ist abgesagt und verschwindet aus Liste und Karte` |
-| TC-A-52 | F-12 AK3 (FB-45) | Entdecken | Details „Lockere Laufrunde im Volkspark“ | „Alter: offen für alle“ (exakt) | `f-12-details.spec.ts › F-12 AK2 (FB-45): Treffen ohne Altersgrenze zeigt "Alter: offen für alle"` |
+| TC-A-52 | F-12 AK3 (FB-45) | Entdecken | Details „Lockere Laufrunde im Volkspark“ | „Alter: offen für alle“ (exakt) | `f-12-details.spec.ts › F-12 AK3 (FB-45): Treffen ohne Altersgrenze zeigt "Alter: offen für alle"` |
 | TC-A-53 | F-01 AK6 | Lea angemeldet | `/anmelden` erneut öffnen, „Zum Profil“ | „Du bist bereits angemeldet als Lea.“, kein E-Mail-Feld; Link führt zu `/profil` | `f-01-anmeldung.spec.ts › F-01 AK6: wer angemeldet ist und /anmelden öffnet, sieht einen Hinweis mit Link zum Profil statt des Formulars` |
 | TC-A-54 | F-05 AK2 | Viewport 320×640 | Entdecken | mindestens eine Meta-Zeile bricht um; Trennpunkt am Zeilenanfang liegt im abgeschnittenen Rand (unsichtbar); kein Element bricht in sich um (< 24 px hoch) | `f-05-liste.spec.ts › F-05 AK2: Meta-Angaben brechen ohne Trennpunkt am Zeilenanfang um (320 px)` |
-| TC-A-55 | F-05 AK2 | nur Mobile Chrome (Desktop: gewollt übersprungen) | Karte „Basketball auf dem Exe“ | Niveau, „Alter: 20–25 Jahre“ und Kosten: 3 Elemente auf gleicher Höhe | `f-05-liste.spec.ts › F-05 AK2: Niveau, Alter und Kosten passen auf Mobilgeräten in eine Zeile` |
-| TC-A-56 | F-05 AK5 | `/` | Tab-Leiste: Meine Treffen → Treffen erstellen → Profil → Entdecken (echte Klicks) | jeweils passende URL; „Entdecken“ mit `aria-current="page"`; kein Next.js-Dev-Tools-Knopf | `smoke.spec.ts › F-05 AK5: Tab-Leiste führt per Klick zu allen vier Zielen und zurück zu Entdecken` |
+| TC-A-55 | F-05 AK2, F-58 AK3 | nur Mobile Chrome (Desktop: gewollt übersprungen) | Karte „Basketball auf dem Exe“ | Niveau und „Empfohlen: 20–25 Jahre“ auf gleicher Höhe | `f-05-liste.spec.ts › F-05 AK2 / F-58 AK3 (geändert, Issue #52): Niveau und Altersempfehlung mit „Jahre“ passen auf Mobilgeräten in eine Zeile` |
+| TC-A-56 | F-05 AK5 (BUG-07) | Lea angemeldet, `/entdecken` | Tab-Leiste: Meine Treffen → Treffen erstellen → Profil → Entdecken (echte Klicks) | jeweils passende URL; „Entdecken“ mit `aria-current="page"`; kein Next.js-Dev-Tools-Knopf | `smoke.spec.ts › F-05 AK5: Tab-Leiste führt per Klick zu allen vier Zielen und zurück zu Entdecken` |
 | TC-A-57 | F-08 AK5 | Entdecken, Karte sichtbar | – | Karte = Liste; keine zwei Marker-/Gruppen-Pillen überlappen (Bounding Boxes paarweise) | `f-08-karte.spec.ts › F-08 AK5: Marker und Gruppen überlappen sich nicht` |
 | TC-A-58 | F-08 AK6 | Entdecken, Karte sichtbar | Klick auf erste Gruppe, dann „Alle Treffen auf der Karte zeigen“ | Gruppe trägt ihre Anzahl; danach jedes Mitglied als einzelner Marker sichtbar; zurück: Karte = Liste | `f-08-karte.spec.ts › F-08 AK6: Klick auf eine Gruppe mit Anzahl fächert ihre Treffen einzeln auf` |
 | TC-A-59 | F-24 AK4 | Lea angemeldet | Profil; dann Beitritt Basketball; Profil; „Deine Treffen ansehen“ | Zähler „dabei“ 0 → 1, „organisiert“ 2; Link führt zu `/meine-treffen` mit 1 Eintrag | `f-22-teilnahme.spec.ts › F-24 AK4: Profil zählt Treffen "dabei" und "organisiert" wie Meine Treffen und verlinkt dorthin` |
+
+## Neuere Stories (Auswahl)
+
+Je Story ein bis zwei Fälle auf der Ebene, die das Kriterium am besten zeigt. Stripe ist in allen Tests ersetzt, es fließt kein Geld.
+
+| ID | Story/AK | Vorbedingung | Eingabe | Erwartetes Ergebnis (Orakel) | Datei › Test |
+| --- | --- | --- | --- | --- | --- |
+| TC-A-60 | F-03 AK13 | Lea angemeldet | Sportart „Padel“, Niveau „Profi“ speichern | eigenes und öffentliches Profil zeigen „Padel“ mit „Profi“ | `f-03-profil.spec.ts › F-03 AK13: Lea trägt „Padel“ mit Niveau ein, der Profilkopf und das öffentliche Profil zeigen es` |
+| TC-U-38 | F-03 AK6 | gültiges Profil | Kurztext mit 201 bzw. 200 Zeichen | „Höchstens 200 Zeichen“ bzw. kein Fehler | `profile-model.test.ts › F-03 AK6: Über mich mit 201 Zeichen ergibt „Höchstens 200 Zeichen“, 200 sind erlaubt` |
+| TC-A-61 | F-33 AK1 | Lea, Halle Demo, Häkchen gesetzt | 18:00–20:00 Uhr, „Anfrage senden“ | `/meine-anfragen`, „Angefragt – noch keine verbindliche Buchung“ | `f-33-hallenanfrage.spec.ts › F-33 AK1: gesendete Anfrage steht unter "Meine Anfragen" mit "Angefragt – noch keine verbindliche Buchung"` |
+| TC-U-39 | F-33 AK5 | Halle nur montags 17–22 Uhr | Anfrage am Donnerstag bzw. Montag | Fehler am Feld `startsAt` bzw. kein Fehler | `booking-validation.test.ts › F-33 AK5: Zeitfenster gelten je Wochentag (Halle nur montags 17–22, Anfrage am Donnerstag)` |
+| TC-U-40 | F-34 AK1 | Halle mit 25 € je Stunde | 18:00–20:00 Uhr | 5000 Cent, „Richtpreis 50 € – endgültiger Preis laut Angebot des Betreibers“ | `booking-price.test.ts › F-34 AK1: 25 € pro Stunde für 18:00–20:00 ergibt „Richtpreis 50 € – endgültiger Preis laut Angebot des Betreibers“` |
+| TC-A-62 | F-35 AK4, AK2 | Lea bestätigt 18–20 Uhr, Kim angefragt 19–21 Uhr | Nora wählt „Bestätigen“, dann „Ablehnen“ | „In dieser Zeit ist die Halle bereits bestätigt vergeben.“, danach „Abgelehnt“ | `f-35-betreiber-entscheidet.spec.ts › F-35 AK4: Kims überlappende Anfrage meldet den Konflikt und bleibt angefragt; AK2: Ablehnen` |
+| TC-A-63 | F-35 AK6, F-40 AK2 | Lea hat eine offene Anfrage | Lea storniert, Nora öffnet den Betreiberbereich | „Storniert“, weder „Bestätigen“ noch „Ablehnen“, „Keine offenen Anfragen.“ | `f-35-betreiber-entscheidet.spec.ts › F-35 AK6, F-40 AK2: Lea storniert ihre offene Anfrage, Nora sieht sie als "Storniert" ohne Schaltflächen` |
+| TC-A-64 | F-37 AK2a | Bereich „Hallen“ | Zeile der Sporthalle Nord ansehen | zugeklappt, „Nordstraße 5“, „18 € / Std.“, keine Sportarten | `f-37-hallen-aufklappen.spec.ts › F-37 AK2a: geschlossene Zeile zeigt nur Name, Straße und Preis "18 € / Std." ohne Sportarten` |
+| TC-K-22 | F-39 AK7 | Halle ohne Ausstattung und Regeln | Hallenseite rendern | zweimal „Keine Angabe“ | `venue-detail-view.test.tsx › F-39 AK7: ohne Ausstattung und ohne Regeln steht in beiden Listen „Keine Angabe“` |
+| TC-A-65 | F-40 AK3 | Lea hat eine bestätigte Buchung | „Stornieren“ und Dialog bestätigen | Dialog nennt die Stornobedingungen, danach „Storniert“ | `f-35-betreiber-entscheidet.spec.ts › F-40 AK3: Lea storniert ihre bestätigte Buchung unter "Meine Anfragen"` |
+| TC-U-41 | F-42 AK2 | Gast bzw. Sam ohne Betreiberrolle | `saveVenue` | „Bitte zuerst anmelden.“ bzw. „Kein Zugriff: …“, nichts gespeichert | `local-venue-repository.test.ts › F-42 AK2: ohne Rolle wird nichts gespeichert, Gäste müssen sich anmelden` |
+| TC-A-66 | F-43 AK7 | Sam mit Demo-Betreiberrolle | Halle mit 24 Personen, 30 € je Stunde, Mo 17–22 Uhr speichern | steht unter „Deine Hallen“ und in Entdecken | `f-43-halle-pflegen.spec.ts › F-43 AK7: angelegte Halle steht unter "Deine Hallen" und in Entdecken unter "Hallen"` |
+| TC-K-23 | F-44 AK4 | Impressum ohne Anschrift und E-Mail | Seite rendern | keine leere Zeile, kein Platzhalter, kein `mailto:`-Link | `legal-pages.test.tsx › F-44 AK4: Anschrift und E-Mail sind bewusst leer und erscheinen weder als Zeile noch als Platzhalter` |
+| TC-K-24 | F-45 AK3 | Anmeldeseite | Reiter „Registrieren“ | Link „Datenschutzerklärung“ vor dem Knopf, beim Anmelden nicht | `auth-form.test.tsx › F-45 AK3: beim Registrieren steht der Link zur Datenschutzerklärung vor dem Knopf, beim Anmelden nicht` |
+| TC-A-67 | F-49 AK5 | Lea bestätigt, Tom und Kim angefragt | Lea öffnet den Kalender | 18:00–19:00 „belegt“, kein „Tom“, kein „Angefragt“ | `f-49-belegung.spec.ts › F-49 AK5: Lea sieht "belegt", aber keine Namen anderer Gruppen` |
+| TC-I-9 | F-50 AK3 | Leas bestätigte Buchung | Treffen endet 30 Minuten zu spät bzw. Tom nutzt Leas Buchung | „Das Treffen muss im Zeitraum der Hallenbuchung liegen.“ bzw. „Nur eigene Hallenbuchungen können verknüpft werden.“ | `event-booking-link.int.test.ts › F-50 AK3: Treffen außerhalb der Buchungszeit oder mit fremder Buchung wird abgelehnt (Feld Beginn)` |
+| TC-A-68 | F-51 AK3 | Lea, Schritt 1, „Andere Sportart“ | „P“, dann „Weiter“ | „Bitte eine Sportart mit 2–30 Zeichen angeben.“, `aria-invalid`, Schritt 1 bleibt | `f-51-eigene-sportart.spec.ts › F-51 AK3: „P“ wird am Feld gemeldet, Schritt 2 öffnet sich nicht` |
+| TC-U-42 | F-51 AK4 | – | „VOLLEYBALL“, „  volleyball  “ | feste Sportart „Volleyball“ | `sport-name.test.ts › F-51 AK4: ordnet "VOLLEYBALL" der festen Sportart "Volleyball" zu` |
+| TC-A-69 | F-52 AK1 | Lea, Schritt 2, Demo-Ortsliste | PLZ „24103“, Ort „Kiel“ | Punkt bei 54,32 N / 10,13 O, keine Netzanfrage | `f-52-ortssuche.spec.ts › F-52 AK1: "24103" und "Kiel" lassen die Karte nach Kiel springen, der Punkt des Entwurfs ist dieser Punkt` |
+| TC-K-25 | F-52 AK4 | leere Ortssuche | „Suchen“ | „Bitte PLZ (5 Ziffern) oder Ort angeben.“, keine Anfrage | `place-search-fields.test.tsx › F-52 AK4: sind PLZ und Ort leer, erscheint die Meldung und es geht keine Anfrage hinaus` |
+| TC-A-70 | F-53 AK5 | Lea hat morgen ein eigenes Treffen 16–18 Uhr | Fußball 17–19 Uhr öffnen | „Zur selben Zeit bist du schon bei „Abendrunde Sandberg“ dabei.“, kein „Jetzt teilnehmen“ | `f-53-ueberschneidung.spec.ts › F-53 AK5: wer morgen 16:00–18:00 eigenes Treffen hat, sieht beim Fußball 17:00–19:00 die Meldung statt "Jetzt teilnehmen"` |
+| TC-U-43 | F-53 AK4 | Lea ist bei Tom 17–19 Uhr dabei | eigenes Treffen 18–20 Uhr erstellen | abgelehnt, nichts gespeichert | `local-event-repository.test.ts › F-53 AK4: createEvent prüft auch gegen ein Treffen, dem Lea nur beigetreten ist` |
+| TC-K-26 | F-54 AK9 | eigenes Treffen | Karte rendern, „Absagen“ | „Ich organisiere“, kein „Organisiert von“, Absage wird einmal ausgelöst | `my-event-card.test.tsx › F-54 AK9: eigenes Treffen zeigt "Ich organisiere" und "Absagen", aber keine Angabe "Organisiert von"` |
+| TC-U-44 | F-55 AK1 | 2 offene, 1 bestätigte, 1 abgelehnte, 1 stornierte Anfrage, 2 Hallen | `summarizeOperatorOverview` | 2 offene Anfragen, 1 Buchung diese Woche, 2 Hallen | `operator-overview.test.ts › F-55 AK1: zählt offene Anfragen, bestätigte Buchungen dieser Woche und Hallen` |
+| TC-A-71 | F-56 AK6 | Tom, vergangener „Feierabendkick“ | „Nochmal organisieren“ | Assistent mit Titel, 18:00 und 20:00 Uhr vorausgefüllt | `f-56-nochmal-organisieren.spec.ts › F-56 AK6: Tom sieht den Feierabendkick unter "Vergangen" und organisiert ihn mit vorausgefüllten Angaben neu` |
+| TC-A-72 | F-57 AK7 | Lea, Schritt 3, 375 × 812 | ohne Treffpunkt „Veröffentlichen“ | Feld „Treffpunkt“ sichtbar, fokussiert, `aria-invalid` | `f-57-erstellen-fehler.spec.ts › F-57 AK7: ohne Treffpunkt „Veröffentlichen“ auf 375 × 812 – Feld „Treffpunkt“ ist sichtbar und fokussiert` |
+| TC-U-45 | F-57 AK1 | Beginn 18:00, Ende 20:00 | neuer Beginn 19:30 | Ende 21:30 | `end-time.test.ts › F-57 AK1: Beginn 18:00, Ende 20:00, neuer Beginn 19:30 ergibt Ende 21:30` |
+| TC-K-27 | F-58 AK4 | Schritt 3 | Gruppe „Altersgruppe (Empfehlung)“ | Hinweis „Nur eine Empfehlung – teilnehmen können alle.“ ist verknüpft | `step-fields.test.tsx › F-58 AK4 (Q1): der Hinweis „Nur eine Empfehlung – teilnehmen können alle.“ ist per aria-describedby verknüpft` |
+| TC-U-46 | F-60 AK1 | – | „Straße 1, 24937 Flensburg“ | „Flensburg“ | `event-city.test.ts › F-60 AK1: liest die Stadt hinter der Postleitzahl, ohne Straße und PLZ` |
+| TC-A-73 | F-61 AK1 | Betreiberin in der Bildpflege | `bewegt.gif` wählen | „bewegt.gif: Nur Bilder im Format JPEG, PNG oder WebP.“, „0 von 8 Bildern“ | `f-61-hallenbilder.spec.ts › F-61 AK1: eine GIF-Datei wird mit Meldung abgelehnt` |
+| TC-K-28 | F-62 AK3 | Halle ohne Bilder | Kartenfenster rendern | Hallenname und „Noch keine Bilder“ | `venue-map-popup.test.tsx › F-62 AK3: ohne Bilder stehen Hallenname und „Noch keine Bilder“ im Fenster` |
+| TC-U-47 | F-63 AK8 | Kim in Treffen mit Alex, Sam und Nora | drei Personen melden Kim | Kim kann weder beitreten noch erstellen, „Dein Konto ist wegen mehrerer Meldungen gesperrt.“ | `local-moderation-repository.test.ts › F-63 AK8: nach 3 Meldungen verschiedener Personen ist Kim gesperrt und kann nicht beitreten oder erstellen` |
+| TC-A-74 | F-64 AK27 | Stripe-Antwort ersetzt, bezahlt hat Tom | Lea öffnet die Rückkehrseite | „Diese Zahlung gehört zu einem anderen Konto.“, Zahlknopf bleibt | `f-64-halle-bezahlen.spec.ts › F-64 AK27: fremde Session (payerId tom) wird abgelehnt, der Knopf bleibt` |
+| TC-I-10 | F-64 AK13 | Bezahlen eingeschaltet | Checkout mit 49 Cent | Status 400, Stripe wird nicht aufgerufen | `stripe-routes.int.test.ts › F-64 AK13: amountCents 49 ergibt 400 und keinen Gateway-Aufruf` |
+| TC-A-75 | F-65 AK12 | Buchung über 50 € | Anzahlung 20 % speichern und bezahlen | Checkout über 1000 Cent, „Anzahlung bezahlt: 10 € · Rest 40 € vor Ort“ | `f-65-anzahlung.spec.ts › F-65 AK12: Lea speichert Anzahlung 20 % und bezahlt, der Checkout-Aufruf enthält 1000 Cent` |
+| TC-U-48 | F-66 AK5 | Buchung über 120 € | Anteile 50, 40 und 20 € | „Es fehlen 10 €.“ | `cost-split.test.ts › F-66 AK5: Summe 11 000 bei 12 000 meldet „Es fehlen 10 €.“` |
+| TC-A-76 | F-67 AK14 | Tom hat 25 € bezahlt | dieselbe Rückkehradresse erneut öffnen | Lea sieht weiter „1 von 2 bezahlt“ | `f-67-anteil-bezahlen.spec.ts › F-67 AK14: dieselbe session_id erneut geöffnet zählt nicht doppelt („1 von 2 bezahlt“ bleibt)` |
+| TC-A-77 | F-70 AK10 | Tom hat 25 € von 50 € bezahlt | Hallenbetreiber öffnet den Betreiberbereich | „Zahlung: teilweise“, Toms Anzeigename, keine E-Mail oder Kennung | `f-70-zahlungsstand-betreiber.spec.ts › F-70 AK10: nach Toms Zahlung steht bei Leas Buchung „Zahlung: teilweise“, mit Anzeigename, ohne E-Mail und Konto-Kennung` |
+| TC-A-78 | F-71 AK14 | Toms Anfrage, Richtpreis 60 € | Bestätigen mit Endpreis 45 | beide Seiten zeigen „Endpreis 45 €“ | `f-71-endpreis.spec.ts › F-71 AK14: der Hallenbetreiber bestätigt Toms Anfrage mit Endpreis 45, Tom sieht „Endpreis 45 €“` |
+| TC-I-11 | F-72 AK4 | Tom fragt beim Hallenbetreiber an | als Hallenbetreiber Hallen und Anfragen lesen | genau die eigene Halle und Toms Anfrage | `local-hallenbetreiber.int.test.ts › F-72 AK4: hallenbetreiber ist Betreiber, sieht genau seine Halle und Toms Anfrage` |
+| TC-A-79 | F-73 AK8 | Buchung über 50 €, Lea wählt Tom als Freund | beide zahlen 25 € | beide sehen „Komplett bezahlt“ | `f-73-verbindlich-buchen.spec.ts › F-73 AK8: Lea und Tom zahlen je 25 €, beide sehen „Komplett bezahlt“` |
+| TC-K-29 | F-74 AK2 | bestätigte Buchung | „Meine Anfragen“ rendern | „Bestätigt“, „Jetzt bezahlen“, Optionen zugeklappt | `jetzt-bezahlen.test.tsx › F-74 AK2: zeigt „Bestätigt“ und „Jetzt bezahlen“, die Optionen sind zugeklappt` |
+| TC-I-12 | F-75 AK3 | Tom hat bereits angefragt | dieselbe Anfrage erneut, danach nach Ablehnung | „Diese Anfrage hast du schon gestellt.“, danach erlaubt | `local-duplicate-request.int.test.ts › F-75 AK3: dieselbe Anfrage zweimal wird abgelehnt, nach Ablehnen durch die Betreiberin ist sie wieder erlaubt` |
+| TC-I-13 | F-77 AK2 | je eine offene, bestätigte und abgelehnte Anfrage | Betreiber löscht die Halle | die ersten beiden storniert mit Grund, die abgelehnte bleibt | `local-venue-delete.int.test.ts › F-77 AK2: offene Anfragen werden storniert mit Grund, die abgelehnte bleibt, Tom sieht Hallenname und Grund` |
+| TC-U-49 | F-78 AK2 | – | `2026-12-12T17:32:00.000Z` | „12.12.2026, 18:32“ | `payment-rows.test.ts › F-78 AK2: Winterzeit ergibt „12.12.2026, 18:32“` |
+| TC-A-80 | F-79 AK10 | Zahlung begonnen, Stripe ersetzt | Seite neu laden, dann Rückkehr | zuerst „Zahlung läuft noch.“, dann „Bezahlt: 50 €“, kein zweiter Zahlknopf | `f-79-zahlung-neuladen.spec.ts › F-79 AK10: Neuladen zwischen Weiterleitung und Rückkehr, danach „Bezahlt“ und kein zweiter Zahlknopf` |
+| TC-I-14 | F-80 AK3 | leere Demo-Anfragen | Tom fragt bei Nora an | nur Tom und Nora sehen die Anfrage, Lea nicht | `local-demo-requests.int.test.ts › F-80 AK3: eine echte Anfrage von Tom erscheint danach bei Nora und bei Tom, nicht bei Lea` |
+| TC-I-15 | F-81 AK1 | bestätigte Anfrage mit Endpreis 70 € | Dienste mit demselben Speicher neu aufbauen | Tom und Nora sehen dieselbe Buchung | `local-booking-persistence.int.test.ts › F-81 AK1: Tom und die Betreiberin sehen dieselbe bestätigte Anfrage mit Endpreis` |
+| TC-K-30 | F-82 AK2 | Zielbetrag 120 € | 60 € bezahlt | Schilder mit Ton `warn` | `operator-payment-tone.test.tsx › F-82 AK2: gezahlt 6000 Cent von 120 € ergibt Ton warn` |
+| TC-U-50 | F-83 AK4 | Buchung mit gekoppeltem Treffen | Einträge zusammenstellen | kein doppelter Eintrag | `booking-entries.test.ts › F-83 AK4: gekoppeltes Treffen in der Liste ergibt keinen Eintrag` |
 
 ## Manuelle und explorative Testfälle
 

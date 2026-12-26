@@ -290,12 +290,12 @@ describe('F-35: Entscheidung und Stornierung über Supabase ohne Netz', () => {
     ['NOT_REQUESTER', 'Nur die anfragende Person darf die Anfrage stornieren.'],
     ['REQUEST_CLOSED', 'Diese Anfrage ist bereits abgeschlossen.'],
     ['BOOKING_STARTED', 'Der Termin hat bereits begonnen.'],
-  ])('F-40 AK2: übersetzt %s beim Stornieren', async (code, message) => {
+  ])('F-40 AK2/AK3: übersetzt %s beim Stornieren', async (code, message) => {
     const { client } = createFakeClient({ userId: 'konto-lea', rpcResult: { data: null, error: { message: code } } });
     await expect(new SupabaseVenueRepository(client).cancelRequest('b1')).rejects.toThrow(message);
   });
 
-  it('F-40 AK2: storniert per cancel_booking_request', async () => {
+  it('F-40 AK2/AK3: storniert per cancel_booking_request', async () => {
     const { client, rpc } = createFakeClient({ userId: 'konto-lea', rpcResult: { data: { ...decidedRow, status: 'cancelled' }, error: null } });
     expect((await new SupabaseVenueRepository(client).cancelRequest('b1')).status).toBe('cancelled');
     expect(rpc).toHaveBeenCalledWith('cancel_booking_request', { p_request_id: 'b1' });

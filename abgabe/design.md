@@ -64,7 +64,7 @@ Quelle für Qualitätsmerkmale als Architekturtreiber: Len Bass, Paul Clements, 
 
 ### Randbedingungen
 - Technik: Next.js (App Router) + TypeScript, Vitest, Playwright; SE-Eval misst ohne Umbau (CLAUDE.md).
-- Backend Supabase (Auth, Postgres, RLS), Hosting Vercel, Karte MapLibre GL + OpenFreeMap, Animation `motion`.
+- Backend Supabase (Auth, Postgres, RLS), Hosting Vercel, Karte MapLibre GL + OpenFreeMap, Animation `motion`, Symbole `lucide-react`.
 - Budget: kostenlose Tarife; kein kostenpflichtiger Kartendienst, kein API-Key für die Karte.
 - Zeit: Semesterprojekt, kleines Team; Agentenprozess mit Freigabepunkten (`docs/prozess.md`).
 - Recht: DSGVO – Datensparsamkeit, keine Standortspeicherung, Datenschutzerklärung nennt externe Dienste wie die Kartenkacheln (F-45).
@@ -77,7 +77,7 @@ Quelle für Qualitätsmerkmale als Architekturtreiber: Len Bass, Paul Clements, 
 **Modularer Monolith** (eine Next.js-Anwendung) mit **Schichten innerhalb des Browsers** und einem
 verwalteten Backend (Supabase) als zweitem Laufzeitknoten. Innerhalb der App: Oberfläche → Kernlogik,
 Oberfläche → Datenzugriff (Schnittstelle), Datenzugriff → Kernlogik; die Kernlogik hängt von nichts ab
-(Präzisierung der CLAUDE.md-Regel, Freigabe nötig: ADR-0003).
+(Präzisierung der CLAUDE.md-Regel, angenommen am 26.12.2026: ADR-0003).
 
 Verworfene Alternativen: getrenntes REST-Backend oder Microservices (zu viel Betrieb für eng gekoppelte
 Abläufe, ADR-0001); eigene Route-Handler-Schicht zwischen Browser und Supabase (kein Sicherheitsgewinn
@@ -197,7 +197,7 @@ nur auf Knopfdruck, ADR-0014); **K6** HTTPS vom Vercel-Server zur Stripe-API (nu
 | `data-services` | Wahl lokal/Supabase anhand der Umgebungsvariablen; eine Instanz je Browser; seit E-8 zusätzlich `venues: VenueRepository`, seit F-52 `placeSearch` (`NEXT_PUBLIC_PLACE_SEARCH=off` schaltet die Ortssuche ab) | beide Umsetzungen, `PlaceSearch` | Konfiguration |
 | `PlaceSearch` (`src/lib/geocoding`, F-52) | Vertrag der Ortssuche: PLZ, Ort, Straße (optional) → Kartenpunkt oder „nicht gefunden“; Eingabeprüfung (`validatePlaceQuery`), Drossel mit Zwischenspeicher (`createThrottledPlaceSearch`), Meldungstexte, Quellenangabe | Kernlogik-Typen (`GeoPoint`) | Dienst (Nominatim), URL-Bau, Antwortformat, Zeitgrenze |
 | `NominatimPlaceSearch`, `DemoPlaceSearch`, `PlaceSearchUnavailable` (F-52) | Echter Betrieb: `fetch` an Nominatim (`countrycodes=de`, `limit=1`, `accept-language=de`, 8 s, `credentials: 'omit'`); Demo-Modus und Tests: feste Beispielliste ohne Netz; abgeschaltet: meldet immer „nicht erreichbar“ | `PlaceSearch` | Nominatim-Parameter, Antwortprüfung (`lat`/`lon` als Text, endlich, ±90/±180) |
-| Hallen-Bereich (`components/venues`, E-8) | Hallenseite mit „Auf einen Blick“ (Ausstattung, Hallenregeln), Kartenausschnitt „Lage der Halle“ (am Rechner rechts mitwandernd, auf dem Handy als Streifen oben; Karte nur im Browser geladen, offline eine Ersatzfläche, F-39 seit 08.12.2026), Belegungskalender und Anfrageformular, Meine Anfragen, Betreiberbereich (Anfragen entscheiden, Hallen anlegen/bearbeiten), Hallenliste in Entdecken (Zeilen klappen auf, Belegung in der Zeile, F-37 seit 07.12.2026) | `VenueRepository` (über `app-services`, Hook `use-venue-query`), `src/lib/venues` | Formularzustand |
+| Hallen-Bereich (`components/venues`, E-8) | Hallenseite mit „Auf einen Blick“ (Ausstattung, Hallenregeln), Bildergalerie (F-61, seit 09.12.2026 statt der Standortkarte), Belegungskalender und Anfrageformular, Meine Anfragen, Betreiberbereich (Anfragen entscheiden, Hallen anlegen/bearbeiten), Hallenliste in Entdecken (Zeilen klappen auf, Belegung in der Zeile, F-37 seit 07.12.2026) | `VenueRepository` (über `app-services`, Hook `use-venue-query`), `src/lib/venues` | Formularzustand |
 | `src/lib/venues` (E-8) | Fachregeln Hallenpilot: Halle und Anfrage prüfen, Richtpreis, Zustandsübergänge, Überlappung `[Beginn, Ende)`, 7-Tage-Belegung, Kopplung Treffen ↔ Buchung, Betreibersicht ohne Konto-Kennung, Demohallen | `src/lib/events` (Sportarten, Berliner Kalendertag, Terminformat) | Regeldetails, Meldungstexte |
 | `VenueRepository` mit `LocalVenueRepository`, `SupabaseVenueRepository` (E-8) | Vertrag für Hallen, Anfragen, Rolle und Belegung; lokal im Arbeitsspeicher (Rolle und eigene Anfragen in `localStorage`, F-81), Supabase: Tabellen lesen, Schreiben per RPC (`venue-row-mapping`, `booking-row-mapping`) | `src/lib/venues`, `@supabase/supabase-js` | Tabellen, RPC-Namen, Fehlercodes |
 | `ProfileRepository`, `src/lib/profile` (F-03) | Öffentliches Profil lesen, eigenes Profil ändern; Regeln für Name, Kurztext, Gegend, Altersgruppe und bis zu 6 Sportarten | Kernlogik-Typen, `event-model` | Speicherort, Spaltennamen, JSON-Format der Sportarten |
@@ -257,9 +257,9 @@ Ort (BUG-10). Die Meldung „Ort nicht gefunden – prüfe PLZ und Ort.“ und d
 | participation | `checkJoinAvailability(event, now, ownEvents?)`, `addParticipant`, `removeParticipant`, `cancelEvent` | Vorabprüfung für Knopf (mit `ownEvents` auch Grund `overlap`, F-53); Regeln im Demo-Modus | `EventError` |
 | time-overlap | `findOverlappingEvent(target, ownEvents): Treffen \| null`, `describeOverlap(event): string` | erstes eigenes, nicht abgesagtes Treffen, dessen Zeitraum [Beginn, Ende) sich mit dem Ziel überschneidet; Meldung „Zur selben Zeit bist du schon bei „<Titel>“ dabei.“ (F-53) | wirft nicht |
 | event-creation | `createEvent(input, organizer, eventId, now): StoredEvent` | neues Treffen, Organisator nimmt teil | `EventError` |
-| event-presentation | `summarizePlaces`, `describeAgeGroup`, `describeEventStatus`, `describeCost`, `describeBringAlong`, `formatEventSchedule`, `describeDayLabel`, `countMissingParticipants` | Anzeigetexte („5 von 10 Plätzen frei“, „Alter: offen für alle“, „… 17:00–19:00 Uhr · 2 Std.“, „Heute“) | `RangeError` bei ungültigem Datum (Termin, Tagesangabe) |
+| event-presentation | `summarizePlaces`, `describeAgeGroup`, `describeEventStatus`, `describeBringAlong`, `formatEventSchedule`, `describeDayLabel`, `countMissingParticipants` | Anzeigetexte („5 von 10 Plätzen frei“, „Alter: offen für alle“, „… 17:00–19:00 Uhr · 2 Std.“, „Heute“) | `RangeError` bei ungültigem Datum (Termin, Tagesangabe) |
 | viewer-events, list-order, failure-message | `splitViewerEvents`, `orderEventCards`, `describeActionFailure` | Meine Treffen/Profilzähler, „Ausgebuchte zuletzt“, Fehlertexte nie roh | wirft nicht |
-| event-card-details, my-events-overview | `formatCardSchedule`, `describeLevelAndDuration`, `buildPlaceDots`, `describeCardPrice`, `describeMyEventBadges`, `findNextEvent`, `describeCountdown`, `pickSuggestedEvents`, `isPastEvent`, `selectTabEvents` (Reiter „Vergangen“, F-56); `formatTimeRange` (event-presentation, F-55) | Karten unter „Meine Treffen“: „Do, 10.12. \| 18:00 Uhr“, „Anfänger · 90 min“, Platzkreise „3/8“, „Kostenlos“/„5 €“, Schilder, nächstes Treffen mit Countdown, Vorschläge im Leerzustand (F-54) | `RangeError` bei ungültigem Datum (`formatCardSchedule`) |
+| event-card-details, my-events-overview | `formatCardSchedule`, `describeLevelAndDuration`, `buildPlaceDots`, `describeMyEventBadges`, `findNextEvent`, `describeCountdown`, `pickSuggestedEvents`, `isPastEvent`, `selectTabEvents` (Reiter „Vergangen“, F-56); `formatTimeRange` (event-presentation, F-55) | Karten unter „Meine Treffen“: „Do, 10.12. \| 18:00 Uhr“, „Anfänger · 90 min“, Platzkreise „3/8“, Schilder, nächstes Treffen mit Countdown, Vorschläge im Leerzustand (F-54) | `RangeError` bei ungültigem Datum (`formatCardSchedule`) |
 
 #### Supabase-RPC (Postgres-Funktionen, `supabase/migrations/0001_initial_schema.sql`; `join_event` und `create_event` ersetzt durch `0006_no_overlapping_participation.sql`)
 Alle `security definer`, `set search_path = ''`, nur `authenticated` darf ausführen, Identität aus `auth.uid()`.
@@ -313,7 +313,7 @@ Tabelle: Schnittstellen für Profil, Hallenbilder, Melden und Bezahlen
 | `ModerationRepository` | `reportUser(userId, input)` | meldet eine Person einmal mit Grund, Text bis 500 Zeichen | nur nach einem gemeinsamen Treffen; ab 3 verschiedenen Meldenden ist das Konto gesperrt |
 | `ModerationRepository` | `isOwnAccountBanned()` | eigene Sperre abfragen | Gäste: `false` |
 | `PaymentRepository` | `recordPayment`, `listPayments` | Zahlung verbuchen, Zahlungen einer Buchung lesen | gleiche Stripe-Sitzung zählt nur einmal |
-| `PaymentRepository` | `getPaymentPlan`, `savePaymentPlan`, `listShares`, `saveShares` | Zahlungsart und Anteile lesen und speichern | nur organisierende Person, nicht mehr nach der ersten Zahlung; sonst `PaymentError` |
+| `PaymentRepository` | `getPaymentPlan`, `savePaymentPlan`, `listShares`, `saveShares` | Zahlungsart und Anteile lesen und speichern | nur organisierende Person (bei der Zahlungsart prüft das die Oberfläche), nicht mehr nach der ersten Zahlung; sonst `PaymentError` |
 | `PaymentRepository` | `listSharesForViewer`, `listPaymentStatesForVenue` | eigene Einladungen; Zahlungsstand je Buchung für den Betreiber | nur eigene Halle |
 | `CheckoutGateway` (Server) | `createSession`, `getSession` | Checkout bei Stripe anlegen und prüfen | nur Testschlüssel `sk_test_…` |
 | `CheckoutClient` (Browser) | `isEnabled`, `startCheckout`, `fetchSession` | ruft die drei eigenen Routen auf | ohne Schlüssel ist Bezahlen unsichtbar |
@@ -446,10 +446,10 @@ Abbildung: Paketdiagramm – Schichten und Importbeziehungen
 
 
 Abweichungen von der einfachen Regel „Oberfläche → Kernlogik → Datenzugriff“ (`CLAUDE.md`): (1) Datenzugriff → Kernlogik
-statt umgekehrt, damit die Kernlogik nichts von Speicherorten weiß (ADR-0003, Freigabe offen). (2) `hooks` und
+statt umgekehrt, damit die Kernlogik nichts von Speicherorten weiß (ADR-0003, angenommen am 26.12.2026). (2) `hooks` und
 `components/app` importieren sich gegenseitig: Die Hooks holen die `DataServices` über `app-services` aus
 `components/app`, die Komponenten nutzen die Hooks. Das ist ein Zyklus auf Paketebene, nicht auf Dateiebene; er ist bisher
-in keiner Entscheidungsnotiz beschrieben (offen). (3) Nur drei Komponenten importieren Code aus `lib/data`
+in keiner Entscheidungsnotiz beschrieben (offen). (3) Nur drei Komponenten importieren ausführbaren Code aus `lib/data`
 (`components/app/app-services.tsx`, `components/auth/auth-form.tsx` für `AuthError`, `components/profile/profile-view.tsx` für
 „Demo zurücksetzen“), keine importiert `@supabase/*`.
 Seit E-8 kommen zwei reine Typ-Importe von `VenueRepository` hinzu (`hooks/use-venue-query.ts`,
@@ -481,7 +481,7 @@ flowchart TD
   D1 -- nein --> A4[Leerzustand mit Filter zurücksetzen]
   A4 --> A3
   D1 -- ja --> A5[Treffen wählen: Detail im Bottom Sheet,<br/>Karte fliegt zum Treffpunkt]
-  A5 --> A6[Angaben prüfen: Termin, Treffpunkt, Niveau,<br/>Alter, Kosten, freie Plätze]
+  A5 --> A6[Angaben prüfen: Termin, Treffpunkt, Niveau,<br/>Alter, freie Plätze]
   A6 --> D2{Button-Zustand<br/>resolveJoinAction}
   D2 -- Ausgebucht --> A7[Button deaktiviert: Ausgebucht]
   A7 --> D5{anderes Treffen suchen?}
@@ -910,10 +910,10 @@ sequenceDiagram
   else gefunden
     H-->>E: status ready, event, participants
     E->>X: summarizePlaces, describeEventStatus, formatEventSchedule
-    E->>X: describeAgeGroup, describeCost, describeBringAlong
-    X-->>E: Anzeigetexte, z. B. „Alter: offen für alle“, „Kostenlos“
+    E->>X: describeAgeGroup, describeBringAlong
+    X-->>E: Anzeigetexte, z. B. „Alter: offen für alle“
     E->>E: resolveJoinAction(event, now)
-    E-->>P: Details mit Treffpunkt, Niveau, Kosten, „Organisiert von Lea“
+    E-->>P: Details mit Treffpunkt, Niveau, Alter, „Organisiert von Lea“
     alt Teilnehmende oder Organisator
       E-->>P: Liste der Anzeigenamen ohne E-Mail
     else alle anderen
@@ -967,7 +967,7 @@ sequenceDiagram
     else Dienst erreichbar, Ort gefunden
       PS->>N: GET /search (höchstens 1 Anfrage pro Sekunde, 8 s)
       N-->>PS: lat, lon
-      PS-->>W: Punkt, Karte springt, Nadel setzt den Entwurfspunkt
+      PS-->>W: FoundPlace (Punkt, PLZ, Stadt), Karte springt, Nadel setzt den Entwurfspunkt
     else nicht gefunden
       PS-->>W: „Ort nicht gefunden – prüfe PLZ und Ort.“
     else nicht erreichbar oder abgeschaltet
@@ -1045,7 +1045,7 @@ ersetzt ein Sequenzdiagramm mit den echten Bausteinen dieses Diagramm.
 sequenceDiagram
   autonumber
   actor O as Organisator
-  participant A as DetailAction / MyEventRow
+  participant A as DetailAction / MyEventCard
   participant C as ConfirmDialog
   participant U as useParticipation
   participant R as EventRepository
@@ -1235,7 +1235,7 @@ sequenceDiagram
   participant H as useEventList
   participant R as EventRepository
   participant DB as Supabase (Postgres)
-  participant S as viewer-events
+  participant S as my-events-overview
   P->>V: /meine-treffen öffnen
   alt Gast
     V-->>P: „Melde dich an, um deine Treffen zu sehen.“
@@ -1252,17 +1252,17 @@ sequenceDiagram
       R-->>H: SportEvent[]
     end
     H-->>V: status ready
-    V->>S: splitViewerEvents(events)
-    S-->>V: participating, organizing
+    V->>S: selectTabEvents(events, tab, now)
+    S-->>V: Treffen des Reiters „Ich nehme teil“, „Ich organisiere“ oder „Vergangen“
     alt Reiter leer
       V-->>P: „Noch keine Treffen“ mit Link „Zur Übersicht“ oder „Treffen erstellen“
     else
-      V-->>P: Zeilen mit „Dabei“, „Organisiert von dir“ oder „Abgesagt“
+      V-->>P: Karten mit „Dabei“, „Organisiert von dir“ oder „Abgesagt“
     end
   end
   opt Profil öffnen
-    P->>V: /profil (ProfileSummary)
-    Note over V,S: gleicher Ablauf, angezeigt als Zähler „Treffen dabei“ und „organisiert“
+    P->>V: /profil (ProfileStats)
+    Note over V,S: gleiche Abfrage, splitViewerEvents zählt „Treffen dabei“ und „organisiert“
   end
 ```
 
@@ -1270,7 +1270,7 @@ Abbildung: Sequenz Eigene Treffen überblicken (Use Case 5.3)
 
 „Meine Treffen“ nutzt dieselbe Schnittstelle wie die Trefferliste, nur mit dem Filter
 `mine`. Die Datenbank liefert nur die eigenen Teilnahmen; daraus ergeben sich die Treffen. Die Kernlogik teilt sie
-in die beiden Reiter; das Profil zählt dieselben Listen.
+in die drei Reiter; das Profil zählt dieselben Listen.
 
 ### Epic 6: Benachrichtigungen
 
@@ -1353,7 +1353,7 @@ sequenceDiagram
   P->>S: Halle in Liste oder Karte wählen
   S-->>P: Zeile klappt auf: Raster 7 Tage × Stunden („Frei“ / „Belegt“ / „Geschlossen“), „bis … Personen“, „Betrieben von …“
   P->>S: „Halle anfragen“
-  S-->>P: Hallenseite: Kopf mit Richtpreis, „Auf einen Blick“ (Ausstattung, Hallenregeln), Kartenausschnitt „Lage der Halle“, Mindestbuchung
+  S-->>P: Hallenseite: Bildergalerie, Kopf mit Adresse und Richtpreis, „Auf einen Blick“ (Ausstattung, Hallenregeln), Belegung
   Note over S,P: ohne Preis „Preis auf Anfrage“, Anfrage bleibt möglich
   Note over S: im Pilot nur gekennzeichnete Testdaten („Testdaten – keine echte Halle“)
 ```
@@ -1402,7 +1402,7 @@ sequenceDiagram
       end
     end
   end
-  Note over R: Demo-Modus: LocalVenueRepository speichert im Arbeitsspeicher, createBookingRequest statt RPC
+  Note over R: Demo-Modus: LocalVenueRepository speichert im localStorage (F-81), createBookingRequest statt RPC
 ```
 
 Abbildung: Sequenz Halle anfragen (Use Case 7.2)
@@ -1446,7 +1446,7 @@ sequenceDiagram
       UI-->>P: Toast „Anfrage storniert“, Liste lädt neu
     end
   end
-  Note over R: Demo-Modus: LocalVenueRepository ruft cancelBooking aus booking-status im Speicher auf
+  Note over R: Demo-Modus: LocalVenueRepository ruft cancelBooking aus booking-status auf und speichert im localStorage (F-81)
 ```
 
 Abbildung: Sequenz Anfrage verfolgen und stornieren (Use Case 7.3)
@@ -1513,7 +1513,7 @@ sequenceDiagram
   UI->>R: listOperatorRequests()
   R-->>UI: OperatorRequestView[] ohne Konto-Kennung (NFR-7)
   alt keine Anfragen
-    UI-->>B: „Keine Anfragen.“
+    UI-->>B: „Keine offenen Anfragen.“
   else
     UI-->>B: Anfragen, offene zuerst, mit Zeit, Personen, Richtpreis, Name und Kontakt der verantwortlichen Person
     B->>UI: „Bestätigen“ oder „Ablehnen“
@@ -1533,7 +1533,7 @@ sequenceDiagram
       UI-->>B: Toast „Anfrage bestätigt“ oder „Anfrage abgelehnt“, Liste lädt neu
     end
   end
-  Note over K,R: Demo-Modus: LocalVenueRepository ruft confirmBooking oder declineBooking im Speicher auf – findConfirmedConflict prüft die Überschneidung
+  Note over K,R: Demo-Modus: LocalVenueRepository ruft confirmBooking oder declineBooking auf, ist Bezahlen angeboten, mit dem Endpreis aus dem Dialog (F-71) – findConfirmedConflict prüft die Überschneidung
   Note over DB: NFR-6: eine Hallenzeit hat nie zweimal den Status „Bestätigt“. Die Gruppe sieht das Ergebnis nur in „Meine Anfragen“ (design-31, F-41 offen)
 ```
 
@@ -1562,7 +1562,7 @@ sequenceDiagram
     DS-->>C: SupabaseEventRepository, SupabaseAuthGateway, mode supabase
   else keine Konfiguration
     DS-->>C: LocalEventRepository mit Demotreffen, LocalAuthGateway, mode local
-    C-->>G: Banner „Demo-Modus – Beispieldaten, Änderungen gehen beim Neuladen verloren“
+    C-->>G: Banner „Demo-Modus – Anfragen und Zahlungen bleiben in diesem Browser, Treffen und Hallen springen beim Neuladen zurück“
   end
   C->>C: auth.getCurrentUser(), onAuthChange()
   L->>H: useEventList(emptyFilters, chronological)
@@ -1961,7 +1961,7 @@ classDiagram
     +requestBooking(input) Promise~BookingRequest~
     +listMyRequests() Promise~BookingRequest[]~
     +listOperatorRequests() Promise~OperatorRequestView[]~
-    +decideRequest(id, decision) Promise~OperatorRequestView~
+    +decideRequest(id, decision, finalPriceCents) Promise~OperatorRequestView~
     +cancelRequest(id) Promise~BookingRequest~
     +listOccupancy(venueId, from, to) Promise~OccupancyBlock[]~
   }
@@ -2208,7 +2208,7 @@ Abbildung: ER-Diagramm – Datenmodell in Supabase
 | events | min_participants | smallint | 2…capacity, Standard 2 |
 | events | level | text | `Alle Niveaus`, `Anfänger`, `Fortgeschritten`, `Erfahren` |
 | events | age_group | text | leer (= alle), `unter 20`, `20–25`, `26–30`, `31–40`, `über 40` |
-| events | cost_cents | int | 0–5000, 0 = kostenlos (Migration `0002_cost_limit.sql`, REV-08) |
+| events | cost_cents | int | 0–5000 (Migration `0002_cost_limit.sql`, REV-08); die App speichert seit 09.12.2026 immer 0 und zeigt keine Kosten (F-13) |
 | events | bring_along | text | ≤ 200 Zeichen |
 | events | participant_count | smallint | ≥ 0, nur Trigger schreibt |
 | events | external_participants | smallint | ≥ 0, nur Seed (ADR-0008) |
@@ -2231,7 +2231,7 @@ erDiagram
   PROFILES ||--o{ BOOKING_REQUESTS : "fragt an (requester_id)"
   BOOKING_REQUESTS |o--o{ EVENTS : "gekoppelt (events.booking_id)"
   PROFILES {
-    boolean is_operator "neu, nur per RPC"
+    boolean is_operator "neu, nur per SQL durch das Team"
   }
   VENUES {
     uuid id PK
@@ -2495,7 +2495,8 @@ Abbildung: Verteilungsdiagramm – Produktion und Demo-Modus
 Im Demo-Modus gibt es keine Verbindung zu Supabase; Neuladen stellt bei Treffen und Hallen den Ausgangszustand her (ADR-0010).
 Eigene Anfragen, Zahlungen, Profile und Blockierungen bleiben im `localStorage`; „Demo zurücksetzen“ löscht Anfragen und Zahlungen (F-81). Die
 Akzeptanztests laufen in genau dieser Umgebung mit `NEXT_PUBLIC_MAP_MODE=offline`. In welcher Region das Supabase-Projekt
-liegt und ob Vercel aus `main` oder `develop` baut, ist im Repository nicht belegt (offen). Eigene
+liegt und aus welchem Branch Vercel baut, ist im Repository nicht belegt. Am 26.12.2026 zeigte die gehostete Version noch nicht
+den Stand von `main`: `/impressum` und `/datenschutz` lieferten 404. Die Ursache ist noch nicht geklärt. Eigene
 Server-Logik gibt es nur in den drei Stripe-Routen (ADR-0015). Ohne Testschlüssel sind sie wirkungslos. Bei neuen Migrationen gilt:
 erst die Datenbank, dann der Code. Der Code liest zum Beispiel `events.booking_id`; ohne `0003` scheitert das Laden der Treffen.
 
@@ -2510,7 +2511,7 @@ erst die Datenbank, dann der Code. Der Code liest zum Beispiel `events.booking_i
   Kernlogik ohne Abhängigkeiten.
 - **Bewusste Abweichungen:** (1) Fachregeln für Teilnahme doppelt in TS und SQL (ADR-0003, ADR-0006),
   abgesichert durch gleiche Fehlerfälle in Vertragstests. (2) Wertelisten doppelt in TS und SQL-Check
-  (ADR-0009). (3) Abhängigkeitsrichtung Datenzugriff → Kernlogik (ADR-0003, Freigabe nötig).
+  (ADR-0009). (3) Abhängigkeitsrichtung Datenzugriff → Kernlogik (ADR-0003, angenommen am 26.12.2026).
   (4) Belegungszähler als gespeicherte Ableitung (ADR-0006). (5) Fachregeln des Hallenpilots (Überlappung, Öffnungszeiten,
   Richtpreis) doppelt in TS und SQL, Meldungstexte einmal in `src/lib/venues` (ADR-0012). (6) Gegenseitige
   Modulabhängigkeit `lib/events` ↔ `lib/venues` (Abschnitt 4.4, `docs/tech-debt.md`). (7) Die Überschneidungsregel (F-53)
@@ -2542,20 +2543,20 @@ architect, 0010 Rolle coder im Auftrag des Orchestrators), angenommen am 26.12.2
 | Nr. | Entscheidung | Wichtigste verworfene Alternativen | Begründung (Kurzfassung) | Quelle/Literatur |
 | --- | --- | --- | --- | --- |
 | 0001 | Modularer Monolith mit Next.js (App Router), Module mit festen Abhängigkeitsrichtungen | React-SPA + eigenes REST-Backend; Microservices; statische Seite | eng gekoppelte Abläufe, kleines Team, SE-Eval-Stack; Modulgrenzen über Regeln, Review und Lint | Fowler, „MonolithFirst“ (2015) |
-| 0002 | Supabase (Auth, PostgreSQL, RLS, RPC) statt eigenem Backend | eigene Route Handler + ORM + Auth; Firebase; selbst betriebenes PostgreSQL | keine eigene Passwortverwaltung, kein Serverbetrieb, SQL-Constraints für Kapazität und Eindeutigkeit, kostenloser Tarif | – |
+| 0002 | Supabase (Auth, PostgreSQL, RLS, RPC) statt eigenem Backend | eigene Route Handler + ORM + Auth; Firebase; selbst betriebenes PostgreSQL | keine eigene Passwortverwaltung, kein Serverbetrieb, SQL-Constraints für Kapazität und Eindeutigkeit, kostenloser Tarif | Supabase-Dokumentation, „Securing your data“ |
 | 0003 | Schnittstelle `EventRepository` mit lokaler und Supabase-Umsetzung; Demo-Modus | nur Supabase mit Demo-Projekt; Supabase lokal per Docker; Mock Service Worker | Präsentation und Tests ohne Netz; Oberfläche kennt den Speicherort nicht; bewusste Präzisierung der Abhängigkeitsrichtung (Datenzugriff → Kernlogik) | Fowler, „Patterns of Enterprise Application Architecture“ (2002) |
-| 0004 | MapLibre GL + OpenFreeMap Positron statt Leaflet-Rasterkarte | Leaflet + OSM-Raster (P3); Leaflet + Vektor-Plugin; Mapbox/Google; eigener Tile-Server | Vektorkarte in App-Farben umfärbbar, kein API-Key, OSM-Standardkacheln nicht für Produktivbetrieb gedacht; Fallback „Karte offline“ Pflicht | Tile-Nutzungsrichtlinie der OSMF (genannt, nicht zitiert) |
+| 0004 | MapLibre GL + OpenFreeMap Positron statt Leaflet-Rasterkarte | Leaflet + OSM-Raster (P3); Leaflet + Vektor-Plugin; Mapbox/Google; eigener Tile-Server | Vektorkarte in App-Farben umfärbbar, kein API-Key, OSM-Standardkacheln nicht für Produktivbetrieb gedacht; Fallback „Karte offline“ Pflicht | Tile Usage Policy der OSMF |
 | 0005 | Mobile-first: Karte als Startbildschirm, Bottom Sheet mit drei Rastpunkten | Liste als Startseite; Desktop-first; getrennte Seiten ohne Sheet | Zielgerät Smartphone (Annahme), Designentscheidung `docs/design.md`; eine Trefferquelle für Karte und Liste | `docs/design.md` |
 | 0006 | Atomare Teilnahme per Postgres-Funktion mit Zeilensperre, Zähler per Trigger, Check-Constraint | Button deaktivieren; zählen und einfügen aus dem Client; nur Constraint; SERIALIZABLE | Überbuchung auch bei gleichzeitigen Klicks und direkten API-Aufrufen ausgeschlossen; stabile Fehlercodes; Idempotenz | PostgreSQL-Dokumentation, „Explicit Locking“ |
-| 0007 | Datenzugriff direkt aus dem Browser mit supabase-js und RLS | Route Handler/Server Actions als Zwischenschicht (P3); Server-Komponenten mit `@supabase/ssr` | Zwischenschicht ohne Sicherheitsgewinn, da RLS und Funktionen schützen; Demo-Modus läuft ohnehin im Browser | – |
-| 0008 | Seed-Treffen ohne Konto (`organizer_id` NULL nur bei `is_demo`, `external_participants`) | fiktive Konten in `auth.users`; Seed-Konten per Admin-API; keine Seed-Daten | keine leere Karte in der Demo, keine Demo-Identitäten auf dem Server, kein `service_role`-Schlüssel | – |
+| 0007 | Datenzugriff direkt aus dem Browser mit supabase-js und RLS | Route Handler/Server Actions als Zwischenschicht (P3); Server-Komponenten mit `@supabase/ssr` | Zwischenschicht ohne Sicherheitsgewinn, da RLS und Funktionen schützen; Demo-Modus läuft ohnehin im Browser | Supabase-Dokumentation, „API keys“ |
+| 0008 | Seed-Treffen ohne Konto (`organizer_id` NULL nur bei `is_demo`, `external_participants`) | fiktive Konten in `auth.users`; Seed-Konten per Admin-API; keine Seed-Daten | keine leere Karte in der Demo, keine Demo-Identitäten auf dem Server, kein `service_role`-Schlüssel | Supabase-Dokumentation, „Seeding your database“ |
 | 0009 | Suche und Filter in der Kernlogik (`searchEvents`) statt in der Datenbank | Filtern per SQL/PostgREST; PostGIS-Umkreissuche; technische Schlüssel + Mapping | beide Modi filtern identisch, Karte und Liste zeigen dasselbe; kleine Datenmenge | – |
-| 0010 | Demo-Modus hält Treffen nur im Arbeitsspeicher; Konten und Sitzung im `localStorage`; Produktion nutzt ausschließlich Supabase | Treffen in `localStorage` (ursprünglich ADR-0003); `sessionStorage`; Demo gegen eigenes Supabase-Projekt | jede Vorführung und jeder E2E-Test startet mit demselben Stand; Banner „Änderungen gehen beim Neuladen verloren“; präzisiert ADR-0003 | – |
+| 0010 | Demo-Modus hält Treffen nur im Arbeitsspeicher; Konten und Sitzung im `localStorage`; Produktion nutzt ausschließlich Supabase | Treffen in `localStorage` (ursprünglich ADR-0003); `sessionStorage`; Demo gegen eigenes Supabase-Projekt | jede Vorführung und jeder E2E-Test startet mit demselben Stand; das Banner nennt das; seit F-81 liegen eigene Anfragen zusätzlich im `localStorage`; präzisiert ADR-0003 | – |
 | 0011 | Hochstufung des Hallenpilots E-8 inklusive Betreiberseite: F-33/F-34/F-35 Should, neu F-43 Should, F-49/F-50 Could; Betreiberentscheidung in der App mit Konto; alles Sichtbare an Hallen ist Testdaten | bei Could/Won't bleiben (Stand P5, entspricht der Evidenz FB-07/FB-28); nur F-33/F-34 ohne Betreiberseite; Bestätigung per E-Mail-Link ohne Konto | Team will den Ablauf in P6/P7 vorführen und mit echten Personen prüfen; **keine neue Nutzerevidenz**, Hypothese H-3b bleibt offen; Risiko: Aufwand für eine Funktion, die echte Betreiber evtl. nicht nutzen (FB-28); Migration `0003` braucht menschliches Review | Teamentscheidung 07.12.2026 |
-| 0012 | Doppelbestätigung per Exclusion-Constraint (plus Kernlogik und Zeilensperre), Betreiberrolle als Profilspalte `is_operator` (vergibt nur das Projektteam), Eigentum über `venues.operator_id` | nur Trigger; nur Zeilensperre; feste Zeitraster als Zeilen; Rolle in Auth-Metadaten; eigene Tabelle `operators` | Constraint ist deklarativ und greift auch bei direktem SQL; `user_metadata` ist von Nutzenden selbst änderbar; eine Spalte genügt für den Piloten; Erweiterung `btree_gist` nötig | – (PostgreSQL-Dokumentation zu Exclusion Constraints wird nicht zitiert, offen) |
+| 0012 | Doppelbestätigung per Exclusion-Constraint (plus Kernlogik und Zeilensperre), Betreiberrolle als Profilspalte `is_operator` (vergibt nur das Projektteam), Eigentum über `venues.operator_id` | nur Trigger; nur Zeilensperre; feste Zeitraster als Zeilen; Rolle in Auth-Metadaten; eigene Tabelle `operators` | Constraint ist deklarativ und greift auch bei direktem SQL; `user_metadata` ist von Nutzenden selbst änderbar; eine Spalte genügt für den Piloten; Erweiterung `btree_gist` nötig | PostgreSQL-Dokumentation, „Range Types“ |
 | 0013 | ID-Abgleich des Hallenpilots mit der Backlog-Gliederung E-7/E-8: Renats IDs und Akzeptanzkriterien gelten, die gebaute Umsetzung wird ihnen zugeordnet | – (Auftrag des Teams 07.12.2026) | Parallel gebaute und neu gegliederte Story-IDs trugen dieselben Nummern für verschiedene Inhalte | Auftrag des Teams 07.12.2026 |
 | 0014 | Ortssuche über den öffentlichen Nominatim-Dienst hinter der Schnittstelle `PlaceSearch` (nur auf Knopfdruck, höchstens 1 Anfrage pro Sekunde, Zwischenspeicher, Quellenangabe, abschaltbar per `NEXT_PUBLIC_PLACE_SEARCH=off`) | Photon (Komoot); kommerzielle Dienste mit Schlüssel; eigene PLZ-Liste; eigener Nominatim-Server | kein Budget und kein Schlüssel im Code, Kartendaten kommen schon aus OpenStreetMap; PLZ, Ort, Straße und IP-Adresse gehen an die OSMF (Datenschutzerklärung F-45 nennt das); Grenze 1/s gilt nur je Browser | Nominatim Usage Policy der OpenStreetMap Foundation (gelesen am 08.12.2026); Annahme durch Renat Schentler (Sammelfreigabe 07.12.2026) |
-| 0015 | Drei Server-Routen für Stripe-Zahlungen, nur Testmodus und nur Demo-Modus; Zahlungsdaten im `localStorage` | Tabellen, Webhook und `service_role` in Supabase; Zahlungsdaten im Arbeitsspeicher oder `sessionStorage`; Checkout in neuem Tab | geheimer Schlüssel darf nicht in den Browser; der Weg zu Stripe lädt die Seite neu; begrenzte Ausnahme von ADR-0007 und ADR-0010, ohne Schlüssel unsichtbar | angenommen von Paulo am 09.12.2026 |
+| 0015 | Drei Server-Routen für Stripe-Zahlungen, nur Testmodus und nur Demo-Modus; Zahlungsdaten im `localStorage` | Tabellen, Webhook und `service_role` in Supabase; Zahlungsdaten im Arbeitsspeicher oder `sessionStorage`; Checkout in neuem Tab | geheimer Schlüssel darf nicht in den Browser; der Weg zu Stripe lädt die Seite neu; begrenzte Ausnahme von ADR-0007 und ADR-0010, ohne Schlüssel unsichtbar | Stripe-Dokumentation, „How Checkout works“ |
 
 Abweichungen gegenüber der Architektur aus Präsentation 3: MapLibre statt Leaflet (ADR-0004), Datenzugriff aus dem
 Browser statt Route Handler (ADR-0007), gespeicherter Belegungszähler statt reiner Ableitung (ADR-0006), Repository und
@@ -2570,7 +2571,7 @@ Story-IDs aus `docs/backlog.md`, Stand 26.12.2026; der Status je Story steht im 
 | --- | --- | --- | --- |
 | F-05 Liste, F-08 Karte (Marker-Gruppen) | Entdecken, Kartenbühne, Bottom Sheet, `src/lib/map` | `listEvents`, `searchEvents`, `summarizePlaces`, `groupOverlappingMarkers` | events (SELECT anon) |
 | F-06/F-07/F-09 Filtern und Suche | Suchleiste, Chips, Filterdialog, event-search | `listEvents(filters)` | events |
-| F-12/F-13/F-14 Details | Detail, event-presentation | `getEvent`, `formatEventSchedule`, `describeCost` | events, profiles (Organisatorname) |
+| F-12/F-13/F-14 Details | Detail, event-presentation | `getEvent`, `formatEventSchedule`, `describeAgeGroup` | events, profiles (Organisatorname) |
 | F-17 Treffen erstellen | Erstellen-Assistent, event-validation | `createEvent` → `create_event` | events, participations |
 | F-22 Teilnehmen (inkl. letzter Platz) | Teilnehmen-Knopf, `use-participation`, participation | `joinEvent` → `join_event` | participations, events.participant_count |
 | F-23 Teilnahme zurückziehen | Detail, Bestätigungsdialog | `leaveEvent` → `leave_event` | participations |
@@ -2599,7 +2600,7 @@ Die Oberfläche der Hallen ist im Demo-Modus geprüft, die Datenbankregeln lokal
 
 ## 12. Risiken und offene Punkte
 
-- **Freigaben des Menschen:** Abhängigkeitsrichtung (ADR-0003); Migration und Seed (Rechte/Schema) lesen.
+- **Prüfung durch einen Menschen:** Migrationen und Seed (Rechte, Schema) hat noch niemand vollständig gelesen.
 - **Datenbank:** Die Migrationen `0001` bis `0010` sind live angewendet (Prüfabfrage 26.12.2026), Regeln und Rechte lokal von Hand
   geprüft. Es fehlen automatische Integrationstests ab `0003` und das menschliche Lesen der Migrationen. Sechs Kopfkommentare
   nennen noch „nicht ausgeführt“ (REV-09).

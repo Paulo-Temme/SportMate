@@ -30,7 +30,7 @@ AK5 (Stornieren) → F-40 AK2, AK6 → AK5.
 - AK3: entfallen (Teamentscheidung vom 26.12.2026 (Renat Schentler)); betraf den Pflichtgrund beim Ablehnen.
 - AK4 (Unit + Integration + E2E): Gegeben zwei offene Anfragen für „Halle Demo Nord“ am 12.12.2026, 18:00–20:00 und 19:00–21:00, und die erste ist bestätigt. Wenn die Betreiberin bei der zweiten „Bestätigen“ wählt, dann erscheint „In dieser Zeit ist die Halle bereits bestätigt vergeben.“ und die Anfrage bleibt „Angefragt“ (NFR-6). Umsetzung: erfüllt. Getestete Randwerte: 20:00–22:00 und 16:00–18:00 bestätigbar, 17:59–18:01 nicht; andere Halle und stornierte Buchung stören nicht (SM-R18).
 - AK5 (manuell, Datenbank): Gegeben dieselben zwei Anfragen in zwei gleichzeitigen Sitzungen. Wenn beide gleichzeitig bestätigt werden, dann ist genau eine „Bestätigt“ und die andere bleibt „Angefragt“ mit Hinweis (NFR-6). Umsetzung: Zeilensperre in `decide_booking_request` und Exclusion-Constraint `booking_requests_no_double_confirmation` (ADR-0012); lokal belegt am 26.12.2026: 50 von 50 Runden mit zwei Verbindungen richtig, dazu M1 bestanden (`docs/testing/supabase-pruefung.md`). Einen automatischen Test im Repository gibt es nicht.
-- AK6 (offen): Gegeben eine Anfrage, die die Gruppenverantwortliche inzwischen storniert hat (F-40 AK2). Wenn die Betreiberin ihren Bereich öffnet, dann steht die Anfrage als „Storniert“ dort und hat keine Schaltflächen zum Entscheiden. Umsetzung: gebaut; kein eigener Test (der Test F-55 AK4 prüft fehlende Schaltflächen nur an einer bestätigten Anfrage).
+- AK6 (Komponente + E2E): Gegeben eine Anfrage, die die Gruppenverantwortliche inzwischen storniert hat (F-40 AK2). Wenn die Betreiberin ihren Bereich öffnet, dann steht die Anfrage als „Storniert“ dort und hat keine Schaltflächen zum Entscheiden. Umsetzung: erfüllt.
 - AK7 (Unit, Ergänzung aus der Umsetzung): Gegeben eine Anfrage `requested`. Wenn Sam (nicht Betreiber der Halle) entscheiden will, dann erscheint „Nur der Betreiber dieser Halle darf Anfragen bestätigen oder ablehnen.“. Gegeben eine Anfrage `confirmed` oder `declined`: erneutes Bestätigen/Ablehnen ergibt „Diese Anfrage wurde bereits entschieden.“. Gegeben eine Anfrage, deren Beginn vorbei ist: Bestätigen ergibt „Der Termin hat bereits begonnen.“
 
 ## Qualitätsanforderungen
@@ -75,7 +75,7 @@ Neue Dateien: `src/lib/venues/booking-status.ts` (Übergänge), `booking-conflic
 | AK3 | – | entfallen | – |
 | AK4 | Unit, E2E | `F-35 AK4: …` (Überlappung halboffen, Randwerte, andere Halle/storniert, Konflikt) | `src/lib/venues/booking-conflict.test.ts`, `booking-decision.test.ts`, `local-booking-decisions.test.ts`, `supabase-venue-repository.test.ts`, `e2e/f-35-betreiber-entscheidet.spec.ts` |
 | AK5 | manuell | M1 und Lauf mit zwei Verbindungen (`docs/testing/supabase-pruefung.md`) | – |
-| AK6 | – | offen, kein Test | – |
+| AK6 | Komponente, E2E | `F-35 AK6: …` (Status „Storniert“, keine Schaltflächen) | `src/components/venues/operator-cards.test.tsx`, `e2e/f-35-betreiber-entscheidet.spec.ts` |
 | AK7 | Unit | `F-35 AK7: …` (fremde Person, bereits entschieden, begonnen, unbekannt, Gast) | `booking-decision.test.ts`, `local-booking-decisions.test.ts`, `supabase-venue-repository.test.ts` |
 
 Stornieren durch die anfragende Person (bisher AK5) steht jetzt in `specs/F-40/spec.md` (F-40 AK2 und AK3).

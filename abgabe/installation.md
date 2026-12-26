@@ -3,13 +3,14 @@
 ## 1. Gehostete Version (ohne Installation)
 
 **<https://sportmate-gamma.vercel.app>** – im Browser öffnen, am besten auf dem Smartphone oder im mobilen Ansichtsmodus.
-Die Version läuft auf Vercel; Konten und Treffen liegen in Supabase. Erreichbarkeit am 23.11.2026 geprüft (HTTP 200).
+Die Version läuft auf Vercel; Konten und Treffen liegen in Supabase. Am 26.12.2026 war sie erreichbar,
+zeigte aber noch nicht den Stand von `main` (Impressum und Datenschutz lieferten 404). Den vollen Stand zeigt der lokale Start (Abschnitt 2).
 
 Kurzer Rundgang:
 
 1. **Entdecken:** Karte mit Treffen in Flensburg, darunter das Bottom Sheet mit der Trefferliste. Sportart-Chip oder
    Suchleiste antippen, über „Filter“ Zeitraum, Niveau und Altersgruppe wählen.
-2. **Details:** Ein Treffen antippen. Die Detailansicht zeigt Termin, Treffpunkt, Niveau, Alter, freie Plätze, Kosten,
+2. **Details:** Ein Treffen antippen. Die Detailansicht zeigt Termin, Treffpunkt, Niveau, Alter, freie Plätze,
    Mitbringen und Organisator; die Karte fliegt zum Treffpunkt.
 3. **Mitmachen:** „Jetzt teilnehmen“ führt Gäste zur Anmeldung. Nach dem Registrieren (E-Mail, Passwort ab 8 Zeichen,
    Anzeigename) zurück zum Treffen und erneut „Jetzt teilnehmen“.
@@ -56,10 +57,10 @@ npm run dev
 
 Danach <http://localhost:3000> öffnen. Ohne weitere Konfiguration läuft die App im **lokalen Demo-Modus**:
 
-- oben dauerhaft „Demo-Modus – Beispieldaten, Änderungen gehen beim Neuladen verloren“,
+- oben dauerhaft „Demo-Modus – Anfragen und Zahlungen bleiben in diesem Browser, Treffen und Hallen springen beim Neuladen zurück“,
 - Beispieltreffen in Flensburg relativ zum heutigen Datum,
 - Anmelden mit einer der angebotenen Demo-Personen oder mit einem lokalen Konto,
-- Treffen liegen nur im Arbeitsspeicher; Neuladen stellt den Ausgangszustand wieder her,
+- eigene Anfragen und Zahlungen löscht „Demo zurücksetzen“ im Profil,
 - ohne Internet erscheint statt der Vektorkarte die gekennzeichnete Offline-Karte.
 
 Rundgang Hallenpilot (E-8) im Demo-Modus – alle Hallen sind gekennzeichnete Testdaten, keine reale Halle ist buchbar:
@@ -75,7 +76,7 @@ Rundgang Hallenpilot (E-8) im Demo-Modus – alle Hallen sind gekennzeichnete Te
    Hallen) anmelden und den Betreiberbereich öffnen. Dort stehen die Anfragen, die vorher mit einer anderen Demo-Person gestellt
    wurden; feste Demo-Buchungen gibt es nicht. Wer zwei überschneidende Anfragen bestätigt, sieht bei der zweiten „In dieser Zeit
    ist die Halle bereits bestätigt vergeben.“
-4. **Eigene Halle:** Jede angemeldete Person kann im Profil die Rolle „Betreiber“ einschalten und im Betreiberbereich eine
+4. **Eigene Halle:** Jede angemeldete Person kann im Profil „Demo: als Betreiber ansehen“ einschalten und im Betreiberbereich eine
    Halle mit Zeitfenstern anlegen.
 5. **Treffen mit Halle:** Mit einer bestätigten eigenen Buchung (Demo-Person Lea) bietet der Erstellen-Assistent
    „Gebuchte Halle verwenden“ an; das Treffen zeigt dann „Halle gebucht“.
@@ -100,6 +101,9 @@ Produktionsbuild lokal: `npm run build` und danach `npm start`.
    ```
 4. `npm run dev` neu starten. Sind beide Werte gesetzt, verschwindet der Demo-Hinweis und die Daten kommen aus Supabase.
 
+Zwei weitere Variablen sind freiwillig: `NEXT_PUBLIC_PLACE_SEARCH=off` schaltet die Ortssuche ab. `STRIPE_SECRET_KEY` mit einem
+Testschlüssel (`sk_test_…`) schaltet das Bezahlen ein, aber nur im Demo-Modus (`stripe/ZUGAENGE.md`).
+
 Ausführlich mit Prüfschritten: `supabase/README.md`. Der `service_role`-Schlüssel wird nie benötigt.
 
 ## 3. Tests ausführen
@@ -113,9 +117,8 @@ Ausführlich mit Prüfschritten: `supabase/README.md`. Der `service_role`-Schlü
 | Supabase-Integration (echte Datenbank, Variablen in der Shell gesetzt) | `SUPABASE_INTEGRATION=1 npx vitest run tests/integration/supabase-event-repository.int.test.ts` |
 
 Playwright startet selbst einen Server auf Port 3010 (Demo-Modus, Offline-Karte). Vorher einen laufenden
-`npm run dev` beenden; Next.js 16 erlaubt nur einen Dev-Server je Projektordner. Erwartetes Ergebnis (Lauf vom 26.12.2026): `make check` mit Vitest 1663 bestanden / 2 übersprungen,
-`npx playwright test` 364 bestanden / 2 übersprungen. Zum Vergleich: Am 08.12.2026 waren es
-Vitest 817/2 und Playwright 280/2, am 07.12.2026 504/2 und 186/2, am 23.11.2026 283/2 und 117/1. Für den Hallenpilot gibt es noch keine
+`npm run dev` beenden; Next.js 16 erlaubt nur einen Dev-Server je Projektordner. Erwartetes Ergebnis (Lauf vom 26.12.2026): `make check` mit Vitest 1666 bestanden / 2 übersprungen,
+`npx playwright test` 366 bestanden / 2 übersprungen. Für den Hallenpilot gibt es noch keine
 Supabase-Integrationstests.
 
 ## 4. Bereitstellung auf Vercel

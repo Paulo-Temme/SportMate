@@ -2,7 +2,7 @@
 
 Epic: E-7 Hallen finden und anfragen, Teilziel 7.3 · Priorität: mittel (Should) · Größe: S
 Art: neu · Issue: offen
-Status: teilweise umgesetzt (AK4 ohne automatischen Test). Story und AKs aus `docs/backlog.md` (Gliederung vom 06.12.2026, Freigabe im Teamcall offen). Diese Spec
+Status: umgesetzt (AK4 am 26.12.2026 lokal von Hand geprüft, `docs/testing/supabase-pruefung.md`). Story und AKs aus `docs/backlog.md` (Gliederung vom 06.12.2026, Freigabe im Teamcall offen). Diese Spec
 ordnet beim ID-Abgleich (07.12.2026, ADR-0013) die gebaute Seite „Meine Anfragen“ und das Stornieren aus dem Hallenpilot
 (vorher F-33 und F-35 AK5) den AKs zu. Kein neuer Code.
 
@@ -56,7 +56,7 @@ Vorhanden: `src/components/venues/my-requests-view.tsx`, `src/lib/venues/booking
 | --- | --- | --- | --- |
 | AK1 | Unit, E2E | siehe `F-33 AK1: …` (Statustext Angefragt) und `F-35 AK1: …` (Bestätigt unter „Meine Anfragen“) | `src/lib/venues/booking-request.test.ts`, `e2e/f-33-hallenanfrage.spec.ts`, `e2e/f-35-betreiber-entscheidet.spec.ts` |
 | AK2 | Unit, Integration, E2E | `F-40 AK2: …` (Stornieren, danach bestätigbar, Fehlerfälle, `cancel_booking_request`) | `src/lib/venues/booking-decision.test.ts`, `src/lib/data/local-booking-decisions.test.ts`, `src/lib/data/supabase-venue-repository.test.ts`, `e2e/f-35-betreiber-entscheidet.spec.ts` |
-| AK3 | Unit, Integration, E2E | `F-40 AK2: Lea storniert ihre bestätigte …` (Test trägt noch die Nummer AK2) | wie AK2 |
+| AK3 | Unit, Integration, E2E | `F-40 AK3: Lea storniert ihre bestätigte …` | wie AK2 |
 | AK4 | manuell | M1 | – |
 | AK5 | Komponente | `F-40 AK5: …` | `src/components/venues/my-requests-view.test.tsx` |
 | AK6 | Komponente | `F-40 AK6: …` | `src/components/venues/my-requests-view.test.tsx` |

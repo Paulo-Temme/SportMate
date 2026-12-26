@@ -1,7 +1,7 @@
 # Architektur
 
 Wird vom architect erstellt und bei jedem Epic geprüft. Vom Menschen freigegeben.
-Status: Entwurf vom 23.11.2026 (architect), Erweiterung E-8 vom 07.12.2026, Stripe-Demo vom 09.12.2026 (seit 14.12.2026 in `develop`), Abgleich mit dem Code am 26.12.2026 · Freigabe offen
+Status: Entwurf vom 23.11.2026 (architect), Erweiterung E-8 vom 07.12.2026, Stripe-Demo vom 09.12.2026 (seit 14.12.2026 in `develop`), Abgleich mit dem Code am 26.12.2026 · Entscheidungen 0001–0015 angenommen (`docs/decisions/README.md`)
 
 > **Besondere Vorsicht:** Abschnitte "Datenmodell", "Sicherheitskonzept" und die Dateien
 > `supabase/migrations/0001_initial_schema.sql`, `0003_venue_booking_pilot.sql`, `0004_venue_equipment.sql`, `0005_booking_without_sport.sql`, `0006_no_overlapping_participation.sql`, `0007_custom_sport.sql`, `0008_venue_images.sql`, `0009_profile_details.sql`, `0010_block_and_report.sql` und `supabase/seed.sql` betreffen Rechte und Schema.
@@ -66,7 +66,7 @@ Quelle für Qualitätsmerkmale als Architekturtreiber: Len Bass, Paul Clements, 
 **Modularer Monolith** (eine Next.js-Anwendung) mit **Schichten innerhalb des Browsers** und einem
 verwalteten Backend (Supabase) als zweitem Laufzeitknoten. Innerhalb der App: Oberfläche → Kernlogik,
 Oberfläche → Datenzugriff (Schnittstelle), Datenzugriff → Kernlogik; die Kernlogik hängt von nichts ab
-(Präzisierung der CLAUDE.md-Regel, Freigabe nötig: ADR-0003).
+(Präzisierung der CLAUDE.md-Regel, angenommen am 26.12.2026: ADR-0003).
 
 Verworfene Alternativen: getrenntes REST-Backend oder Microservices (zu viel Betrieb für eng gekoppelte
 Abläufe, ADR-0001); eigene Route-Handler-Schicht zwischen Browser und Supabase (kein Sicherheitsgewinn
@@ -242,9 +242,9 @@ Tabelle: Schnittstellen für Profil, Hallenbilder und Melden
 | participation | `checkJoinAvailability(event, now, ownEvents?)`, `addParticipant`, `removeParticipant`, `cancelEvent` | Vorabprüfung für Knopf (mit `ownEvents` auch Grund `overlap`, F-53); Regeln im Demo-Modus | `EventError` |
 | time-overlap | `findOverlappingEvent(target, ownEvents): Treffen \| null`, `describeOverlap(event): string` | erstes eigenes, nicht abgesagtes Treffen, dessen Zeitraum [Beginn, Ende) sich mit dem Ziel überschneidet; Meldung „Zur selben Zeit bist du schon bei „<Titel>“ dabei.“ (F-53) | wirft nicht |
 | event-creation | `createEvent(input, organizer, eventId, now): StoredEvent` | neues Treffen, Organisator nimmt teil | `EventError` |
-| event-presentation | `summarizePlaces`, `describeAgeGroup`, `describeEventStatus`, `describeCost`, `describeBringAlong`, `formatEventSchedule`, `describeDayLabel`, `countMissingParticipants` | Anzeigetexte („5 von 10 Plätzen frei“, „Alter: offen für alle“, „… 17:00–19:00 Uhr · 2 Std.“, „Heute“) | `RangeError` bei ungültigem Datum (Termin, Tagesangabe) |
+| event-presentation | `summarizePlaces`, `describeAgeGroup`, `describeEventStatus`, `describeBringAlong`, `formatEventSchedule`, `describeDayLabel`, `countMissingParticipants` | Anzeigetexte („5 von 10 Plätzen frei“, „Alter: offen für alle“, „… 17:00–19:00 Uhr · 2 Std.“, „Heute“) | `RangeError` bei ungültigem Datum (Termin, Tagesangabe) |
 | viewer-events, list-order, failure-message | `splitViewerEvents`, `orderEventCards`, `describeActionFailure` | Meine Treffen/Profilzähler, „Ausgebuchte zuletzt“, Fehlertexte nie roh | wirft nicht |
-| event-card-details, my-events-overview | `formatCardSchedule`, `describeLevelAndDuration`, `buildPlaceDots`, `describeCardPrice`, `describeMyEventBadges`, `findNextEvent`, `describeCountdown`, `pickSuggestedEvents`, `isPastEvent`, `selectTabEvents` (Reiter „Vergangen“, F-56); `formatTimeRange` (event-presentation, F-55) | Karten unter „Meine Treffen“: „Do, 10.12. \| 18:00 Uhr“, „Anfänger · 90 min“, Platzkreise „3/8“, „Kostenlos“/„5 €“, Schilder, nächstes Treffen mit Countdown, Vorschläge im Leerzustand (F-54) | `RangeError` bei ungültigem Datum (`formatCardSchedule`) |
+| event-card-details, my-events-overview | `formatCardSchedule`, `describeLevelAndDuration`, `buildPlaceDots`, `describeMyEventBadges`, `findNextEvent`, `describeCountdown`, `pickSuggestedEvents`, `isPastEvent`, `selectTabEvents` (Reiter „Vergangen“, F-56); `formatTimeRange` (event-presentation, F-55) | Karten unter „Meine Treffen“: „Do, 10.12. \| 18:00 Uhr“, „Anfänger · 90 min“, Platzkreise „3/8“, Schilder, nächstes Treffen mit Countdown, Vorschläge im Leerzustand (F-54) | `RangeError` bei ungültigem Datum (`formatCardSchedule`) |
 
 ### Supabase-RPC (Postgres-Funktionen, `supabase/migrations/0001_initial_schema.sql`; `join_event` und `create_event` ersetzt durch `0006_no_overlapping_participation.sql`)
 Alle `security definer`, `set search_path = ''`, nur `authenticated` darf ausführen, Identität aus `auth.uid()`.
@@ -538,7 +538,7 @@ erDiagram
 | events | min_participants | smallint | 2…capacity, Standard 2 |
 | events | level | text | `Alle Niveaus`, `Anfänger`, `Fortgeschritten`, `Erfahren` |
 | events | age_group | text | leer (= alle), `unter 20`, `20–25`, `26–30`, `31–40`, `über 40` |
-| events | cost_cents | int | 0–5000, 0 = kostenlos (Migration `0002_cost_limit.sql`, REV-08) |
+| events | cost_cents | int | 0–5000 (Migration `0002_cost_limit.sql`, REV-08); die App speichert seit 09.12.2026 immer 0 und zeigt keine Kosten (F-13) |
 | events | bring_along | text | ≤ 200 Zeichen |
 | events | participant_count | smallint | ≥ 0, nur Trigger schreibt |
 | events | external_participants | smallint | ≥ 0, nur Seed (ADR-0008) |
@@ -688,7 +688,7 @@ und können dort ausgenommen werden (Vorschlag).
   Kernlogik ohne Abhängigkeiten.
 - **Bewusste Abweichungen:** (1) Fachregeln für Teilnahme doppelt in TS und SQL (ADR-0003, ADR-0006),
   abgesichert durch gleiche Fehlerfälle in Vertragstests. (2) Wertelisten doppelt in TS und SQL-Check
-  (ADR-0009). (3) Abhängigkeitsrichtung Datenzugriff → Kernlogik (ADR-0003, Freigabe nötig).
+  (ADR-0009). (3) Abhängigkeitsrichtung Datenzugriff → Kernlogik (ADR-0003, angenommen am 26.12.2026).
   (4) Belegungszähler als gespeicherte Ableitung (ADR-0006). (5) Die Überschneidungsregel (F-53) steht ebenfalls in TS
   (`time-overlap`) und SQL (Migration 0006), nach demselben Muster wie die Platzregel (ADR-0003, ADR-0006); gleiche
   Fehlerfälle, Zeiträume halb offen. Eine eigene ADR gibt es dazu nicht (siehe `docs/tech-debt.md`).
@@ -700,7 +700,7 @@ Story-IDs aus `docs/backlog.md`, Stand 26.12.2026; der Status je Story steht im 
 | --- | --- | --- | --- |
 | F-05 Liste, F-08 Karte (Marker-Gruppen) | Entdecken, Kartenbühne, Bottom Sheet, `src/lib/map` | `listEvents`, `searchEvents`, `summarizePlaces`, `groupOverlappingMarkers` | events (SELECT anon) |
 | F-06/F-07/F-09 Filtern und Suche | Suchleiste, Chips, Filterdialog, event-search | `listEvents(filters)` | events |
-| F-12/F-13/F-14 Details | Detail, event-presentation | `getEvent`, `formatEventSchedule`, `describeCost` | events, profiles (Organisatorname) |
+| F-12/F-13/F-14 Details | Detail, event-presentation | `getEvent`, `formatEventSchedule`, `describeAgeGroup` | events, profiles (Organisatorname) |
 | F-17 Treffen erstellen | Erstellen-Assistent, event-validation | `createEvent` → `create_event` | events, participations |
 | F-52 Ortssuche für den Treffpunkt | Erstellen-Assistent (`place-search-fields`), Kartenbühne (`location-picker-map`), `src/lib/geocoding`, data-services | `PlaceSearch.findPlace`, `validatePlaceQuery` | – (nur Kartenpunkt, Straße nicht gespeichert) |
 | F-22 Teilnehmen (inkl. letzter Platz) | Teilnehmen-Knopf, `use-participation`, participation | `joinEvent` → `join_event` | participations, events.participant_count |
@@ -737,7 +737,7 @@ Zusätzliche Architekturtreiber für E-8:
 ```mermaid
 flowchart TD
   subgraph UI["Oberfläche"]
-    VenuePages["Seiten /hallen/[id] (mit Kartenausschnitt), /meine-anfragen, /betreiber, /betreiber/halle"]
+    VenuePages["Seiten /hallen/[id] (mit Bildergalerie), /meine-anfragen, /betreiber, /betreiber/halle"]
     DiscoverVenues["Entdecken: Bereich „Hallen“ (aufklappbare Liste mit Belegung + Hallen-Marker)"]
     WizardLink["Erstellen-Assistent: „Gebuchte Halle verwenden“"]
     ProfileRole["Profil: Rolle „Betreiber“"]
@@ -936,7 +936,7 @@ classDiagram
     +requestBooking(input) Promise~BookingRequest~
     +listMyRequests() Promise~BookingRequest[]~
     +listOperatorRequests() Promise~OperatorRequestView[]~
-    +decideRequest(id, decision) Promise~OperatorRequestView~
+    +decideRequest(id, decision, finalPriceCents) Promise~OperatorRequestView~
     +cancelRequest(id) Promise~BookingRequest~
     +listOccupancy(venueId, from, to) Promise~OccupancyBlock[]~
   }
@@ -1107,7 +1107,7 @@ einer Testhalle ein Betreiberkonto zuordnet (Anleitung im Seed-Kommentar).
 | F-35 Betreiberentscheidung | Betreiberbereich, `booking-status`, `booking-conflict` | `decideRequest` → `decide_booking_request` | booking_requests.status, Exclusion-Constraint |
 | F-40 Anfragen verfolgen und stornieren | Meine Anfragen, `booking-status` | `listMyRequests`, `cancelRequest` → `cancel_booking_request` | booking_requests.status, events.booking_id |
 | F-42/F-43 Halle anbieten und pflegen | Profil (Rolle), Betreiberbereich, Hallenformular mit Ausstattung (`equipment-choice`, Fassung 2 vom 08.12.2026), Hallenseite „Ausstattung“, Entdecken „Hallen“, `venue-validation` | `isOperator`, `saveVenue` → `save_venue(p_equipment)`, `listVenues` | profiles.is_operator, venues (equipment), venue_opening_hours |
-| F-39 Hallenseite kompakt (Fassung 2 vom 08.12.2026, keine Schemaänderung) | Hallen-Seite mit Seitenspalte: „Auf einen Blick“ (Ausstattung, Hallenregeln), `venue-location-map` (Bereich „Lage der Halle“, wählt Karte oder Ersatzfläche über `useCanRenderMap`), `venue-location-canvas` (MapLibre nur im Browser, `interactive: false`), `venue-location-pin` (Nadel über `MarkerPillFace`), `PageFrame` mit Option `wide`, `venue-presentation`; `createThemedMap` mit Option `attribution` | `listHouseRules`, `VenueLocationMap({ venue })`, `PageFrame({ wide })` | venues (nur lesen) |
+| F-39 Hallenseite kompakt (Fassung 2 vom 08.12.2026, keine Schemaänderung) | Hallen-Seite mit Seitenspalte: „Auf einen Blick“ (Ausstattung, Hallenregeln), `venue-gallery` (Bilder der Halle, F-61; ersetzt seit 09.12.2026 die Standortkarte), `venue-presentation` | `listHouseRules`, `VenueGallery({ venue })` | venues, venue_images (nur lesen) |
 | F-37 Hallen aufklappen (07.12.2026) | Entdecken: `venue-result-list` (Zeilen mit `aria-expanded`), `venue-list-expansion` (`toggleVenueRow`), Kalender aus F-49 in der Zeile | `listVenues`, `listOccupancy` | venues, booking_requests |
 | F-49 Belegungskalender (Fassung 2: Raster Tage × Stunden, 07.12.2026) | Hallen-Seite und aufklappbare Zeile in Entdecken, `occupancy-calendar` (Tage und Abschnitte), `occupancy-grid` (Raster, Zellbeschriftung, Anfragenliste der Betreiberin), `berlin-clock` | `listOccupancy` → `list_venue_occupancy` / RLS | booking_requests |
 | F-50 Treffen mit Halle | Erstellen-Assistent, Detail („Halle gebucht“), `booking-link` | `createEvent({ bookingId })` → `create_event(p_booking_id)` | events.booking_id |
@@ -1284,7 +1284,6 @@ Tabelle: Bausteine der Stripe-Demo
 | `src/lib/payments` | Kernlogik (rein) | Regeln zum Bezahlen: Endpreis lesen und prüfen, Zahlungsart, Aufteilung, wer wie viel zahlen darf, Auswertung der Rückkehr, Zustände und Texte | `src/lib/venues` (`BookingRequest`, `bookingMessages`, `formatEuro`), `src/lib/events` (`SportEvent`) | Rundungs- und Rechenweg, Grenzwerte, Meldungstexte |
 | `PaymentRepository` (`src/lib/data/payment-repository.ts`) | Datenzugriff, Schnittstelle | Vertrag für Zahlungen, Zahlungsart und Anteile je Buchung | Kernlogik-Typen | Speicherort |
 | `LocalPaymentRepository` | Datenzugriff, Browser | Demo-Modus: Daten im `localStorage` (Ausnahme von ADR-0010), Verbuchen idempotent je `checkoutSessionId`, prüft vor dem Speichern mit der Kernlogik | `src/lib/payments`, `KeyValueStorage` (`persistent`), `LocalSession` | Speicherschlüssel, JSON-Format |
-| `PaymentLedger` | Kernlogik, Typ | Ein in sich geschlossener Speicherstand je Buchung: Plan, Anteile, Zahlungen. `LocalPaymentRepository` liest und schreibt ihn als Ganzes; die Kernlogik prüft Änderungen am Ledger | – | – |
 | `CheckoutGateway` (`src/lib/data/checkout-gateway.ts`) | Datenzugriff, nur Server | Vertrag „Checkout-Session anlegen“ und „Session prüfen“ | Kernlogik-Typen | Zahlungsanbieter |
 | `StripeCheckoutGateway` | Datenzugriff, nur Server | Umsetzung mit dem Paket `stripe` und dem geheimen Schlüssel | `CheckoutGateway`, Paket `stripe` | Stripe-API, Schlüssel, Antwortformat, Fehlertexte |
 | `src/app/api/stripe/stripe-handlers.ts`, `stripe-dependencies.ts` | Oberfläche, Server | Ablauf der Routen und ihre Verdrahtung mit Umgebungsvariablen und Gateway; Tests setzen eigene Abhängigkeiten ein | `CheckoutGateway`, `src/lib/payments` | – |
@@ -1324,10 +1323,10 @@ Tabelle: Schnittstelle PaymentRepository
 | `saveIntent?`, `listIntents?`, `removeIntent?` | – | merkt begonnene Zahlungen, damit keine doppelt ausgelöst wird (F-79) | – |
 | `recordPayment(payment: PaymentRecord): Promise<PaymentRecord>` | `payment` stammt aus `evaluateCheckoutReturn` (`kind: 'record'`) | Zahlung gespeichert; gleiche `checkoutSessionId` → unverändert (idempotent, F-64 AK21) | – |
 | `getPaymentPlan(bookingId): Promise<PaymentPlan>` | – | gespeicherter Plan oder `{ mode: 'full' }` (F-65 AK9) | – |
-| `savePaymentPlan(bookingId, plan: PaymentPlan): Promise<PaymentPlan>` | angemeldet, organisierende Person, noch keine Zahlung | Plan gespeichert | `PaymentError`: Meldungen aus `findPaymentPlanError`, `checkPaymentPlanChange` (F-65 AK3–AK6) |
+| `savePaymentPlan(bookingId, plan: PaymentPlan): Promise<PaymentPlan>` | noch keine Zahlung; ob die Person organisiert, prüft die Oberfläche vorher mit `checkPaymentPlanChange` | Plan gespeichert | `PaymentError`: Meldung aus `findPaymentPlanError` oder „schon gezahlt“ (F-65 AK3–AK6) |
 | `listShares(bookingId): Promise<PaymentShare[]>` | – | Anteile in gespeicherter Reihenfolge; leer = keine Aufteilung | – |
-| `saveShares(bookingId, shares: PaymentShare[]): Promise<PaymentShare[]>` | angemeldet, organisierende Person, genau ein gekoppeltes Treffen, keine Zahlung | Anteile gespeichert; bei Fehler nichts gespeichert | `PaymentError`: Meldungen aus `checkShareChange`, `findShareError` (F-66 AK5–AK14, AK19, AK20) |
-| `listPaymentStatesForVenue(venueId): Promise<{ bookingId; targetCents; paidCents }[]>` | angemeldet, Betreiberin der Halle | Summen je bestätigter Buchung, ohne Konto-Kennungen | `PaymentError` „Nur der Betreiber dieser Halle sieht den Zahlungsstand.“ (F-70 AK9) |
+| `saveShares(bookingId, shares: PaymentShare[], invitation?: BookingInfo): Promise<PaymentShare[]>` | organisierende Person, Buchung bestätigt mit Endpreis, keine Zahlung; ohne `invitation` genau ein gekoppeltes Treffen, mit `invitation` (F-73) keines nötig | Anteile und Einladung gespeichert; bei Fehler nichts gespeichert | `PaymentError`: Meldungen aus `checkShareChange` bzw. `checkInvitationChange`, `findShareError` (F-66 AK5–AK14, AK19, AK20) |
+| `listPaymentStatesForVenue(venueId): Promise<BookingPaymentSummary[]>` | angemeldet, Betreiberin der Halle | je bestätigter Buchung Endpreis, gezahlte Summe und Zahlungen mit Name, Betrag, Zeitpunkt; ohne Konto-Kennungen | `PaymentError` „Nur der Betreiber dieser Halle sieht den Zahlungsstand.“ (F-70 AK9) |
 
 Tabelle: Schnittstelle CheckoutGateway (nur Server)
 | Funktion (Signatur) | Vorbedingung | Nachbedingung | Fehlerfälle |
@@ -1381,7 +1380,7 @@ zahlen“. Übergänge: Zahlung verbucht, Buchung storniert, Beginn erreicht (Be
 gespeichert.
 
 **Kosten aufteilen.** Der Ablauf ist eine Kette von Prüfungen. Schritte: `checkShareChange` (bestätigt, organisierende Person, genau ein gekoppeltes Treffen, nicht abgesagt,
-keine Zahlung), Wahl „Gleichmäßig“ oder „Eigene Beträge“, `findShareError`, Speichern.
+keine Zahlung; bei einer Einladung nach F-73 stattdessen `checkInvitationChange` ohne Treffen), Wahl „Gleichmäßig“ oder „Eigene Beträge“, `findShareError`, Speichern.
 
 ### Datenmodell (Stripe-Demo)
 Die Datenbank ändert sich nicht. Es gibt keine Migration. Im Supabase-Modus bleibt `finalPriceCents` `null` (F-71 AK9). Im
@@ -1393,9 +1392,9 @@ Treffen und Hallen bleiben im Arbeitsspeicher (ADR-0010). Selbst gestellte Anfra
 Tabelle: Zahlungsdaten im Demo-Modus (localStorage)
 | Eintrag | Feld | Typ | Regel |
 | --- | --- | --- | --- |
-| `PaymentLedger` je `bookingId` | plan | `PaymentPlan` | `{ mode: 'full' }` oder `{ mode: 'deposit', depositPercent }` mit ganzer Zahl 1–99; fehlt → `full`; nach der ersten Zahlung nicht änderbar |
-| `PaymentLedger` | shares | `PaymentShare[]` | `userId`, `displayName`, `amountCents` (ganze Zahl ≥ 0); Summe = Endpreis; jede Person nimmt am gekoppelten Treffen teil; Reihenfolge: organisierende Person, dann Beitrittsreihenfolge; leer = keine Aufteilung; nach der ersten Zahlung nicht änderbar |
-| `PaymentLedger` | payments | `PaymentRecord[]` | `checkoutSessionId` (eindeutig, `cs_test_…`), `bookingId`, `payerId`, `amountCents` (ganze Zahl, 50–99 999 999); nur über `evaluateCheckoutReturn` |
+| `sportmate.payment-plans` je `bookingId` | plan | `PaymentPlan` | `{ mode: 'full' }` oder `{ mode: 'deposit', depositPercent }` mit ganzer Zahl 1–99; fehlt → `full`; nach der ersten Zahlung nicht änderbar |
+| `sportmate.payment-shares` je `bookingId` | shares | `PaymentShare[]` | `userId`, `displayName`, `amountCents` (ganze Zahl ≥ 0); Summe = Endpreis; jede Person nimmt am gekoppelten Treffen teil oder ist eingeladen (F-73); Reihenfolge: organisierende Person, dann Beitrittsreihenfolge; leer = keine Aufteilung; nach der ersten Zahlung nicht änderbar |
+| `sportmate.payments` (Liste) | payments | `PaymentRecord[]` | `checkoutSessionId` (eindeutig, `cs_test_…`), `bookingId`, `payerId`, `amountCents` (ganze Zahl, 50–99 999 999); nur über `evaluateCheckoutReturn` |
 | `BookingRequest` (localStorage, F-81) | finalPriceCents | `number \| null` | ganze Zahl 0 bis `Number.MAX_SAFE_INTEGER`; nur bei `confirmed` gesetzt; 0 = nichts zu zahlen |
 
 Beschädigte oder fremde Einträge im Speicher gelten als nicht vorhanden. Beträge über `Number.MAX_SAFE_INTEGER` oder nicht endliche
@@ -1439,10 +1438,10 @@ Tabelle: Anforderung → Realisierung der Stripe-Demo
 | Story | Bausteine | Schnittstellen | Daten |
 | --- | --- | --- | --- |
 | F-71 Endpreis beim Bestätigen | Betreiberbereich (Bestätigen-Dialog), „Meine Anfragen“, `euro-input`, `final-price`, `booking-status` | `decideRequest(…, finalPriceCents)`, `confirmBooking`, `parseEuroInput`, `findFinalPriceError` | `BookingRequest.finalPriceCents` (localStorage; Supabase `null`) |
-| F-64 Halle bezahlen | „Meine Anfragen“, Bezahlknopf, Rückkehrseite, Routen `status`/`checkout`/`session`, `stripe-settings`, `payment-offer`, `payment-rules`, `checkout-request`, `checkout-return` | `CheckoutClient`, `CheckoutGateway`, `PaymentRepository.listPayments`/`recordPayment` | `PaymentLedger.payments` (localStorage) |
-| F-65 Voll oder Anzahlung | Wahl der Zahlungsart, `payment-plan`, `share-status` | `getPaymentPlan`, `savePaymentPlan`, `calculateAppAmount` | `PaymentLedger.plan` |
-| F-66 Kosten aufteilen | Dialog „Kosten aufteilen“, `cost-split`, `share-change`, `friend-split` | `listShares`, `saveShares`, `EventRepository.listParticipants` (`userId`), `listEvents({ mine: true })` | `PaymentLedger.shares` |
-| F-67 Eigenen Anteil bezahlen | Bereich „Hallenkosten“ im Treffen-Detail, Karte „Meine Treffen“, `share-progress` | `listSharesForViewer`, `checkPaymentAllowed`, `evaluateCheckoutReturn` | `PaymentLedger.payments` |
+| F-64 Halle bezahlen | „Meine Anfragen“, Bezahlknopf, Rückkehrseite, Routen `status`/`checkout`/`session`, `stripe-settings`, `payment-offer`, `payment-rules`, `checkout-request`, `checkout-return` | `CheckoutClient`, `CheckoutGateway`, `PaymentRepository.listPayments`/`recordPayment` | `sportmate.payments` (localStorage) |
+| F-65 Voll oder Anzahlung | Wahl der Zahlungsart, `payment-plan`, `share-status` | `getPaymentPlan`, `savePaymentPlan`, `calculateAppAmount` | `sportmate.payment-plans` |
+| F-66 Kosten aufteilen | Dialog „Kosten aufteilen“, `cost-split`, `share-change`, `friend-split` | `listShares`, `saveShares`, `EventRepository.listParticipants` (`userId`), `listEvents({ mine: true })` | `sportmate.payment-shares` |
+| F-67 Eigenen Anteil bezahlen | Bereich „Hallenkosten“ im Treffen-Detail, Karte „Meine Treffen“, `share-progress` | `listSharesForViewer`, `checkPaymentAllowed`, `evaluateCheckoutReturn` | `sportmate.payments` |
 | F-70 Zahlungsstand für die Betreiberin | Anfragekarte im Betreiberbereich, `booking-payment-state`, `operator-view` | `listPaymentStatesForVenue`, `toOperatorRequestView` (`paymentState`) | abgeleitet, nichts gespeichert |
 | F-73 bis F-76, F-78 Verbindlich buchen, Zahlungsliste | „Meine Anfragen“, „Meine Treffen“, `friend-split`, `payment-rows`, `booking-duplicate` | `saveShares`, `listSharesForViewer` | Anteile, Einladungen |
 | F-77 Halle löschen, F-72 Demo-Konto „Hallenbetreiber“ | Betreiberbereich | `VenueRepository.deleteVenue` (nur Demo) | Hallen im Arbeitsspeicher |
@@ -1453,8 +1452,9 @@ Tabelle: Anforderung → Realisierung der Stripe-Demo
 ### Risiken und offene Punkte (Stripe-Demo)
 - **Vision:** Bezahlen und Kostenaufteilung sind Nicht-Ziele, FB-08 ist verworfen. Die Demo ist gemergt, bleibt aber auf den
   Demo-Modus begrenzt und zählt nicht zum Produktumfang. Eine Teamentscheidung dazu steht aus.
-- **Stripe-Grenzen ungeprüft:** 50 Cent und 99 999 999 Cent je Zahlung sind vor dem Bauen in der Stripe-Dokumentation zu bestätigen
-  (F-64 O1). Dass eine Session mit freiem Betrag den geheimen Schlüssel braucht, ist ebenfalls zu bestätigen (Quelle offen).
+- **Stripe-Grenzen:** Der Mindestbetrag von 50 Cent steht in der Stripe-Dokumentation („Supported currencies“, geprüft am 26.12.2026).
+  Unsere Obergrenze von 99 999 999 Cent liegt unter der dort genannten Grenze für die meisten Karten. Eine Session legt der Server mit
+  dem geheimen Schlüssel an („Create a Checkout Session“; F-64 O1).
 - **Betrag vom Browser:** Der Server prüft den Betrag nicht gegen die Buchung. Im Testmodus ohne Geld hinnehmbar; bei echtem Geld
   wäre das ein Fehler (F-69).
 - **Öffentliche Checkout-Route ohne Begrenzung:** erlaubt beliebig viele Test-Sessions im Konto des Teams (F-64 O3).
@@ -1464,10 +1464,11 @@ Tabelle: Anforderung → Realisierung der Stripe-Demo
 - **Kante `venues` → `payments`:** Beide Pakete importieren sich gegenseitig. Eine Entscheidungsnotiz dazu gibt es nicht.
 
 ## Betrieb
-- Hosting: Vercel, Produktion https://sportmate-gamma.vercel.app (Supabase-Modus).
+- Hosting: Vercel, Produktion https://sportmate-gamma.vercel.app (Supabase-Modus). Am 26.12.2026 zeigte sie noch nicht den Stand von
+  `main`: `/impressum` und `/datenschutz` lieferten 404. Die Ursache ist noch nicht geklärt.
 - Daten: Supabase-Projekt des Teams (Region EU, Projekt-URL offen). Schema per Migration, Demodaten per
   `supabase/seed.sql` (vor jeder Präsentation erneut ausführen). Anleitung: `supabase/README.md`.
-- Auslieferung: Vercel baut bei Merge auf `main` (Einrichtung offen); Preview je Pull Request möglich.
+- Auslieferung: Aus welchem Branch Vercel baut, ist im Repository nicht belegt (offen).
 - Ohne `NEXT_PUBLIC_SUPABASE_URL`/`_ANON_KEY` läuft jede Bereitstellung im lokalen Demo-Modus.
 - Ortssuche (F-52): im Supabase-Modus an (Nominatim), im Demo-Modus feste Beispielliste. `NEXT_PUBLIC_PLACE_SEARCH=off` schaltet sie
   in beiden Modi ab (Groß-/Kleinschreibung und Rand-Leerzeichen egal); die Einstellung wirkt erst nach neuem Build. Eintrag in `.env.example`
@@ -1478,7 +1479,7 @@ Tabelle: Anforderung → Realisierung der Stripe-Demo
   ebenfalls ein Mensch. Neue Abhängigkeit `stripe` in `package.json`. Zahlungen prüft das Team im Stripe-Dashboard (Testmodus).
 
 ## Risiken und offene Punkte
-- **Freigaben des Menschen:** Abhängigkeitsrichtung (ADR-0003); Migration und Seed (Rechte/Schema) lesen.
+- **Prüfung durch einen Menschen:** Migrationen und Seed (Rechte, Schema) hat noch niemand vollständig gelesen.
 - **Datenbank:** Die Migrationen `0001` bis `0010` sind live angewendet (Prüfabfrage 26.12.2026), Regeln und Rechte lokal von Hand
   geprüft. Es fehlen automatische Integrationstests ab `0003` und das menschliche Lesen der Migrationen. Sechs Kopfkommentare
   nennen noch „nicht ausgeführt“ (REV-09).

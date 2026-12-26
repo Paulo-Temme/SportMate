@@ -42,7 +42,7 @@ Foundation, https://operations.osmfoundation.org/policies/nominatim/ (gelesen am
 - Neue externe Abhängigkeit: fällt der Dienst aus oder wird der Zugang entzogen, erscheint „Suche gerade nicht möglich – verschiebe
   die Karte selbst.“; Erstellen bleibt möglich. Verteilungssicht und Komponentendiagramm nennen den Dienst.
 - PLZ, Ort und Straße gehen zusammen mit der IP-Adresse der Person an die OpenStreetMap Foundation. Das gehört in die
-  Datenschutzerklärung (F-45, offen).
+  Datenschutzerklärung (F-45, umgesetzt).
 - Die Grenze 1 Anfrage pro Sekunde gilt für die ganze App; die Drossel im Browser schützt nur je Person. Bei mehr Nutzung als im
   Projekt (Pilot) neu prüfen: eigener Proxy mit Zwischenspeicher oder kommerzieller Dienst.
 - Neu prüfen, wenn sich die Nutzungsregeln ändern oder Autovervollständigung gewünscht wird.

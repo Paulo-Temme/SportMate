@@ -35,7 +35,7 @@ Geprüft wird der Code, nicht die Person. Jeder Befund braucht einen Beleg (Date
 - **A3** Fehlerfälle und Randwerte der Spec sind getestet (leer, Minimum, Maximum, eins darüber).
 - **A4** Nichts gebaut, was nicht in der Spec steht. Nichts aus der Spec fehlt.
 - **A5** Tests wurden vor dem Code committet. Alle Commits beginnen mit der Feature-ID.
-- **A6** Keine umgangenen Regeln: `skip`, `todo`, `only`, `any`, `@ts-ignore`, `@ts-expect-error`, `eslint-disable`. Erlaubt ist nur `describe.skipIf(!enabled)` für die Supabase-Integration.
+- **A6** Keine umgangenen Regeln: `skip`, `todo`, `only`, `any`, `@ts-ignore`, `@ts-expect-error`, `eslint-disable`. Erlaubt sind nur `describe.skipIf(!enabled)` für die Supabase-Integration und E2E-Tests, die nur für ein Gerät gelten.
 - **A7** Manuelle Testfälle sind ausführbar beschrieben (Vorbedingung, Schritte, Eingaben, erwartetes Ergebnis).
 
 ## Checkliste Stufe 2: Entwurf (Architekturregeln)

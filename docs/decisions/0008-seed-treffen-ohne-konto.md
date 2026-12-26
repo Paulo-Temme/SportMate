@@ -27,3 +27,5 @@ Personen haben dort keinen Eintrag, und Demo-Identitäten sollen nie serverseiti
 - Zwei kleine Sonderfelder im Schema, die nur für Demo-Daten gebraucht werden (bewusst, dokumentiert).
 - Treffen ohne `organizer_id` kann niemand absagen (`cancel_event` → `NOT_ORGANIZER`); gewollt.
 - Neu prüfen, wenn es echte Partner/Vereine gibt, die Treffen ohne persönliches Konto anbieten.
+
+Quelle: Supabase-Dokumentation, „Seeding your database“, <https://supabase.com/docs/guides/local-development/seeding-your-database> (geprüft am 26.12.2026).

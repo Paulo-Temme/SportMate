@@ -13,7 +13,7 @@ Review-Leitfaden `docs/review-leitfaden.md`.
 | --- | --- | --- | --- | --- | --- |
 | Unit | TC-U-xx | eine Funktion der Kernlogik ohne Oberfläche, Netz und Uhr: Validierung, Suche/Filter, Teilnahmeregeln, Anzeigetexte, Fehlerübersetzung, Zeilen-Abbildung, lokaler Datenzugriff | `src/lib/**/*.test.ts` neben der Datei | Vitest, Umgebung `node` | `make test`, `make check`, CI |
 | Komponente | TC-K-xx | eine React-Komponente oder reine UI-Hilfsfunktion: Beschriftung, Zustände, Ereignisse, Feldfehler mit `aria-invalid` | `src/components/**/*.test.ts(x)` | Vitest + Testing Library, Kopfkommentar `@vitest-environment jsdom` | `make test`, `make check`, CI |
-| Integration | TC-I-xx | Zusammenspiel mehrerer Bausteine: Anmeldung + Repository + Sitzung im lokalen Modus; Supabase-Repository gegen die **echte Datenbank** (RLS, RPC, Trigger, Überbuchungsschutz) | `tests/integration/*.int.test.ts` | Vitest; Supabase-Tests nur mit `SUPABASE_INTEGRATION=1` und gesetzten `NEXT_PUBLIC_SUPABASE_*`, sonst `skipIf` (übersprungen, nicht rot) | lokal: `make test`; Supabase: von Hand vor Änderungen an Schema, RPC oder Datenzugriff |
+| Integration | TC-I-xx | Zusammenspiel mehrerer Bausteine: Anmeldung + Repository + Sitzung im lokalen Modus; Supabase-Repository gegen die **echte Datenbank** (RLS, RPC, Trigger, Überbuchungsschutz) | `tests/integration/` und `*.int.test.ts(x)` neben der Datei | Vitest; Supabase-Tests nur mit `SUPABASE_INTEGRATION=1` und gesetzten `NEXT_PUBLIC_SUPABASE_*`, sonst `skipIf` (übersprungen, nicht rot) | lokal: `make test`; Supabase: von Hand vor Änderungen an Schema, RPC oder Datenzugriff |
 | Akzeptanz (E2E) | TC-A-xx | ein Akzeptanzkriterium als Nutzerweg durch die laufende App | `e2e/*.spec.ts`, gemeinsame Schritte in `e2e/support.ts` | Playwright 1.65, Projekte „Mobile Chrome“ (Pixel 7) und „Desktop Chrome“; Dev-Server Port 3010 im **lokalen Modus** (Supabase-Variablen leer) mit **Offline-Karte** (`NEXT_PUBLIC_MAP_MODE=offline`), `locale de-DE`, `timezoneId Europe/Berlin` | `make e2e`, lokal vor jedem Merge, nicht in der CI (Begründung unter „Grenzen“) |
 | Manuell / explorativ | TC-M-xx | was automatisch nicht sinnvoll oder noch nicht prüfbar ist: Supabase-Modus im Browser, Smoke-Test der RPCs, Darstellung | Katalog `docs/testing/testfaelle.md`, Ergebnis im Testbericht | Browser (mobil 375×812), Skript gegen die DB | vor Präsentationen, nach Schemaänderungen |
 | Nutzertest | – | echte Personen lösen Aufgaben | `docs/feedback/roh/`, Register `docs/feedback.md` | Aufgabenliste, eigener Fragebogen | Runde 1 am 08.12.2026 mit 1 Person |
@@ -43,7 +43,7 @@ beenden oder den Lauf auf einer sauberen Kopie des Commits ausführen (so im Tes
 
 | Quelle | Inhalt | Genutzt von |
 | --- | --- | --- |
-| `src/lib/events/demo-events.ts`, `demo-people.ts` | Demotreffen **relativ zu „jetzt“** (heute/morgen, Berliner Zeit), darunter ein ausgebuchtes (`Volleyball an der Hafenspitze`), ein abgesagtes (`Beachvolleyball am Ostseebad`), eines ohne Altersgruppe, eines mit Kosten (`Badminton zu zweit`, 3,50 €); Demopersonen Lea, Tom usw. ohne E-Mail | lokaler Modus, alle Akzeptanztests, Unit-Tests |
+| `src/lib/events/demo-events.ts`, `demo-people.ts` | Demotreffen **relativ zu „jetzt“** (heute/morgen, Berliner Zeit), darunter ein ausgebuchtes (`Volleyball an der Hafenspitze`), ein abgesagtes (`Beachvolleyball am Ostseebad`), eines ohne Altersgruppe; Demopersonen Lea, Tom usw. ohne E-Mail | lokaler Modus, alle Akzeptanztests, Unit-Tests |
 | `tests/fixtures/sample-events.ts` | gültige `EventInput` (`validInput`) und Beispieltreffen | Unit- und Integrationstests |
 | `src/components/test-support/sample-viewer-event.ts` | Treffen aus Sicht einer Person (Teilnahme/Organisation) | Komponententests |
 | feste Zeitpunkte im Test | z. B. `jetzt = 2026-10-26 08:00` inkl. Zeitumstellung 25.10./29.03. | `event-search`, `demo-events`, `event-presentation` |
@@ -55,7 +55,7 @@ Regeln: Keine echten personenbezogenen Daten, keine Passwörter im Code. Akzepta
 ## 4. Testfälle und Orakel
 
 - **Name:** Jeder Test nennt das Akzeptanzkriterium: `F-XX AKn: <was geprüft wird>`, z. B.
-  `F-22 AK2: lehnt Beitritt bei vollem Treffen ab`. Mehrere Kriterien: `F-12 AK1/AK3`. Feedback-Bezug in Klammern: `F-12 AK2 (FB-45)`.
+  `F-22 AK2: lehnt Beitritt bei vollem Treffen ab`. Mehrere Kriterien: `F-12 AK1/AK3`. Feedback-Bezug in Klammern: `F-12 AK3 (FB-45)`.
 - **Orakel sichtbar im Test:** Eingabe und erwartetes Ergebnis stehen im Testrumpf (z. B. `5 von 10 Plätzen frei`,
   Fehlermeldung wörtlich, `aria-invalid="true"`, URL `/anmelden?weiter=%2Ferstellen`). Hilfsfunktionen in `e2e/support.ts`
   bedienen nur, sie prüfen kein Ergebnis.
@@ -64,7 +64,7 @@ Regeln: Keine echten personenbezogenen Daten, keine Passwörter im Code. Akzepta
 - **Wiederholbar:** keine Abhängigkeit von Reihenfolge, echter Uhrzeit, Zufall oder Netz. Zeit wird übergeben (`now`),
   E2E läuft mit fester Zeitzone und Offline-Karte. Ausnahme mit Absicht: Supabase-Integration (echtes Netz, eigene Freigabe).
 - **Fehler zuerst als Test:** Ein gefundener Fehler bekommt zuerst einen Test, der ihn zeigt (rot), dann die Behebung.
-- Kein `skip`/`todo`/`only` außer dem bedingten `describe.skipIf(!enabled)` der Supabase-Tests.
+- Kein `skip`/`todo`/`only`. Ausnahmen: `describe.skipIf(!enabled)` der Supabase-Tests und zwei E2E-Tests, die nur für ein Gerät gelten.
 
 ## 5. Eintritts- und Austrittskriterien
 
@@ -96,17 +96,8 @@ Schweregrade für Fehler: **kritisch** (Datenverlust, Sicherheit, Kernablauf nic
 
 ## 7. Messung mit SE-Eval
 
-SE-Eval misst von außen ohne KI (Ablauf `docs/se-eval.md`). Letzte Messung: 23.11.2026, Commit `8e4f171` (vor den UI-Stories):
-
-| Kennzahl | Wert |
-| --- | --- |
-| Kognitive Komplexität Median / P90 / Funktionen > 15 | 1 / 3 / 0 |
-| tsc-strict-Fehler, Typ-Umgehungen, duplizierte Zeilen | 0 / 0 / 0 % |
-| ESLint-Befunde je KLOC (neutrale Konfiguration) | 18,43 |
-| Testfälle Unit / Integration / E2E (gezählt) | 97 / 1 / 1 |
-| Line / Branch Coverage | 92,71 % / 97,26 % |
-| Fehlgeschlagene / instabile Tests | 0 / 0 |
-| Mutation Score (767 Mutanten) | 7,69 % – **nicht verwertbar**, siehe Grenzen |
+SE-Eval misst von außen ohne KI (Ablauf `docs/se-eval.md`). Letzte Messung: 23.11.2026, Commit `004a9fa`. Die Werte und der Vergleich
+mit der ersten Messung stehen in `abgabe/testing.md`, Kapitel 9.
 
 ## 8. Grenzen (bewusst nicht oder nicht automatisch getestet)
 
@@ -122,9 +113,10 @@ SE-Eval misst von außen ohne KI (Ablauf `docs/se-eval.md`). Letzte Messung: 23.
   (`docs/testing/supabase-pruefung.md`).
 - **Supabase-Integration nicht in CI:** braucht echte Zugangsdaten; läuft von Hand. Ohne Variablen werden die 2 Fälle übersprungen.
 - **E2E-Tests laufen nicht in der CI.** Die Pipeline prüft Lint, Typen, Unit-, Komponenten- und lokale Integrationstests mit Coverage, den
-  Build und bei Pull Requests die Doku. Die E2E-Tests starten wir lokal vor dem Merge (`make e2e`); zuletzt bestanden 364, 2 waren gewollt
-  übersprungen (26.12.2026). Zwei Unregelmäßigkeiten sind dokumentiert: Ein Test schlug gelegentlich fehl (BUG-07, behoben), ein
-  anderer lief einmal in eine Zeitüberschreitung (F-40 AK2, Desktop, Ursache nicht belegt). Ein blockierender Schritt in der CI hätte
+  Build und bei Pull Requests die Doku. Die E2E-Tests starten wir lokal vor dem Merge (`make e2e`). Zuletzt
+  bestanden 366, 2 waren gewollt übersprungen (26.12.2026, Produktions-Build). Drei Unregelmäßigkeiten sind dokumentiert: BUG-07
+  (behoben), eine einzelne Zeitüberschreitung bei F-40 AK3 (Desktop, Ursache nicht belegt) und 10 Fehlschläge auf dem ausgelasteten
+  Entwicklungsserver (Testbericht). Lange Abläufe wie F-67 liegen dort nah am Zeitlimit von 30 Sekunden. Ein blockierender Schritt in der CI hätte
   in solchen Fällen Pull Requests ohne Fehler in der App aufgehalten. Risiko: Niemand erzwingt den lokalen Lauf, und ein Fehler, der
   nur im Browser auftritt, kann bis `develop` kommen. Spätere Lösung: ein eigener CI-Job für Playwright, der den Merge zuerst nicht
   blockiert und nach stabilen Läufen Pflicht wird. Der Punkt steht als technische Schuld in `docs/tech-debt.md`.

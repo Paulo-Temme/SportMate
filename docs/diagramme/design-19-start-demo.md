@@ -24,7 +24,7 @@ sequenceDiagram
     DS-->>C: SupabaseEventRepository, SupabaseAuthGateway, mode supabase
   else keine Konfiguration
     DS-->>C: LocalEventRepository mit Demotreffen, LocalAuthGateway, mode local
-    C-->>G: Banner „Demo-Modus – Beispieldaten, Änderungen gehen beim Neuladen verloren“
+    C-->>G: Banner „Demo-Modus – Anfragen und Zahlungen bleiben in diesem Browser, Treffen und Hallen springen beim Neuladen zurück“
   end
   C->>C: auth.getCurrentUser(), onAuthChange()
   L->>H: useEventList(emptyFilters, chronological)

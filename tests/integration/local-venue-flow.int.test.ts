@@ -30,7 +30,7 @@ describe('F-42/F-43: Halle anbieten über die Dienste des Demo-Modus', () => {
 });
 
 describe('F-35: Anfrage → Bestätigung → Stornierung über die Dienste des Demo-Modus', () => {
-  it('F-35 AK1/AK5: Lea fragt an, Nora bestätigt, Lea sieht "confirmed" und storniert', async () => {
+  it('F-35 AK1, F-40 AK3: Lea fragt an, Nora bestätigt, Lea sieht "confirmed" und storniert die bestätigte Buchung', async () => {
     const services = createServices();
     await services.auth.signInAsDemo('lea');
     const venue = (await services.venues.listVenues()).find((candidate) => candidate.name === 'Halle Demo (Testdaten)');

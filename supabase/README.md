@@ -1,7 +1,7 @@
 # Supabase für SportMate
 
 Schema, Rechte und Demodaten für den Betrieb mit Supabase. Ohne Supabase läuft die App im
-lokalen Demo-Modus (localStorage), siehe `docs/architecture.md` und ADR-0003.
+lokalen Demo-Modus (Daten im Browser), siehe `docs/architecture.md` und ADR-0003.
 
 > **Besondere Vorsicht:** Migrationen und Seed betreffen Rechte und Datenbankschema.
 > Vor dem ersten Anwenden liest ein Mensch alle Dateien (CLAUDE.md, "Besondere Vorsicht").

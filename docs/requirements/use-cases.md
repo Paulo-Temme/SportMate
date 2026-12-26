@@ -5,7 +5,7 @@ Sie ergänzen die User Stories: Eine Story beschreibt einen Nutzen, ein Use Case
 Die Schritte sind nummeriert; Ausnahmen stehen als a), b) direkt beim betroffenen Schritt. Meldungstexte und Grenzwerte
 stammen aus den Akzeptanzkriterien der genannten Stories. Weichen beide voneinander ab, gelten die Akzeptanzkriterien.
 
-Stand: 06.12.2026; Stand der Use Cases 7.1–8.2 am 07.12.2026 nach dem Abgleich mit dem Hallenpilot (ADR-0013) aktualisiert. „Stand“ je Use Case: umgesetzt (alle beteiligten Stories umgesetzt), teilweise oder geplant.
+Stand: 26.12.2026. „Stand“ je Use Case: umgesetzt (alle beteiligten Stories umgesetzt), teilweise oder geplant.
 
 ## Akteure
 
@@ -24,7 +24,7 @@ Stand: 06.12.2026; Stand der Use Cases 7.1–8.2 am 07.12.2026 nach dem Abgleich
 
 - **Ziel:** Ein neues Konto anlegen, um Treffen zu erstellen und ihnen beizutreten.
 - **Akteure:** Gast
-- **Stories:** F-01, F-45 · **Stand:** teilweise (F-45 geplant)
+- **Stories:** F-01, F-45 · **Stand:** teilweise (F-45: Text noch nicht von einem Menschen geprüft)
 - **Ablauf im Entwurf:** [design-07](../diagramme/design-07-anmelden.md)
 - **Vorbedingung:** Die Person ist nicht angemeldet.
 - **Schritte:**
@@ -77,7 +77,7 @@ Stand: 06.12.2026; Stand der Use Cases 7.1–8.2 am 07.12.2026 nach dem Abgleich
 
 - **Ziel:** Anderen zeigen, wer man ist und was man spielt, ohne private Daten preiszugeben.
 - **Akteure:** Sportinteressierte
-- **Stories:** F-03 · **Stand:** teilweise (im Demo-Modus geprüft)
+- **Stories:** F-03 · **Stand:** umgesetzt
 - **Ablauf im Entwurf:** [design-22](../diagramme/design-22-profil-pflegen.md)
 - **Vorbedingung:** Die Person ist angemeldet.
 - **Schritte:**
@@ -166,7 +166,7 @@ Stand: 06.12.2026; Stand der Use Cases 7.1–8.2 am 07.12.2026 nach dem Abgleich
 - **Schritte:**
   1. Das System zeigt Sportart, Tag und Uhrzeit, Treffpunkt, Niveau, Altersangabe, freie Plätze und den Status
      „Sucht noch Mitspielende (noch n)“ oder „Findet statt“.
-  2. Es zeigt Kosten („Kostenlos“ oder Betrag pro Person mit Hinweis), was mitzubringen ist und „Was erwartet dich?“.
+  2. Es zeigt, was mitzubringen ist, und „Was erwartet dich?“.
   3. Es zeigt, wer organisiert, mit Anzahl organisierter Treffen, aber ohne Kontaktdaten.
   4. Teilnehmende und der Organisator sehen die Anzeigenamen aller Teilnehmenden; andere sehen nur die Anzahl.
      - a) Treffen ausgebucht: „Ausgebucht“ statt freier Plätze, kein Beitritt möglich.
@@ -194,13 +194,13 @@ Stand: 06.12.2026; Stand der Use Cases 7.1–8.2 am 07.12.2026 nach dem Abgleich
 
 - **Ziel:** Ein Treffen veröffentlichen, damit fehlende Mitspieler beitreten.
 - **Akteure:** Organisator
-- **Stories:** F-17, F-25, F-51, F-52, F-53 · **Stand:** teilweise (F-51: Oberfläche im Supabase-Modus offen; F-52: Test gegen den echten Ortssuchdienst offen)
+- **Stories:** F-17, F-25, F-51, F-52, F-53, F-57, F-59 · **Stand:** teilweise (F-52: Test gegen den echten Ortssuchdienst offen; F-59 geplant)
 - **Ablauf im Entwurf:** [design-05](../diagramme/design-05-treffen-erstellen.md)
 - **Vorbedingung:** Die Person ist angemeldet; sonst zuerst Use Case 1.2.
 - **Schritte:**
   1. Der Organisator wählt „Treffen erstellen“.
   2. Er gibt Titel, Sportart (eine der festen oder „Andere Sportart“ mit eigenem Namen), Treffpunkt mit Kartenpunkt (auf Wunsch über PLZ, Ort und optional Straße mit „Suchen“, F-52), Datum, Beginn und Ende, Kapazität, Mindestzahl, Niveau,
-     Altersgruppe, Kosten, Mitbringen und Beschreibung ein.
+     Altersgruppe, Mitbringen und Beschreibung ein.
   3. Er wählt „Veröffentlichen“; das System prüft die Angaben.
      - a) Treffpunkt fehlt: Feld markiert mit „Bitte den Treffpunkt mit 5–200 Zeichen beschreiben.“, nichts wird gespeichert.
      - b) Beginn liegt in der Vergangenheit: „Der Termin muss in der Zukunft liegen“.
@@ -211,7 +211,7 @@ Stand: 06.12.2026; Stand der Use Cases 7.1–8.2 am 07.12.2026 nach dem Abgleich
      - g) „Andere Sportart“ ist gewählt, der Name hat weniger als 2 oder mehr als 30 Zeichen: Feld markiert mit „Bitte eine Sportart mit 2–30 Zeichen angeben.“, Schritt 2 öffnet sich nicht. Leerzeichen am Rand werden entfernt; eine Schreibweise einer festen Sportart („volleyball“) wird zur festen Sportart (F-51).
      - h) Ortssuche (F-52): Eingabe leer oder PLZ ohne 5 Ziffern: „Bitte PLZ (5 Ziffern) oder Ort angeben.“; Ort nicht gefunden: „Ort nicht gefunden – prüfe PLZ und Ort.“; Dienst nicht erreichbar: „Suche gerade nicht möglich – verschiebe die Karte selbst.“ In allen Fällen bleibt der Punkt unverändert und die Karte lässt sich von Hand verschieben.
   4. Das System speichert das Treffen; der Organisator zählt als erster Teilnehmender.
-- **Ergebnis:** Das Treffen erscheint in Liste und Karte und unter „Meine Treffen“ mit „Organisiert von dir“.
+- **Ergebnis:** Das Treffen erscheint in Liste und Karte und unter „Meine Treffen“ mit „Ich organisiere“.
 
 ### Use Case 4.2: Treffen bearbeiten
 
@@ -295,14 +295,15 @@ Stand: 06.12.2026; Stand der Use Cases 7.1–8.2 am 07.12.2026 nach dem Abgleich
 
 - **Ziel:** Wissen, was man organisiert und wo man zugesagt hat.
 - **Akteure:** Sportinteressierte, Organisator
-- **Stories:** F-24 · **Stand:** umgesetzt
+- **Stories:** F-24, F-54, F-56, F-83 · **Stand:** umgesetzt
 - **Ablauf im Entwurf:** [design-18](../diagramme/design-18-meine-treffen.md)
 - **Vorbedingung:** Die Person ist angemeldet.
 - **Schritte:**
   1. Die Person öffnet „Meine Treffen“.
-  2. Das System zeigt organisierte Treffen mit „Organisiert von dir“ und zugesagte mit „Angemeldet“, abgesagte mit „Abgesagt“.
+  2. Das System zeigt organisierte Treffen mit „Ich organisiere“ und zugesagte mit „Angemeldet“, abgesagte mit „Abgesagt“.
      - a) Keine Treffen: „Noch keine Treffen“ mit Link zur Übersicht.
-  3. Das Profil zeigt die Anzahl der Treffen, bei denen sie dabei ist und die sie organisiert.
+  3. Vergangene Treffen stehen unter „Vergangen“ und lassen sich mit „Nochmal organisieren“ als Vorlage nutzen.
+  4. Das Profil zeigt die Anzahl der Treffen, bei denen sie dabei ist und die sie organisiert.
 - **Ergebnis:** Die Person hat den Überblick über ihre Treffen.
 
 ## Epic 6: Benachrichtigungen
@@ -339,13 +340,13 @@ Stand: 06.12.2026; Stand der Use Cases 7.1–8.2 am 07.12.2026 nach dem Abgleich
 
 ## Epic 7: Hallen finden und anfragen
 
-Im Pilot sind alle Hallen gekennzeichnete Testdaten („Testdaten – keine echte Halle“).
+Im Pilot sind alle Hallen gekennzeichnete Testdaten („(Testdaten)“ im Namen).
 
 ### Use Case 7.1: Passende Halle finden
 
 - **Ziel:** Eine Halle finden, die zu Sportart und Zeit der Gruppe passt, und die Kosten vorher kennen.
 - **Akteure:** Gruppenverantwortliche, Gast
-- **Stories:** F-37, F-38, F-39 · **Stand:** teilweise (Hallenpilot im Demo-Modus: Liste, Karte, Hallenseite; Filter F-38 geplant)
+- **Stories:** F-37, F-38, F-39, F-49, F-62 · **Stand:** teilweise (Mindestbuchung und „Preis auf Anfrage“ fehlen; Filter F-38, Schritte 2 und 3, geplant)
 - **Ablauf im Entwurf:** [design-29](../diagramme/design-29-halle-finden.md)
 - **Vorbedingung:** keine; Stöbern geht ohne Konto.
 - **Schritte:**
@@ -368,11 +369,11 @@ Im Pilot sind alle Hallen gekennzeichnete Testdaten („Testdaten – keine echt
 
 - **Ziel:** Für die Gruppe eine Halle anfragen und wissen, dass die Anfrage noch nicht verbindlich ist.
 - **Akteure:** Gruppenverantwortliche; beteiligt: Hallenbetreiber
-- **Stories:** F-33, F-34, F-39 · **Stand:** teilweise (Hallenpilot im Demo-Modus; Supabase-Modus offen)
+- **Stories:** F-33, F-34, F-39, F-75 · **Stand:** teilweise (F-39)
 - **Ablauf im Entwurf:** [design-30](../diagramme/design-30-halle-anfragen.md)
 - **Vorbedingung:** Eine Halle ist gewählt (Use Case 7.1).
 - **Schritte:**
-  1. Die Person wählt „Anfrage stellen“. Die Hallenseite zeigt dabei Ausstattung und Hallenregeln unter „Auf einen Blick“ und in einem Kartenausschnitt „Lage der Halle“, wo die Halle liegt (F-39 Fassung 2, 08.12.2026).
+  1. Die Person wählt „Halle anfragen“. Die Hallenseite zeigt dabei Ausstattung und Hallenregeln unter „Auf einen Blick“ und in einem Kartenausschnitt „Lage der Halle“, wo die Halle liegt (F-39 Fassung 2, 08.12.2026).
      - a) Nicht angemeldet: Use Case 1.2, danach zurück zum Formular.
   2. Sie gibt Datum, Beginn, Ende und Gruppengröße ein; Name und Kontakt der verantwortlichen Person kommen fest aus ihrem Konto (F-33 Fassung 2, 08.12.2026; die Sportart wird nicht mehr abgefragt).
      - a) Ende vor Beginn: „Das Ende muss nach dem Beginn liegen“, nichts wird gespeichert.
@@ -388,7 +389,7 @@ Im Pilot sind alle Hallen gekennzeichnete Testdaten („Testdaten – keine echt
 
 - **Ziel:** Wissen, woran man ist, und keine Halle blockieren, die man nicht mehr braucht.
 - **Akteure:** Gruppenverantwortliche
-- **Stories:** F-40, F-41 · **Stand:** teilweise (F-40 im Pilot umgesetzt; F-41 geplant)
+- **Stories:** F-40, F-41 · **Stand:** teilweise (Hinweis F-41, Schritt 2, geplant)
 - **Ablauf im Entwurf:** [design-31](../diagramme/design-31-anfrage-verfolgen.md)
 - **Vorbedingung:** Die Person ist angemeldet.
 - **Schritte:**
@@ -410,16 +411,16 @@ Im Pilot sind alle Hallen gekennzeichnete Testdaten („Testdaten – keine echt
 
 - **Ziel:** Gruppen sehen vor der Anfrage richtige Angaben.
 - **Akteure:** Hallenbetreiber
-- **Stories:** F-42, F-43 · **Stand:** teilweise (Hallenpilot im Demo-Modus; Supabase-Modus offen)
+- **Stories:** F-42, F-43, F-61, F-77 · **Stand:** teilweise (Mindestdauer fehlt; Bild-Upload nie mit dem echten Speicher ausgeführt)
 - **Ablauf im Entwurf:** [design-32](../diagramme/design-32-halle-pflegen.md)
 - **Vorbedingung:** Ein Konto mit Betreiberrolle ist angemeldet; die Rolle vergibt nur das Team.
 - **Schritte:**
-  1. Der Betreiber öffnet „Mein Betrieb“ und wählt seine Halle.
+  1. Der Betreiber öffnet den „Betreiberbereich“ und wählt seine Halle.
      - a) Konto ohne Betreiberrolle: „Kein Zugriff“.
-  2. Er ändert Adresse, Sportarten, Ausstattung (feste Auswahl und eigene Punkte, F-43 seit 08.12.2026), Richtpreis, Mindestdauer, Stornobedingungen oder Öffnungszeiten und speichert; Bedingungen wie „keine Straßenschuhe“ stehen in den Hallenregeln.
-     - a) Name oder Adresse fehlt: Feld als „Pflichtfeld“ markiert, nichts wird gespeichert.
-     - b) Preis unter 0 €: „Der Preis muss 0 € oder mehr betragen“.
-     - c) Ende der Öffnungszeit vor dem Beginn: „Das Ende muss nach dem Beginn liegen“.
+  2. Er ändert Adresse, Sportarten, Ausstattung (feste Auswahl und eigene Punkte, F-43 seit 08.12.2026), Bilder, Richtpreis, Stornobedingungen oder Öffnungszeiten und speichert; Bedingungen wie „keine Straßenschuhe“ stehen in den Hallenregeln.
+     - a) Name oder Adresse fehlt: Meldung am Feld, nichts wird gespeichert.
+     - b) Preis unter 0 € oder über 500 €: „Bitte einen Richtpreis zwischen 0 und 500 € pro Stunde angeben.“
+     - c) Ende eines Zeitfensters vor dem Beginn: „Ein Zeitfenster muss nach seinem Beginn enden.“
   3. Das System speichert die Angaben.
 - **Ergebnis:** Die Hallendetails zeigen die neuen Angaben. Offene Anfragen behalten ihren Preis vom Absenden.
   Betreiber anderer Hallen können nichts ändern.
@@ -428,11 +429,11 @@ Im Pilot sind alle Hallen gekennzeichnete Testdaten („Testdaten – keine echt
 
 - **Ziel:** Nur selbst bestätigte Termine sind verbindlich; eine Hallenzeit wird nie doppelt vergeben.
 - **Akteure:** Hallenbetreiber; beteiligt: Gruppenverantwortliche
-- **Stories:** F-35, F-41, F-42 · **Stand:** teilweise (Bestätigen und Ablehnen im Pilot; F-41 geplant)
+- **Stories:** F-35, F-41, F-42, F-49, F-55 · **Stand:** teilweise (Leerzustand in F-55 ungeprüft; Hinweis F-41 geplant)
 - **Ablauf im Entwurf:** [design-33](../diagramme/design-33-anfrage-entscheiden.md)
 - **Vorbedingung:** Der Betreiber ist angemeldet; es gibt eine offene Anfrage für seine Halle.
 - **Schritte:**
-  1. Der Betreiber öffnet „Mein Betrieb“; das System zeigt die offenen Anfragen seiner Hallen mit Zeit, Sportart,
+  1. Der Betreiber öffnet den „Betreiberbereich“; das System zeigt die offenen Anfragen seiner Hallen mit Zeit, Sportart,
      Gruppengröße sowie Name und Kontakt der verantwortlichen Person.
   2. Er öffnet eine Anfrage.
      - a) Die Anfrage wurde inzwischen storniert: Sie steht als „Storniert“ da, ohne Schaltflächen zum Entscheiden.
@@ -449,14 +450,14 @@ Im Pilot sind alle Hallen gekennzeichnete Testdaten („Testdaten – keine echt
 
 - **Ziel:** Beim ersten Besuch verstehen, was SportMate ist, und den passenden Einstieg finden.
 - **Akteure:** Gast
-- **Stories:** F-31, F-32, F-44, F-45 · **Stand:** teilweise (F-44, F-45 geplant)
+- **Stories:** F-31, F-32, F-44, F-45 · **Stand:** teilweise (F-45: Text noch nicht von einem Menschen geprüft)
 - **Ablauf im Entwurf:** [design-19](../diagramme/design-19-start-demo.md)
 - **Vorbedingung:** keine
 - **Schritte:**
   1. Der Gast öffnet die Startseite; sie zeigt, was SportMate ist, die Schritte „Sportart wählen → Treffen finden → Bin dabei“
      und eine Kartenvorschau mit echten kommenden Treffen.
      - a) Keine kommenden Treffen oder Ladefehler: ein erklärender Text statt Markierungen; beide Einstiege bleiben sichtbar.
-     - b) Ohne Server-Konfiguration: Die App läuft im Demo-Modus mit dauerhaftem Hinweis „Demo-Modus – Beispieldaten“.
+     - b) Ohne Server-Konfiguration: Die App läuft im Demo-Modus mit dauerhaftem Hinweis „Demo-Modus“.
   2. Er wählt eine Sportart und landet in „Entdecken“ mit dieser Sportart vorgewählt.
      - a) Er wählt „Treffen erstellen“: als Gast zuerst die Anmeldung (Use Case 1.2).
   3. In der Fußzeile findet er Impressum und Datenschutzerklärung, lesbar ohne Anmeldung.
@@ -487,28 +488,29 @@ Im Pilot sind alle Hallen gekennzeichnete Testdaten („Testdaten – keine echt
 | 1.1 Registrieren | F-01, F-45 | teilweise |
 | 1.2 Anmelden, abmelden und zurück zum Treffen | F-01, F-02 | umgesetzt |
 | 1.3 Passwort zurücksetzen | F-36 | geplant |
-| 1.4 Profil pflegen | F-03 | teilweise |
+| 1.4 Profil pflegen | F-03 | umgesetzt |
 | 1.5 Konto löschen | F-04 | geplant |
 | 2.1 Treffen in der Liste finden und filtern | F-05, F-06, F-07, F-09 | umgesetzt |
 | 2.2 Treffen auf der Karte finden | F-08 | umgesetzt |
 | 2.3 Treffen in der Nähe eines Ortes suchen | F-10, F-11 | geplant |
 | 3.1 Treffendetails ansehen und entscheiden | F-12, F-13, F-14, F-20, F-25 | teilweise |
 | 3.2 Treffen teilen und Route öffnen | F-15, F-16 | teilweise |
-| 4.1 Treffen erstellen | F-17, F-25, F-51, F-52, F-53 | teilweise |
+| 4.1 Treffen erstellen | F-17, F-25, F-51, F-52, F-53, F-57, F-59 | teilweise |
 | 4.2 Treffen bearbeiten | F-19, F-26 | geplant |
 | 4.3 Treffen absagen | F-18, F-26, F-29 | teilweise |
 | 4.4 Teilnehmende verwalten | F-20, F-21 | teilweise |
 | 5.1 Einem Treffen beitreten | F-22, F-25, F-27, F-53 | teilweise |
 | 5.2 Teilnahme zurückziehen | F-23, F-27 | teilweise |
-| 5.3 Eigene Treffen überblicken | F-24 | umgesetzt |
+| 5.3 Eigene Treffen überblicken | F-24, F-54, F-56, F-83 | umgesetzt |
 | 6.1 Über Änderung oder Absage informiert werden | F-26, F-29 | geplant |
 | 6.2 Organisator über Zusagen, Absagen und fehlende Mindestzahl informieren | F-27, F-28 | geplant |
-| 7.1 Passende Halle finden | F-37, F-38, F-39 | teilweise |
-| 7.2 Halle anfragen | F-33, F-34, F-39 | teilweise |
+| 7.1 Passende Halle finden | F-37, F-38, F-39, F-49, F-62 | teilweise |
+| 7.2 Halle anfragen | F-33, F-34, F-39, F-75 | teilweise |
 | 7.3 Anfrage verfolgen und stornieren | F-40, F-41 | teilweise |
-| 8.1 Halle pflegen | F-42, F-43 | teilweise |
-| 8.2 Anfrage entscheiden | F-35, F-41, F-42 | teilweise |
+| 8.1 Halle pflegen | F-42, F-43, F-61, F-77 | teilweise |
+| 8.2 Anfrage entscheiden | F-35, F-41, F-42, F-49, F-55 | teilweise |
 | 9.1 SportMate kennenlernen | F-31, F-32, F-44, F-45 | teilweise |
 | 9.2 Mit Fehlern und Wartezeiten umgehen | F-46, F-47, F-48 | geplant |
 
-Stories ohne eigenen Use Case: F-30 (Nachricht an die Gruppe, Won't), F-49 (Belegungskalender, Teil von 7.1 und 8.2) und F-50 (Treffen an Hallenbuchung koppeln, Erweiterung von 4.1), beide seit dem Abgleich vom 07.12.2026 (ADR-0013).
+Stories ohne eigenen Use Case: F-30 (Nachricht an die Gruppe, Won't), F-50 (Erweiterung von 4.1), F-58 und F-60 (Anzeige in 2.1 und 3.1), F-63 (melden und blockieren, Erweiterung von 4.4) sowie
+die Bezahl-Demo F-64 bis F-67, F-70 bis F-74, F-76 und F-78 bis F-82, die nicht zum Produktumfang zählt.

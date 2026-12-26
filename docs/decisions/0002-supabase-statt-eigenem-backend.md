@@ -27,3 +27,5 @@ zusammengesetzte Schreibvorgänge. Schema und Rechte liegen versioniert in `supa
 - Anbieterbindung und Grenzen des kostenlosen Tarifs (z. B. Pausieren inaktiver Projekte) sind Risiken;
   konkrete Grenzwerte werden hier nicht angenommen (offen, bei Einrichtung prüfen).
 - Neu prüfen, wenn Anforderungen an Betrieb/Region/Datenschutz den Tarif übersteigen.
+
+Quelle: Supabase-Dokumentation, „Securing your data“, <https://supabase.com/docs/guides/database/secure-data> (geprüft am 26.12.2026).
