@@ -2,14 +2,14 @@
 
 ## 1. Teststrategie: Ebenen, Werkzeuge, Regeln
 
-Quelle: `docs/teststrategie.md` (Stand 23.11.2026).
+Quelle: `docs/teststrategie.md` (Stand 26.12.2026).
 
 | Ebene | ID im Katalog | Was wird geprüft | Wo | Werkzeug / Umgebung | Läuft wann |
 | --- | --- | --- | --- | --- | --- |
 | Unit | TC-U-xx | eine Funktion der Kernlogik ohne Oberfläche, Netz und Uhr: Validierung, Suche/Filter, Teilnahmeregeln, Anzeigetexte, Fehlerübersetzung, Zeilen-Abbildung, lokaler Datenzugriff | `src/lib/**/*.test.ts` neben der Datei | Vitest, Umgebung `node` | `make test`, `make check`, CI |
 | Komponente | TC-K-xx | eine React-Komponente oder reine UI-Hilfsfunktion: Beschriftung, Zustände, Ereignisse, Feldfehler mit `aria-invalid` | `src/components/**/*.test.ts(x)` | Vitest + Testing Library, Kopfkommentar `@vitest-environment jsdom` | `make test`, `make check`, CI |
 | Integration | TC-I-xx | Zusammenspiel mehrerer Bausteine: Anmeldung + Repository + Sitzung im lokalen Modus; Supabase-Repository gegen die **echte Datenbank** (RLS, RPC, Trigger, Überbuchungsschutz) | `tests/integration/*.int.test.ts` | Vitest; Supabase-Tests nur mit `SUPABASE_INTEGRATION=1` und gesetzten `NEXT_PUBLIC_SUPABASE_*`, sonst `skipIf` (übersprungen, nicht rot) | lokal: `make test`; Supabase: von Hand vor Änderungen an Schema, RPC oder Datenzugriff |
-| Akzeptanz (E2E) | TC-A-xx | ein Akzeptanzkriterium als Nutzerweg durch die laufende App | `e2e/*.spec.ts`, gemeinsame Schritte in `e2e/support.ts` | Playwright 1.65, Projekte „Mobile Chrome“ (Pixel 7) und „Desktop Chrome“; Dev-Server Port 3010 im **lokalen Modus** (Supabase-Variablen leer) mit **Offline-Karte** (`NEXT_PUBLIC_MAP_MODE=offline`), `locale de-DE`, `timezoneId Europe/Berlin` | `make e2e`, vor jedem Merge |
+| Akzeptanz (E2E) | TC-A-xx | ein Akzeptanzkriterium als Nutzerweg durch die laufende App | `e2e/*.spec.ts`, gemeinsame Schritte in `e2e/support.ts` | Playwright 1.65, Projekte „Mobile Chrome“ (Pixel 7) und „Desktop Chrome“; Dev-Server Port 3010 im **lokalen Modus** (Supabase-Variablen leer) mit **Offline-Karte** (`NEXT_PUBLIC_MAP_MODE=offline`), `locale de-DE`, `timezoneId Europe/Berlin` | `make e2e`, lokal vor jedem Merge, nicht in der CI (Begründung unter „Grenzen“) |
 | Manuell / explorativ | TC-M-xx | was automatisch nicht sinnvoll oder noch nicht prüfbar ist: Supabase-Modus im Browser, Smoke-Test der RPCs, Darstellung | Katalog `docs/testing/testfaelle.md`, Ergebnis im Testbericht | Browser (mobil 375×812), Skript gegen die DB | vor Präsentationen, nach Schemaänderungen |
 | Nutzertest | – | echte Personen lösen Aufgaben | `docs/feedback/roh/`, Register `docs/feedback.md` | Aufgabenliste, eigener Fragebogen | Runde 1 am 08.12.2026 mit 1 Person |
 
@@ -420,8 +420,8 @@ Datenbankebene geprüft (`docs/testing/supabase-pruefung.md`). Die Fälle in der
 | F-33 | M1 | AK1 | Supabase-Modus, Testkonto: „Halle Demo (Testdaten)“ anfragen wie AK1 | Zeile in `booking_requests` mit `status = requested`, `guide_price_cents = 5000` | lokal bestanden (Datenbank), Oberfläche offen |
 | F-33 | M2 | AK3, Q1 | Spalten von `booking_requests` ansehen | nur `responsible_name` und `contact` als Personendaten | lokal bestanden (Datenbank), Oberfläche offen |
 | F-34 | M1 | AK2 | `rpc('request_booking', { …, p_rules_accepted: false })` | Fehler `RULES_NOT_ACCEPTED`, keine Zeile | lokal bestanden (Datenbank), Oberfläche offen |
-| F-35 | M1 | AK6 | SQL-Editor: zwei überlappende Anfragen nacheinander auf `confirmed` setzen | zweite Anweisung scheitert am Exclusion-Constraint `booking_requests_no_double_confirmation` | lokal bestanden (Datenbank), Oberfläche offen |
-| F-35 | M2 | AK3 | Betreiberkonto mit Halle, zwei überlappende Anfragen im Betreiberbereich bestätigen | zweite: „In dieser Zeit ist die Halle bereits bestätigt vergeben.“ | lokal bestanden (Datenbank), Oberfläche offen |
+| F-35 | M1 | AK5 | SQL-Editor: zwei überlappende Anfragen nacheinander auf `confirmed` setzen | zweite Anweisung scheitert am Exclusion-Constraint `booking_requests_no_double_confirmation` | lokal bestanden (Datenbank), Oberfläche offen |
+| F-35 | M2 | AK4 | Betreiberkonto mit Halle, zwei überlappende Anfragen im Betreiberbereich bestätigen | zweite: „In dieser Zeit ist die Halle bereits bestätigt vergeben.“ | lokal bestanden (Datenbank), Oberfläche offen |
 | F-43 | M1 | AK1, AK2 | Profil → Rolle einschalten → Halle anlegen | Zeile in `venues` mit `operator_id` = Konto; `profiles.is_operator = true` | lokal bestanden (Datenbank), Oberfläche offen |
 | F-43 | M2 | AK4 | zweites Konto mit Rolle: `rpc('save_venue', …)` für die Halle von Konto 1 | Fehler `NOT_VENUE_OPERATOR`, Zeile unverändert | lokal bestanden (Datenbank), Oberfläche offen |
 | F-49 | M1 | AK4 | als Gast `rpc('list_venue_occupancy', …)`; als fremdes Konto `select * from booking_requests` | Gast: nur Zeitspannen der bestätigten Buchung; Konto: keine fremden Zeilen | lokal bestanden (Datenbank), Oberfläche offen |
@@ -465,8 +465,9 @@ einen Dev-Server je Projektordner).
 Die Pipeline steht in `.github/workflows/ci.yml` und läuft
 bei jedem Pull Request und bei jedem Push auf `main` und `develop` auf `ubuntu-latest` mit Node.js 22, ohne
 Supabase-Variablen (also im lokalen Modus). Jeder Schritt bricht bei einem Fehler ab; nur `make trace` ist laut
-Schrittname nicht blockierend. Akzeptanztests und Supabase-Integration laufen nicht in der CI, sondern von Hand vor dem
-Merge (gestrichelt).
+Schrittname nicht blockierend. Bei Pull Requests prüft `make docs-check` zusätzlich die Doku. Akzeptanztests und
+Supabase-Integration laufen nicht in der CI, sondern von Hand vor dem Merge (gestrichelt). Warum das so ist und welches Risiko bleibt,
+steht in Abschnitt 10.
 
 ```mermaid
 flowchart TB
@@ -478,7 +479,8 @@ flowchart TB
   S5 --> S6["make typecheck<br/>tsc"]
   S6 --> S7["make coverage<br/>Vitest: Unit, Komponente,<br/>lokale Integration + Coverage src/lib"]
   S7 --> S8["make build<br/>next build"]
-  S8 --> OK(["CI grün:<br/>Merge durch Menschen möglich"])
+  S8 --> S9["make docs-check<br/>Doku passt zum Code<br/>(nur Pull Request)"]
+  S9 --> OK(["CI grün:<br/>Merge durch Menschen möglich"])
   subgraph LOCAL["von Hand vor dem Merge (nicht in der CI)"]
     L1["make e2e<br/>Playwright, 2 Projekte"]
     L2["SUPABASE_INTEGRATION=1<br/>Integration gegen echte DB<br/>(bei Schema/RPC/Datenzugriff)"]
@@ -494,10 +496,27 @@ Folge: Ein Fehler, der nur im Browser (E2E) oder nur gegen die echte Datenbank a
 (vgl. BUG-01, REV-02). Ob die CI auf GitHub für jeden Commit tatsächlich grün gelaufen ist, ist in diesem Dokument nicht
 belegt; die Läufe sind auf GitHub unter „Actions“ einsehbar (Nachweis offen).
 
-### 4.2 Letzter Lauf: 08.12.2026
+### 4.2 Letzter Lauf: 26.12.2026
 
-Am 08.12.2026 haben wir auf dem Stand mit F-51 bis F-53 gemessen. Alle Zahlen in diesem Dokument beziehen sich auf diesen Lauf,
-sofern kein früherer Lauf mit Datum genannt ist (Abschnitte 4.2a und 4.2b).
+Tabelle: Testlauf vom 26.12.2026 (Commit `989acf6`)
+
+| Ebene | Befehl | bestanden | fehlgeschlagen | übersprungen |
+| --- | --- | ---: | ---: | ---: |
+| Unit, Komponente, Integration (lokal) | `npx vitest run` | 1663 | 0 | 2 |
+| Akzeptanz / E2E, mobil und Desktop | `npx playwright test` | 364 | 0 | 2 |
+
+Übersprungen sind zwei Fälle gegen eine echte Supabase-Datenbank und zwei E2E-Tests, die nur für das andere Gerät gelten. Im Lauf davor
+brach ein E2E-Test (F-40 AK2, Desktop) einmal durch Zeitüberschreitung ab; die Wiederholung bestand. Die Coverage haben wir nicht neu
+gemessen. Die Aufteilung nach Ebenen und der Testfallkatalog in Abschnitt 2 stammen von den dort genannten früheren Ständen.
+
+Von Hand spielte Claude (KI) im Auftrag von Renat Schentler am selben Tag den Hallenablauf im Demo-Modus durch: Der Hallenbetreiber lädt
+ein Bild hoch, es erscheint als Titelbild auf Hallenseite und Karte. Lea fragt die Halle für 10 Personen und 2 Stunden an, der Richtpreis
+beträgt 60 €. Der Betreiber bestätigt. Das ist kein Nutzertest. In der Live-App sind Betreiberbereich und Bild-Upload nicht mit einem
+echten Konto getestet.
+
+#### Früherer Lauf: 08.12.2026
+
+Am 08.12.2026 haben wir auf dem Stand mit F-51 bis F-53 gemessen.
 
 | Ebene | Befehl | bestanden | fehlgeschlagen | übersprungen | Bemerkung (Ausgabe) |
 | --- | --- | ---: | ---: | ---: | --- |
@@ -505,7 +524,7 @@ sofern kein früherer Lauf mit Datum genannt ist (Abschnitte 4.2a und 4.2b).
 | Typprüfung | `make check` (Teil `tsc --noEmit`) | – | 0 Fehler | – | Exit 0 |
 | Unit + Komponente + Integration (lokal) | `make check` (Teil `vitest run`) | 817 | 0 | 2 | „Test Files 72 passed \| 1 skipped (73) · Tests 817 passed \| 2 skipped (819)“; übersprungen: 2 Supabase-Fälle ohne `SUPABASE_INTEGRATION=1` |
 | Akzeptanz / E2E | `npx playwright test` | 280 | 0 | 2 | 141 Tests × 2 Projekte = 282 Läufe; übersprungen gewollt: je ein Test, der nur mobil oder nur auf dem Desktop gilt |
-| Integration gegen echte Supabase-DB | `SUPABASE_INTEGRATION=1 npx vitest run` | – | – | – | nicht gelaufen (keine Zugangsdaten; Migrationen `0003` bis `0007` nicht angewendet) |
+| Integration gegen echte Supabase-DB | `SUPABASE_INTEGRATION=1 npx vitest run` | – | – | – | nicht gelaufen (keine Zugangsdaten) |
 
 Die Coverage haben wir nach F-37 nicht neu gemessen (offen); die letzten Werte stehen in Abschnitt 4.3 mit Datum. Der
 Playwright-Lauf stammt vom Entwicklungsstand mit F-52; bei der Konsistenzprüfung am selben Tag war der Testport belegt, die Zahl ist
@@ -616,7 +635,7 @@ E-8-Dateien im Datenzugriff (Zeilen / Zweige): `local-venue-repository.ts` 100 %
 Schwächste Zweigdeckung in `src/lib/venues`: `berlin-clock.ts` 68,75 %. Weiterhin schwach im Standardlauf:
 `supabase-event-repository.ts` 36,95 % / 32,43 %, `supabase-auth-gateway.ts` 71,42 % / 28,12 %, `supabase-client.ts` 75 % / 90 %,
 `data-services.ts` 84,61 % / 71,42 % (REV-02 offen). Die hohe Zeilen-Coverage von `supabase-venue-repository.ts` sagt nichts
-über die echte Datenbank: RLS, RPCs und Exclusion-Constraint sind ungetestet (Abschnitt 3.1).
+über die echte Datenbank: RLS, RPCs und Exclusion-Constraint sind nur lokal von Hand geprüft (Abschnitt 3.1).
 
 Stand 23.11.2026 (`004a9fa`) zum Vergleich:
 
@@ -695,7 +714,8 @@ Vorbehalt des menschlichen Reviews der Migration und der Anmelde-/Datenzugriffsd
 **Story-Reviews Hallenpilot E-8 (07.12.2026):** `specs/F-33/review.md` … `specs/F-50/review.md`, geprüft bei Commit `4b72335`
 auf `feature/E-8-hallenpilot`. Ergebnis je Story „Freigabe (Agenten-Review; menschliches Review offen)“, keine
 Verhaltensfehler, ein Befund „sollte“ (gegenseitige Modulabhängigkeit `lib/events` ↔ `lib/venues`, F-43), ein Betriebsrisiko
-„sollte“ (Migration `0003` vor dem Code bereitstellen, F-50), sonst Hinweise; F-35 AK5 (Exclusion-Constraint) „nicht geprüft“.
+„sollte“ (Migration `0003` vor dem Code bereitstellen, F-50), sonst Hinweise; F-35 AK5 (Exclusion-Constraint) damals „nicht geprüft“,
+seit 26.12.2026 lokal geprüft.
 Einzelheiten im Dokument „Implementierung“, Abschnitte 5 und 6.
 
 **Stand nach Nachprüfung auf `004a9fa`: 10 behoben (je Befund ein Commit), 5 offen.**
@@ -735,7 +755,7 @@ Review je Story (`specs/F-XX/review.md`): bisher nicht vorhanden; nur die Vorlag
 
 ## 7. Gefundene Fehler
 
-Quelle: `docs/testing/fehlerprotokoll.md` (Stand 08.12.2026). Bug-Tickets im Projekt-Board: Link offen.
+Quelle: `docs/testing/fehlerprotokoll.md` (Stand 26.12.2026). Bug-Tickets im Projekt-Board: Link offen.
 
 | ID | Datum | Gefunden durch | Beschreibung | Ursache | Behebung | Status |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -744,13 +764,14 @@ Quelle: `docs/testing/fehlerprotokoll.md` (Stand 08.12.2026). Bug-Tickets im Pro
 | BUG-03 | 23.11.2026 | Manueller explorativer Test im Supabase-Modus (TC-M-01, Orchestrator) | Veröffentlichte Treffen „Integrationstest Treffen“ aus den Supabase-Integrationstests waren in der App für alle sichtbar. Erwartet: Testläufe hinterlassen keine sichtbaren Daten. Schweregrad: wichtig (Fehler-Grad mittel, Testdaten in Produktivdaten). | `tests/integration/supabase-event-repository.int.test.ts` legt Treffen in der echten DB an und sagt sie nicht in jedem Fall ab (Kopfkommentar Z. 2; Fall „EVENT_FULL“). Siehe REV-03. | Altdaten vom Orchestrator gelöscht; Test sagt jedes erstellte Treffen in `afterEach` ab (auch bei Fehlschlag), Titel mit Präfix „[Test]“ (`d5d8a62`). | behoben; Nachweis: Integrationslauf mit echter DB (Orchestrator, 23.11.2026, 285/285 bestanden) – alle 4 neu angelegten „[Test] …“-Treffen in der DB `cancelled`, keine sichtbaren Testtreffen |
 | BUG-04 | 23.11.2026 | Code-Review (REV-01, reviewer) – durch Lesen gefunden, noch nicht durch Test belegt | Treffen länger als 12 Stunden: Schritte: im Supabase-Modus Treffen anlegen mit Beginn 06:00 und Ende 19:00 am selben Tag, sonst gültig. Erwartet: verständliche Meldung „höchstens 12 Stunden“ bereits im Formular (wie im lokalen Modus jede andere Regel). Tatsächlich (aus dem Code abgeleitet): Kernlogik nimmt an, die DB lehnt mit `INVALID_INPUT`/`events_max_duration` ab, angezeigt wird „Das Ende muss nach dem Beginn liegen.“ Im lokalen Modus wird das Treffen gespeichert (unterschiedliches Verhalten der Modi). Schweregrad: mittel. | Regel „Dauer ≤ 12 h“ steht nur in der Migration (Z. 115) und `docs/architecture.md`, nicht in `src/lib/events/event-validation.ts`; `supabase-error-translation.ts:35` bildet den Constraint auf das Feld `endsAt` ab und nimmt dessen erste Meldung. | Regel „höchstens 12 Stunden“ mit eigener Meldung in `src/lib/events/event-validation.ts`, `events_max_duration` in `supabase-error-translation.ts` darauf abgebildet (`ded1894`; Test und Umsetzung in einem Commit). | behoben; Nachweis: `event-creation.test.ts › F-17 AK4 (BUG-04): 12 Stunden sind erlaubt, 12 Stunden und 1 Minute nicht`, `supabase-error-translation.test.ts › F-17 AK4 (BUG-04): events_max_duration ergibt die Meldung zur Höchstdauer` grün im Endlauf |
 | BUG-05 | 07.12.2026 | Code-Review F-37 (REV-01, reviewer), bestätigt durch Probe auf Mobile und Desktop | Hallenliste in Entdecken: Ist der Fokus in den Details einer offenen Zeile (z. B. „Halle anfragen“) und wird Escape gedrückt, schließt die Zeile und der Fokus fällt auf `body` statt auf die Zeilen-Schaltfläche (Issue #5) | Beim Schließen werden die Details ausgehängt, ohne den Fokus zurückzusetzen (`venue-result-list.tsx:86`) | Beim Escape wird der Fokus vor dem Schließen auf die Zeilen-Schaltfläche gesetzt, wenn er in der offenen Zeile liegt (`useCloseOnOutside` in `venue-result-list.tsx`); Fokus außerhalb der Zeile bleibt. Tests: E2E `F-37 AK2h (BUG-05)` und Komponententest `venue-result-list.test.tsx`, rot in Commit 79a7e37, Fix 56e2c0b | behoben, gemergt am 08.12.2026 (Pull Request #20); Nachweis: `make check` 664 bestanden, E2E `f-37-hallen-aufklappen` 24/24 grün, Review Freigabe (`specs/F-37/review.md`, Abschnitt BUG-05) |
-| BUG-06 | 08.12.2026 | Review BUG-05 (REV-15, reviewer), Probe auf Mobile und Desktop | Belegungsraster: Wird „Vorherige 7 Tage“ gewählt und dadurch die erste Woche erreicht, wird der Knopf deaktiviert, während er den Fokus hat; der Fokus fällt auf `body` (Issue #19) | Knopf wird `disabled`, ohne den Fokus vorher zu versetzen (`occupancy-calendar.tsx:142`) | Wird durch Zurückblättern die erste Woche erreicht, geht der Fokus auf „Nächste 7 Tage“ (Commit 062ecea), Test zuerst (b45d1bb) | behoben auf Branch `fix/BUG-06-BUG-07-fokus-smoke`; Nachweis: Komponententest vor dem Fix rot, danach grün; E2E `f-49-belegung` 20/20 (26.12.2026) |
-| BUG-07 | 09.12.2026 | E2E-Lauf zu F-57 | Smoke-Test „F-05 AK5: Tab-Leiste führt per Klick zu allen vier Zielen“ schlägt gelegentlich fehl: Die Adresse lautet `/anmelden?weiter=%2Ferstellen` statt `/erstellen` (Issue #35) | Kein Fehler der App: Gäste werden absichtlich zur Anmeldung geleitet (F-01 AK5). Der Test lief als Gast und prüfte die Adresse mal vor, mal nach der Umleitung | Der Test klickt als angemeldete Demo-Person (`e2e/smoke.spec.ts`) | behoben auf Branch `fix/BUG-06-BUG-07-fokus-smoke` (Commit 9321d70); Nachweis: Smoke-Tests 15-mal wiederholt, 60/60 grün; ganze E2E-Suite 322 bestanden, 2 übersprungen (26.12.2026) |
+| BUG-06 | 08.12.2026 | Review BUG-05 (REV-15, reviewer), Probe auf Mobile und Desktop | Belegungsraster: Wird „Vorherige 7 Tage“ gewählt und dadurch die erste Woche erreicht, wird der Knopf deaktiviert, während er den Fokus hat; der Fokus fällt auf `body` (Issue #19) | Knopf wird `disabled`, ohne den Fokus vorher zu versetzen (`occupancy-calendar.tsx:142`) | Wird durch Zurückblättern die erste Woche erreicht, geht der Fokus auf „Nächste 7 Tage“ (Commit 062ecea), Test zuerst (b45d1bb) | behoben, gemergt am 26.12.2026 (Pull Request #68); Nachweis: Komponententest vor dem Fix rot, danach grün; E2E `f-49-belegung` 20/20 (26.12.2026) |
+| BUG-07 | 09.12.2026 | E2E-Lauf zu F-57 | Smoke-Test „F-05 AK5: Tab-Leiste führt per Klick zu allen vier Zielen“ schlägt gelegentlich fehl: Die Adresse lautet `/anmelden?weiter=%2Ferstellen` statt `/erstellen` (Issue #35) | Kein Fehler der App: Gäste werden absichtlich zur Anmeldung geleitet (F-01 AK5). Der Test lief als Gast und prüfte die Adresse mal vor, mal nach der Umleitung | Der Test klickt als angemeldete Demo-Person (`e2e/smoke.spec.ts`) | behoben, gemergt am 26.12.2026 (Pull Request #68, Commit 9321d70); Nachweis: Smoke-Tests 15-mal wiederholt, 60/60 grün; ganze E2E-Suite 322 bestanden, 2 übersprungen (26.12.2026) |
 | BUG-08 | 09.12.2026 | Ausprobieren im Browser (Renat Schentler) | Nach dem Wechsel Entdecken → Erstellen → Entdecken fehlen die Treffen-Symbole auf der Karte (Issue #39) | Nach der Rückkehr wurden die Marker nicht auf die neu aufgebaute Karte gesetzt | Marker werden auf die frische Karte neu gesetzt (Commit b8c74e0), Test zuerst (b5429ec) | behoben, gemergt am 09.12.2026 (Pull Request #45) |
 | BUG-09 | 09.12.2026 | Ausprobieren im Browser (Renat Schentler) | Neue Treffen zeigen keine Stadt, und die Suche nach der Stadt findet sie nicht; über der Liste steht „in Flensburg“ trotz anderer Städte (Issue #51) | Der gewählte Standort wurde ohne PLZ und Stadt gespeichert | Stadt aus der Ortssuche wird mitgespeichert, die Suche trifft auch die Stadt, der Zusatz entfällt (Commit c7589bf), Tests zuerst (9a32488) | behoben, gemergt am 09.12.2026 (Pull Request #55) |
 | BUG-10 | 09.12.2026 | Ausprobieren durch das Team | Die Ortssuche beim Erstellen findet PLZ und Ort oft nicht oder übernimmt eine falsche PLZ (Issue #60) | Die Demo-Liste kannte nur zwei Orte; Nominatim ignoriert die PLZ, wenn auch der Ort angegeben ist, und die gelieferte PLZ überschrieb die getippte | PLZ hat Vorrang, die getippte PLZ bleibt, Demo-Liste mit allen Flensburger PLZ (Commit dde9227), Tests zuerst (7168544) | behoben, gemergt am 09.12.2026 (Pull Request #63) |
+| BUG-11 | 26.12.2026 | Durchlauf aller Migrationen in einer lokalen Testdatenbank (`docs/testing/supabase-pruefung.md`) | Eine Betreiberin kann im Supabase-Modus kein Bild in den Ordner ihrer eigenen Halle hochladen (Issue #71) | Die Regeln für Hochladen und Löschen lasen `name` in der Unterabfrage als Hallenname statt als Dateipfad | Regeln prüfen `objects.name` (Commit 185628c), Test zuerst (1b564dc); live korrigiert am 26.12.2026 | behoben, gemergt am 26.12.2026 (Pull Request #73); Nachweis: alle 58 lokalen Prüfungen bestanden; echter Upload in der Live-App nicht getestet |
 
-10 Fehler gefunden: BUG-01 bis BUG-05 und BUG-08 bis BUG-10 behoben und gemergt, BUG-06 und BUG-07 behoben auf dem Branch `fix/BUG-06-BUG-07-fokus-smoke` (Issues #19 und #35). BUG-07 war ein Fehler im Test, nicht in der App. Die ersten vier fand der Endlauf vom 23.11.2026: Integrationstest gegen echte DB (1), manuelle explorative Tests (2), Code-Review (1); BUG-05 und BUG-06 fanden Code-Reviews mit Probe im Browser (Barrierefreiheit). Keiner der ersten vier wäre durch die Unit-Tests mit gemocktem Client allein aufgefallen.
+11 Fehler gefunden, alle behoben und in `develop` gemergt. BUG-07 war ein Fehler im Test, nicht in der App. Die ersten vier fand der Endlauf vom 23.11.2026: Integrationstest gegen echte DB (1), manuelle explorative Tests (2), Code-Review (1); BUG-05 und BUG-06 fanden Code-Reviews mit Probe im Browser (Barrierefreiheit). Keiner der ersten vier wäre durch die Unit-Tests mit gemocktem Client allein aufgefallen.
 
 ## 8. Nutzertests mit echten Personen
 
@@ -847,11 +868,20 @@ vom Team nicht gefüllt, keine Aussage über den Umsetzungsstand.
 - **Kein automatischer Paralleltest auf den letzten Platz.** Gleichzeitige Beitritte lassen sich mit Vitest nicht zuverlässig
   erzwingen. Stattdessen: Zeilensperre `select … for update` in `join_event` plus Check-Constraint `events_not_overbooked`
   (zweites Netz), per Code-Review geprüft (`docs/testing/review-protokoll.md`); sequenzieller Vollstand ist getestet (TC-I-08, TC-M-06).
+  Am 26.12.2026 liefen gleichzeitige Beitritte von Hand auf einem lokalen PostgreSQL: 100 von 100 Runden richtig
+  (`docs/testing/supabase-pruefung.md`).
 - **Supabase-Integration nicht in CI:** braucht echte Zugangsdaten; läuft von Hand (zuletzt voller Lauf 285/285, Orchestrator 23.11.2026). Ohne Variablen werden die 2 Fälle übersprungen (REV-02).
+- **E2E-Tests laufen nicht in der CI.** Die Pipeline prüft Lint, Typen, Unit-, Komponenten- und lokale Integrationstests mit Coverage, den
+  Build und bei Pull Requests die Doku. Die E2E-Tests starten wir lokal vor dem Merge (`make e2e`); zuletzt bestanden 364, 2 waren gewollt
+  übersprungen (26.12.2026). Zwei Unregelmäßigkeiten sind dokumentiert: Ein Test schlug gelegentlich fehl (BUG-07, behoben), ein
+  anderer lief einmal in eine Zeitüberschreitung (F-40 AK2, Desktop, Ursache nicht belegt). Ein blockierender Schritt in der CI hätte
+  in solchen Fällen Pull Requests ohne Fehler in der App aufgehalten. Risiko: Niemand erzwingt den lokalen Lauf, und ein Fehler, der
+  nur im Browser auftritt, kann bis `develop` kommen. Spätere Lösung: ein eigener CI-Job für Playwright, der den Merge zuerst nicht
+  blockiert und nach stabilen Läufen Pflicht wird. Der Punkt steht als technische Schuld in `docs/tech-debt.md`.
 - **E2E nur im lokalen Modus und mit Offline-Karte;** Supabase-Modus und Online-Vektorkarte sind manuell geprüft (TC-M-01).
-- **Hallenpilot E-8 nur im Demo-Modus geprüft:** Migration `0003` ist nicht angewendet; es gibt keine Supabase-Integrationstests
-  für E-8 und die 9 manuellen Supabase-Testfälle (3.1) sind offen. Der Doppelbuchungsschutz ist in der Kernlogik getestet,
-  Zeilensperre und Exclusion-Constraint in der Datenbank nicht (NFR-6).
+- **Hallenpilot in der Oberfläche nur im Demo-Modus geprüft.** Die Migrationen `0001` bis `0010` sind live angewendet (26.12.2026), Regeln
+  und Rechte haben wir lokal in der Datenbank geprüft (Abschnitt 3.1), auch das gleichzeitige Bestätigen (50 von 50 Runden richtig).
+  Automatische Integrationstests dafür fehlen. Betreiberbereich und Bild-Upload sind in der Live-App nicht mit echtem Konto getestet.
 - **Nur Chromium** (Mobile Chrome, Desktop Chrome); Safari/Firefox nicht automatisch.
 - **Barrierefreiheit** nur über Rollen/Beschriftungen in den Tests und Review; kein automatischer Audit (axe), kein Screenreader-Test.
 - **Nutzertest bisher mit einer Person** (Abschnitt 8). Akzeptanztests prüfen die Spezifikation, nicht die Brauchbarkeit für echte Personen.
