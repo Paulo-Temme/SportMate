@@ -16,7 +16,7 @@ F-36 bis F-38 vergeben. Diese Gliederung ist die verbindliche Basis; die Umsetzu
 altes F-36 „Betreiber bietet Halle an“ → F-42 (Rolle) und F-43 (Halle pflegen), Hallen in Entdecken → F-37/F-39,
 „Meine Anfragen“ und Stornieren → F-40, altes F-37 „Belegungskalender“ → neu F-49, altes F-38 „Treffen an Hallenbuchung
 koppeln“ → neu F-50. Commit-Nachrichten vor dem Abgleich nennen die alten IDs. Status der Hallen-Stories nach dem Abgleich
-der Umsetzung mit den AKs dieser Fassung; Abweichungen stehen bei der Story und in `abgabe/LUECKEN.md`.
+der Umsetzung mit den AKs dieser Fassung; Abweichungen stehen bei der Story.
 
 Abgleich 26.12.2026: Status der Stories F-57, F-58 und F-60 bis F-83 an develop (`89d173d`) angeglichen. Die Stripe-Demo (F-64–F-67, F-70–F-83, ADR-0015) ist
 seit dem 14.12.2026 gemergt (Pull Request #66). Sie läuft nur im Demo-Modus mit Stripe-Testschlüsseln; echte Zahlungen gibt es nicht, das
