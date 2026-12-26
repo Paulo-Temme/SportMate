@@ -46,7 +46,7 @@ export interface DataServices {
   /** Melden, Blockieren, eigene Sperre (F-63). */
   moderation: ModerationRepository;
   placeSearch: PlaceSearch;
-  /** Zugang zu den Stripe-Routen des Servers (F-71: nur die Statusabfrage). */
+  /** Zugang zu den Stripe-Routen des Servers (Status, Checkout, Zahlung prüfen; F-64). */
   checkout: CheckoutClient;
   /** Verbuchte Zahlungen (F-64); im Supabase-Modus `null`, dort wird nicht bezahlt. */
   payments: PaymentRepository | null;

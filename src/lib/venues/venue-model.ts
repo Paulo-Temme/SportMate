@@ -45,10 +45,10 @@ export type Venue = VenueInput & {
   isViewerOperator: boolean;
 };
 
-/** Gespeicherter Zustand einer Anfrage (ADR-0012). */
 /** Grund einer Stornierung durch das System: die Halle wurde gelöscht (F-77). */
 export type BookingCancelReason = 'venue_deleted';
 
+/** Gespeicherter Zustand einer Anfrage (ADR-0012). */
 export type BookingStatus = 'requested' | 'confirmed' | 'declined' | 'cancelled';
 
 /** Entscheidung der Betreiberin über eine Anfrage. */

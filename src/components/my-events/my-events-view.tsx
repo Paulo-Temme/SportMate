@@ -1,5 +1,5 @@
 'use client';
-// "Meine Treffen": Kachel "Nächstes Treffen", Reiter "Ich nehme teil" und "Ich organisiere" mit Karten,
+// "Meine Treffen": Kachel "Nächstes Treffen", Reiter "Ich nehme teil", "Ich organisiere" und "Vergangen",
 // Rückzug und Absage mit Bestätigung, Vorschläge im Leerzustand (F-24, F-54, F-18, F-23).
 import { motion, useReducedMotion } from 'motion/react';
 import Link from 'next/link';
@@ -160,9 +160,9 @@ function SignedInView() {
 }
 
 /**
- * Seite "Meine Treffen": Kachel „Nächstes Treffen“ und zwei Reiter mit Karten.
+ * Seite "Meine Treffen": Kachel „Nächstes Treffen“ und drei Reiter mit Karten.
  * Rückgabe: Kachel, Reiter und Karten; Gäste sehen einen Hinweis zur Anmeldung.
- * Feature: F-24, F-54
+ * Feature: F-24, F-54, F-56
  */
 export function MyEventsView() {
   const { user, authReady } = useAppServices();

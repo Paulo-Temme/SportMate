@@ -5,7 +5,7 @@ import type { BookingCancelReason } from '../venues/venue-model';
 export const paymentLimits = {
   /** Technische Grenze gegen Überlauf. */
   maxSafeCents: Number.MAX_SAFE_INTEGER,
-  /** Kleinster Betrag, den Stripe je Zahlung annimmt (F-64, Stripe-Dokumentation vor dem Bauen prüfen). */
+  /** Kleinster Betrag, den Stripe je Zahlung annimmt (F-64, Stripe-Dokumentation „Supported currencies“). */
   minPayableCents: 50,
   /** Größter Betrag, den Stripe je Zahlung annimmt (F-64). */
   maxPayableCents: 99_999_999,
