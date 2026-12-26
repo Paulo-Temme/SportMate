@@ -134,7 +134,7 @@ Supabase-Integrationstests.
 
 - Der Supabase-Free-Tarif kann inaktive Projekte pausieren; dann zeigt die Live-App keine Daten (`docs/architecture.md`, Risiken).
 - OpenFreeMap hat keine Verfügbarkeitszusage; bei Ausfall erscheint die Offline-Karte.
-- Fehler: BUG-01 bis BUG-04 sind behoben und gemergt, BUG-05 ist auf einem Branch behoben (Pull Request #20 noch nicht gemergt), BUG-06 (Fokus im Belegungsraster, Issue #19) ist offen (Fehlerprotokoll, Stand 08.12.2026).
+- Fehler: BUG-01 bis BUG-05 und BUG-08 bis BUG-10 sind behoben und gemergt, BUG-06 (Fokus im Belegungsraster) und BUG-07 (instabiler Smoke-Test) sind auf einem Branch behoben (Fehlerprotokoll, Stand 26.12.2026).
 - Hallenpilot E-8: nur Testhallen; Öffnungszeiten nur als Wochenmuster (keine Feiertage), keine Buchung über Mitternacht,
   keine Benachrichtigung bei Bestätigung oder Ablehnung (Status beim Öffnen von „Meine Anfragen“). Im Supabase-Modus erst
   nach den Migrationen `0003` bis `0007`.

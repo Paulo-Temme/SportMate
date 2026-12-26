@@ -21,6 +21,7 @@ der Umsetzung mit den AKs dieser Fassung; Abweichungen stehen bei der Story und 
 Abgleich 26.12.2026: Status der Stories F-57, F-58 und F-60 bis F-83 an develop (`89d173d`) angeglichen. Die Stripe-Demo (F-64–F-67, F-70–F-83, ADR-0015) ist
 seit dem 14.12.2026 gemergt (Pull Request #66). Sie läuft nur im Demo-Modus mit Stripe-Testschlüsseln; echte Zahlungen gibt es nicht, das
 Vision-Nicht-Ziel „Bezahlung“ gilt weiter. F-68 und F-69 bleiben zurückgestellt. F-60 bis F-62 haben keine Spec, ihre Kriterien stehen in den Issues #40, #43, #53 und #54.
+Testlauf dazu am 26.12.2026 (develop mit den Fehlerbehebungen zu BUG-06 und BUG-07): Vitest 1619 bestanden, 2 übersprungen; Playwright 322 bestanden, 2 übersprungen.
 
 Gemeinsame Begriffe für alle Akzeptanzkriterien:
 - Sportarten, Niveaus und Altersgruppen wie in `src/lib/events/event-model.ts` (F-00): Niveaus „Alle Niveaus“,
