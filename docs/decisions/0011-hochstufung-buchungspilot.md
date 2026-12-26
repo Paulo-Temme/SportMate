@@ -1,6 +1,6 @@
 # ADR-0011: Hochstufung des Sportstätten-Buchungspilots (E-8) inklusive Betreiberseite
 
-Status: angenommen (Teamentscheidung 07.12.2026), menschliche Bestätigung des Dokuments offen · Datum: 2026-12-07 · Rolle: architect (im Auftrag des Orchestrators)
+Status: angenommen (Teamentscheidung 07.12.2026; Dokument bestätigt: Renat Schentler, 26.12.2026) · Datum: 2026-12-07 · Rolle: architect (im Auftrag des Orchestrators)
 
 > Hinweis (07.12.2026): Die Story-IDs in dieser Notiz sind die des Pilots vor dem ID-Abgleich. Zuordnung alt → neu siehe
 > [ADR-0013](0013-id-abgleich-hallenpilot.md) (u. a. F-36 → F-42/F-43, F-37 → F-49, F-38 → F-50, F-35 AK5 → F-40 AK2).

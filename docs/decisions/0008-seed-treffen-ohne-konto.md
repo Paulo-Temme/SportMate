@@ -1,6 +1,6 @@
 # ADR-0008: Seed-Treffen ohne Konto
 
-Status: vorgeschlagen · Datum: 2026-11-23 · Rolle: architect
+Status: angenommen (Renat Schentler, 26.12.2026) · Datum: 2026-11-23 · Rolle: architect
 
 ## Kontext
 Eine leere Karte überzeugt in Demo und Nutzertest nicht. Demotreffen brauchen einen Organisator und eine

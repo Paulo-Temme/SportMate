@@ -174,7 +174,7 @@ beschreiben nicht den hier getesteten Commit).
 - **Supabase-Integration nicht in CI** und im Standardlauf übersprungen (REV-02).
 - **E2E nur lokaler Modus, Offline-Karte, nur Chromium.** Supabase-Modus und Online-Karte nur manuell (TC-M-01 … TC-M-03).
 - **Barrierefreiheit** nur über Rollen/Beschriftungen und Review, kein axe-Audit, kein Screenreader-Test.
-- **Kein realer Nutzertest bis P6.**
+- **Nutzertest bisher mit einer Person** (NT1, 08.12.2026, `docs/testing/nutzertests/2026-12-08-runde-1/auswertung.md`).
 - BUG-04 wurde aus dem Code abgeleitet; der Nachweis der Behebung erfolgt über Unit-Tests der Kernlogik, nicht über einen Supabase-E2E-Lauf.
 - Supabase-Integrationslauf (285/285) vom Orchestrator übernommen, in diesem Endlauf nicht selbst wiederholt (keine `.env`-Zugriffe für Agenten).
 

@@ -1,6 +1,6 @@
 # ADR-0002: Supabase statt eigenem Backend
 
-Status: vorgeschlagen · Datum: 2026-11-23 · Rolle: architect · Vorarbeit: P3 ADR-02, ADR-04
+Status: angenommen (Renat Schentler, 26.12.2026) · Datum: 2026-11-23 · Rolle: architect · Vorarbeit: P3 ADR-02, ADR-04
 
 ## Kontext
 Die App braucht Konten (E-Mail/Passwort), dauerhafte Treffen und Teilnahmen mit Integritätsregeln

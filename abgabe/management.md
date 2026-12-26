@@ -161,10 +161,10 @@ Stellen im Protokoll („Besondere Vorsicht“, z. B. `specs/F-01/log.md`).
 | `/retro <Sprint>` | je Sprint | Retrospektive mit Fakten aus dem Repo und Antworten des Teams |
 | `/abgabe [Bereich]` | vor Präsentationen und vor der Abgabe | Entwürfe der Abgabedokumente mit Liste der Lücken |
 
-### 3.4 Stand der Freigaben (23.11.2026)
+### 3.4 Stand der Freigaben (26.12.2026)
 
-Vision, Architektur, ADRs, Backlog und Specs tragen „Freigabe offen“; alle Feedback-Konsequenzen haben den Status
-„Vorschlag“. Das menschliche Review der Migration und der Anmelde-/Datenzugriffsdateien steht laut Review-Protokoll aus.
+Alle ADRs sind angenommen und alle Feedback-Konsequenzen entschieden (0001–0010, 0012 und FB-01 – FB-58 am 26.12.2026,
+Renat Schentler). Vision, Architektur, Backlog und einzelne Specs tragen noch „Freigabe offen“. Das menschliche Review der Migration und der Anmelde-/Datenzugriffsdateien steht laut Review-Protokoll aus.
 
 ## 4. Praktiken mit Nachweis im Repository
 
@@ -225,7 +225,7 @@ Beobachtbare Einhaltung (geprüft am 23.11.2026):
 | 23.11.2026 | Agentenvorlage übernommen, Next.js-Grundgerüst, Datenschicht, Release-1-Oberfläche, Tests, Testdokumentation, Präsentation 5, Behebung aller 4 Fehler und von 10 Review-Befunden, Endlauf (55 Commits bis `004a9fa`) | `git log`, `docs/testing/testbericht.md` |
 | P5, 25.11.2026 | Qualität und Tests | Release 1 auf Vercel |
 | 07.12.2026 | Hauptverantwortliche bestätigt; Teamentscheidung zur Hochstufung des Hallen-Buchungspilots (ADR-0011); Hallenpilot E-8 (damals F-33 … F-38, Zuordnung in ADR-0013) gebaut: 18 Commits auf `feature/E-8-hallenpilot` von 14:07 bis 14:54 Uhr, Merge `7685d8a` um 14:55 Uhr; Nutzertest-Kit für P6 (`docs/testing/nutzertest-plan.md`) | `git log`; Ergebnis: alle sechs Stories „teilweise“ – im Demo-Modus alle automatischen AKs grün (Vitest 504/2 übersprungen, Playwright 186/2 übersprungen, Endlauf reporter auf `7685d8a`), Migration `0003` nicht live angewendet, menschliches Review offen |
-| P6, 09.12.2026 | Nutzertest mit echten Personen (NFR-1, H-2) | Ergebnis offen (Nutzertests laufen, Antworten stehen aus) |
+| P6, 09.12.2026 | Nutzertest mit echten Personen (NFR-1, H-2) | Runde 1 am 08.12.2026 mit 1 Person: 5 von 5 Aufgaben gelöst; Folgen F-57, F-58 umgesetzt, F-59 offen; 4 weitere Personen offen |
 | P7, 16.12.2026 | Abschluss und Reflexion | offen |
 
 Rauten sind Präsentationstermine,
@@ -313,7 +313,7 @@ Antwort des Teams: offen.
 Leitfragen: Welche Aussage hat das Produkt am stärksten verändert? Was hat der Nutzertest P6 gezeigt, das wir nicht
 erwartet hatten? Wie gehen wir mit Kritik um, die wir nicht umsetzen?
 
-Antwort des Teams: offen (Nutzertest P6 läuft, Ergebnisse folgen).
+Antwort des Teams: offen. Ergebnisse der ersten Runde (1 Person, 08.12.2026) stehen im Dokument „Feedback“, Abschnitt 7.1.
 
 ## 8. Probleme und ihre Lösungen
 
@@ -340,7 +340,7 @@ Antwort des Teams: offen (Nutzertest P6 läuft, Ergebnisse folgen).
 | Doppelte Regeln in TypeScript und SQL | Modi verhalten sich verschieden (BUG-04) | Vertragstests, gleiche Grenzwerte | `docs/architecture.md`, Risiken |
 | OpenFreeMap ohne Verfügbarkeitszusage | Karte fällt aus | Offline-Karte als Pflicht-Rückfall, Liste immer gleich | ADR-0004 |
 | Supabase-Free-Tarif pausiert inaktive Projekte | Live-App ohne Daten | vor Präsentationen prüfen, Seed neu ausführen | ADR-0002, `docs/architecture.md` |
-| Wenige reale Befragte, kein Nutzertest | Anforderungen nicht validiert (H-2, H-5) | Nutzertest P6, Rekrutierung offen | `docs/vision.md`, FB-11 |
+| Wenige reale Befragte, Nutzertest bisher mit 1 Person | Anforderungen nicht ausreichend validiert (H-2, H-5) | weitere Testpersonen, Rekrutierung offen | `docs/vision.md`, FB-11 |
 | Kritische Masse: leere Plattform | Gruppen bleiben bei WhatsApp (FB-21) | Link teilen (F-15), Seed-Treffen für Demo | `docs/vision.md` H-5 |
 | Code-Review nur durch Agenten | Sicherheitsfehler in Auth/RLS unentdeckt | menschliches Review der markierten Dateien (Freigabepunkt 6) | `docs/testing/review-protokoll.md` |
 | Arbeit konzentriert auf zwei Git-Konten und wenige Tage | Beiträge der Teammitglieder aus `git log` nicht vollständig ablesbar, Risiko für Bewertung „stetiger Fortschritt“ | Zeiterfassung und Board nachpflegen, Commits und Pull Requests je Person | Statistik (Kapitel 10) |

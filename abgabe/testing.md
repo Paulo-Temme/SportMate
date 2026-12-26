@@ -11,7 +11,7 @@ Quelle: `docs/teststrategie.md` (Stand 23.11.2026).
 | Integration | TC-I-xx | Zusammenspiel mehrerer Bausteine: Anmeldung + Repository + Sitzung im lokalen Modus; Supabase-Repository gegen die **echte Datenbank** (RLS, RPC, Trigger, Überbuchungsschutz) | `tests/integration/*.int.test.ts` | Vitest; Supabase-Tests nur mit `SUPABASE_INTEGRATION=1` und gesetzten `NEXT_PUBLIC_SUPABASE_*`, sonst `skipIf` (übersprungen, nicht rot) | lokal: `make test`; Supabase: von Hand vor Änderungen an Schema, RPC oder Datenzugriff |
 | Akzeptanz (E2E) | TC-A-xx | ein Akzeptanzkriterium als Nutzerweg durch die laufende App | `e2e/*.spec.ts`, gemeinsame Schritte in `e2e/support.ts` | Playwright 1.65, Projekte „Mobile Chrome“ (Pixel 7) und „Desktop Chrome“; Dev-Server Port 3010 im **lokalen Modus** (Supabase-Variablen leer) mit **Offline-Karte** (`NEXT_PUBLIC_MAP_MODE=offline`), `locale de-DE`, `timezoneId Europe/Berlin` | `make e2e`, vor jedem Merge |
 | Manuell / explorativ | TC-M-xx | was automatisch nicht sinnvoll oder noch nicht prüfbar ist: Supabase-Modus im Browser, Smoke-Test der RPCs, Darstellung | Katalog `docs/testing/testfaelle.md`, Ergebnis im Testbericht | Browser (mobil 375×812), Skript gegen die DB | vor Präsentationen, nach Schemaänderungen |
-| Nutzertest | – | echte Personen lösen Aufgaben | `docs/feedback/roh/`, Register `docs/feedback.md` | Aufgabenliste, SUS | ab P6 (siehe Grenzen) |
+| Nutzertest | – | echte Personen lösen Aufgaben | `docs/feedback/roh/`, Register `docs/feedback.md` | Aufgabenliste, eigener Fragebogen | Runde 1 am 08.12.2026 mit 1 Person |
 
 Warum diese Verteilung: Die Fachregeln liegen rein in `src/lib/events` (ADR-0003) und sind deshalb billig und
 vollständig auf Unit-Ebene prüfbar; dort misst SE-Eval auch die Mutation. Die Oberfläche wird über wenige
@@ -21,12 +21,12 @@ hätte BUG-01 nicht gefunden.
 
 Von unten nach oben werden die Tests
 weniger, langsamer und näher an der echten Nutzung. Die Zahlen sind die automatisch gezählten Testfälle aus Abschnitt 2
-bzw. 4.2a (JSON-Auswertung des Vitest-Laufs vom 07.12.2026); die Spitze (Nutzertest mit echten Personen) ist für P6 geplant und noch ohne
-Ergebnis. Die zweite Zeile jeder Ebene sagt, wo sie läuft.
+bzw. 4.2a (JSON-Auswertung des Vitest-Laufs vom 07.12.2026); die Spitze (Nutzertest mit echten Personen)
+hat erst eine Runde mit einer Person (Abschnitt 8). Die zweite Zeile jeder Ebene sagt, wo sie läuft.
 
 ```mermaid
 flowchart TB
-  NT["Nutzertest mit echten Personen<br/>geplant P6, Ergebnis offen"]
+  NT["Nutzertest mit echten Personen<br/>Runde 1: 1 Person, Ziel 5"]
   MAN["Manuell / explorativ: 10 durchgeführt + 9 für E-8 offen<br/>von Hand, vor Präsentationen"]
   E2E["Akzeptanz / E2E (Playwright): 94 Tests × 2 Browserprojekte<br/>make e2e, lokal vor dem Merge (nicht in der CI)"]
   INT["Integration (Vitest): 15 Fälle, davon 2 gegen die echte Supabase-DB<br/>make test und CI; Supabase-Teil nur von Hand"]
@@ -750,63 +750,61 @@ Quelle: `docs/testing/fehlerprotokoll.md` (Stand 08.12.2026). Bug-Tickets im Pro
 
 ## 8. Nutzertests mit echten Personen
 
-Noch nicht durchgeführt. Geplant für Präsentation 6: Nutzertest für NFR-1/H-2 mit 5 Personen (Ziel: mindestens 4 von 5
-finden ohne Hilfe in höchstens 2 Minuten ein passendes Treffen und treten bei), Szenario aus FB-42: „Volleyball-Treffen
-finden, Infos prüfen, anmelden, abmelden – ohne Erklärung“ (`docs/feedback.md`, `docs/vision.md`). Laut Teststrategie
-zusätzlich SUS-Fragebogen (System Usability Scale). Rekrutierung offen: Bei der Umfrage hinterließ niemand eine
-Kontaktmöglichkeit für einen Prototyptest (FB-11).
+Runde 1 fand am 08.12.2026 mit einer Person außerhalb des Teams statt (NT1). Sie löste alle 5 Aufgaben ohne Hilfe. Ziel für
+NFR-1/H-2 sind 5 Personen, davon mindestens 4 ohne Hilfe in höchstens 2 Minuten; 4 Personen fehlen noch (Stand 26.12.2026).
 
-Vorhanden ist die Feedbackrunde mit vier Personen zur MVP-Demo (bis 27.10.2026, FB-43 – FB-58); sie war ein Ersteindruck
-mit Note 1–5, kein aufgabenbasierter Nutzertest (Details im Dokument „Feedback“).
+### 8.1 Vorgehen
 
-### 8.1 Plan für P6
+NT1 bearbeitete 5 Aufgaben am Laptop, im Demo-Modus mit angemeldeter Demo-Person, auf der lokalen Version `develop` 3d19fb5.
+Danach folgte ein eigener Fragebogen mit 6 Aussagen (1 = gar nicht, 5 = voll und ganz) statt des System Usability Scale,
+deshalb gibt es keinen SUS-Wert. Belege: Leitfaden, Protokoll und Auswertung unter
+`docs/testing/nutzertests/2026-12-08-runde-1/`, ausgefüllter Bogen `abgabe/anhang/nutzertest-2026-12-08/nt1-original.pdf`.
+Der längere Plan `docs/testing/nutzertest-plan.md` (mit Hallenanfrage und SUS) ist noch nicht durchgeführt.
 
-Der vollständige Plan steht in `docs/testing/nutzertest-plan.md` (Ziele, Hypothesen H-2 und NFR-1, Zielgruppe, sechs
-Aufgaben inklusive Hallenanfrage, Messgrößen, SUS-Fragebogen, Einverständnis). Aufgabe A6 prüft die Annahme hinter dem
-Hallenpilot (ADR-0011): Verstehen Gruppenverantwortliche „Angefragt – noch keine verbindliche Buchung“ und den Richtpreis?
-Sie ist in der Live-App nur möglich, wenn Migration `0003` und der E-8-Code dort bereitgestellt sind; sonst läuft A6 im
-lokalen Demo-Modus oder entfällt (Entscheidung offen, siehe Plan Abschnitt 4). Je Person wird ein Protokoll nach
-`docs/feedback/vorlage-nutzertest-protokoll.md` geführt und unter `docs/feedback/roh/` abgelegt; danach wertet `/feedback`
-die Aussagen ins Register aus.
+### 8.2 Ergebnisse Runde 1
 
-| Aufgabe | Inhalt | Bezug |
-| --- | --- | --- |
-| A1 | Ersteindruck Startseite: Worum geht es? | F-31, FB-58 |
-| A2 | Volleyball-Treffen finden, das zu den Vorgaben passt | F-05 – F-08, NFR-1, H-2 |
-| A3 | Angaben prüfen (Kosten, Mitbringen, Niveau, freie Plätze) | F-12, F-13, H-4 |
-| A4 | Dem Treffen beitreten (inkl. Anmeldung) und Teilnahme zurückziehen | F-01, F-02, F-22, F-23, FB-42 |
-| A5 | Eigenes Treffen erstellen | F-17, NFR-2 |
-| A6 | Testhalle „Halle Demo (Testdaten)“ über Entdecken → „Hallen“ finden, Belegung ansehen, für Freitag 18–20 Uhr anfragen; danach erklären, ob die Halle fest gebucht ist | F-33, F-34, F-49 (Belegung), FB-24 – FB-27; F-35, F-43, F-50 nicht Teil der Aufgabe (Betreiberseite nur mit realer Betreiberin sinnvoll, FB-28) |
+Tabelle: Erfolg und Dauer je Aufgabe (n = 1)
 
-### 8.2 Nutzertest P6 – Ergebnisse folgen
+| Nr. | Aufgabe | Stories | Ohne Hilfe gelöst | Dauer |
+| --- | --- | --- | --- | ---: |
+| 1 | Fußballtreffen finden | F-05, F-06 | ja | 10 s |
+| 2 | Ort, Zeit und Mitbringen nennen | F-12, F-13 | ja | 10 s |
+| 3 | Anmelden | F-22 | ja | 5 s |
+| 4 | Absagen | F-23 | ja | 5 s |
+| 5 | Treffen erstellen | F-17, F-52 | ja | 2 min |
 
-Noch keine Ergebnisse. Die Tabellen werden erst nach den Sitzungen mit echten Werten gefüllt; leere Felder bleiben leer
-oder „offen“.
+Tabelle: Fragebogen NT1, Mittelwert 4,0
 
-Erfolg je Aufgabe (✓ ohne Hilfe, H mit Hilfe, ✗ abgebrochen) und Zeit in Sekunden:
-
-| Person (Kürzel) | Rolle | Datum | A1 | A2 | A3 | A4 | A5 | A6 | Zeit A2+A4 (s) | Fehler/Umwege | SUS |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | ---: | ---: | ---: |
-| P-01 | | | | | | | | | | | |
-| P-02 | | | | | | | | | | | |
-| P-03 | | | | | | | | | | | |
-| P-04 | | | | | | | | | | | |
-| P-05 | | | | | | | | | | | |
+| Aussage | Wert |
+| --- | ---: |
+| Die App war einfach zu bedienen. | 4 |
+| Ich habe schnell gefunden, was ich gesucht habe. | 4 |
+| Ein Treffen zu erstellen war unkompliziert. | 3 |
+| Ich wusste immer, was als Nächstes zu tun ist. | 4 |
+| Die App sieht ansprechend aus. | 5 |
+| Ich würde die App nutzen, um Leute zum Sport zu finden. | 4 |
 
 Auswertung gegen die Kriterien:
 
 | Kriterium | Ziel | Ergebnis | erfüllt? |
 | --- | --- | --- | --- |
-| NFR-1 / H-2: Treffen finden und beitreten ohne Hilfe in ≤ 2 min | ≥ 4 von 5 Personen | offen | offen |
-| NFR-2: Treffen erstellen in ≤ 6 Eingabeschritten | Klickpfad zählen | offen | offen |
-| SUS-Mittelwert | Zielwert vom Team festzulegen (offen) | offen | offen |
-| Hallenanfrage verstanden („Angefragt“ ≠ gebucht) | ≥ 4 von 5 Personen (Vorschlag) | offen | offen |
+| NFR-1 / H-2: Treffen finden und beitreten ohne Hilfe in ≤ 2 min | ≥ 4 von 5 Personen | 1 von 1 (Aufgaben 1–3 zusammen 25 s, ohne Registrierung) | offen, 4 Personen fehlen |
+| NFR-2: Treffen erstellen in ≤ 6 Eingabeschritten | Klickpfad zählen | nicht gezählt | offen |
+| Hallenanfrage verstanden („Angefragt“ ≠ gebucht) | ≥ 4 von 5 Personen (Vorschlag) | nicht getestet | offen |
 
 Gefundene Bedienprobleme:
 
-| Nr. | Beobachtung | Aufgabe | Personen (Anzahl) | Schweregrad | Folge (Story/Ticket) |
-| --- | --- | --- | ---: | --- | --- |
-| | | | | | |
+| Nr. | Beobachtung | Aufgabe | Schwere | Folge |
+| --- | --- | --- | --- | --- |
+| 1 | Endzeit bleibt bei 20 Uhr, wenn der Beginn auf 15 Uhr gestellt wird (FB-59) | 5 | hoch | F-57, umgesetzt |
+| 2 | Keine Zusammenfassung vor dem Veröffentlichen (FB-60) | 5 | mittel | F-59, offen |
+| 3 | Unsicher bei Treffpunkt und Karte, mehr Angaben nötig als erwartet (FB-61, FB-62) | 5 | mittel | F-57, umgesetzt |
+| 4 | „20–25 Jahre“ wirkt wie eine Bedingung (FB-63) | 2 | niedrig | F-58, umgesetzt |
+
+Die Änderungen aus F-57 und F-58 hat noch keine Testperson erneut geprüft.
+
+Grenzen: Eine Person liefert Hinweise, keine belastbaren Quoten. Registrierung, Anmeldung mit eigenem Konto, Handy-Ansicht und
+gehostete Version sind nicht getestet.
 
 ## 9. Qualität über die Zeit (SE-Eval)
 
@@ -852,4 +850,4 @@ vom Team nicht gefüllt, keine Aussage über den Umsetzungsstand.
   Zeilensperre und Exclusion-Constraint in der Datenbank nicht (NFR-6).
 - **Nur Chromium** (Mobile Chrome, Desktop Chrome); Safari/Firefox nicht automatisch.
 - **Barrierefreiheit** nur über Rollen/Beschriftungen in den Tests und Review; kein automatischer Audit (axe), kein Screenreader-Test.
-- **Kein realer Nutzertest bis P6.** Akzeptanztests prüfen die Spezifikation, nicht die Brauchbarkeit für echte Personen.
+- **Nutzertest bisher mit einer Person** (Abschnitt 8). Akzeptanztests prüfen die Spezifikation, nicht die Brauchbarkeit für echte Personen.

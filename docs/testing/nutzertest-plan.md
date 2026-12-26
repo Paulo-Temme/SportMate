@@ -10,6 +10,9 @@ Zugehörige Dateien:
 - Protokollvorlage je Person: `docs/feedback/vorlage-nutzertest-protokoll.md`
 - Hinweise für knappe Antworten: `docs/testing/leitfaden-knappe-antworten.md`
 
+Stand 26.12.2026: Dieser Plan ist nicht durchgeführt. Runde 1 (NT1, 08.12.2026) lief nach dem kürzeren Leitfaden
+`docs/testing/nutzertests/2026-12-08-runde-1/leitfaden.md`; Ergebnisse stehen dort in `auswertung.md`.
+
 ## 1. Ziele
 
 1. Prüfen, ob neue Personen ohne Hilfe ein passendes Treffen finden und beitreten (NFR-1, Hypothese H-2).
