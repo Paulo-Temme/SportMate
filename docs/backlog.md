@@ -83,7 +83,7 @@ Gemeinsame Begriffe für alle Akzeptanzkriterien:
 | E-7 | F-40 | Meine Anfragen mit Status und Zurückziehen | SM-R19, DR-5.2.1, FB-24, FB-39 | S | Should | nein | teilweise |  |  |
 | E-7 | F-41 | Hinweis, wenn der Betreiber entschieden hat | FB-24, FB-39 | S | Could | nein | offen |  |  |
 | E-7 | F-50 | Treffen an bestätigte Hallenbuchung koppeln | Teamentscheidung 07.12.2026 (ADR-0011) / Annahme (SIM-05 ist KI-Simulation, INT-03), SM-R20 | M | Could | nein | teilweise |  |  |
-| E-7 | F-64 | Bestätigte Hallenbuchung per Stripe bezahlen (Testmodus, Demo-Modus, ein Zahler) | Annahme (Paulo, 09.12.2026), Stripe-Demo | M | Could | nein | teilweise | Paulo | #66 |
+| E-7 | F-64 | Bestätigte Hallenbuchung per Stripe bezahlen (Testmodus, Demo-Modus, ein Zahler) | Annahme (Paulo, 09.12.2026), Stripe-Demo | M | Could | nein | umgesetzt | Paulo | #66 |
 | E-7 | F-65 | Voll bezahlen oder Anzahlung n % wählen | Annahme (Paulo, 09.12.2026), Stripe-Demo | S | Could | nein | umgesetzt | Paulo | #66 |
 | E-7 | F-66 | Hallenbetrag auf die Teilnehmenden des Treffens aufteilen | Annahme (Paulo, 09.12.2026), Stripe-Demo | M | Could | nein | umgesetzt | Paulo | #66 |
 | E-7 | F-67 | Eigenen Anteil bezahlen und Stand „x von y bezahlt“ | Annahme (Paulo, 09.12.2026), Stripe-Demo | M | Could | nein | umgesetzt | Paulo | #66 |
@@ -100,7 +100,7 @@ Gemeinsame Begriffe für alle Akzeptanzkriterien:
 | E-8 | F-55 | Betreiberbereich mit Übersichtskacheln und Karten | Annahme (Julien, 08.12.2026), gleiche Kartenoptik wie F-54 | M | Should | nein | teilweise | Julien | #26 |
 | E-8 | F-49 | Belegungskalender je Halle (Fassung 2: Raster) | Teamentscheidung 07.12.2026 (ADR-0011) / Annahme (SIM-05 ist KI-Simulation, INT-03), FB-25, NFR-7; Änderung 07.12.2026: Annahme (Renat) | M | Could | nein | teilweise | Renat Schentler | #10 |
 | E-8 | F-71 | Betreiberin legt beim Bestätigen den Endpreis fest | Annahme (Paulo, 09.12.2026), Stripe-Demo | S | Could | nein | umgesetzt | Paulo | #66 |
-| E-8 | F-70 | Betreiberin sieht den Zahlungsstand je Buchung | Annahme (Paulo, 09.12.2026), Stripe-Demo | S | Could | nein | teilweise | Paulo | #66 |
+| E-8 | F-70 | Betreiberin sieht den Zahlungsstand je Buchung | Annahme (Paulo, 09.12.2026), Stripe-Demo | S | Could | nein | umgesetzt | Paulo | #66 |
 | E-8 | F-72 | Demo-Konto „Hallenbetreiber“ mit eigener Halle | Annahme (Paulo, 12.12.2026), Stripe-Demo | S | Could | nein | umgesetzt | Paulo | #66 |
 | E-8 | F-77 | Halle löschen (Demo-Modus) | Annahme (Paulo, 12.12.2026), Stripe-Demo | S | Could | nein | umgesetzt | Paulo | #66 |
 | E-8 | F-80 | Feste Demo-Buchungen entfernen | Annahme (Paulo, 12.12.2026), Stripe-Demo | M | Could | nein | umgesetzt | Paulo | #66 |
@@ -110,8 +110,8 @@ Gemeinsame Begriffe für alle Akzeptanzkriterien:
 | E-8 | F-61 | Hallenbilder hochladen und als Galerie zeigen | Annahme (Renat, 09.12.2026) | M | Should | nein | teilweise | Renat Schentler | #43 |
 | E-9 Vertrauen, Recht und Bedienbarkeit | F-31 | Startseite mit Erklärung und zwei Einstiegen | FB-58, H-2 | S | Should | nein | umgesetzt |  |  |
 | E-9 | F-32 | Lokaler Demo-Modus ohne Server | C-2, Z5, SM-R30 | M | Must | ja | umgesetzt |  |  |
-| E-9 | F-44 | Impressum | rechtliche Vorgabe (Anbieterkennzeichnung) | S | Must | nein | offen |  |  |
-| E-9 | F-45 | Datenschutzerklärung | C-1, SM-R22, FB-14, FB-38 | S | Must | nein | offen |  |  |
+| E-9 | F-44 | Impressum | rechtliche Vorgabe (Anbieterkennzeichnung) | S | Must | nein | teilweise | Renat Schentler | #70 |
+| E-9 | F-45 | Datenschutzerklärung | C-1, SM-R22, FB-14, FB-38 | S | Must | nein | teilweise | Renat Schentler | #70 |
 | E-9 | F-46 | Fehlerseiten mit Weg zurück | Annahme | S | Should | nein | offen |  |  |
 | E-9 | F-47 | Einheitliche Lade-, Leer- und Fehlerzustände | Annahme, NFR-1 | M | Should | nein | offen |  |  |
 | E-9 | F-48 | Barrierearme Bedienung der Kernabläufe | SM-R25, NFR-3 | M | Could | nein | offen |  |  |
@@ -119,9 +119,10 @@ Gemeinsame Begriffe für alle Akzeptanzkriterien:
 
 Gründe für „teilweise“ bei den Stories ohne eigenen Abschnitt unten (Stand 26.12.2026):
 - F-61: AK1–AK8 im Demo-Modus getestet; im Supabase-Modus erst nach Migration `0008`, Test gegen die Datenbank offen.
-- F-64: AK1–AK27 getestet; AK28 (echte Testzahlung mit Stripe-Testschlüssel, M1) ist nicht protokolliert.
-- F-70: AK1–AK9 getestet; der Akzeptanztest zu AK10 fehlt.
+- F-44: AK1, AK3 getestet; zu AK2 fehlen die vom Team freigegebenen Personen, Anschrift und E-Mail (`src/lib/legal/contact.ts`).
+- F-45: AK1–AK4 getestet; der Kontakt für Auskunft und Löschung fehlt (wie F-44), der Text ist noch nicht von einem Menschen gelesen.
 
+F-64 AK28 (echte Testzahlung mit Stripe-Testschlüssel) hat das Team durchgeführt (Renat Schentler, 26.12.2026); ein Beleg ist nicht abgelegt.
 Durch F-80 entfallen: F-66 AK22 und F-71 AK10 (feste Demo-Buchung und Demo-Treffen).
 
 Release 1: 14 Stories (13 Must, 1 Should). Stand Endlauf: 11 umgesetzt, 3 teilweise (F-12, F-13, F-22). Außerhalb
@@ -804,7 +805,7 @@ Teilziele:
 #### F-44 Impressum
 - **User Story:** Als Besucherin möchte ich ein Impressum finden, damit ich weiß, wer hinter SportMate steht und wie ich das Team erreiche.
 - **Quelle:** rechtliche Vorgabe zur Anbieterkennzeichnung öffentlich erreichbarer Websites; genauer Umfang für ein Hochschulprojekt mit der Hochschule klären (offene Frage).
-- **Priorität / Größe / Release 1:** Must / S / nein · **Status:** offen
+- **Priorität / Größe / Release 1:** Must / S / nein · **Status:** teilweise
 - **Akzeptanzkriterien:**
   - AK1: Gegeben eine beliebige Seite. Wenn in der Fußzeile „Impressum“ gewählt wird, dann öffnet sich `/impressum`.
   - AK2: Gegeben `/impressum`. Wenn sie angezeigt wird, dann nennt sie Projekt, Hochschule, Lehrveranstaltung und die vom Team freigegebenen verantwortlichen Personen mit Kontakt-E-Mail.
@@ -813,11 +814,11 @@ Teilziele:
 #### F-45 Datenschutzerklärung
 - **User Story:** Als Nutzer möchte ich nachlesen, welche Daten SportMate speichert und an wen sie gehen, damit ich entscheiden kann, ob ich ein Konto anlege.
 - **Quelle:** C-1 (DSGVO: Einwilligung und Löschmöglichkeit), Qualitätsziel „Sicherheit und Datenschutz“; SM-R22; FB-14, FB-38 (Standort und persönliche Daten bleiben privat).
-- **Priorität / Größe / Release 1:** Must / S / nein · **Status:** offen
-- **Offener Punkt aus F-52:** Die Ortssuche beim Erstellen eines Treffens sendet PLZ, Ort, optional Straße und die IP-Adresse an den Dienst Nominatim der OpenStreetMap Foundation (ADR-0014). Die Datenschutzerklärung muss diesen Dienst nennen (Zweck, Daten, Empfänger); bisher steht er weder in den AK noch im Text. Offen: AK2 nennt Nominatim noch nicht; ob und wie das ergänzt wird, entscheiden Planer und Mensch.
+- **Priorität / Größe / Release 1:** Must / S / nein · **Status:** teilweise
+- **Offener Punkt aus F-52:** Die Ortssuche beim Erstellen eines Treffens sendet PLZ, Ort, optional Straße und die IP-Adresse an den Dienst Nominatim der OpenStreetMap Foundation (ADR-0014). Die Datenschutzerklärung muss diesen Dienst nennen (Zweck, Daten, Empfänger). Erledigt am 26.12.2026: Text und AK2 nennen Nominatim.
 - **Akzeptanzkriterien:**
   - AK1: Gegeben eine beliebige Seite. Wenn in der Fußzeile „Datenschutz“ gewählt wird, dann öffnet sich `/datenschutz`, auch ohne Anmeldung.
-  - AK2: Gegeben `/datenschutz`. Wenn sie angezeigt wird, dann nennt sie die gespeicherten Daten (E-Mail, Anzeigename, Profilangaben, erstellte Treffen, Teilnahmen, Hallenanfragen), die Dienste Supabase (Konto und Datenbank), Vercel (Hosting) und OpenFreeMap (Kartenkacheln) sowie die Rechte auf Auskunft und Löschung mit Verweis auf „Konto löschen“ (F-04).
+  - AK2: Gegeben `/datenschutz`. Wenn sie angezeigt wird, dann nennt sie die gespeicherten Daten (E-Mail, Anzeigename, Profilangaben, erstellte Treffen, Teilnahmen, Hallenanfragen), die Dienste Supabase (Konto und Datenbank), Vercel (Hosting) OpenFreeMap (Kartenkacheln) und Nominatim (Ortssuche) sowie die Rechte auf Auskunft und Löschung. Solange es „Konto löschen“ (F-04) nicht gibt, läuft die Löschung über den Kontakt (geändert 26.12.2026).
   - AK3: Gegeben das Registrierformular. Wenn es angezeigt wird, dann steht vor „Registrieren“ ein Link zur Datenschutzerklärung.
   - AK4: Gegeben `/datenschutz`. Wenn sie angezeigt wird, dann erklärt sie, dass Suchorte nur für die aktuelle Suche verwendet und nicht gespeichert werden (SM-R22).
 
