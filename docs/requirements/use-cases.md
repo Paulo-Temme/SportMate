@@ -77,7 +77,7 @@ Stand: 06.12.2026; Stand der Use Cases 7.1–8.2 am 07.12.2026 nach dem Abgleich
 
 - **Ziel:** Anderen zeigen, wer man ist und was man spielt, ohne private Daten preiszugeben.
 - **Akteure:** Sportinteressierte
-- **Stories:** F-03 · **Stand:** geplant
+- **Stories:** F-03 · **Stand:** teilweise (im Demo-Modus geprüft)
 - **Ablauf im Entwurf:** [design-22](../diagramme/design-22-profil-pflegen.md)
 - **Vorbedingung:** Die Person ist angemeldet.
 - **Schritte:**
@@ -487,7 +487,7 @@ Im Pilot sind alle Hallen gekennzeichnete Testdaten („Testdaten – keine echt
 | 1.1 Registrieren | F-01, F-45 | teilweise |
 | 1.2 Anmelden, abmelden und zurück zum Treffen | F-01, F-02 | umgesetzt |
 | 1.3 Passwort zurücksetzen | F-36 | geplant |
-| 1.4 Profil pflegen | F-03 | geplant |
+| 1.4 Profil pflegen | F-03 | teilweise |
 | 1.5 Konto löschen | F-04 | geplant |
 | 2.1 Treffen in der Liste finden und filtern | F-05, F-06, F-07, F-09 | umgesetzt |
 | 2.2 Treffen auf der Karte finden | F-08 | umgesetzt |

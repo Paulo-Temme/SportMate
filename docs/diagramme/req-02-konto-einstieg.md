@@ -15,7 +15,7 @@ flowchart LR
     uc11("UC 1.1 Registrieren<br/>F-01")
     uc12("UC 1.2 Anmelden und abmelden<br/>F-01, F-02")
     uc13("UC 1.3 Passwort zurücksetzen<br/>F-36 (geplant)")
-    uc14("UC 1.4 Profil pflegen<br/>F-03 (geplant)")
+    uc14("UC 1.4 Profil pflegen<br/>F-03")
     uc15("UC 1.5 Konto löschen<br/>F-04 (geplant)")
     uc91("UC 9.1 SportMate kennenlernen<br/>F-31, F-32")
     rechtliches("Impressum und Datenschutz lesen<br/>F-44, F-45 (geplant)")

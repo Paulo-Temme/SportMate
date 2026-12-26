@@ -48,4 +48,4 @@ sequenceDiagram
   Note over R: Demo-Modus: LocalVenueRepository speichert im Arbeitsspeicher, createBookingRequest statt RPC
 ```
 
-**Legende / Lesehilfe:** Eine Anfrage ist nie eine Buchung: Sie bekommt den Status „Angefragt“, bis der Betreiber entscheidet. Die Gruppe sieht den Richtpreis und die Stornobedingungen vor dem Absenden. Geprüft wird zweimal, erst in der Kernlogik im Browser, dann in der Datenbank; Meldungstexte stehen an einer Stelle im Code. Der Supabase-Weg ist erst nach den Migrationen und einem manuellen Test belegt.
+**Legende / Lesehilfe:** Eine Anfrage ist nie eine Buchung: Sie bekommt den Status „Angefragt“, bis der Betreiber entscheidet. Die Gruppe sieht den Richtpreis und die Stornobedingungen vor dem Absenden. Geprüft wird zweimal, erst in der Kernlogik im Browser, dann in der Datenbank; Meldungstexte stehen an einer Stelle im Code. Die Datenbankregeln sind am 26.12.2026 lokal geprüft; die Oberfläche im Supabase-Modus ist nicht geprüft.

@@ -997,7 +997,7 @@ flowchart LR
     uc11("UC 1.1 Registrieren<br/>F-01")
     uc12("UC 1.2 Anmelden und abmelden<br/>F-01, F-02")
     uc13("UC 1.3 Passwort zurücksetzen<br/>F-36 (geplant)")
-    uc14("UC 1.4 Profil pflegen<br/>F-03 (geplant)")
+    uc14("UC 1.4 Profil pflegen<br/>F-03")
     uc15("UC 1.5 Konto löschen<br/>F-04 (geplant)")
     uc91("UC 9.1 SportMate kennenlernen<br/>F-31, F-32")
     rechtliches("Impressum und Datenschutz lesen<br/>F-44, F-45 (geplant)")
@@ -1220,7 +1220,7 @@ Halle (F-50) kamen mit dem Pilot dazu. Die Hallen sind gekennzeichnete Testdaten
 
 - **Ziel:** Anderen zeigen, wer man ist und was man spielt, ohne private Daten preiszugeben.
 - **Akteure:** Sportinteressierte
-- **Stories:** F-03 · **Stand:** geplant
+- **Stories:** F-03 · **Stand:** teilweise (im Demo-Modus geprüft)
 - **Ablauf im Entwurf:** design-22 (design, Kapitel 5)
 - **Vorbedingung:** Die Person ist angemeldet.
 - **Schritte:**
@@ -1629,7 +1629,7 @@ Tabelle: Zuordnung Use Case → Stories
 | 1.1 Registrieren | F-01, F-45 | teilweise |
 | 1.2 Anmelden, abmelden und zurück zum Treffen | F-01, F-02 | umgesetzt |
 | 1.3 Passwort zurücksetzen | F-36 | geplant |
-| 1.4 Profil pflegen | F-03 | geplant |
+| 1.4 Profil pflegen | F-03 | teilweise |
 | 1.5 Konto löschen | F-04 | geplant |
 | 2.1 Treffen in der Liste finden und filtern | F-05, F-06, F-07, F-09 | umgesetzt |
 | 2.2 Treffen auf der Karte finden | F-08 | umgesetzt |

@@ -1,30 +1,43 @@
-# Design-22: Systemsequenz Profil pflegen (Use Case 1.4, geplant)
+# Design-22: Sequenz Profil pflegen (Use Case 1.4)
 
-- Art: Systemsequenzdiagramm (geplant, F-03 offen)
+- Art: Sequenzdiagramm (Story F-03; Status laut Backlog „teilweise“)
 - Zweck: Was speichert SportMate im Profil, und was sehen andere davon?
-- Notation: Systemsequenzdiagramm: SportMate erscheint als ein Kasten, weil die inneren Bausteine erst beim Entwurf der Story festgelegt werden (Spec, architect); so wird nichts erfunden.
-- Quellen: `docs/requirements/use-cases.md` (Use Case 1.4), `docs/backlog.md` (F-03, Akzeptanzkriterien)
+- Notation: Sequenzdiagramm mit den echten Bausteinen; es ersetzt seit dem 26.12.2026 das Systemsequenzdiagramm.
+- Quellen: `src/components/profile/profile-edit-form.tsx`, `src/lib/profile/profile-model.ts`, `src/lib/profile/profile-input-check.ts`, `src/lib/data/supabase-profile-repository.ts`, `src/lib/data/local-profile-repository.ts`, `supabase/migrations/0009_profile_details.sql`
 - Verwendet in: design 5, requirements 6 (Use Case 1.4)
-- Stand: 92d070d · 2026-12-06
+- Stand: e549c0d · 2026-12-26
 
 ```mermaid
 sequenceDiagram
   autonumber
   actor P as Person
-  participant S as SportMate (geplant)
-  actor A as andere Personen
-  P->>S: „Profil“ öffnen
-  P->>S: Anzeigename, Sportarten mit Niveau, Altersgruppe
-  alt Anzeigename kürzer als 2 oder länger als 40 Zeichen
-    S-->>P: „2–40 Zeichen“, nichts gespeichert
+  participant UI as ProfileEditForm (/profil/bearbeiten)
+  participant K as Kernlogik profile-model
+  participant R as ProfileRepository
+  participant DB as Postgres Tabelle profiles
+  actor A as andere Person
+  P->>UI: „Profil bearbeiten“ öffnen
+  UI->>R: getProfile(eigene Kennung)
+  R-->>UI: UserProfile
+  P->>UI: Name, Kurztext, Gegend, Altersgruppe, Sportarten mit Niveau
+  UI->>K: validateProfileInput(input)
+  alt Angaben ungültig
+    K-->>UI: Meldung je Feld
+    UI-->>P: Meldung am Feld, nichts gespeichert
   else gültig
-    S->>S: Profil speichern
-    S-->>P: gespeichert
+    UI->>R: updateOwnProfile(input)
+    R->>K: requireValidProfileInput(input)
+    R->>DB: update eigene Zeile (Supabase-Modus, RLS)
+    alt Fehler
+      R-->>UI: ProfileError oder Error
+      UI-->>P: Fehlermeldung als Toast
+    else gespeichert
+      R-->>UI: UserProfile
+      UI-->>P: Toast „Profil gespeichert“, zurück zu /profil
+    end
   end
-  A->>S: Profil von P ansehen
-  S-->>A: Anzeigename, Sportarten mit Niveau, Altersgruppe
-  Note over S,A: keine E-Mail, kein Geburtsdatum (C-1)
+  A->>R: Profilseite /profil/[id] lädt getProfile(Kennung)
+  R-->>A: öffentliche Angaben, keine E-Mail
 ```
 
-**Legende / Lesehilfe:** Das Profil ist freiwillig; ein leeres Profil hindert niemanden am Beitreten. Andere sehen nur die öffentlichen Angaben. Meldungstexte stammen aus den Akzeptanzkriterien. Sobald die Story umgesetzt ist,
-ersetzt ein Sequenzdiagramm mit den echten Bausteinen dieses Diagramm.
+**Legende / Lesehilfe:** Das Profil ist freiwillig; ein leeres Profil hindert niemanden am Beitreten. Name und Angaben sind öffentlich, die E-Mail nicht. In Supabase schützt die Regel `profiles_update_own` die Zeile; Spaltenrechte erlauben nur die Profilfelder. Die Oberfläche im Supabase-Modus ist nicht geprüft.
