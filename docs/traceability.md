@@ -82,7 +82,7 @@ Erzeugt von `make trace`. Nicht von Hand ändern.
 | F-01 | DR-1.1.1–3, SM-R01, FB-35 | ja | AK2 | Unit | src/lib/auth/credential-validation.test.ts<br>src/lib/data/local-auth-gateway.test.ts<br>src/lib/data/supabase-gateways.test.ts<br>e2e/f-01-anmeldung.spec.ts |
 | F-01 | DR-1.1.1–3, SM-R01, FB-35 | ja | AK3 | Unit | src/lib/auth/credential-validation.test.ts<br>src/lib/data/local-auth-gateway.test.ts<br>src/lib/data/supabase-error-translation.test.ts<br>src/lib/data/supabase-gateways.test.ts<br>e2e/f-01-anmeldung.spec.ts |
 | F-01 | DR-1.1.1–3, SM-R01, FB-35 | ja | AK4 | Unit | src/lib/data/local-auth-gateway.test.ts<br>src/lib/data/supabase-gateways.test.ts<br>e2e/f-01-anmeldung.spec.ts |
-| F-01 | DR-1.1.1–3, SM-R01, FB-35 | ja | AK5 | Unit | src/lib/data/local-auth-gateway.test.ts<br>src/lib/data/local-session.test.ts<br>src/lib/data/supabase-gateways.test.ts<br>e2e/f-01-anmeldung.spec.ts |
+| F-01 | DR-1.1.1–3, SM-R01, FB-35 | ja | AK5 | Unit | src/lib/data/local-auth-gateway.test.ts<br>src/lib/data/local-session.test.ts<br>src/lib/data/supabase-gateways.test.ts<br>e2e/f-01-anmeldung.spec.ts<br>e2e/smoke.spec.ts |
 | F-02 | DR-1.1.4, SM-R27, FB-35 | ja | – | – | – |
 | F-36 | Annahme | nein | – | – | – |
 | F-03 | DR-1.2.1–3, SM-R02, FB-38 | nein | AK1 | Unit | src/components/profile/profile-pages.test.tsx<br>src/lib/data/local-profile-repository.test.ts<br>src/lib/data/profile-row-mapping.test.ts<br>src/lib/profile/profile-model.test.ts |
@@ -94,8 +94,10 @@ Erzeugt von `make trace`. Nicht von Hand ändern.
 | F-03 | DR-1.2.1–3, SM-R02, FB-38 | nein | AK7 | Komponente | – |
 | F-03 | DR-1.2.1–3, SM-R02, FB-38 | nein | AK8 | Komponente | src/components/profile/profile-pages.test.tsx<br>src/lib/data/local-profile-repository.test.ts<br>src/lib/data/supabase-profile-repository.test.ts |
 | F-03 | DR-1.2.1–3, SM-R02, FB-38 | nein | AK9 | Komponente | src/lib/data/local-event-repository.test.ts |
-| F-03 | DR-1.2.1–3, SM-R02, FB-38 | nein | AK11 | Unit + Komponente, ergänzt 09.12.2026 nach Feedback „wirkt langweilig und leblos“ | src/components/profile/profile-pages.test.tsx<br>src/lib/profile/profile-completion.test.ts |
-| F-03 | DR-1.2.1–3, SM-R02, FB-38 | nein | AK10 | Komponente | src/components/profile/profile-pages.test.tsx<br>src/lib/data/local-profile-repository.test.ts<br>src/lib/data/profile-row-mapping.test.ts<br>src/lib/profile/profile-model.test.ts |
+| F-03 | DR-1.2.1–3, SM-R02, FB-38 | nein | AK11 | ? | – |
+| F-03 | DR-1.2.1–3, SM-R02, FB-38 | nein | AK10 | Komponente, geändert 26.12.2026 | src/components/profile/profile-pages.test.tsx<br>src/lib/data/local-profile-repository.test.ts<br>src/lib/data/profile-row-mapping.test.ts<br>src/lib/profile/profile-model.test.ts |
+| F-03 | DR-1.2.1–3, SM-R02, FB-38 | nein | AK12 | Komponente + E2E, neu 26.12.2026; Quelle: Wunsch Renat Schentler, 26.12.2026 | src/components/profile/profile-pages.test.tsx<br>e2e/f-03-profil.spec.ts |
+| F-03 | DR-1.2.1–3, SM-R02, FB-38 | nein | AK13 | Unit + Komponente + E2E, neu 26.12.2026; Quelle: Wunsch Renat Schentler, 26.12.2026 | src/components/profile/profile-pages.test.tsx<br>src/lib/profile/profile-model.test.ts<br>e2e/f-03-profil.spec.ts |
 | F-04 | C-1 DSGVO | nein | – | – | – |
 | F-05 | SM-R03, DR-2.1.3–4, FB-33, FB-46, FB-47 | ja | – | – | – |
 | F-09 | Annahme | nein | – | – | – |
@@ -213,9 +215,10 @@ Erzeugt von `make trace`. Nicht von Hand ändern.
 | F-33 | DR-5.1.1–2, DR-5.2.1, SM-R16, FB-24, FB-26, FB-39; Änderung 07.12.2026: Annahme (Renat) | nein | AK10 | manuell, Migration | src/lib/data/supabase-error-translation.test.ts |
 | F-40 | SM-R19, DR-5.2.1, FB-24, FB-39 | nein | AK1 | Unit + E2E | – |
 | F-40 | SM-R19, DR-5.2.1, FB-24, FB-39 | nein | AK2 | Unit + Integration + E2E | src/lib/data/local-booking-decisions.test.ts<br>src/lib/data/supabase-venue-repository.test.ts<br>src/lib/venues/booking-decision.test.ts<br>e2e/f-35-betreiber-entscheidet.spec.ts |
-| F-40 | SM-R19, DR-5.2.1, FB-24, FB-39 | nein | AK3 | offen | – |
+| F-40 | SM-R19, DR-5.2.1, FB-24, FB-39 | nein | AK3 | Unit + Integration + E2E | – |
 | F-40 | SM-R19, DR-5.2.1, FB-24, FB-39 | nein | AK4 | manuell, Datenbank | manueller Testfall in der Spec |
-| F-40 | SM-R19, DR-5.2.1, FB-24, FB-39 | nein | AK5 | offen | – |
+| F-40 | SM-R19, DR-5.2.1, FB-24, FB-39 | nein | AK5 | Komponente | src/components/venues/my-requests-view.test.tsx |
+| F-40 | SM-R19, DR-5.2.1, FB-24, FB-39 | nein | AK6 | Komponente, neu 26.12.2026; Quelle: Wunsch Renat Schentler, 26.12.2026 | src/components/venues/my-requests-view.test.tsx |
 | F-41 | FB-24, FB-39 | nein | – | – | – |
 | F-50 | Teamentscheidung 07.12.2026 (ADR-0011) / Annahme (SIM-05 ist KI-Simulation, INT-03), SM-R20 | nein | AK1 | Unit | src/lib/venues/booking-link.test.ts |
 | F-50 | Teamentscheidung 07.12.2026 (ADR-0011) / Annahme (SIM-05 ist KI-Simulation, INT-03), SM-R20 | nein | AK2 | Unit + E2E | src/lib/venues/booking-link.test.ts<br>e2e/f-50-treffen-mit-halle.spec.ts |
@@ -354,7 +357,7 @@ Erzeugt von `make trace`. Nicht von Hand ändern.
 | F-43 | FB-26, FB-27, FB-28, SM-R15; Änderung 07.12.2026: Annahme (Renat) | nein | AK12 | manuell, Migration | manueller Testfall in der Spec |
 | F-35 | DR-5.2.2, SM-R17–18, NFR-6, FB-24, FB-28 | nein | AK1 | Unit + Integration + E2E | src/lib/data/local-booking-decisions.test.ts<br>src/lib/data/supabase-venue-repository.test.ts<br>src/lib/venues/booking-decision.test.ts<br>tests/integration/local-venue-flow.int.test.ts<br>e2e/f-35-betreiber-entscheidet.spec.ts |
 | F-35 | DR-5.2.2, SM-R17–18, NFR-6, FB-24, FB-28 | nein | AK2 | Unit + E2E | src/lib/data/local-booking-decisions.test.ts<br>src/lib/venues/booking-decision.test.ts |
-| F-35 | DR-5.2.2, SM-R17–18, NFR-6, FB-24, FB-28 | nein | AK3 | offen | – |
+| F-35 | DR-5.2.2, SM-R17–18, NFR-6, FB-24, FB-28 | nein | AK3 | ? | – |
 | F-35 | DR-5.2.2, SM-R17–18, NFR-6, FB-24, FB-28 | nein | AK4 | Unit + Integration + E2E | src/lib/data/local-booking-decisions.test.ts<br>src/lib/data/supabase-venue-repository.test.ts<br>src/lib/venues/booking-conflict.test.ts<br>src/lib/venues/booking-decision.test.ts<br>e2e/f-35-betreiber-entscheidet.spec.ts |
 | F-35 | DR-5.2.2, SM-R17–18, NFR-6, FB-24, FB-28 | nein | AK5 | manuell, Datenbank | manueller Testfall in der Spec |
 | F-35 | DR-5.2.2, SM-R17–18, NFR-6, FB-24, FB-28 | nein | AK6 | offen | – |
@@ -400,7 +403,7 @@ Erzeugt von `make trace`. Nicht von Hand ändern.
 | F-70 | Annahme (Paulo, 09.12.2026), Stripe-Demo | nein | AK7 | Integration, Komponente | src/components/venues/operator-cards.test.tsx |
 | F-70 | Annahme (Paulo, 09.12.2026), Stripe-Demo | nein | AK8 | Integration, Komponente | src/components/venues/operator-cards.test.tsx |
 | F-70 | Annahme (Paulo, 09.12.2026), Stripe-Demo | nein | AK9 | Integration, Fehlerfall | src/lib/data/local-payment-repository.test.ts |
-| F-70 | Annahme (Paulo, 09.12.2026), Stripe-Demo | nein | AK10 | E2E | – |
+| F-70 | Annahme (Paulo, 09.12.2026), Stripe-Demo | nein | AK10 | E2E | e2e/f-70-zahlungsstand-betreiber.spec.ts |
 | F-72 | Annahme (Paulo, 12.12.2026), Stripe-Demo | nein | AK1 | Unit | src/lib/venues/demo-venues.test.ts |
 | F-72 | Annahme (Paulo, 12.12.2026), Stripe-Demo | nein | AK2 | Unit | src/lib/venues/demo-venues.test.ts |
 | F-72 | Annahme (Paulo, 12.12.2026), Stripe-Demo | nein | AK3 | Unit | src/lib/venues/demo-venues.test.ts |
@@ -434,8 +437,14 @@ Erzeugt von `make trace`. Nicht von Hand ändern.
 | F-61 | Annahme (Renat, 09.12.2026) | nein | – | – | – |
 | F-31 | FB-58, H-2 | nein | – | – | – |
 | F-32 | C-2, Z5, SM-R30 | ja | – | – | – |
-| F-44 | rechtliche Vorgabe (Anbieterkennzeichnung) | nein | – | – | – |
-| F-45 | C-1, SM-R22, FB-14, FB-38 | nein | – | – | – |
+| F-44 | rechtliche Vorgabe (Anbieterkennzeichnung) | nein | AK1 | Integration, E2E | src/components/legal/legal-pages.test.tsx |
+| F-44 | rechtliche Vorgabe (Anbieterkennzeichnung) | nein | AK2 | Integration | src/components/legal/legal-pages.test.tsx |
+| F-44 | rechtliche Vorgabe (Anbieterkennzeichnung) | nein | AK3 | E2E | e2e/f-44-f-45-rechtliches.spec.ts |
+| F-44 | rechtliche Vorgabe (Anbieterkennzeichnung) | nein | AK4 | Integration, Fehlerfall | src/components/legal/legal-pages.test.tsx |
+| F-45 | C-1, SM-R22, FB-14, FB-38 | nein | AK1 | Integration, E2E | src/components/legal/legal-pages.test.tsx<br>e2e/f-44-f-45-rechtliches.spec.ts |
+| F-45 | C-1, SM-R22, FB-14, FB-38 | nein | AK2 | Integration | src/components/legal/legal-pages.test.tsx |
+| F-45 | C-1, SM-R22, FB-14, FB-38 | nein | AK3 | Integration, E2E | src/components/auth/auth-form.test.tsx<br>e2e/f-44-f-45-rechtliches.spec.ts |
+| F-45 | C-1, SM-R22, FB-14, FB-38 | nein | AK4 | Integration | src/components/legal/legal-pages.test.tsx |
 | F-46 | Annahme | nein | – | – | – |
 | F-47 | Annahme, NFR-1 | nein | – | – | – |
 | F-48 | SM-R25, NFR-3 | nein | – | – | – |
@@ -474,6 +483,8 @@ Erzeugt von `make trace`. Nicht von Hand ändern.
 - F-60 AK1: Test verweist auf ein Kriterium, das in keiner Spec steht.
 - F-60 AK2: Test verweist auf ein Kriterium, das in keiner Spec steht.
 - F-08 AK2: Test verweist auf ein Kriterium, das in keiner Spec steht.
+- F-12 AK1: Test verweist auf ein Kriterium, das in keiner Spec steht.
+- F-13 AK4: Test verweist auf ein Kriterium, das in keiner Spec steht.
 - F-31 AK1: Test verweist auf ein Kriterium, das in keiner Spec steht.
 - F-31 AK2: Test verweist auf ein Kriterium, das in keiner Spec steht.
 - F-31 AK4: Test verweist auf ein Kriterium, das in keiner Spec steht.
@@ -496,7 +507,6 @@ Erzeugt von `make trace`. Nicht von Hand ändern.
 - F-32 AK4: Test verweist auf ein Kriterium, das in keiner Spec steht.
 - F-32 AK1: Test verweist auf ein Kriterium, das in keiner Spec steht.
 - F-32 AK3: Test verweist auf ein Kriterium, das in keiner Spec steht.
-- F-12 AK1: Test verweist auf ein Kriterium, das in keiner Spec steht.
 - F-24 AK1: Test verweist auf ein Kriterium, das in keiner Spec steht.
 - F-14 AK2: Test verweist auf ein Kriterium, das in keiner Spec steht.
 - F-12 AK5: Test verweist auf ein Kriterium, das in keiner Spec steht.

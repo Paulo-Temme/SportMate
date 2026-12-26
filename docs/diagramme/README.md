@@ -47,7 +47,7 @@ geplante ein Systemsequenzdiagramm (SportMate als ein Kasten), das nach der Umse
 | design-19 | [Sequenz: Start, Demo-Modus und Einstieg von der Startseite (UC 9.1)](design-19-start-demo.md) | Sequenz | aktuell | 92d070d | design 5, requirements 6 |
 | design-20 | [Sequenz: Karte mit Gruppen, Auswahl und Offline-Ersatz (UC 2.2)](design-20-karte.md) | Sequenz | aktuell | 92d070d | design 5, requirements 6 |
 | design-21 | [Systemsequenz: Passwort zurücksetzen (UC 1.3, geplant)](design-21-passwort-zuruecksetzen.md) | Systemsequenz | aktuell | 92d070d | design 5, requirements 6 |
-| design-22 | [Systemsequenz: Profil pflegen (UC 1.4, geplant)](design-22-profil-pflegen.md) | Systemsequenz | aktuell | 92d070d | design 5, requirements 6 |
+| design-22 | [Sequenz: Profil pflegen (UC 1.4; Supabase-Weg nicht belegt)](design-22-profil-pflegen.md) | Sequenz | aktuell | e549c0d | design 5, requirements 6 |
 | design-23 | [Systemsequenz: Konto löschen (UC 1.5, geplant)](design-23-konto-loeschen.md) | Systemsequenz | aktuell | 92d070d | design 5, requirements 6 |
 | design-24 | [Systemsequenz: Umkreissuche (UC 2.3, geplant)](design-24-umkreissuche.md) | Systemsequenz | aktuell | 92d070d | design 5, requirements 6 |
 | design-25 | [Systemsequenz: Treffen bearbeiten (UC 4.2, geplant)](design-25-treffen-bearbeiten.md) | Systemsequenz | aktuell | 92d070d | design 5, requirements 6 |
@@ -55,9 +55,9 @@ geplante ein Systemsequenzdiagramm (SportMate als ein Kasten), das nach der Umse
 | design-27 | [Systemsequenz: Hinweise an den Organisator (UC 6.2, geplant)](design-27-hinweis-organisator.md) | Systemsequenz | aktuell | 92d070d | design 5, requirements 6 |
 | design-28 | [Systemsequenz: Teilnehmende entfernen (UC 4.4, geplant)](design-28-teilnehmende-entfernen.md) | Systemsequenz | aktuell | 92d070d | design 5, requirements 6 |
 | design-29 | [Systemsequenz: Halle finden (UC 7.1, geplant)](design-29-halle-finden.md) | Systemsequenz | aktuell | 92d070d | design 5, requirements 6 |
-| design-30 | [Sequenz: Halle anfragen (UC 7.2; Pilot in develop, Fassung 2 auf Branch, nicht gemergt; Supabase-Weg nicht belegt)](design-30-halle-anfragen.md) | Sequenz | aktuell | 3c7e88c | design 5, requirements 6 |
+| design-30 | [Sequenz: Halle anfragen (UC 7.2; Pilot in develop, Datenbankregeln lokal geprüft)](design-30-halle-anfragen.md) | Sequenz | aktuell | 3c7e88c | design 5, requirements 6 |
 | design-31 | [Sequenz: Anfrage verfolgen und stornieren (UC 7.3; Pilot in develop, Hinweis F-41 offen; Supabase-Weg nicht belegt)](design-31-anfrage-verfolgen.md) | Sequenz | aktuell | 3c7e88c | design 5, requirements 6 |
-| design-32 | [Sequenz: Halle pflegen (UC 8.1; Pilot in develop, Ausstattung auf Branch, nicht gemergt; Supabase-Weg nicht belegt)](design-32-halle-pflegen.md) | Sequenz | aktuell | 3c7e88c | design 5, requirements 6 |
+| design-32 | [Sequenz: Halle pflegen (UC 8.1; Pilot in develop, Datenbankregeln lokal geprüft)](design-32-halle-pflegen.md) | Sequenz | aktuell | 3c7e88c | design 5, requirements 6 |
 | design-33 | [Sequenz: Anfrage entscheiden (UC 8.2; Pilot in develop, Supabase-Weg nicht belegt)](design-33-anfrage-entscheiden.md) | Sequenz | aktuell | 3c7e88c | design 5, requirements 6 |
 | design-34 | [Systemsequenz: Fehler, Laden, falsche Links (UC 9.2, geplant)](design-34-fehler-und-laden.md) | Systemsequenz | aktuell | 92d070d | design 5, requirements 6 |
 

@@ -15,7 +15,7 @@ flowchart LR
   subgraph system["SportMate (Hallenpilot, im Demo-Modus teilweise umgesetzt, Hallen als Testdaten)"]
     uc71("UC 7.1 Passende Halle finden<br/>F-37, F-38, F-39")
     uc72("UC 7.2 Halle anfragen<br/>F-33, F-34")
-    uc73("UC 7.3 Anfrage verfolgen und zurückziehen<br/>F-40, F-41")
+    uc73("UC 7.3 Anfrage verfolgen und stornieren<br/>F-40, F-41")
     uc81("UC 8.1 Halle pflegen<br/>F-42, F-43")
     uc82("UC 8.2 Anfrage entscheiden<br/>F-35, F-41, F-42")
     anmelden("UC 1.2 Anmelden<br/>siehe req-02")
@@ -44,7 +44,7 @@ flowchart LR
 ```
 
 **Legende / Lesehilfe:** Links die Gruppe, die eine Halle sucht, rechts der Betreiber. Eine Anfrage ist nie eine
-verbindliche Buchung: Sie bleibt „Angefragt“, bis der Betreiber sie bestätigt oder mit Grund ablehnt. Die
+verbindliche Buchung: Sie bleibt „Angefragt“, bis der Betreiber sie bestätigt oder ablehnt. Die
 durchgezogenen Pfeile zeigen, wie die Anfrage zwischen beiden Seiten weiterläuft. Seit dem 07.12.2026 sind die Abläufe
 im Demo-Modus teilweise umgesetzt (Abweichungen je Story in `docs/backlog.md`); Belegung (F-49) und Treffen mit gebuchter
 Halle (F-50) kamen mit dem Pilot dazu. Die Hallen sind gekennzeichnete Testdaten.

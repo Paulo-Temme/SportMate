@@ -25,7 +25,8 @@ Supabase-Modus: `.env.example` nach `.env.local` kopieren und `NEXT_PUBLIC_SUPAB
 Befehlsvertrag (`Makefile`, gleichnamige npm-Skripte): `make setup | lint | typecheck | test | coverage | check | build | e2e | trace | stats`.
 Die CI (`.github/workflows/ci.yml`) führt bei jedem Pull Request und Push auf `main`/`develop` aus:
 `make trace` (zeigt Lücken, blockiert nicht), `make setup`, `make lint`, `make typecheck`, `make coverage`, `make build`
-auf Ubuntu mit Node 22, ohne Supabase-Variablen.
+auf Ubuntu mit Node 22, ohne Supabase-Variablen. Bei Pull Requests kommt `make docs-check` dazu. Die E2E-Tests laufen lokal vor dem
+Merge (Begründung im Dokument „Testen“, Abschnitt 4.1).
 
 ## 2. Aufbau des Projekts
 
@@ -33,60 +34,63 @@ Die Ordner folgen den Bausteinen der Architektur (`docs/architecture.md`, Ordner
 
 | Ordner | Baustein | Inhalt |
 | --- | --- | --- |
-| `src/app/` | Seiten/Routen | Entdecken (`(entdecken)/page.tsx`), Detail (`(entdecken)/treffen/[id]`), `meine-treffen`, `erstellen`, `profil`, `anmelden`; E-8: `hallen/[id]` (Halle mit „Auf einen Blick“, Kartenausschnitt, Belegung und Anfrageformular), `meine-anfragen`, `betreiber`, `betreiber/halle` (Halle anlegen/bearbeiten); `globals.css` mit Design-Tokens |
+| `src/app/` | Seiten/Routen | Startseite (`page.tsx`), Entdecken (`(entdecken)/entdecken`), Detail (`(entdecken)/treffen/[id]`), `erstellen`, `meine-treffen`, `anmelden`, `profil` (eigenes, `[id]`, `bearbeiten`), `hallen/[id]`, `meine-anfragen`, `betreiber`, `betreiber/halle`, `zahlung/rueckkehr`, `impressum`, `datenschutz`; `globals.css` mit Design-Tokens |
+| `src/app/api/stripe/` | Server-Routen (ADR-0015) | `status`, `checkout`, `session`: einziger eigener Servercode, nur für Stripe im Testmodus |
 | `src/components/map/` | Kartenbühne | MapLibre-Karte, Marker, Ortswahl, Offline-Karte |
 | `src/components/sheet/` | Bottom Sheet | Rastpunkte, Gesten, Tastatur |
 | `src/components/discover/` | Entdecken | Suchleiste, Sportarten-Chips, Filterdialog, Trefferliste, Erstbesuch-Hinweis |
 | `src/components/event/` | Treffen | Trefferkarte, Detailansicht, Teilnehmen-Knopf, Bestätigungsdialog, Belegungsbalken |
 | `src/components/create-event/` | Erstellen-Assistent | drei Schritte, Feldfehler; E-8: Auswahl „Gebuchte Halle verwenden“ (`booking-choice.tsx`); F-52: Ortssuche in Schritt 2 (`place-search-fields.tsx`) |
 | `src/components/venues/` (E-8) | Hallen-Bereich | Hallenseite mit „Auf einen Blick“ und Kartenausschnitt (`venue-detail-view`, `venue-location-map`, `venue-location-canvas`, `venue-location-pin`; F-39), Anfrageformular mit Richtpreis und Häkchen (`booking-request-form`), Belegungskalender, Meine Anfragen, Betreiberbereich mit Anfragen (`operator-dashboard`, `operator-requests`), Hallenformular mit Zeitfenster-Editor, Hallenliste in Entdecken, Rolle im Profil (`operator-role-section`) |
-| `src/components/auth/`, `profile/`, `my-events/`, `navigation/`, `app/` | weitere Oberfläche | Anmelden/Registrieren, Profil, Meine Treffen, Tab-Leiste, App-Rahmen, Toasts, Verdrahtung der Dienste |
+| `src/components/payments/` | Bezahlen | Zahlungsart wählen, Betrag aufteilen, Anteile und Einladungen, Rückkehr von Stripe (nur Demo-Modus) |
+| `src/components/profile/`, `moderation/`, `settings/` | Profil | eigenes und öffentliches Profil, Bearbeiten, Melden und Blockieren, Einstellungsgruppen |
+| `src/components/landing/`, `legal/` | Einstieg und Recht | Startseite; Impressum, Datenschutzerklärung und Fußzeile |
+| `src/components/auth/`, `my-events/`, `card/`, `navigation/`, `app/` | weitere Oberfläche | Anmelden/Registrieren, Meine Treffen, gemeinsame Kartenteile, Tab-Leiste, App-Rahmen, Toasts, Verdrahtung der Dienste |
+| `src/hooks/` | Zustand der Oberfläche | Laden von Listen und Details, Teilnahme, Profil, Blockierliste, Fokus im Dialog |
 | `src/lib/events/` | Kernlogik (rein, ohne I/O) | Modell, Validierung, Erstellen, Suche/Filter, Teilnahmeregeln, Überschneidungsprüfung (`time-overlap`, F-53), Sportartnamen (`sport-name`, F-51), Anzeige, Listenreihenfolge, Demodaten |
 | `src/lib/auth/` | Kernlogik Anmeldung | Prüfung der Anmeldedaten, Fehler- und Nutzertypen |
-| `src/lib/venues/` (E-8) | Kernlogik Hallenpilot (rein, ohne I/O) | Modell und Fehlertyp, Prüfung von Halle und Anfrage, Richtpreis, Zustandsübergänge, Konfliktprüfung `[Beginn, Ende)`, 7-Tage-Belegung, Berliner Uhrzeit, Kopplung Treffen ↔ Buchung, Betreibersicht ohne Konto-Kennung, Demohallen und -buchungen (15 Module) |
-| `src/lib/data/` | Datenzugriff | `EventRepository`, `AuthGateway`, seit E-8 `VenueRepository` (Schnittstellen), lokale und Supabase-Umsetzungen (`local-venue-repository`, `supabase-venue-repository`), Fehlerübersetzung, Zeilenabbildung (`venue-row-mapping`, `booking-row-mapping`), `data-services` (Wahl lokal/Supabase) |
+| `src/lib/venues/` (E-8) | Kernlogik Hallenpilot (rein, ohne I/O) | Modell und Fehlertyp, Prüfung von Halle und Anfrage, Richtpreis, Zustandsübergänge, Konfliktprüfung `[Beginn, Ende)`, 7-Tage-Belegung, Berliner Uhrzeit, Kopplung Treffen ↔ Buchung, Betreibersicht ohne Konto-Kennung, Übersicht für Betreiber, Bilderregeln, Demohallen (24 Module) |
+| `src/lib/profile/`, `src/lib/moderation/` | Kernlogik Profil und Melden | Modelle, Prüfung der Eingaben, Fehlertypen (F-03, F-63) |
+| `src/lib/payments/` | Kernlogik Bezahlen (rein, ohne I/O) | Endpreis, Anzahlung, Aufteilung, Anteile, Zahlungsstand (F-64 bis F-83) |
+| `src/lib/legal/` | Angaben für Impressum und Datenschutz | `contact.ts` (F-44, F-45) |
+| `src/lib/data/` | Datenzugriff | Schnittstellen `EventRepository`, `VenueRepository`, `VenueImageRepository`, `ProfileRepository`, `ModerationRepository`, `PaymentRepository`, `AuthGateway`, `CheckoutGateway`, `CheckoutClient`; lokale und Supabase-Umsetzungen (Bezahlen nur lokal), Fehlerübersetzung, Zeilenabbildung, `data-services` (Wahl lokal/Supabase) |
 | `src/lib/geocoding/` (F-52) | Ortssuche hinter `PlaceSearch` | Schnittstelle mit Eingabeprüfung, Drossel (1 Anfrage pro Sekunde) und Zwischenspeicher (`place-search`), Umsetzungen für Nominatim, Demo-Modus (feste Beispielliste) und „abgeschaltet“ (ADR-0014) |
 | `src/lib/map/`, `src/lib/ui/` | reine Hilfslogik | Kartenfarben, Rastpunkte des Sheets (testbar ohne DOM) |
 | `e2e/` | Akzeptanztests | Playwright, eine Datei je Story |
 | `tests/integration/`, `tests/fixtures/` | Integrationstests | lokal und gegen echte Supabase-DB |
-| `supabase/` | Datenbank | Migrationen `0001` bis `0007` (`0001_initial_schema.sql`, `0002_cost_limit.sql`, `0003_venue_booking_pilot.sql`, `0004_venue_equipment.sql`, `0005_booking_without_sport.sql`, `0006_no_overlapping_participation.sql`, `0007_custom_sport.sql`; `0003` bis `0007` **nicht** live angewendet, siehe 2.1), `seed.sql` (mit Testhallen, setzt `0004` voraus), Anleitung |
-| `scripts/` | Werkzeuge | `trace.mjs` (Nachvollziehbarkeit), `stats.mjs` (Statistik) |
+| `supabase/` | Datenbank | Migrationen `0001` bis `0010` (alle live angewendet, siehe 2.1), `seed.sql` mit Treffen und Testhallen, Anleitung |
+| `stripe/` | Anleitung | Einrichten des Stripe-Testmodus (`ZUGAENGE.md`) |
+| `scripts/` | Werkzeuge | `trace.mjs` (Nachvollziehbarkeit), `stats.mjs` und `board.mjs` (Statistik), `docs-check.mjs` (Doku gegen Code), `diagrams.mjs`, `git-hooks.mjs` |
 | `docs/`, `specs/` | Dokumentation | Vision, Backlog, Architektur, ADRs, Tests, Prozess; Spec/Protokoll je Story |
 | `.claude/` | Agentenprozess | Rollen, Befehle, Schutz-Hook `hooks/guard.mjs` |
 
-Größe (gezählt am 07.12.2026 mit `git ls-tree -r` auf Commit `7685d8a`): 429 versionierte Dateien, davon 227 unter `src/`;
-13.742 Zeilen in `src/**/*.ts(x)` einschließlich der Unit- und Komponententests. Zum Vergleich am 23.11.2026 (Commit
-`d5d8a62`): 251 Dateien, 140 unter `src/`, 7.614 Zeilen. Der Merge des Hallenpilots allein (`git diff --shortstat 7685d8a^1
-7685d8a`) änderte 116 Dateien mit 8.046 hinzugefügten und 67 entfernten Zeilen, davon in `src/`, `supabase/`, `e2e/`,
-`tests/` 88 Dateien, +6.530 / −48 Zeilen.
+Größe am 26.12.2026: 958 versionierte Dateien, davon 473 unter `src/`; 33.372 Zeilen in `src/**/*.ts(x)` einschließlich der Unit- und
+Komponententests. Zum Vergleich: 13.742 Zeilen am 07.12.2026 (`7685d8a`), 7.614 am 23.11.2026 (`d5d8a62`).
 
-### 2.1 Migration `0003` (Hallenpilot E-8) – Stand
+### 2.1 Migrationen – Stand
 
-| | |
+Alle zehn Migrationen sind auf der Live-Datenbank angewendet (Prüfabfrage vom 26.12.2026). Am selben Tag liefen sie in einer lokalen
+Testdatenbank durch; Regeln und Rechte sind dort geprüft (`docs/testing/supabase-pruefung.md`). Offen ist, dass ein Mensch sie liest.
+Automatische Integrationstests ab `0003` fehlen.
+
+Tabelle: Migrationen und ihr Inhalt
+
+| Migration | Inhalt |
 | --- | --- |
-| Datei | `supabase/migrations/0003_venue_booking_pilot.sql` (646 Zeilen), Reihenfolge nach `0001` und `0002` |
-| Inhalt | Spalte `profiles.is_operator`; Tabellen `venues`, `venue_opening_hours`, `booking_requests` mit RLS (`venues_select_all`, `venue_opening_hours_select_all`, `booking_requests_select_involved`); RPCs `save_venue`, `request_booking`, `decide_booking_request`, `cancel_booking_request`, `list_venue_occupancy` (auch `anon`; keine RPC zum Setzen der Betreiberrolle, F-42 AK4), neues `create_event` mit `p_booking_id`; Spalte `events.booking_id`; Erweiterung `btree_gist` und Exclusion-Constraint `booking_requests_no_double_confirmation` (ADR-0012) |
-| Status | **Nicht auf der Live-Datenbank angewendet** und nicht gegen eine Datenbank ausgeführt (Kopfkommentar der Datei: „NICHT gegen eine Datenbank ausgeführt.“). **Menschliches Review offen** (Pflicht laut CLAUDE.md „Besondere Vorsicht“; alle sechs Story-Reviews verlangen es). Supabase-Integrationstests für E-8 fehlen (`docs/tech-debt.md`). |
-| Reihenfolge beim Einspielen | **erst Migration, dann Code bereitstellen:** `eventRowColumns` (`src/lib/data/event-row-mapping.ts`) liest `booking_id`; ohne `0003` scheitert im Supabase-Modus schon das Laden der Treffen (Review F-50, Befund 1). Danach `0004` bis `0007` und `supabase/seed.sql` (Testhallen; der Seed braucht `0004`). |
-| Folge für die Live-App | Solange `0003` fehlt, gibt es im Supabase-Modus keine Hallen; der Hallenpilot ist nur im lokalen Demo-Modus bedienbar. Testhallen im Seed haben kein Betreiberkonto; Anfragen an sie bleiben „Angefragt“, bis ein Mensch einer Testhalle ein Testkonto zuordnet (Anleitung im Seed-Kommentar). |
+| `0001_initial_schema.sql` | Profile, Treffen, Teilnahmen; Rechte (RLS), Funktionen zum Erstellen, Beitreten, Verlassen und Absagen |
+| `0002_cost_limit.sql` | Kostenobergrenze von Treffen wie in der App (REV-08) |
+| `0003_venue_booking_pilot.sql` | Hallen, Zeitfenster, Anfragen, Betreiberrolle; Schutz vor doppelter Bestätigung (ADR-0012); `events.booking_id` |
+| `0004_venue_equipment.sql` | Ausstattung der Halle (F-43) |
+| `0005_booking_without_sport.sql` | Anfrage ohne Pflicht-Sportart, Name und Kontakt aus dem Konto (F-33) |
+| `0006_no_overlapping_participation.sql` | keine Teilnahme an überschneidenden Treffen, Fehlercode `EVENT_OVERLAP` (F-53) |
+| `0007_custom_sport.sql` | eigene Sportart mit 2 bis 30 Zeichen (F-51) |
+| `0008_venue_images.sql` | Hallenbilder: Tabelle, Speicher-Bucket und Regeln (F-61); BUG-11 behoben |
+| `0009_profile_details.sql` | Profil mit Kurztext, Gegend, Altersgruppe und Sportarten (F-03) |
+| `0010_block_and_report.sql` | Blockieren, Melden, Sperre ab 3 Meldenden (F-63) |
 
-### 2.2 Migration `0006` (Überschneidungsregel F-53) – Stand
-
-| | |
-| --- | --- |
-| Datei | `supabase/migrations/0006_no_overlapping_participation.sql`, Reihenfolge nach `0005` |
-| Inhalt | Ersetzt `join_event` und `create_event`: beide sperren zuerst die Profilzeile der Person (`for no key update`), dann bei `join_event` die Zeile des Treffens, und lehnen mit `EVENT_OVERLAP` ab, wenn die Person bei einem nicht abgesagten anderen Treffen teilnimmt, das sich zeitlich überschneidet (halb offen, direkt anschließend erlaubt). Rechte, `security definer` und leerer `search_path` bleiben. |
-| Status | **Nicht gegen eine Datenbank ausgeführt und nicht angewendet.** Menschliches Review offen (Sicherheitsprüfung `specs/F-53/sicherheit.md`: keine blockierenden Befunde, SEC-01 bis SEC-04 behoben). Manuelle Fälle M1 (Parallelaufruf) und M2 sowie die negativen Fälle N1–N10 sind offen. |
-| Folge für die Live-App | Solange `0006` fehlt, greift die Regel nur im lokalen Demo-Modus; im Supabase-Modus kann dieselbe Person weiter zwei überschneidenden Treffen beitreten. |
-
-### 2.3 Migration `0007` (eigene Sportart F-51) – Stand
-
-| | |
-| --- | --- |
-| Datei | `supabase/migrations/0007_custom_sport.sql`, Reihenfolge nach `0006` |
-| Inhalt | Ersetzt den Check `events_sport_allowed` (bisher nur die 6 festen Sportarten) durch `sport = btrim(sport) and char_length(sport) between 2 and 30`. Der Name bleibt, damit die Fehlerübersetzung unverändert gilt. Eine Sperrfrist von 5 s (`lock_timeout`) verhindert langes Blockieren von `events`. Hallen (`venues.sports`) und Hallenanfragen (`booking_requests.sport`) behalten die 6 festen Sportarten. |
-| Status | **Nicht gegen eine Datenbank ausgeführt und nicht angewendet.** Menschliches Review offen (Sicherheitsprüfung `specs/F-51/sicherheit.md`: keine blockierenden Befunde, SEC-01, SEC-04 bis SEC-06 behoben). Der manuelle Fall M1 und die negativen Fälle N1–N8 sind offen. |
-| Folge für die Live-App | Solange `0007` fehlt, lehnt die Datenbank eigene Sportarten ab; der Code sollte erst nach der Migration bereitgestellt werden. Im lokalen Demo-Modus funktioniert die Funktion. |
+Beim Einspielen gilt: erst die Datenbank, dann der Code. Der Code liest zum Beispiel `events.booking_id`; ohne `0003` scheitert schon das
+Laden der Treffen. In der Live-Datenbank gibt es noch kein Betreiberkonto. Anfragen an die Testhallen bleiben dort „Angefragt“, bis das
+Team einer Testhalle ein Konto zuordnet.
 
 ## 3. Coding-Standards mit Begründung und Durchsetzung
 
@@ -186,7 +190,7 @@ Nachweis der Einhaltung (Lauf am 23.11.2026, `npx tsc --noEmit` 0 Fehler, `npx e
 (Commit `4fd94ad` plus nicht committete Änderungen) war grün: Lint ohne Befund, Typprüfung ohne Fehler,
 262 Tests bestanden, 2 übersprungen.
 
-Letzter Lauf am 08.12.2026 (Stand mit F-51 bis F-53): `make check` grün – `eslint .` ohne Befund, `next typegen && tsc --noEmit`
+Letzter Lauf am 26.12.2026 (Commit `989acf6`): Vitest **1.663 Tests bestanden, 2 übersprungen**. Davor am 08.12.2026 (Stand mit F-51 bis F-53): `make check` grün – `eslint .` ohne Befund, `next typegen && tsc --noEmit`
 ohne Fehler, Vitest 72 Dateien bestanden / 1 übersprungen, **817 Tests bestanden, 2 übersprungen**. Einzelheiten im Dokument
 „Testen“, Abschnitt 4.2. Zum Vergleich: Am 07.12.2026 (Commit `7685d8a`) waren es 504 bestanden, 2 übersprungen.
 
@@ -230,16 +234,15 @@ nicht abgewiesen, damit die Oberfläche zur Anmeldung führen kann“).
 **Beispiel 3 – Testname als Dokumentation** (`docs/testing/testfaelle.md`, TC-U-07):
 `participation.test.ts › F-00 AK2: verhindert Doppelteilnahme und Überbelegung, ohne die Eingabe zu ändern`.
 
-Zur Datenbank: Die Migration `supabase/migrations/0001_initial_schema.sql` kommentiert Rechte und Funktionen; ihr
-Kopfkommentar „NICHT gegen eine Datenbank ausgeführt“ ist laut Review überholt (REV-09). Bei `0003_venue_booking_pilot.sql`
-trifft derselbe Vermerk dagegen zu (Stand 07.12.2026); der Kopf nennt außerdem „BESONDERE VORSICHT: Schema/Rechte –
-menschliches Review nötig“ und die Reihenfolge „Muss VOR dem Deployment des zugehörigen Codes laufen“.
+Zur Datenbank: Jede Migration beginnt mit einem Kopfkommentar zu Zweck, Reihenfolge und Vorsicht. Bei sechs Dateien steht dort noch
+„NICHT gegen eine Datenbank ausgeführt“, obwohl sie angewendet sind (REV-09). Wir ändern Migrationen nur mit menschlichem Review und
+führen den Punkt als technische Schuld. Den gültigen Stand nennt `supabase/README.md`.
 
 ## 5. Übereinstimmung mit der Architektur
 
 Ergebnis des Gesamt-Reviews vom 23.11.2026 über Commit `9f79927` (`docs/testing/review-protokoll.md`):
 0 blockierend, 6 wichtig, 9 Hinweise. Nachprüfung auf `004a9fa`: 10 behoben (je Befund ein Commit), 5 offen
-(REV-02, REV-09, REV-10, REV-13, REV-14).
+(REV-02, REV-09, REV-10, REV-13, REV-14). Alle fünf stehen als technische Schuld in Abschnitt 6.
 
 | Architekturregel | Ergebnis | Beleg |
 | --- | --- | --- |
@@ -267,61 +270,45 @@ der Review empfiehlt, das menschliche Review je Story-Commit zu führen.
 
 ## 6. Technische Schulden
 
-`docs/tech-debt.md` enthält 29 Einträge (Stand 08.12.2026), alle „offen“: 3 zu F-37, 2 zu F-39, 3 zu F-43, 2 zu F-49,
-2 zu F-33, 4 zu F-51, 7 zu F-52, 4 zu F-53, 1 Sammeleintrag zu den Supabase-Integrationstests des Hallenpilots und 1 zum
-ungenutzten Paket `@supabase/ssr` (Aufgabe A-01). Die Tabellen unten geben die wichtigsten wieder. Die Vorschläge aus dem
-Review vom 23.11.2026 (`docs/testing/review-protokoll.md`, Abschnitte „Befunde“ und „Technische Schulden“) stehen dort
-nicht. Die folgende Tabelle listet deshalb alle fünf offenen Befunde mit den Angaben aus dem Review-Protokoll; behoben
-sind REV-01, -03, -04, -05, -06, -07, -08, -11, -12, -15.
+`docs/tech-debt.md` enthält 36 Einträge (Stand 26.12.2026): 30 sind offen, 6 teilweise erledigt. Die Tabellen geben die wichtigsten
+wieder. Alle fünf offenen Befunde aus dem Gesamt-Review vom 23.11.2026 stehen seit dem 26.12.2026 dort; behoben sind REV-01, -03 bis
+-08, -11, -12 und -15.
 
-| Befund | Stelle | Schweregrad | Was | Empfehlung des Reviews | Stand laut Review-Protokoll |
-| --- | --- | --- | --- | --- | --- |
-| REV-02 | `src/lib/data/supabase-event-repository.ts`, `src/lib/data/supabase-auth-gateway.ts` | wichtig | Supabase-Datenzugriff im Standardlauf (`make check`, CI) nur teilweise abgedeckt; der Rest nur durch Integrationstests, die ohne `SUPABASE_INTEGRATION=1` übersprungen werden | Unit-Tests mit gemocktem Client für fehlende Zweige; Integrationstests vor jedem Merge mit Änderungen in `src/lib/data` oder `supabase/` von Hand laufen lassen | offen – ausgeglichen durch Integrationslauf mit echter DB (285/285, 23.11.2026); Standard-Coverage `supabase-event-repository.ts` 36,95 % Zeilen |
-| REV-09 | `supabase/migrations/0001_initial_schema.sql:10-11` | Hinweis | Kopfkommentar „NICHT gegen eine Datenbank ausgeführt“ ist überholt | Zustand mit Datum aktualisieren (nur mit menschlichem Review der Migration) | offen |
-| REV-10 | `supabase/migrations/0001_initial_schema.sql:245-246`, `src/lib/data/event-row-mapping.ts:32-35` | Hinweis | `events` für `anon` vollständig lesbar, inkl. `organizer_id` (Konto-Kennung) | Entscheidung als ADR festhalten oder View ohne `organizer_id` für `anon` | offen; laut Review „vor echtem Nutzertest (P6) entscheiden“ |
-| REV-13 | `src/lib/data/supabase-event-repository.ts:47, 60` | Hinweis | `data as unknown as EventRow` ohne Laufzeitprüfung | generierte Typen (`supabase gen types`) und typisierten Client nutzen | offen; aufschiebbar, Risiko durch Integrationstests abgefedert |
-| REV-14 | `eslint.config.mjs:9-16` | Hinweis | Regel „kognitive Komplexität ≤ 15“ wird von ESLint nicht geprüft | `eslint-plugin-sonarjs` (neue Abhängigkeit → ADR) oder klarstellen, dass Review und SE-Eval durchsetzen | offen; in `docs/coding-standards.md` klargestellt (Review und SE-Eval setzen durch) |
+Tabelle: Einträge je Story oder Aufgabe
 
-Ob die fünf Befunde in `docs/tech-debt.md` aufgenommen oder behoben werden, ist offen. Laut Review sollte REV-10 vor dem
-Nutzertest mit echten Personen entschieden werden.
+| Story oder Aufgabe | Einträge |
+| --- | ---: |
+| F-52 Ortssuche | 7 |
+| F-51 Eigene Sportart, F-53 Überschneidung | je 4 |
+| F-00 projektweit (REV-09, REV-10, REV-13, REV-14) | 4 |
+| F-37 Hallenliste, F-43 Halle pflegen | je 3 |
+| F-33 Hallenanfrage, F-39 Hallendetails, F-49 Belegungskalender | je 2 |
+| Hallenpilot (Integrationstests), F-22 (REV-02), F-63, A-01, A-08 | je 1 |
 
-**Hallenpilot E-8** – Einträge in `docs/tech-debt.md` (alle „offen“, Datum 07.12.2026):
+Tabelle: Offene Befunde aus dem Gesamt-Review
 
-| Story | Was | Warum aufgeschoben | Folge, wenn es bleibt |
+| Befund | Schweregrad | Was | Warum aufgeschoben | Folge, wenn es bleibt |
+| --- | --- | --- | --- | --- |
+| REV-02 | wichtig | Der Supabase-Datenzugriff läuft in `make check` und CI nur mit nachgebautem Client | CI hat keinen Zugang zu einer Testdatenbank | Fehler in Abfragen fallen erst im Supabase-Modus auf |
+| REV-09 | Hinweis | Kopfkommentare in sechs Migrationen sind überholt | Änderung nur mit menschlichem Review | wer nur die Datei liest, hält sie für ungeprüft |
+| REV-10 | Hinweis | Gäste können `organizer_id` lesen (Konto-Kennung, keine E-Mail) | eigene Migration nötig | Kennungen lassen sich verknüpfen |
+| REV-13 | Hinweis | Zeilen aus der Datenbank werden ohne Laufzeitprüfung übernommen | generierte Typen brauchen die Live-Datenbank | abweichendes Schema zeigt sich erst zur Laufzeit |
+| REV-14 | Hinweis | ESLint prüft die kognitive Komplexität nicht | neue Abhängigkeit bräuchte eine Entscheidungsnotiz | Überschreitungen fallen später auf |
+
+Tabelle: Weitere wichtige Schulden
+
+| Story | Was | Folge, wenn es bleibt | Stand |
 | --- | --- | --- | --- |
-| F-33 bis F-35, F-37, F-39, F-40, F-42, F-43, F-49, F-50 | Supabase-Integrationstests für den Buchungspilot (RLS, RPCs, Exclusion-Constraint) fehlen; nur manuelle Testfälle | Migration `0003` noch nicht angewendet | Rechte- und Konfliktschutz in der echten DB ungeprüft |
-| F-43 | `src/lib/events/failure-message.ts` importiert `VenueError` aus `src/lib/venues` (gegenseitige Modulabhängigkeit der Kernlogik) | einfachste Lösung für einheitliche Fehlermeldungen | Kopplung events ↔ venues; besser: gemeinsamer Fehlertyp in eigenem Modul |
-| F-43 | Gruppen-Marker sagt „Treffen“ auch im Bereich „Hallen“; Zeitfenster gleicher Tage nicht zusammengefasst | Darstellung, kein Fehlverhalten | kleine Unschärfe in der Oberfläche |
-| F-33 | Betreiberin sieht auf eigener Halle das Anfrageformular | nicht in der Spec geregelt | Selbstanfrage möglich, ohne Schaden |
-
-**Überschneidungsregel F-53** – Einträge in `docs/tech-debt.md` (alle „offen“, Datum 08.12.2026):
-
-| Story | Was | Warum aufgeschoben | Folge, wenn es bleibt |
-| --- | --- | --- | --- |
-| F-53 | Detailseite lädt angemeldet alle eigenen Treffen (zwei zusätzliche Abfragen, REV-03) | einfachste Lösung | Kosten wachsen mit der Nutzungsdauer |
-| F-53 | Künftiges „Treffen bearbeiten“ oder Wiederaufnehmen abgesagter Treffen muss die Regel prüfen (SEC-06) | nicht im Umfang | Bearbeiten ohne Prüfung erzeugt wieder Überschneidungen |
-| F-53 | Migration `0006` nicht angewendet; M1, M2 und N1–N10 offen | Handprüfung nur durch einen Menschen möglich | Sperre und Rechte in der echten Datenbank ungeprüft |
-| F-53 | Begründung der doppelten Regel (TS und SQL) steht nur im Architekturtext; ADR-0003 und ADR-0006 nennen nur Platzregeln (REV-08) | ADR-Änderung ist ein Freigabepunkt | Entscheidungsgrundlage schwer auffindbar |
-
-**Eigene Sportart F-51** – Einträge in `docs/tech-debt.md` (alle „offen“, Datum 08.12.2026):
-
-| Story | Was | Warum aufgeschoben | Folge, wenn es bleibt |
-| --- | --- | --- | --- |
-| F-51 | Steuer-, Zero-Width- und Bidi-Zeichen werden in Freitext nicht abgelehnt, auch in Titel und Treffpunkt (SEC-02) | nicht im Umfang | täuschende Texte im eigenen Treffen, kein XSS |
-| F-51 | Nur der Client bildet Schreibweisen fester Sportarten auf die feste Form ab (SEC-03) | Werteliste sonst an drei Stellen | am Client vorbei gespeicherte Schreibweisen erscheinen unter „Weitere“ |
-| F-51 | Freitext ohne Moderation oder Meldefunktion (SEC-07) | nicht im Umfang | beleidigende Texte möglich |
-| F-51 | Migration `0007` nicht angewendet; M1 und N1–N8 offen | Handprüfung nur durch einen Menschen möglich | Check in der echten Datenbank ungeprüft |
-
-**Ortssuche F-52** – Einträge in `docs/tech-debt.md` (alle „offen“, Datum 08.12.2026):
-
-| Story | Was | Warum aufgeschoben | Folge, wenn es bleibt |
-| --- | --- | --- | --- |
-| F-52 | PLZ, Ort, Straße und IP-Adresse gehen an die OpenStreetMap Foundation; Datenschutzerklärung (F-45) nennt den Dienst nicht (SEC-01); bis dahin Abschalten mit `NEXT_PUBLIC_PLACE_SEARCH=off` möglich | F-45 ist eine eigene, offene Story | Datenweitergabe an Dritte ohne Hinweis |
-| F-52 | Grenze 1 Anfrage pro Sekunde gilt für die ganze App, die Drossel nur je Browser (SEC-08) | im Browser nicht durchsetzbar (ADR-0014) | Sperrung durch die OSMF bei mehr als Pilotnutzung möglich |
-| F-52 | `NEXT_PUBLIC_PLACE_SEARCH` fehlt in `.env.example` (Eintrag durch einen Menschen) | `.env`-Dateien sind für Agenten gesperrt | Abschalten im Ernstfall schwer auffindbar |
-| F-52 | Manueller Fall M1 gegen den echten Dienst offen | Handprüfung nur durch einen Menschen möglich | echtes Verhalten des Dienstes ungeprüft |
-| F-52 | Keine Content-Security-Policy; bei Einführung muss `connect-src` Nominatim enthalten (SEC-07) | nicht im Umfang | spätere CSP legt die Ortssuche lahm |
-| F-52 | Suchtreffer verschiebt den Punkt auch bei gewählter Halle (REV-03); Zwischenspeicher ohne Obergrenze, `place-search.ts` mit vier Aufgaben (REV-06, REV-08) | Hinweise des Reviews | Treffen mit Halle am anderen Punkt; Datei schwerer lesbar |
+| Hallenpilot | Automatische Integrationstests für Rechte, Funktionen und Doppelbuchungsschutz fehlen | Fehler fallen erst bei einer Prüfung von Hand auf | teilweise: lokal von Hand geprüft |
+| A-08 | E2E-Tests laufen nicht in der CI | Fehler im Browser fallen erst beim lokalen Lauf auf | offen |
+| F-43 | Kernlogik von Treffen und Hallen hängt gegenseitig voneinander ab (`failure-message.ts`) | höhere Kopplung | offen |
+| F-53 | Die Detailseite lädt alle eigenen Treffen, auch vergangene | Kosten wachsen mit der Nutzungsdauer | offen |
+| F-53, F-51 | Negative Datenbankfälle (N1–N10, N1–N8) nicht durchgespielt, Migrationen von keinem Menschen gelesen | Lücken in den Regeln bleiben unentdeckt | teilweise: Hauptfälle lokal bestanden |
+| F-51 | Unsichtbare Steuerzeichen in Freitext erlaubt | täuschende Texte im eigenen Treffen, kein XSS | offen |
+| F-51 | Treffen und Texte lassen sich nicht melden | beleidigende Texte möglich | teilweise: Personen lassen sich melden (F-63) |
+| F-52 | Höchstens 1 Suchanfrage pro Sekunde gilt für die ganze App, die Drossel nur je Browser | Sperrung durch den Dienst bei viel Nutzung möglich | offen |
+| F-52 | Keine Content-Security-Policy | kein zusätzlicher Schutz vor eingeschleusten Skripten; eine spätere Regel muss die Ortssuche erlauben | offen |
+| F-63 | Eine Sperre ist über die Datenbank-Schnittstelle für alle lesbar | Außenstehende sehen, dass ein Konto gesperrt ist | offen |
 
 Weitere Hinweise aus den Story-Reviews (Schweregrad „Hinweis“, nicht in `docs/tech-debt.md`):
 
@@ -333,7 +320,7 @@ Weitere Hinweise aus den Story-Reviews (Schweregrad „Hinweis“, nicht in `doc
 | F-35 | `supabase-venue-repository.ts` (`decideRequest`) | RPC-Rückgabe ohne Hallennamen; unsichtbar, weil die Oberfläche neu lädt |
 | F-43 | `location-picker.tsx` | Ortswahl heißt „Treffpunkt auf der Karte“ auch im Hallenformular |
 | F-49 | `supabase-venue-repository.ts` (`listOccupancy`) | berührende Buchungen werden geladen, im Kalender verworfen |
-| F-50 | `src/lib/data/event-row-mapping.ts:34` | **sollte (Betriebsrisiko):** `eventRowColumns` liest `booking_id` – Migration vor Deployment |
+| F-50 | `src/lib/data/event-row-mapping.ts:34` | `eventRowColumns` liest `booking_id`; Migration `0003` ist seit 26.12.2026 live angewendet |
 
 ## 7. Einsatz von KI bei der Programmierung
 

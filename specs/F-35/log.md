@@ -41,3 +41,6 @@ Freigaben in diesem Epic: Freigabe durch Orchestrator im Auftrag am 07.12.2026, 
 - Ausgeführte Befehle und Ergebnis: `make check` grün (504/2 übersprungen), `npm run build` erfolgreich, `npx playwright test` 186 bestanden/2 übersprungen, `npx vitest run --coverage` (src/lib/venues 100 % Zeilen).
 - Versuche: 1
 - Auffälligkeiten / Mensch muss selbst lesen: **Besondere Vorsicht: Schema/Rechte – menschliches Review nötig** (Migration 0003, Seed). Ergebnis: Freigabe durch Agent; Freigabe durch Orchestrator im Auftrag am 07.12.2026, menschliche Bestätigung offen.
+
+## 2026-12-26 · Kriterien angepasst
+- Quelle: Teamentscheidung Renat Schentler, 26.12.2026. AK2 ohne Grund, AK3 entfallen, AK4 und AK6 an die App angeglichen. Status bleibt „teilweise“: AK5 ohne automatischen Test, AK6 ohne eigenen Test. Nur Dokumente geändert.

@@ -7,8 +7,10 @@ lokalen Demo-Modus (localStorage), siehe `docs/architecture.md` und ADR-0003.
 > Vor dem ersten Anwenden liest ein Mensch alle Dateien (CLAUDE.md, "Besondere Vorsicht").
 > Stand 26.12.2026: Die Migrationen 0001 bis 0010 und der Seed laufen in einer lokalen Postgres-Testumgebung
 > (PGlite mit nachgebauten Supabase-Rollen) fehlerfrei durch, Regeln und Rechte sind dort geprüft
-> (`docs/testing/supabase-pruefung.md`). Auf der Live-Datenbank sind 0003 bis 0010 **nicht** bestätigt angewendet.
-> Ein Mensch liest sie vor dem Anwenden. Auch 0001 war bei Erstellung ein Entwurf ohne Datenbanklauf.
+> (`docs/testing/supabase-pruefung.md`). Auf der Live-Datenbank sind 0001 bis 0010 angewendet (Prüfabfrage unten, 26.12.2026);
+> die Regeln zu BUG-11 sind dort korrigiert und der Seed ist neu eingespielt. Betreiberkonten gibt es dort noch keine.
+> Offen ist das Lesen der Migrationen durch einen Menschen. Die Kopfkommentare in 0001, 0003, 0004 und 0006 bis 0008 nennen
+> noch den Zustand vor dem Anwenden (REV-09, `docs/tech-debt.md`).
 
 ## Dateien
 
@@ -33,8 +35,8 @@ lokalen Demo-Modus (localStorage), siehe `docs/architecture.md` und ADR-0003.
 3. **Authentication → Sign In / Providers → "Confirm email": für die Demo AUS.**
    Begründung: In Nutzertests soll Registrieren sofort zur Anmeldung führen, ohne Postfach.
    Folge: E-Mail-Adressen sind nicht bestätigt. Vor einem echten Betrieb wieder einschalten (offen).
-4. **Mindestlänge Passwort:** 8 Zeichen (Vorgabe aus den früheren Anforderungen; P3 schlug 12 vor,
-   Entscheidung offen). Derselbe Wert muss in der Validierung der Oberfläche stehen.
+4. **Mindestlänge Passwort:** 8 Zeichen (Teamentscheidung vom 26.12.2026; Präsentation 3 schlug 12 vor).
+   Derselbe Wert muss in der Validierung der Oberfläche stehen.
 5. **Authentication → URL Configuration:** Site URL = Adresse der Vercel-Bereitstellung;
    Redirect URLs zusätzlich `http://localhost:3000/**` und die Vercel-Preview-Domain.
 6. Anzeigename bei der Registrierung über `supabase.auth.signUp({ email, password, options: { data: { display_name } } })`
@@ -100,7 +102,7 @@ nicht eingecheckten Env-Datei; Agenten lesen und schreiben keine `.env`-Dateien)
 | `NEXT_PUBLIC_SUPABASE_URL` | Project URL |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | anon / publishable key |
 
-Umschaltung (`src/lib/data/repository-factory.ts`): Sind beide Variablen gesetzt, nutzt die App
+Umschaltung (`src/lib/data/data-services.ts`): Sind beide Variablen gesetzt, nutzt die App
 Supabase, sonst den lokalen Demo-Modus. Für eine Präsentation ohne Netz die Variablen leer lassen.
 
 Der `service_role`-Schlüssel wird von der App **nie** verwendet und gehört in keine
@@ -126,15 +128,21 @@ commit; -- in Terminal 1
 -- Erwartung: Terminal 2 erhält danach EVENT_FULL.
 ```
 
-Ein automatisierter Paralleltest gegen eine Datenbank ist noch offen (siehe `docs/architecture.md`, Risiken).
+Auf einem lokalen PostgreSQL ist der gleichzeitige Zugriff am 26.12.2026 geprüft (`docs/testing/supabase-pruefung.md`).
+Ein automatischer Paralleltest im Repository fehlt (siehe `docs/architecture.md`, Risiken).
 
 ## Rechte im Überblick
 
 | Tabelle | anon | authenticated |
 | --- | --- | --- |
-| `profiles` | lesen | lesen, eigenen `display_name` ändern |
+| `profiles` | lesen | lesen; in der eigenen Zeile `display_name`, `bio`, `home_area`, `age_group`, `sports` ändern |
 | `events` | lesen | lesen; schreiben nur über RPC |
 | `participations` | – | nur eigene Zeilen lesen; schreiben nur über RPC |
+| `venues`, `venue_opening_hours` | lesen | lesen; schreiben nur über RPC |
+| `booking_requests` | – | eigene Anfragen und Anfragen zu eigenen Hallen lesen; schreiben nur über RPC |
+| `venue_images` | lesen | lesen; Bilder der eigenen Halle anlegen, sortieren und löschen |
+| `user_blocks` | – | nur eigene Zeilen lesen; schreiben nur über RPC |
+| `user_reports` | – | – (Meldungen liest nur das Projektteam im Dashboard) |
 
 | RPC | Wer | Ergebnis |
 | --- | --- | --- |
@@ -143,3 +151,10 @@ Ein automatisierter Paralleltest gegen eine Datenbank ist noch offen (siehe `doc
 | `leave_event(p_event_id)` | authenticated | aktualisierte `events`-Zeile |
 | `cancel_event(p_event_id)` | authenticated (nur Organisator) | aktualisierte `events`-Zeile |
 | `list_event_participants(p_event_id)` | authenticated (nur Organisator/Teilnehmende) | Tabelle `user_id, display_name, is_organizer` |
+| `save_venue(...)` | authenticated (Betreiberrolle, eigene Halle) | gespeicherte Halle |
+| `request_booking(...)` | authenticated | neue Anfrage „Angefragt“ |
+| `decide_booking_request(p_request_id, p_decision)` | authenticated (Betreiber der Halle) | bestätigte oder abgelehnte Anfrage |
+| `cancel_booking_request(p_request_id)` | authenticated (anfragende Person) | stornierte Anfrage |
+| `list_venue_occupancy(...)` | alle | Zeitspannen bestätigter Buchungen, ohne Namen |
+| `block_user`, `unblock_user`, `list_blocked_users` | authenticated | eigene Blockierliste |
+| `report_user(...)` | authenticated (nur bei gemeinsamem Treffen) | Meldung gespeichert, Sperre ab 3 Meldenden |

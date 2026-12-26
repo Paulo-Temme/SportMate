@@ -16,7 +16,7 @@ F-36 bis F-38 vergeben. Diese Gliederung ist die verbindliche Basis; die Umsetzu
 altes F-36 „Betreiber bietet Halle an“ → F-42 (Rolle) und F-43 (Halle pflegen), Hallen in Entdecken → F-37/F-39,
 „Meine Anfragen“ und Stornieren → F-40, altes F-37 „Belegungskalender“ → neu F-49, altes F-38 „Treffen an Hallenbuchung
 koppeln“ → neu F-50. Commit-Nachrichten vor dem Abgleich nennen die alten IDs. Status der Hallen-Stories nach dem Abgleich
-der Umsetzung mit den AKs dieser Fassung; Abweichungen stehen bei der Story und in `abgabe/LUECKEN.md`.
+der Umsetzung mit den AKs dieser Fassung; Abweichungen stehen bei der Story.
 
 Abgleich 26.12.2026: Status der Stories F-57, F-58 und F-60 bis F-83 an develop (`89d173d`) angeglichen. Die Stripe-Demo (F-64–F-67, F-70–F-83, ADR-0015) ist
 seit dem 14.12.2026 gemergt (Pull Request #66). Sie läuft nur im Demo-Modus mit Stripe-Testschlüsseln; echte Zahlungen gibt es nicht, das
@@ -80,7 +80,7 @@ Gemeinsame Begriffe für alle Akzeptanzkriterien:
 | E-7 | F-39 | Hallendetails mit Ausstattung, Richtpreis und Mindestpreis | DR-5.4.1, SM-R15, FB-27, FB-39 | M | Should | nein | teilweise | Renat Schentler | #9 |
 | E-7 | F-34 | Preis und Stornobedingungen vor dem Absenden | DR-5.4.1–2, SM-R15, FB-27, FB-39 | S | Should | nein | teilweise |  |  |
 | E-7 | F-33 | Hallenanfrage mit Status „Angefragt“ (Fassung 2: ohne Sportart, Person aus dem Konto) | DR-5.1.1–2, DR-5.2.1, SM-R16, FB-24, FB-26, FB-39; Änderung 07.12.2026: Annahme (Renat) | L | Should | nein | teilweise | Renat Schentler | #8 |
-| E-7 | F-40 | Meine Anfragen mit Status und Zurückziehen | SM-R19, DR-5.2.1, FB-24, FB-39 | S | Should | nein | teilweise |  |  |
+| E-7 | F-40 | Meine Anfragen mit Status und Stornieren | SM-R19, DR-5.2.1, FB-24, FB-39 | S | Should | nein | teilweise |  |  |
 | E-7 | F-41 | Hinweis, wenn der Betreiber entschieden hat | FB-24, FB-39 | S | Could | nein | offen |  |  |
 | E-7 | F-50 | Treffen an bestätigte Hallenbuchung koppeln | Teamentscheidung 07.12.2026 (ADR-0011) / Annahme (SIM-05 ist KI-Simulation, INT-03), SM-R20 | M | Could | nein | teilweise |  |  |
 | E-7 | F-64 | Bestätigte Hallenbuchung per Stripe bezahlen (Testmodus, Demo-Modus, ein Zahler) | Annahme (Paulo, 09.12.2026), Stripe-Demo | M | Could | nein | umgesetzt | Paulo | #66 |
@@ -146,7 +146,7 @@ Teilziele:
 
 #### F-01 Registrieren, anmelden, abmelden
 - **User Story:** Als Sportinteressierte möchte ich mich mit E-Mail und Passwort registrieren und anmelden, damit ich Treffen erstellen und ihnen beitreten kann.
-- **Quelle:** DR-1.1.1, DR-1.1.2, DR-1.1.3, SM-R01; FB-35 (Konto zum Mitmachen okay). Offener Konflikt F04: 8 oder 12 Zeichen Mindestlänge – hier gilt DR-1.1.2 (8), bis das Team entscheidet.
+- **Quelle:** DR-1.1.1, DR-1.1.2, DR-1.1.3, SM-R01; FB-35 (Konto zum Mitmachen okay). Mindestlänge des Passworts: 8 Zeichen (DR-1.1.2; Teamentscheidung vom 26.12.2026 (Renat Schentler), Konflikt F04 geschlossen).
 - **Priorität / Größe / Release 1:** Must / M / ja · **Status:** umgesetzt (AK1–AK6 Akzeptanztests grün (Endlauf 23.11.2026))
 - **Akzeptanzkriterien:**
   - AK1: Gegeben keine Person mit `lea@example.org`. Wenn sie sich mit dieser E-Mail und dem Passwort `sportmate1` registriert, dann ist sie angemeldet und die Kopfzeile zeigt „Abmelden“.
@@ -183,7 +183,7 @@ Teilziele:
 #### F-03 Profil mit Anzeigename, Sportarten, Niveau, Altersgruppe
 - **User Story:** Als Sportinteressierte möchte ich einen Anzeigenamen sowie meine Sportarten mit Niveau und meine Altersgruppe angeben, damit andere sehen, wer ich bin, ohne private Daten preiszugeben.
 - **Quelle:** DR-1.2.1, DR-1.2.2, DR-1.2.3, SM-R02 (Konflikt F07: Umfang öffentlicher Felder); FB-38, FB-35 (kein Pflicht-Langprofil).
-- **Priorität / Größe / Release 1:** Should / M / nein · **Status:** teilweise (Demo-Modus: AK1–AK10, AK12, AK13 grün, AK11 am 26.12.2026 entfallen; Supabase-Modus erst nach Migration `0009`; geändert am 09.12.2026: AK5–AK10 ergänzt, `specs/F-03/spec.md`, Issue #61)
+- **Priorität / Größe / Release 1:** Should / M / nein · **Status:** teilweise (Demo-Modus: AK1–AK10, AK12, AK13 grün, AK11 am 26.12.2026 entfallen; Migration `0009` am 26.12.2026 live angewendet und lokal geprüft; Oberfläche im Supabase-Modus nicht geprüft; geändert am 09.12.2026: AK5–AK10 ergänzt, `specs/F-03/spec.md`, Issue #61)
 - **Akzeptanzkriterien:**
   - AK1: Gegeben eine angemeldete Person. Wenn sie Anzeigename `Lea`, Sportart Volleyball mit Niveau „Anfänger“ und Altersgruppe „20–25“ speichert, dann zeigt ihr Profil genau diese Werte.
   - AK2: Gegeben das Profilformular. Wenn der Anzeigename `L` (1 Zeichen) lautet, dann wird nicht gespeichert und „2–40 Zeichen“ erscheint.
@@ -427,7 +427,7 @@ Teilziele:
 #### F-51 Eigene Sportart beim Erstellen eines Treffens
 - **User Story:** Als Organisatorin möchte ich beim Erstellen eines Treffens eine eigene Sportart eingeben können, wenn meine Sportart nicht in der Auswahl steht, damit ich auch dafür Mitspielende finde.
 - **Quelle:** Annahme des Teams (Renat Schentler, 07.12.2026), nicht validiert; freigegeben am 07.12.2026 (Sammelfreigabe `/aenderung`).
-- **Priorität / Größe / Release 1:** Should / M / nein · **Status:** teilweise (Demo-Modus: AK1–AK6 grün; Supabase-Modus erst nach Migration `0007`, manueller Testfall M1 (AK7) offen; `specs/F-51/spec.md`, Issue #3)
+- **Priorität / Größe / Release 1:** Should / M / nein · **Status:** teilweise (Demo-Modus: AK1–AK6 grün; Migration `0007` am 26.12.2026 live angewendet, M1 (AK7) lokal bestanden; Oberfläche im Supabase-Modus nicht geprüft; `specs/F-51/spec.md`, Issue #3)
 - **Akzeptanzkriterien (Kurzfassung, vollständig in der Spec):**
   - AK1–AK4: „Andere Sportart“ öffnet „Deine Sportart“; Rand-Leerzeichen entfernt; 2–30 Zeichen („Bitte eine Sportart mit 2–30 Zeichen angeben.“); „volleyball“ wird „Volleyball“.
   - AK5/AK6: Liste, Karte, Detailseite zeigen die eigene Sportart mit neutralem Symbol; Filterknopf „Weitere“.
@@ -468,7 +468,7 @@ Teilziele:
 #### F-53 Keine Teilnahme an zeitlich überschneidenden Treffen
 - **User Story:** Als Teilnehmerin möchte ich nicht an zwei Treffen teilnehmen können, die sich zeitlich überschneiden, damit ich keine Zusage gebe, die ich nicht halten kann.
 - **Quelle:** Annahme des Teams (Renat Schentler, 07.12.2026), nicht durch Feedback belegt.
-- **Priorität / Größe / Release 1:** Must / M / nein · **Status:** umgesetzt (AK1–AK6 grün; AK7 mit M1 und M2 am 26.12.2026 auf lokalem PostgreSQL geprüft, auf der Live-Datenbank erst nach Migration `0006`; `specs/F-53/spec.md`, Issue #17)
+- **Priorität / Größe / Release 1:** Must / M / nein · **Status:** umgesetzt (AK1–AK6 grün; AK7 mit M1 und M2 am 26.12.2026 auf lokalem PostgreSQL geprüft, auf der Live-Datenbank angewendet, aber dort nicht nachgestellt; `specs/F-53/spec.md`, Issue #17)
 - **Akzeptanzkriterien (Kurzfassung, vollständig in der Spec):**
   - AK1: 17:00–18:00 und 17:00–18:00 überschneiden sich, 17:00–18:00 und 18:00–19:00 nicht (direkt anschließend ist erlaubt); abgesagte Treffen zählen nicht.
   - AK2/AK3: Beitritt zu einem überschneidenden Treffen wird abgelehnt mit „Zur selben Zeit bist du schon bei „<Titel>“ dabei.“; die Detailseite zeigt das vorab.
@@ -575,7 +575,7 @@ Betreiberkonto, nicht per E-Mail-Link (DR-5.3.1 bleibt Won't). Besondere Vorsich
 Teilziele:
 - 7.1 Hallen finden: Hallen mit Standort auf Karte und Liste, Filter nach Sportart und Zeit. (F-37, F-38)
 - 7.2 Details und Konditionen: Ausstattung, Öffnungszeiten, Richt- und Mindestpreis, Stornobedingungen vor dem Absenden. (F-39, F-34)
-- 7.3 Anfrage und Status: Anfrage stellen, Status verfolgen, zurückziehen, Hinweis bei Entscheidung. (F-33, F-40, F-41)
+- 7.3 Anfrage und Status: Anfrage stellen, Status verfolgen, stornieren, Hinweis bei Entscheidung. (F-33, F-40, F-41)
 - 7.4 Gebuchte Halle nutzen: ein Treffen an eine bestätigte Hallenbuchung koppeln. (F-50)
 
 ### Teilziel 7.1 Hallen finden
@@ -628,7 +628,7 @@ Teilziele:
 #### F-34 Preis und Stornobedingungen vor dem Absenden
 - **User Story:** Als Gruppenverantwortlicher möchte ich Preis und Stornobedingungen vor dem Absenden sehen, damit es später keine Überraschung gibt.
 - **Quelle:** DR-5.4.1, DR-5.4.2, SM-R15; FB-27, FB-39.
-- **Priorität / Größe / Release 1:** Should / S / nein · **Status:** teilweise (Demo-Modus: AK1–AK4 grün; Supabase-Modus erst nach Migration `0003`, manueller Testfall offen; `specs/F-34/spec.md`) · Priorität angehoben (Teamentscheidung vom 06.12.2026 (Renat) und 07.12.2026, ADR-0011, Bestätigung im Teamcall offen)
+- **Priorität / Größe / Release 1:** Should / S / nein · **Status:** teilweise (Demo-Modus: AK1–AK4 grün; Migration `0003` am 26.12.2026 live angewendet und lokal geprüft; Oberfläche im Supabase-Modus nicht geprüft; `specs/F-34/spec.md`) · Priorität angehoben (Teamentscheidung vom 06.12.2026 (Renat) und 07.12.2026, ADR-0011, Bestätigung im Teamcall offen)
 - **Akzeptanzkriterien:**
   - AK1: Gegeben Richtpreis 25 € pro Stunde für 2 Stunden. Wenn die Anfrage vorbereitet wird, dann steht vor dem Absenden „Richtpreis 50 € – endgültiger Preis laut Angebot des Betreibers“.
   - AK2: Gegeben Stornobedingungen sind hinterlegt. Wenn „Anfrage senden“ ohne bestätigtes Häkchen „Hallenregeln und Stornobedingungen gelesen“ gewählt wird, dann wird nicht gesendet.
@@ -640,7 +640,7 @@ Teilziele:
 #### F-33 Hallenanfrage mit Status „Angefragt“
 - **User Story:** Als Gruppenverantwortliche möchte ich eine Halle mit allen nötigen Angaben anfragen und sehen, dass sie noch nicht bestätigt ist, damit wir nicht vor einer belegten Halle stehen.
 - **Quelle:** DR-5.1.1, DR-5.1.2, DR-5.2.1, SM-R16, NFR-7; FB-24, FB-25, FB-26, FB-39; Annahme (SIM-05).
-- **Priorität / Größe / Release 1:** Should / L / nein · **Status:** teilweise (Stand 08.12.2026: Fassung 2 umgesetzt, Review und Sicherheitsprüfung abgeschlossen, Pull Request #15 am 08.12.2026 gemergt, Issue #8. Demo-Modus: AK1–AK9 getestet; AK10 (Migration `0005`) und die Supabase-Modus-Fälle nur manuell (M1–M3), weil die Migrationen `0003` und `0005` noch nicht gegen eine Datenbank ausgeführt sind; `specs/F-33/spec.md`). Abweichung AK1: die Tests nutzen den 2026-12-10, weil der 05.12. vor dem Umsetzungstag lag · Priorität angehoben (Teamentscheidung vom 06.12.2026 (Renat) und 07.12.2026, ADR-0011, Bestätigung im Teamcall offen)
+- **Priorität / Größe / Release 1:** Should / L / nein · **Status:** teilweise (Stand 08.12.2026: Fassung 2 umgesetzt, Review und Sicherheitsprüfung abgeschlossen, Pull Request #15 am 08.12.2026 gemergt, Issue #8. Demo-Modus: AK1–AK9 getestet; AK10 (Migration `0005`) und die Supabase-Modus-Fälle nur manuell (M1–M3), am 26.12.2026 in einer lokalen Datenbank bestanden; die Migrationen sind live angewendet, die Oberfläche im Supabase-Modus ist nicht geprüft; `specs/F-33/spec.md`). Abweichung AK1: die Tests nutzen den 2026-12-10, weil der 05.12. vor dem Umsetzungstag lag · Priorität angehoben (Teamentscheidung vom 06.12.2026 (Renat) und 07.12.2026, ADR-0011, Bestätigung im Teamcall offen)
 - **Akzeptanzkriterien:**
   - AK1: Gegeben Testhalle „Halle Demo (Testdaten)“. Wenn Datum 2026-12-05, 18:00–20:00, Volleyball, 10 Personen, verantwortlich `Lea`, Kontakt `lea@example.org` abgesendet werden, dann steht die Anfrage mit „Angefragt – noch keine verbindliche Buchung“ unter „Meine Anfragen“.
   - AK2: Gegeben Ende 17:00 vor Beginn 18:00. Wenn abgesendet wird, dann erscheint „Das Ende muss nach dem Beginn liegen“ und nichts wird gespeichert.
@@ -654,16 +654,18 @@ Teilziele:
   - AK10: Migration `0005` macht die Sportart freiwillig und setzt Name und Kontakt in `request_booking` aus dem Konto.
   - Änderung 07.12.2026 (Renat, Sammelfreigabe `/aenderung`, Issue #8): Anfrage ohne Sportart, Person aus dem Konto (AK7–AK10).
 
-#### F-40 Meine Anfragen mit Status und Zurückziehen
-- **User Story:** Als Gruppenverantwortliche möchte ich meine Hallenanfragen mit Status sehen und eine offene Anfrage zurückziehen, damit ich weiß, woran ich bin, und keine Halle blockiere, die wir nicht mehr brauchen.
+#### F-40 Meine Anfragen mit Status und Stornieren
+- **User Story:** Als Gruppenverantwortliche möchte ich meine Hallenanfragen mit Status sehen und eine Anfrage oder bestätigte Buchung stornieren, damit ich weiß, woran ich bin, und keine Halle blockiere, die wir nicht mehr brauchen.
 - **Quelle:** SM-R19 (Anfrage zurückziehen), DR-5.2.1; FB-24 (Anfrage ist keine Zusage), FB-39 (richtige Bestätigung); Teamentscheidung vom 06.12.2026 (Renat), Bestätigung im Teamcall offen.
-- **Priorität / Größe / Release 1:** Should / S / nein · **Status:** teilweise (Seite „Meine Anfragen“ aus dem Hallenpilot; `specs/F-40/spec.md`). AK5 und AK6 (Karten, Gruppen „Kommend“ und „Frühere“) getestet am 26.12.2026. Abweichend: AK1 ohne Ablehnungsgrund (es gibt keinen); AK2 heißt in der App „Stornieren“, Status „Storniert“ statt „Zurückgezogen“; AK3 nicht erfüllt: auch bestätigte Buchungen lassen sich vor Beginn stornieren (bewusste Entscheidung im Pilot, SM-R29); AK4 nur als manueller Testfall gegen die Datenbank.
+- **Priorität / Größe / Release 1:** Should / S / nein · **Status:** teilweise (Seite „Meine Anfragen“ aus dem Hallenpilot; `specs/F-40/spec.md`). AK1–AK3, AK5 und AK6 erfüllt und getestet. Offen ist AK4: Die RLS-Regel ist am 26.12.2026 in einer lokalen Testdatenbank von Hand geprüft (bestanden, `docs/testing/supabase-pruefung.md`), einen automatischen Test gibt es nicht.
 - **Akzeptanzkriterien:**
-  - AK1: Gegeben `lea` hat Anfrage A „Angefragt“, B „Bestätigt“ und C „Abgelehnt“ mit Grund „Halle belegt“. Wenn sie „Meine Anfragen“ öffnet, dann stehen A, B und C mit diesen Status dort, bei C mit dem Grund.
-  - AK2: Gegeben die offene Anfrage A. Wenn `lea` „Anfrage zurückziehen“ bestätigt, dann hat A den Status „Zurückgezogen“ und erscheint beim Betreiber nicht mehr unter den offenen Anfragen.
-  - AK3: Gegeben die bestätigte Anfrage B. Wenn `lea` sie öffnet, dann gibt es kein „Zurückziehen“, stattdessen stehen die Stornobedingungen und der Hinweis „Zum Stornieren wende dich an den Betreiber“.
+  - AK1: Gegeben `lea` hat Anfrage A „Angefragt“, B „Bestätigt“ und C „Abgelehnt“. Wenn sie „Meine Anfragen“ öffnet, dann stehen A, B und C mit diesen Status dort.
+  - AK2: Gegeben die offene Anfrage A. Wenn `lea` „Stornieren“ wählt und den Dialog „Anfrage stornieren?“ bestätigt, dann hat A den Status „Storniert“ und ist beim Betreiber nicht mehr offen.
+  - AK3: Gegeben die bestätigte Anfrage B, deren Beginn in der Zukunft liegt. Wenn `lea` „Stornieren“ wählt, dann weist der Dialog auf die Stornobedingungen der Halle hin. Bestätigt sie, dann hat B den Status „Storniert“ und die Zeit ist wieder frei. Nach Beginn ist Stornieren nicht mehr möglich.
   - AK4: Gegeben `tom` ist angemeldet. Wenn er per Datenbankaufruf die Anfragen von `lea` lesen will, dann lehnt die RLS-Regel ab (Integrationstest).
   - AK5: Gegeben `lea` hat keine Anfragen. Wenn sie „Meine Anfragen“ öffnet, dann erscheint „Noch keine Anfragen“ mit Link zu „Hallen“.
+  - AK6 (Ergänzung 26.12.2026): Jede Anfrage ist eine Karte mit Termin, Halle, Status und Preis; die Gruppe „Kommend“ steht vor „Frühere“ (Einzelheiten in `specs/F-40/spec.md`).
+  - Änderung 26.12.2026 (Teamentscheidung vom 26.12.2026 (Renat Schentler)): AK1 ohne Ablehnungsgrund; AK2 mit dem Wortlaut der App; AK3 erlaubt das Stornieren bestätigter Buchungen (vorher ausgeschlossen, SM-R29). Eine schon gezahlte Buchung lässt sich ebenfalls stornieren; eine automatische Erstattung gibt es nicht (Stripe-Demo, F-67).
 
 #### F-41 Hinweis, wenn der Betreiber entschieden hat
 - **User Story:** Als Gruppenverantwortlicher möchte ich einen Hinweis bekommen, sobald der Betreiber meine Anfrage bestätigt oder ablehnt, damit ich meiner Gruppe rechtzeitig Bescheid geben kann.
@@ -671,7 +673,7 @@ Teilziele:
 - **Priorität / Größe / Release 1:** Could / S / nein · **Status:** offen
 - **Akzeptanzkriterien:**
   - AK1: Gegeben `lea` hat eine Anfrage für „Halle Demo Nord“, Fr 12.12.2026 18:00–20:00. Wenn die Betreiberin bestätigt, dann zeigt das Glockensymbol von `lea` 1 neuen Hinweis „Halle Demo Nord: Anfrage für Fr, 12.12., 18:00–20:00 bestätigt“ mit Link zur Anfrage.
-  - AK2: Gegeben dieselbe Anfrage wird mit Grund „Halle belegt“ abgelehnt. Wenn `lea` die App öffnet, dann sieht sie „Halle Demo Nord: Anfrage abgelehnt – Halle belegt“.
+  - AK2: Gegeben dieselbe Anfrage wird abgelehnt. Wenn `lea` die App öffnet, dann sieht sie „Halle Demo Nord: Anfrage abgelehnt“ (ohne Grund, Teamentscheidung vom 26.12.2026 (Renat Schentler)).
   - AK3: Gegeben `tom` hat keine Anfrage bei dieser Halle. Wenn die Betreiberin entscheidet, dann erhält `tom` keinen Hinweis.
 
 ### Teilziel 7.4 Gebuchte Halle nutzen
@@ -679,7 +681,7 @@ Teilziele:
 #### F-50 Treffen an bestätigte Hallenbuchung koppeln
 - **User Story:** Als Organisatorin möchte ich beim Erstellen eines Treffens meine bestätigte Hallenbuchung als Ort wählen, damit Ort und Zeit stimmen und Teilnehmende sehen, dass die Halle gebucht ist.
 - **Quelle:** Teamentscheidung 07.12.2026 (ADR-0011) / Annahme (SIM-05 ist KI-Simulation, INT-03); SM-R20. Vor dem Abgleich (ADR-0013) als F-38 geführt.
-- **Priorität / Größe / Release 1:** Could / M / nein · **Status:** teilweise (Demo-Modus: AK1–AK6 grün; Supabase-Modus erst nach Migration `0003`, manueller Testfall offen; `specs/F-50/spec.md`)
+- **Priorität / Größe / Release 1:** Could / M / nein · **Status:** teilweise (Demo-Modus: AK1–AK6 grün; Migration `0003` am 26.12.2026 live angewendet und lokal geprüft; Oberfläche im Supabase-Modus nicht geprüft; `specs/F-50/spec.md`)
 - **Akzeptanzkriterien:** (Einzelheiten und Werte in `specs/F-50/spec.md`)
   - AK1: Zur Auswahl stehen nur eigene, bestätigte, noch nicht begonnene Buchungen.
   - AK2: Die Wahl übernimmt Hallenname, Adresse, Kartenpunkt, Datum, Beginn und Ende.
@@ -736,22 +738,23 @@ Teilziele:
 #### F-35 Betreiber bestätigt oder lehnt ab, keine Doppelbestätigung
 - **User Story:** Als Betreiber möchte ich Anfragen bestätigen oder ablehnen, damit nur von mir bestätigte Termine verbindlich sind.
 - **Quelle:** DR-5.2.2, SM-R17, SM-R18, NFR-6; FB-24 (verbindlich erst nach Bestätigung), FB-28 (keine Kooperationszusage, deshalb Pilot mit Testdaten). DR-5.3.1 (Bestätigen per E-Mail-Link ohne Konto) wird durch das Betreiberkonto aus F-42 ersetzt.
-- **Priorität / Größe / Release 1:** Should / L / nein · **Status:** teilweise (Demo-Modus aus dem Hallenpilot; `specs/F-35/spec.md`). AK1 erfüllt. Abweichend: AK2 Ablehnen ohne Grund (kein Grund-Feld); AK3 nicht umgesetzt; AK4 „Bestätigen“ ist nicht vorab gesperrt, beim Versuch erscheint „In dieser Zeit ist die Halle bereits bestätigt vergeben.“; AK5 nur über den Exclusion-Constraint der Migration `0003`, als manueller Testfall, noch nicht ausgeführt; AK6 die Anfrage steht als „Storniert“ ohne Schaltflächen, der Text „Anfrage wurde zurückgezogen“ fehlt · vorher Won't, angehoben (Teamentscheidung vom 06.12.2026 (Renat), Bestätigung im Teamcall offen). Wird beim Planen geteilt: Entscheiden (AK1–AK3, AK6) und Schutz vor Doppelbestätigung (AK4, AK5).
+- **Priorität / Größe / Release 1:** Should / L / nein · **Status:** teilweise (`specs/F-35/spec.md`). AK1, AK2, AK4 und AK7 erfüllt und getestet. Offen: AK5 ist nur mit einem lokalen Lauf von Hand belegt (26.12.2026, 50 von 50 Runden richtig, `docs/testing/supabase-pruefung.md`), ein automatischer Test fehlt; AK6 ist gebaut, hat aber keinen eigenen Test · vorher Won't, angehoben (Teamentscheidung vom 06.12.2026 (Renat), Bestätigung im Teamcall offen).
 - **Akzeptanzkriterien:**
   - AK1: Gegeben eine offene Anfrage für „Halle Demo Nord“, Fr 12.12.2026 18:00–20:00. Wenn die Betreiberin „Bestätigen“ wählt, dann hat die Anfrage den Status „Bestätigt“, und die Gruppenverantwortliche sieht „Bestätigt“ unter „Meine Anfragen“ (F-40).
-  - AK2: Gegeben dieselbe offene Anfrage. Wenn die Betreiberin „Ablehnen“ mit dem Grund „Halle an diesem Abend belegt“ wählt, dann hat die Anfrage den Status „Abgelehnt“ und zeigt den Grund.
-  - AK3: Gegeben „Ablehnen“ ohne Grund. Wenn abgesendet wird, dann erscheint „Bitte gib einen kurzen Grund an“ und der Status bleibt „Angefragt“.
-  - AK4: Gegeben zwei offene Anfragen für „Halle Demo Nord“ am 12.12.2026, 18:00–20:00 und 19:00–21:00. Wenn die erste bestätigt ist, dann ist „Bestätigen“ bei der zweiten gesperrt und zeigt „Überschneidet sich mit einer bestätigten Anfrage“ (NFR-6).
+  - AK2: Gegeben dieselbe offene Anfrage. Wenn die Betreiberin „Ablehnen“ wählt, dann hat die Anfrage den Status „Abgelehnt“.
+  - AK3: entfallen (Teamentscheidung vom 26.12.2026 (Renat Schentler)): Einen Ablehnungsgrund gibt es nicht.
+  - AK4: Gegeben zwei offene Anfragen für „Halle Demo Nord“ am 12.12.2026, 18:00–20:00 und 19:00–21:00, und die erste ist bestätigt. Wenn die Betreiberin bei der zweiten „Bestätigen“ wählt, dann erscheint „In dieser Zeit ist die Halle bereits bestätigt vergeben.“ und die Anfrage bleibt „Angefragt“ (NFR-6).
   - AK5: Gegeben dieselben zwei Anfragen in zwei gleichzeitigen Sitzungen. Wenn beide gleichzeitig bestätigt werden, dann ist genau eine „Bestätigt“ und die andere bleibt „Angefragt“ mit Hinweis (Integrationstest, NFR-6).
-  - AK6: Gegeben eine Anfrage, die die Gruppenverantwortliche inzwischen zurückgezogen hat (F-40 AK2). Wenn die Betreiberin sie öffnet, dann steht „Anfrage wurde zurückgezogen“ und es gibt keine Schaltflächen zum Entscheiden.
+  - AK6: Gegeben eine Anfrage, die die Gruppenverantwortliche inzwischen storniert hat (F-40 AK2). Wenn die Betreiberin ihren Bereich öffnet, dann steht die Anfrage als „Storniert“ dort und hat keine Schaltflächen zum Entscheiden.
   - AK7 (Ergänzung aus der Umsetzung): Nur der Betreiber der Halle entscheidet; eine bereits entschiedene Anfrage lässt sich nicht erneut entscheiden; nach Beginn lässt sich nichts mehr bestätigen.
+  - Änderung 26.12.2026 (Teamentscheidung vom 26.12.2026 (Renat Schentler)): kein Ablehnungsgrund (AK2, AK3); AK4 und AK6 beschreiben das Verhalten der App.
 
 ### Teilziel 8.4 Belegung im Blick
 
 #### F-49 Belegungskalender je Halle
 - **User Story:** Als Gruppenverantwortliche möchte ich sehen, wann eine Halle frei oder belegt ist, und als Betreiberin, welche Zeiten angefragt oder bestätigt sind, damit Anfragen zu freien Zeiten passen.
 - **Quelle:** Teamentscheidung 07.12.2026 (ADR-0011) / Annahme (SIM-05 ist KI-Simulation, INT-03); FB-25 (keine Garantie), NFR-7. Vor dem Abgleich (ADR-0013) als F-37 geführt. Die Belegung wird nicht gepflegt, sondern aus den Anfragen abgeleitet (passt zu FB-28: kein zweiter Kalender).
-- **Priorität / Größe / Release 1:** Could / M / nein · **Status:** teilweise (Demo-Modus: AK1–AK11 grün, Fassung 2 „Raster“ gemergt am 07.12.2026 (#12), Issue #10 geschlossen; Supabase-Modus erst nach Migration `0003`, manueller Testfall offen; `specs/F-49/spec.md`)
+- **Priorität / Größe / Release 1:** Could / M / nein · **Status:** teilweise (Demo-Modus: AK1–AK11 grün, Fassung 2 „Raster“ gemergt am 07.12.2026 (#12), Issue #10 geschlossen; Migration `0003` am 26.12.2026 live angewendet und lokal geprüft; Oberfläche im Supabase-Modus nicht geprüft; `specs/F-49/spec.md`)
 - **Akzeptanzkriterien:** (Einzelheiten und Werte in `specs/F-49/spec.md`)
   - AK1: Gruppen sehen je Tag der nächsten 7 Tage nur „Frei“ und „Belegt“ (bestätigte Buchungen), ohne Namen.
   - AK2: Der Betreiber sieht „Frei“, „Angefragt“ und „Bestätigt“ mit verantwortlicher Person, Gruppengröße und Sportart.
@@ -860,5 +863,5 @@ Teilziele:
 #### F-63 Teilnehmende melden und blockieren, Sperre ab 3 Meldungen
 - **User Story:** Als Organisatorin möchte ich Personen, die sich wiederholt eintragen und nicht erscheinen, melden und blockieren, damit sie meine Treffen nicht mehr belegen.
 - **Quelle:** Wunsch des Teams vom 09.12.2026 (Annahme, nicht validiert); Bezug FB-55.
-- **Priorität / Größe / Release 1:** Should / M / nein · **Status:** teilweise (Demo-Modus: AK1–AK8 grün; Supabase-Modus erst nach Migration `0010`, manueller Test gegen die Datenbank offen; `specs/F-63/spec.md`, Issue #62)
+- **Priorität / Größe / Release 1:** Should / M / nein · **Status:** teilweise (Demo-Modus: AK1–AK8 grün; Migration `0010` am 26.12.2026 live angewendet und lokal geprüft; Oberfläche im Supabase-Modus nicht geprüft; `specs/F-63/spec.md`, Issue #62)
 - **Akzeptanzkriterien:** vollständig in `specs/F-63/spec.md` (Kernpunkte: Blockieren verhindert Beitritt zu eigenen Treffen und entfernt aus kommenden; Liste mit „Freigeben“; Melden mit Grund nur bei gemeinsamem Treffen, einmal je Person; automatische Sperre ab 3 verschiedenen Meldenden).

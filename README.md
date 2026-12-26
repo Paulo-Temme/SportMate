@@ -77,8 +77,8 @@ Arbeitsspeicher des Browsers; Neuladen stellt den Ausgangszustand wieder her. Ke
 ### Supabase-Modus (mit echtem Konto)
 
 1. Supabase-Projekt anlegen und Schema einspielen: Anleitung in `supabase/README.md`
-   (erst die Migrationen `supabase/migrations/0001` bis `0007` in Nummernfolge, dann `supabase/seed.sql`;
-   0003–0007 sind noch nicht gegen eine echte Datenbank geprüft und müssen vorher von einem Menschen gelesen werden).
+   (erst die Migrationen `supabase/migrations/0001` bis `0010` in Nummernfolge, dann `supabase/seed.sql`;
+   in der Live-Datenbank sind alle angewendet, das Lesen durch einen Menschen steht aus).
 2. `.env.example` nach `.env.local` kopieren und die beiden Werte eintragen:
    ```
    NEXT_PUBLIC_SUPABASE_URL=<Project URL>
@@ -180,15 +180,16 @@ Alle entwickeln und reviewen.
 
 ## Offene Punkte (ehrlich)
 
-- Drei Release-1-Stories nur teilweise umgesetzt (F-12, F-13, F-22, siehe oben); Specs gibt es nur für F-01 und F-22,
-  keine `review.md` je Story.
+- Release 1 ist umgesetzt (Stand 26.12.2026). Offen sind spätere Stories und einzelne Kriterien, vor allem beim Hallenpilot
+  (`docs/backlog.md`).
 - Offene Review-Befunde: REV-02 (Supabase-Integrationstests nicht in der CI), REV-09 (veralteter Kommentar in der Migration),
   REV-10 (Organisator-Kennung öffentlich lesbar, Entscheidung offen), REV-13 (Zeilentypen ohne Laufzeitprüfung),
   REV-14 (Komplexitätsregel nicht im Lint).
 - Mutation Score nicht verwertbar (Messfehler unter Windows), Messung unter Linux offen.
-- Menschliches Review der Migration und der Anmelde-/Datenzugriffsdateien steht laut Review-Protokoll aus.
-- Kein automatischer Paralleltest auf den letzten Platz; Schutz durch Zeilensperre und Check-Constraint (ADR-0006).
-- Nutzertest mit fünf echten Personen (NFR-1) ist für Präsentation 6 geplant und noch nicht durchgeführt.
+- Menschliches Review der Migrationen und der Anmelde-/Datenzugriffsdateien steht laut Review-Protokoll aus.
+- Kein automatischer Paralleltest auf den letzten Platz; Schutz durch Zeilensperre und Check-Constraint (ADR-0006), lokal von
+  Hand geprüft (`docs/testing/supabase-pruefung.md`).
+- Nutzertest (NFR-1): 1 von 5 Personen (08.12.2026), vier fehlen.
 - Zeiterfassung (`docs/management/zeiterfassung.csv`) und Retrospektiven sind noch leer; Board-Link fehlt hier.
-- Passwort-Mindestlänge (8 oder 12) und E-Mail-Bestätigung für einen echten Betrieb sind nicht entschieden.
-- Datenschutzhinweis zu den Kartenkacheln (OpenFreeMap überträgt IP und Kartenausschnitt) fehlt noch in der App.
+- Die E-Mail-Bestätigung ist für die Demo aus; für einen echten Betrieb ist sie nicht entschieden.
+- Die Datenschutzerklärung nennt alle Dienste; ein Mensch hat sie noch nicht gelesen.

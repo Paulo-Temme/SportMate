@@ -9,7 +9,7 @@ Konflikte F01–F13 aus `project/P3/06_Quellen_Scope_und_offene_Punkte.md` sind 
 | ID | Anforderung (Kurzname) | Story | Entscheidung |
 | --- | --- | --- | --- |
 | DR-1.1.1 | Konto mit E-Mail/Passwort | F-01 | übernommen |
-| DR-1.1.2 | Passwort mindestens 8 Zeichen | F-01 | übernommen; Konflikt F04 (8 vs. 12 Zeichen) offen, bis Teamentscheidung gilt 8 |
+| DR-1.1.2 | Passwort mindestens 8 Zeichen | F-01 | übernommen; Konflikt F04 (8 oder 12 Zeichen) am 26.12.2026 entschieden: 8 |
 | DR-1.1.3 | Bereits registrierte E-Mail ablehnen | F-01 | übernommen; Wortlaut prüfen (P3 empfiehlt allgemeine Fehlermeldung, F04) |
 | DR-1.1.4 | Anmeldung vor schreibender Aktion | F-02 | übernommen, mit Rücksprung zum Treffen |
 | DR-1.2.1 | Eine oder mehrere Profilsportarten | F-03 | übernommen (Should statt Must, FB-35: kein Pflichtprofil vorab) |
@@ -87,7 +87,7 @@ Konflikte F01–F13 aus `project/P3/06_Quellen_Scope_und_offene_Punkte.md` sind 
 | SM-R16 | Buchungsanfrage senden | F-33 | Could |
 | SM-R17 | Betreiberentscheidung | F-35 | Won't |
 | SM-R18 | Buchungskonflikte | F-35 | Won't |
-| SM-R19 | Anfrage zurückziehen | F-35 | Won't: Rücknahme erst mit Betreiberablauf sinnvoll |
+| SM-R19 | Anfrage zurückziehen | F-40 | Should; in der App „Stornieren“ (F-40 AK2) |
 | SM-R20 | Event mit Buchung verknüpfen | F-35 | Won't: Verknüpfung Treffen–Buchung erst mit bestätigten Buchungen |
 | SM-R21 | Serverseitige Berechtigungen | F-18, F-19, F-02 | als AK (RLS) in den betroffenen Stories, keine eigene Story |
 | SM-R22 | Standortdatensparsamkeit | F-10, F-11 | übernommen (AK4 bzw. AK3) |
@@ -97,7 +97,7 @@ Konflikte F01–F13 aus `project/P3/06_Quellen_Scope_und_offene_Punkte.md` sind 
 | SM-R26 | Fehler und Wiederholung | – | bewusst offen als Querschnitt: Fehlermeldung/Wiederholung je Story im Zustand „Fehler“ der Spec; keine eigene Story |
 | SM-R27 | Eventlink teilen | F-15, F-02 | Link teilen Should; Rücksprung nach Anmeldung in F-02 |
 | SM-R28 | Keine Treffer | F-06 | übernommen (AK4) |
-| SM-R29 | Bestätigte Buchung stornieren | F-35 | Won't |
+| SM-R29 | Bestätigte Buchung stornieren | F-40 | Should: seit 26.12.2026 erlaubt (Teamentscheidung, F-40 AK3) |
 | SM-R30 | Reproduzierbarer Start | F-32 | Startanleitung und Demodaten; Abgabe-Anleitung beim reporter |
 
 ## Stories ohne Altanforderung
@@ -116,5 +116,5 @@ Konflikte F01–F13 aus `project/P3/06_Quellen_Scope_und_offene_Punkte.md` sind 
 ## Zusammenfassung
 
 - 81 Altanforderungen, alle zugeordnet. Bewusst offen ohne Story: DR-5.1.3, SM-R24, SM-R26 (Querschnitt).
-- Won't (Buchungspilot Betreiberseite, F-35): DR-5.2.2, DR-5.3.1, NFR-6, SM-R17–R20, SM-R29.
+- Won't (Buchungspilot Betreiberseite, F-35): DR-5.2.2, DR-5.3.1, NFR-6, SM-R17, SM-R18, SM-R20. SM-R19 und SM-R29 stehen seit 26.12.2026 bei F-40.
 - Querschnitt über Definition of Done statt eigener Story: NFR-3, NFR-8, SM-R25; RLS (SM-R21) und Eingabeprüfung (SM-R23) als AK in den Stories.

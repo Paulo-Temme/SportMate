@@ -46,4 +46,4 @@ sequenceDiagram
   Note over R: Demo-Modus: LocalVenueRepository prüft Rolle und Eigentum im Speicher – Rolle über den Umschalter im Profil
 ```
 
-**Legende / Lesehilfe:** Nur Konten mit Betreiberrolle kommen in den Betreiberbereich, und nur eigene Hallen lassen sich ändern. Die Eingaben werden im Browser und noch einmal in der Datenbank geprüft. Der Richtpreis einer offenen Anfrage bleibt der Preis zum Zeitpunkt des Absendens. Der Supabase-Weg ist erst nach den Migrationen und einem manuellen Test belegt.
+**Legende / Lesehilfe:** Nur Konten mit Betreiberrolle kommen in den Betreiberbereich, und nur eigene Hallen lassen sich ändern. Die Eingaben werden im Browser und noch einmal in der Datenbank geprüft. Der Richtpreis einer offenen Anfrage bleibt der Preis zum Zeitpunkt des Absendens. Die Datenbankregeln sind am 26.12.2026 lokal geprüft; die Oberfläche im Supabase-Modus ist nicht geprüft.
