@@ -7,6 +7,7 @@ import { useAppServices } from '@/components/app/app-services';
 import { EventDetail } from '@/components/event/event-detail';
 import { EventMap } from '@/components/map/event-map';
 import type { CameraRequest, MapMarkerItem, MapPopup } from '@/components/map/map-marker-item';
+import { LegalFooter } from '@/components/legal/legal-footer';
 import { BottomSheet } from '@/components/sheet/bottom-sheet';
 import { VenueMapPopup } from '@/components/venues/venue-map-popup';
 import { VenueResultList } from '@/components/venues/venue-result-list';
@@ -289,6 +290,8 @@ export function DiscoverScreen() {
             hasFilters={hasActiveFilters(filters)}
           />
         )}
+        {/* Die Karte füllt den Schirm: Impressum und Datenschutz stehen am Ende des Blatts (F-44, F-45). */}
+        <LegalFooter />
       </BottomSheet>
       <FilterPanel open={filtersOpen} filters={filters} onChange={setFilters} onClose={closeFilters} resultCount={list.events.length} />
     </div>

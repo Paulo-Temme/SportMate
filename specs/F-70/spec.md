@@ -32,10 +32,10 @@ Werte wie F-64 bis F-67 (Zielbetrag = Endpreis 5000 Cent, Aufteilung `lea 2500, 
 - AK7 (Integration, Komponente): Gegeben Zahlung eingeschaltet, Nora im Demo-Modus, bestätigte Buchung von Lea mit Toms Zahlung. Dann zeigt die Anfragekarte „Zahlung: teilweise“; angefragte, abgelehnte und stornierte Anfragen zeigen keinen Zahlungsstand.
 - AK8 (Integration, Komponente): Gegeben Bezahlen nicht angeboten (Stripe aus oder Supabase-Modus). Dann zeigt keine Anfragekarte einen Zahlungsstand (Betreiberbereich wie vor F-70).
 - AK9 (Integration, Fehlerfall): Gegeben `LocalPaymentRepository` mit derselben `LocalSession` wie `LocalVenueRepository`, in der Sitzung angemeldet ist Tom (nicht Betreiber von „Halle Demo (Testdaten)“). Wenn `listPaymentStatesForVenue(<Kennung der Halle Demo>)` aufgerufen wird, dann `PaymentError` „Nur der Betreiber dieser Halle sieht den Zahlungsstand.“ und keine Daten. Gegeben niemand angemeldet (Gast), dann `PaymentError` „Bitte zuerst anmelden.“ (vorhandener Text `venueAccessMessages.authRequired`). Gegeben Nora angemeldet, dann eine Liste mit Leas bestätigter Buchung `{ bookingId: "demo-anfrage-lea", targetCents: 5000, paidCents: <Summe der Zahlungen> }`.
-- AK10 (E2E): Gegeben Demo-Modus, Zahlung eingeschaltet, Toms Zahlung verbucht (F-67 AK13). Wenn zur Demo-Betreiberin Nora gewechselt und der Betreiberbereich geöffnet wird, dann steht bei Leas Buchung „Zahlung: teilweise“ und nirgends „Tom“ im Zusammenhang mit der Zahlung.
+- AK10 (E2E): Gegeben Demo-Modus, Zahlung eingeschaltet, Toms Zahlung verbucht (F-67 AK13). Wenn zur Demo-Betreiberin Nora gewechselt und der Betreiberbereich geöffnet wird, dann steht bei Leas Buchung „Zahlung: teilweise“, in der Zahlungsliste „Tom · 25 € · <Zeitpunkt>“ (Anzeigename, F-78), aber keine E-Mail und keine Konto-Kennung der zahlenden Person.
 
 ## Qualitätsanforderungen
-- Q1 (Datenschutz): An die Betreiberin gehen nur Zustand und Beträge der Buchung, nie Konto-Kennungen oder Namen der Zahlenden (NFR-7; AK6, AK10).
+- Q1 (Datenschutz): An die Betreiberin gehen Zustand und Beträge der Buchung und seit F-78 Anzeigename, Betrag und Zeitpunkt je Zahlung, nie Konto-Kennungen oder E-Mails der Zahlenden (NFR-7; AK6, AK10, F-78 AK6).
 
 ## Randbedingungen
 - Die Anzeige leitet sich aus Zielbetrag und gezahlter Summe ab; es wird kein Status gespeichert (wie die abgeleiteten Zustände eines Treffens).
@@ -75,7 +75,7 @@ Nicht blockierend:
 ## Manuelle Testfälle
 | Nr. | Kriterium | Vorbedingung | Schritte und Eingaben | Erwartetes Ergebnis | Ergebnis (Datum, wer, bestanden?) |
 | --- | --- | --- | --- | --- | --- |
-| M1 | AK7 | Demo-Modus, Vorschau mit `sk_test_…`, Toms Anteil bezahlt | Zu Nora wechseln, Betreiberbereich öffnen | „Zahlung: teilweise“ bei Leas Buchung, keine Namen der Zahlenden | offen |
+| M1 | AK7 | Demo-Modus, Vorschau mit `sk_test_…`, Toms Anteil bezahlt | Zu Nora wechseln, Betreiberbereich öffnen | „Zahlung: teilweise“ bei Leas Buchung, Zahlende nur mit Anzeigename (F-78) | offen |
 
 ## Zuordnung Kriterium → Ebene → Test → Datei
 | Kriterium | Ebene | Test | Datei |
@@ -92,3 +92,5 @@ Nicht blockierend:
 - 09.12.2026: Demo-Treffen nur Lea und Tom wegen Überschneidung mit F-53 AK5, Alex/Kim/Sam/Nora/Emi sind morgen 17–19 im Fußball.
   Geändert (alt → neu): Szenario („Lea und Alex noch nicht“ → „Lea noch nicht“); Werte-Kopf (Aufteilung 1667/1667/1666 → `lea 2500, tom 2500`);
   AK2 (gezahlt 1667 → 2500); AK3 (Rechnung ergänzt: 500 + 500 = 1000, Ergebnis unverändert `partial`). Übrige AK unverändert.
+- 26.12.2026: AK10 und Q1 (dazu M1) an F-78 angepasst (Entscheidung Paulo, 12.12.2026: Der Betreiber sieht die Anzeigenamen der Zahlenden).
+  Alt: „nirgends ‚Tom‘“; neu: Anzeigename erlaubt, keine E-Mail und keine Konto-Kennung. Szenario und „Nicht enthalten“ beschreiben den Stand vom 09.12.2026.

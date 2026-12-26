@@ -170,7 +170,7 @@ Nicht blockierend (Standard im Entwurf, beim Planen prüfen):
 ## Manuelle Testfälle
 | Nr. | Kriterium | Vorbedingung | Schritte und Eingaben | Erwartetes Ergebnis | Ergebnis (Datum, wer, bestanden?) |
 | --- | --- | --- | --- | --- | --- |
-| M1 | AK28 | Vercel-Vorschau im Demo-Modus mit `STRIPE_SECRET_KEY=sk_test_…` | Als Lea „Halle bezahlen: 50 € (Testmodus)“, Testkarte 4242 4242 4242 4242, Datum in der Zukunft, CVC 123 | „Bezahlt: 50 €“; Stripe-Dashboard (Testmodus) 50,00 € mit `bookingId=demo-anfrage-lea` | offen |
+| M1 | AK28 | Vercel-Vorschau im Demo-Modus mit `STRIPE_SECRET_KEY=sk_test_…` | Als Lea „Halle bezahlen: 50 € (Testmodus)“, Testkarte 4242 4242 4242 4242, Datum in der Zukunft, CVC 123 | „Bezahlt: 50 €“; Stripe-Dashboard (Testmodus) 50,00 € mit `bookingId=demo-anfrage-lea` (seit F-80 die selbst angelegte Buchung) | bestanden laut Team (Renat Schentler, 26.12.2026); Testtag, Betrag und Beleg aus dem Stripe-Dashboard nicht notiert |
 | M2 | Q1 | Build mit `STRIPE_SECRET_KEY=sk_test_pruefwert` | `make build`, in `.next/static` nach `sk_test_pruefwert` suchen | kein Treffer | offen |
 | M3 | AK1 | Vorschau mit `STRIPE_SECRET_KEY=sk_live_…` (nur Schreibweise) | „Meine Anfragen“ öffnen | kein Zahlbereich | offen |
 

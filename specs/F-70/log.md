@@ -28,3 +28,11 @@ Jeder Agent hängt nach seinem Schritt einen Eintrag an.
 - Neu: `src/lib/payments/booking-payment-state.ts`, `src/lib/venues/operator-view.test.ts`. Geändert: `operator-view.ts`, `venue-model.ts`, `payment-repository.ts`, `local-payment-repository.ts`, `data-services.ts`, `payment-messages.ts`, `operator-request-card.tsx`, `operator-requests.tsx`, `local-venue-repository.ts` (Aufruf von `toOperatorRequestView`).
 - Nicht umgesetzt: AK10 (E2E-Datei), Platz reservieren während des Ladens (Schild fehlt bis zum Laden).
 - `make check` grün: 111 Testdateien bestanden, 1336 Tests bestanden, 2 übersprungen; Lint 0 Fehler, 1 Warnung (schon vorher).
+
+## 2026-12-26 · tester (Nachtrag AK10, Auftrag Renat Schentler)
+- Neu: `e2e/f-70-zahlungsstand-betreiber.spec.ts`. Geändert: `e2e/support.ts` (gemeinsame Schritte aus dem F-67-Test hierher gezogen),
+  `e2e/f-67-anteil-bezahlen.spec.ts` (nutzt sie), `specs/F-70/spec.md` (AK10, Q1, M1 an F-78 angepasst).
+- Befund: Die App verhält sich wie in F-78 entschieden: „Zahlung: teilweise“ und „Tom · 25 € · <Zeitpunkt>“, keine E-Mail, keine Konto-Kennung.
+  Kein Anwendungscode geändert; der Test war deshalb sofort grün.
+- `npx playwright test f-67 f-70`: 6 passed (Mobile Chrome und Desktop Chrome). Versuche: 1.
+- Mensch muss selbst lesen: **Datenschutz (NFR-7)** – die geänderte Q1 erlaubt Anzeigenamen gegenüber dem Betreiber.

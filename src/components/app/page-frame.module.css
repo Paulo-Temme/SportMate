@@ -1,8 +1,14 @@
 /* Inhaltsseiten ohne Karte (F-05). */
-.frame {
+.page {
+  display: flex;
+  flex-direction: column;
   min-height: 100dvh;
-  padding: calc(var(--safe-top) + var(--banner-height) + var(--space-6)) var(--space-4)
-    calc(var(--tabbar-height) + var(--safe-bottom) + var(--space-8));
+  padding-bottom: calc(var(--tabbar-height) + var(--safe-bottom));
+}
+
+.frame {
+  flex: 1 0 auto;
+  padding: calc(var(--safe-top) + var(--banner-height) + var(--space-6)) var(--space-4) var(--space-8);
 }
 
 .frame > * {
@@ -17,8 +23,12 @@
 }
 
 @media (min-width: 1024px) {
+  .page {
+    padding-left: var(--rail-width);
+    padding-bottom: 0;
+  }
+
   .frame {
-    margin-left: var(--rail-width);
     padding: calc(var(--banner-height) + 64px) var(--space-8) var(--space-8);
   }
 }

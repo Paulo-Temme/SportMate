@@ -223,3 +223,41 @@ export async function createVenueRequestsInApp(page: Page): Promise<void> {
   await confirmRequestAs(page, 'Nora', 'Lea', '50');
   await switchPerson(page, 'Nora');
 }
+
+/** Titel des Treffens, dessen Hallenkosten Lea und Tom teilen (F-67, F-70). */
+export const sharedMeetingTitle = 'Volleyball mit Tom';
+
+/** Fängt `/api/stripe/*` ab: Bezahlen ist an, Toms Zahlung über 25 € gilt als bezahlt; Stripe wird nie aufgerufen (F-67, F-70). */
+export async function stubStripeForTomsShare(page: Page): Promise<void> {
+  let bookingId = 'buchung-unbekannt';
+  const json = (body: unknown) => ({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
+  await page.route('**/api/stripe/status', (route) => route.fulfill(json({ enabled: true })));
+  await page.route('**/api/stripe/checkout', (route) => {
+    bookingId = route.request().postDataJSON().bookingId;
+    return route.fulfill(json({ url: '/zahlung/rueckkehr?session_id=cs_test_tom' }));
+  });
+  await page.route('**/api/stripe/session**', (route) =>
+    route.fulfill(json({ sessionId: 'cs_test_tom', paid: true, amountCents: 2500, bookingId, payerId: 'tom' })),
+  );
+}
+
+/** Lea bucht die Halle für 50 €, Tom tritt ihrem Treffen bei, Lea teilt die Kosten gleichmäßig auf (je 25 €); danach ist Lea angemeldet (F-67, F-70). */
+export async function splitBookingAsLea(page: Page): Promise<void> {
+  await createConfirmedBookingInApp(page);
+  await organizeMeetingAtBooking(page, 'Lea', sharedMeetingTitle, ['Tom']);
+  await page.getByRole('link', { name: 'Meine Anfragen' }).click();
+  await page.getByRole('button', { name: 'Jetzt bezahlen' }).click();
+  await page.getByRole('button', { name: 'Kosten aufteilen' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Speichern' }).click();
+  await expect(page.getByTestId('booking-request')).toContainText('Aufgeteilt auf 2 Personen');
+}
+
+/** Der angemeldete Tom bezahlt seinen Anteil (25 €) und landet auf der Rückkehrseite. Vorher `stubStripeForTomsShare` aufrufen (F-67, F-70). */
+export async function payShareAsTom(page: Page): Promise<void> {
+  await page.getByRole('link', { name: 'Meine Treffen' }).click();
+  const card = page.getByTestId('my-event').filter({ hasText: sharedMeetingTitle });
+  await expect(card).toContainText('Dein Hallenanteil: 25 € offen');
+  await card.getByRole('link', { name: sharedMeetingTitle }).click();
+  await page.getByRole('button', { name: 'Anteil bezahlen: 25 € (Testmodus)' }).click();
+  await expect(page).toHaveURL(/\/zahlung\/rueckkehr\?session_id=cs_test_tom/);
+}
