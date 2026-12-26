@@ -1,6 +1,6 @@
 # ADR-0007: Datenzugriff direkt aus dem Browser (supabase-js + RLS)
 
-Status: vorgeschlagen · Datum: 2026-11-23 · Rolle: architect · Weicht ab von: P3-Entwurf (C2 Next.js-Server mit Route Handlern)
+Status: angenommen (Renat Schentler, 26.12.2026) · Datum: 2026-11-23 · Rolle: architect · Weicht ab von: P3-Entwurf (C2 Next.js-Server mit Route Handlern)
 
 ## Kontext
 P3 sah eigene HTTP-Routen in Next.js (`/api/events/...`) vor, die Sitzung prüfen und RPCs aufrufen.

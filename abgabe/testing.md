@@ -11,7 +11,7 @@ Quelle: `docs/teststrategie.md` (Stand 23.11.2026).
 | Integration | TC-I-xx | Zusammenspiel mehrerer Bausteine: Anmeldung + Repository + Sitzung im lokalen Modus; Supabase-Repository gegen die **echte Datenbank** (RLS, RPC, Trigger, Überbuchungsschutz) | `tests/integration/*.int.test.ts` | Vitest; Supabase-Tests nur mit `SUPABASE_INTEGRATION=1` und gesetzten `NEXT_PUBLIC_SUPABASE_*`, sonst `skipIf` (übersprungen, nicht rot) | lokal: `make test`; Supabase: von Hand vor Änderungen an Schema, RPC oder Datenzugriff |
 | Akzeptanz (E2E) | TC-A-xx | ein Akzeptanzkriterium als Nutzerweg durch die laufende App | `e2e/*.spec.ts`, gemeinsame Schritte in `e2e/support.ts` | Playwright 1.65, Projekte „Mobile Chrome“ (Pixel 7) und „Desktop Chrome“; Dev-Server Port 3010 im **lokalen Modus** (Supabase-Variablen leer) mit **Offline-Karte** (`NEXT_PUBLIC_MAP_MODE=offline`), `locale de-DE`, `timezoneId Europe/Berlin` | `make e2e`, vor jedem Merge |
 | Manuell / explorativ | TC-M-xx | was automatisch nicht sinnvoll oder noch nicht prüfbar ist: Supabase-Modus im Browser, Smoke-Test der RPCs, Darstellung | Katalog `docs/testing/testfaelle.md`, Ergebnis im Testbericht | Browser (mobil 375×812), Skript gegen die DB | vor Präsentationen, nach Schemaänderungen |
-| Nutzertest | – | echte Personen lösen Aufgaben | `docs/feedback/roh/`, Register `docs/feedback.md` | Aufgabenliste, SUS | ab P6 (siehe Grenzen) |
+| Nutzertest | – | echte Personen lösen Aufgaben | `docs/feedback/roh/`, Register `docs/feedback.md` | Aufgabenliste, eigener Fragebogen | Runde 1 am 08.12.2026 mit 1 Person |
 
 Warum diese Verteilung: Die Fachregeln liegen rein in `src/lib/events` (ADR-0003) und sind deshalb billig und
 vollständig auf Unit-Ebene prüfbar; dort misst SE-Eval auch die Mutation. Die Oberfläche wird über wenige
@@ -21,12 +21,12 @@ hätte BUG-01 nicht gefunden.
 
 Von unten nach oben werden die Tests
 weniger, langsamer und näher an der echten Nutzung. Die Zahlen sind die automatisch gezählten Testfälle aus Abschnitt 2
-bzw. 4.2a (JSON-Auswertung des Vitest-Laufs vom 07.12.2026); die Spitze (Nutzertest mit echten Personen) ist für P6 geplant und noch ohne
-Ergebnis. Die zweite Zeile jeder Ebene sagt, wo sie läuft.
+bzw. 4.2a (JSON-Auswertung des Vitest-Laufs vom 07.12.2026); die Spitze (Nutzertest mit echten Personen)
+hat erst eine Runde mit einer Person (Abschnitt 8). Die zweite Zeile jeder Ebene sagt, wo sie läuft.
 
 ```mermaid
 flowchart TB
-  NT["Nutzertest mit echten Personen<br/>geplant P6, Ergebnis offen"]
+  NT["Nutzertest mit echten Personen<br/>Runde 1: 1 Person, Ziel 5"]
   MAN["Manuell / explorativ: 10 durchgeführt + 9 für E-8 offen<br/>von Hand, vor Präsentationen"]
   E2E["Akzeptanz / E2E (Playwright): 94 Tests × 2 Browserprojekte<br/>make e2e, lokal vor dem Merge (nicht in der CI)"]
   INT["Integration (Vitest): 15 Fälle, davon 2 gegen die echte Supabase-DB<br/>make test und CI; Supabase-Teil nur von Hand"]
@@ -743,70 +743,72 @@ Quelle: `docs/testing/fehlerprotokoll.md` (Stand 08.12.2026). Bug-Tickets im Pro
 | BUG-02 | 23.11.2026 | Manueller explorativer Test im Supabase-Modus (TC-M-03, Orchestrator, Browser mobil 375×812) | Nach dem Beitritt zu „Spontanes Kicken an der Hafenspitze“ lautet der Toast „Du bist angemeldet“. Erwartet: eindeutige Bestätigung der Teilnahme; tatsächlich klingt der Text nach Login. Beitritt selbst korrekt (DB: `participant_count` 1). Schweregrad: Hinweis (Fehler-Grad niedrig, Text). | Meldungstext mehrdeutig gewählt; die Akzeptanztests prüfen denselben Text (`e2e/f-22-teilnahme.spec.ts`, `e2e/f-02-gast.spec.ts`, siehe REV-15). | Akzeptanztests zuerst auf „Du bist dabei“ / „Du bist nicht mehr dabei“ umgestellt (`49eb701`, rot), dann Toast-Text in `src/hooks/use-participation.ts` geändert (`6b9a4d9`). | behoben; Nachweis: TC-A-08, TC-A-45, TC-A-46, TC-A-48 grün im Endlauf 23.11.2026 (Playwright 117/117 ausgeführte bestanden) |
 | BUG-03 | 23.11.2026 | Manueller explorativer Test im Supabase-Modus (TC-M-01, Orchestrator) | Veröffentlichte Treffen „Integrationstest Treffen“ aus den Supabase-Integrationstests waren in der App für alle sichtbar. Erwartet: Testläufe hinterlassen keine sichtbaren Daten. Schweregrad: wichtig (Fehler-Grad mittel, Testdaten in Produktivdaten). | `tests/integration/supabase-event-repository.int.test.ts` legt Treffen in der echten DB an und sagt sie nicht in jedem Fall ab (Kopfkommentar Z. 2; Fall „EVENT_FULL“). Siehe REV-03. | Altdaten vom Orchestrator gelöscht; Test sagt jedes erstellte Treffen in `afterEach` ab (auch bei Fehlschlag), Titel mit Präfix „[Test]“ (`d5d8a62`). | behoben; Nachweis: Integrationslauf mit echter DB (Orchestrator, 23.11.2026, 285/285 bestanden) – alle 4 neu angelegten „[Test] …“-Treffen in der DB `cancelled`, keine sichtbaren Testtreffen |
 | BUG-04 | 23.11.2026 | Code-Review (REV-01, reviewer) – durch Lesen gefunden, noch nicht durch Test belegt | Treffen länger als 12 Stunden: Schritte: im Supabase-Modus Treffen anlegen mit Beginn 06:00 und Ende 19:00 am selben Tag, sonst gültig. Erwartet: verständliche Meldung „höchstens 12 Stunden“ bereits im Formular (wie im lokalen Modus jede andere Regel). Tatsächlich (aus dem Code abgeleitet): Kernlogik nimmt an, die DB lehnt mit `INVALID_INPUT`/`events_max_duration` ab, angezeigt wird „Das Ende muss nach dem Beginn liegen.“ Im lokalen Modus wird das Treffen gespeichert (unterschiedliches Verhalten der Modi). Schweregrad: mittel. | Regel „Dauer ≤ 12 h“ steht nur in der Migration (Z. 115) und `docs/architecture.md`, nicht in `src/lib/events/event-validation.ts`; `supabase-error-translation.ts:35` bildet den Constraint auf das Feld `endsAt` ab und nimmt dessen erste Meldung. | Regel „höchstens 12 Stunden“ mit eigener Meldung in `src/lib/events/event-validation.ts`, `events_max_duration` in `supabase-error-translation.ts` darauf abgebildet (`ded1894`; Test und Umsetzung in einem Commit). | behoben; Nachweis: `event-creation.test.ts › F-17 AK4 (BUG-04): 12 Stunden sind erlaubt, 12 Stunden und 1 Minute nicht`, `supabase-error-translation.test.ts › F-17 AK4 (BUG-04): events_max_duration ergibt die Meldung zur Höchstdauer` grün im Endlauf |
-| BUG-05 | 07.12.2026 | Code-Review F-37 (REV-01, reviewer), bestätigt durch Probe auf Mobile und Desktop | Hallenliste in Entdecken: Ist der Fokus in den Details einer offenen Zeile (z. B. „Halle anfragen“) und wird Escape gedrückt, schließt die Zeile und der Fokus fällt auf `body` statt auf die Zeilen-Schaltfläche (Issue #5) | Beim Schließen werden die Details ausgehängt, ohne den Fokus zurückzusetzen (`venue-result-list.tsx:86`) | Beim Escape wird der Fokus vor dem Schließen auf die Zeilen-Schaltfläche gesetzt, wenn er in der offenen Zeile liegt (`useCloseOnOutside` in `venue-result-list.tsx`); Fokus außerhalb der Zeile bleibt. Tests: E2E `F-37 AK2h (BUG-05)` und Komponententest `venue-result-list.test.tsx`, rot in Commit 79a7e37, Fix 56e2c0b | behoben auf Branch `fix/F-37-BUG-05-fokus-escape`, Pull Request #20 noch nicht gemergt (Issue #5 offen); Nachweis: `make check` 664 bestanden, E2E `f-37-hallen-aufklappen` 24/24 grün, Review Freigabe (`specs/F-37/review.md`, Abschnitt BUG-05) |
-| BUG-06 | 08.12.2026 | Review BUG-05 (REV-15, reviewer), Probe auf Mobile und Desktop | Belegungsraster: Wird „Vorherige 7 Tage“ gewählt und dadurch die erste Woche erreicht, wird der Knopf deaktiviert, während er den Fokus hat; der Fokus fällt auf `body` (Issue #19) | Knopf wird `disabled`, ohne den Fokus vorher zu versetzen (`occupancy-calendar.tsx:142`) | offen | offen |
+| BUG-05 | 07.12.2026 | Code-Review F-37 (REV-01, reviewer), bestätigt durch Probe auf Mobile und Desktop | Hallenliste in Entdecken: Ist der Fokus in den Details einer offenen Zeile (z. B. „Halle anfragen“) und wird Escape gedrückt, schließt die Zeile und der Fokus fällt auf `body` statt auf die Zeilen-Schaltfläche (Issue #5) | Beim Schließen werden die Details ausgehängt, ohne den Fokus zurückzusetzen (`venue-result-list.tsx:86`) | Beim Escape wird der Fokus vor dem Schließen auf die Zeilen-Schaltfläche gesetzt, wenn er in der offenen Zeile liegt (`useCloseOnOutside` in `venue-result-list.tsx`); Fokus außerhalb der Zeile bleibt. Tests: E2E `F-37 AK2h (BUG-05)` und Komponententest `venue-result-list.test.tsx`, rot in Commit 79a7e37, Fix 56e2c0b | behoben, gemergt am 08.12.2026 (Pull Request #20); Nachweis: `make check` 664 bestanden, E2E `f-37-hallen-aufklappen` 24/24 grün, Review Freigabe (`specs/F-37/review.md`, Abschnitt BUG-05) |
+| BUG-06 | 08.12.2026 | Review BUG-05 (REV-15, reviewer), Probe auf Mobile und Desktop | Belegungsraster: Wird „Vorherige 7 Tage“ gewählt und dadurch die erste Woche erreicht, wird der Knopf deaktiviert, während er den Fokus hat; der Fokus fällt auf `body` (Issue #19) | Knopf wird `disabled`, ohne den Fokus vorher zu versetzen (`occupancy-calendar.tsx:142`) | Wird durch Zurückblättern die erste Woche erreicht, geht der Fokus auf „Nächste 7 Tage“ (Commit 062ecea), Test zuerst (b45d1bb) | behoben auf Branch `fix/BUG-06-BUG-07-fokus-smoke`; Nachweis: Komponententest vor dem Fix rot, danach grün; E2E `f-49-belegung` 20/20 (26.12.2026) |
+| BUG-07 | 09.12.2026 | E2E-Lauf zu F-57 | Smoke-Test „F-05 AK5: Tab-Leiste führt per Klick zu allen vier Zielen“ schlägt gelegentlich fehl: Die Adresse lautet `/anmelden?weiter=%2Ferstellen` statt `/erstellen` (Issue #35) | Kein Fehler der App: Gäste werden absichtlich zur Anmeldung geleitet (F-01 AK5). Der Test lief als Gast und prüfte die Adresse mal vor, mal nach der Umleitung | Der Test klickt als angemeldete Demo-Person (`e2e/smoke.spec.ts`) | behoben auf Branch `fix/BUG-06-BUG-07-fokus-smoke` (Commit 9321d70); Nachweis: Smoke-Tests 15-mal wiederholt, 60/60 grün; ganze E2E-Suite 322 bestanden, 2 übersprungen (26.12.2026) |
+| BUG-08 | 09.12.2026 | Ausprobieren im Browser (Renat Schentler) | Nach dem Wechsel Entdecken → Erstellen → Entdecken fehlen die Treffen-Symbole auf der Karte (Issue #39) | Nach der Rückkehr wurden die Marker nicht auf die neu aufgebaute Karte gesetzt | Marker werden auf die frische Karte neu gesetzt (Commit b8c74e0), Test zuerst (b5429ec) | behoben, gemergt am 09.12.2026 (Pull Request #45) |
+| BUG-09 | 09.12.2026 | Ausprobieren im Browser (Renat Schentler) | Neue Treffen zeigen keine Stadt, und die Suche nach der Stadt findet sie nicht; über der Liste steht „in Flensburg“ trotz anderer Städte (Issue #51) | Der gewählte Standort wurde ohne PLZ und Stadt gespeichert | Stadt aus der Ortssuche wird mitgespeichert, die Suche trifft auch die Stadt, der Zusatz entfällt (Commit c7589bf), Tests zuerst (9a32488) | behoben, gemergt am 09.12.2026 (Pull Request #55) |
+| BUG-10 | 09.12.2026 | Ausprobieren durch das Team | Die Ortssuche beim Erstellen findet PLZ und Ort oft nicht oder übernimmt eine falsche PLZ (Issue #60) | Die Demo-Liste kannte nur zwei Orte; Nominatim ignoriert die PLZ, wenn auch der Ort angegeben ist, und die gelieferte PLZ überschrieb die getippte | PLZ hat Vorrang, die getippte PLZ bleibt, Demo-Liste mit allen Flensburger PLZ (Commit dde9227), Tests zuerst (7168544) | behoben, gemergt am 09.12.2026 (Pull Request #63) |
 
-6 Fehler gefunden, 4 behoben und gemergt (BUG-01 … BUG-04), BUG-05 behoben auf dem Branch `fix/F-37-BUG-05-fokus-escape` (Pull Request #20 noch nicht gemergt, Issue #5 offen), BUG-06 offen (Issue #19). Die ersten vier fand der Endlauf vom 23.11.2026: Integrationstest gegen echte DB (1), manuelle explorative Tests (2), Code-Review (1); BUG-05 und BUG-06 fanden Code-Reviews mit Probe im Browser (Barrierefreiheit). Keiner der ersten vier wäre durch die Unit-Tests mit gemocktem Client allein aufgefallen.
+10 Fehler gefunden: BUG-01 bis BUG-05 und BUG-08 bis BUG-10 behoben und gemergt, BUG-06 und BUG-07 behoben auf dem Branch `fix/BUG-06-BUG-07-fokus-smoke` (Issues #19 und #35). BUG-07 war ein Fehler im Test, nicht in der App. Die ersten vier fand der Endlauf vom 23.11.2026: Integrationstest gegen echte DB (1), manuelle explorative Tests (2), Code-Review (1); BUG-05 und BUG-06 fanden Code-Reviews mit Probe im Browser (Barrierefreiheit). Keiner der ersten vier wäre durch die Unit-Tests mit gemocktem Client allein aufgefallen.
 
 ## 8. Nutzertests mit echten Personen
 
-Noch nicht durchgeführt. Geplant für Präsentation 6: Nutzertest für NFR-1/H-2 mit 5 Personen (Ziel: mindestens 4 von 5
-finden ohne Hilfe in höchstens 2 Minuten ein passendes Treffen und treten bei), Szenario aus FB-42: „Volleyball-Treffen
-finden, Infos prüfen, anmelden, abmelden – ohne Erklärung“ (`docs/feedback.md`, `docs/vision.md`). Laut Teststrategie
-zusätzlich SUS-Fragebogen (System Usability Scale). Rekrutierung offen: Bei der Umfrage hinterließ niemand eine
-Kontaktmöglichkeit für einen Prototyptest (FB-11).
+Runde 1 fand am 08.12.2026 mit einer Person außerhalb des Teams statt (NT1). Sie löste alle 5 Aufgaben ohne Hilfe. Ziel für
+NFR-1/H-2 sind 5 Personen, davon mindestens 4 ohne Hilfe in höchstens 2 Minuten; 4 Personen fehlen noch (Stand 26.12.2026).
 
-Vorhanden ist die Feedbackrunde mit vier Personen zur MVP-Demo (bis 27.10.2026, FB-43 – FB-58); sie war ein Ersteindruck
-mit Note 1–5, kein aufgabenbasierter Nutzertest (Details im Dokument „Feedback“).
+### 8.1 Vorgehen
 
-### 8.1 Plan für P6
+NT1 bearbeitete 5 Aufgaben am Laptop, im Demo-Modus mit angemeldeter Demo-Person, auf der lokalen Version `develop` 3d19fb5.
+Danach folgte ein eigener Fragebogen mit 6 Aussagen (1 = gar nicht, 5 = voll und ganz) statt des System Usability Scale,
+deshalb gibt es keinen SUS-Wert. Belege: Leitfaden, Protokoll und Auswertung unter
+`docs/testing/nutzertests/2026-12-08-runde-1/`, ausgefüllter Bogen `abgabe/anhang/nutzertest-2026-12-08/nt1-original.pdf`.
+Der längere Plan `docs/testing/nutzertest-plan.md` (mit Hallenanfrage und SUS) ist noch nicht durchgeführt.
 
-Der vollständige Plan steht in `docs/testing/nutzertest-plan.md` (Ziele, Hypothesen H-2 und NFR-1, Zielgruppe, sechs
-Aufgaben inklusive Hallenanfrage, Messgrößen, SUS-Fragebogen, Einverständnis). Aufgabe A6 prüft die Annahme hinter dem
-Hallenpilot (ADR-0011): Verstehen Gruppenverantwortliche „Angefragt – noch keine verbindliche Buchung“ und den Richtpreis?
-Sie ist in der Live-App nur möglich, wenn Migration `0003` und der E-8-Code dort bereitgestellt sind; sonst läuft A6 im
-lokalen Demo-Modus oder entfällt (Entscheidung offen, siehe Plan Abschnitt 4). Je Person wird ein Protokoll nach
-`docs/feedback/vorlage-nutzertest-protokoll.md` geführt und unter `docs/feedback/roh/` abgelegt; danach wertet `/feedback`
-die Aussagen ins Register aus.
+### 8.2 Ergebnisse Runde 1
 
-| Aufgabe | Inhalt | Bezug |
-| --- | --- | --- |
-| A1 | Ersteindruck Startseite: Worum geht es? | F-31, FB-58 |
-| A2 | Volleyball-Treffen finden, das zu den Vorgaben passt | F-05 – F-08, NFR-1, H-2 |
-| A3 | Angaben prüfen (Kosten, Mitbringen, Niveau, freie Plätze) | F-12, F-13, H-4 |
-| A4 | Dem Treffen beitreten (inkl. Anmeldung) und Teilnahme zurückziehen | F-01, F-02, F-22, F-23, FB-42 |
-| A5 | Eigenes Treffen erstellen | F-17, NFR-2 |
-| A6 | Testhalle „Halle Demo (Testdaten)“ über Entdecken → „Hallen“ finden, Belegung ansehen, für Freitag 18–20 Uhr anfragen; danach erklären, ob die Halle fest gebucht ist | F-33, F-34, F-49 (Belegung), FB-24 – FB-27; F-35, F-43, F-50 nicht Teil der Aufgabe (Betreiberseite nur mit realer Betreiberin sinnvoll, FB-28) |
+Tabelle: Erfolg und Dauer je Aufgabe (n = 1)
 
-### 8.2 Nutzertest P6 – Ergebnisse folgen
+| Nr. | Aufgabe | Stories | Ohne Hilfe gelöst | Dauer |
+| --- | --- | --- | --- | ---: |
+| 1 | Fußballtreffen finden | F-05, F-06 | ja | 10 s |
+| 2 | Ort, Zeit und Mitbringen nennen | F-12, F-13 | ja | 10 s |
+| 3 | Anmelden | F-22 | ja | 5 s |
+| 4 | Absagen | F-23 | ja | 5 s |
+| 5 | Treffen erstellen | F-17, F-52 | ja | 2 min |
 
-Noch keine Ergebnisse. Die Tabellen werden erst nach den Sitzungen mit echten Werten gefüllt; leere Felder bleiben leer
-oder „offen“.
+Tabelle: Fragebogen NT1, Mittelwert 4,0
 
-Erfolg je Aufgabe (✓ ohne Hilfe, H mit Hilfe, ✗ abgebrochen) und Zeit in Sekunden:
-
-| Person (Kürzel) | Rolle | Datum | A1 | A2 | A3 | A4 | A5 | A6 | Zeit A2+A4 (s) | Fehler/Umwege | SUS |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | ---: | ---: | ---: |
-| P-01 | | | | | | | | | | | |
-| P-02 | | | | | | | | | | | |
-| P-03 | | | | | | | | | | | |
-| P-04 | | | | | | | | | | | |
-| P-05 | | | | | | | | | | | |
+| Aussage | Wert |
+| --- | ---: |
+| Die App war einfach zu bedienen. | 4 |
+| Ich habe schnell gefunden, was ich gesucht habe. | 4 |
+| Ein Treffen zu erstellen war unkompliziert. | 3 |
+| Ich wusste immer, was als Nächstes zu tun ist. | 4 |
+| Die App sieht ansprechend aus. | 5 |
+| Ich würde die App nutzen, um Leute zum Sport zu finden. | 4 |
 
 Auswertung gegen die Kriterien:
 
 | Kriterium | Ziel | Ergebnis | erfüllt? |
 | --- | --- | --- | --- |
-| NFR-1 / H-2: Treffen finden und beitreten ohne Hilfe in ≤ 2 min | ≥ 4 von 5 Personen | offen | offen |
-| NFR-2: Treffen erstellen in ≤ 6 Eingabeschritten | Klickpfad zählen | offen | offen |
-| SUS-Mittelwert | Zielwert vom Team festzulegen (offen) | offen | offen |
-| Hallenanfrage verstanden („Angefragt“ ≠ gebucht) | ≥ 4 von 5 Personen (Vorschlag) | offen | offen |
+| NFR-1 / H-2: Treffen finden und beitreten ohne Hilfe in ≤ 2 min | ≥ 4 von 5 Personen | 1 von 1 (Aufgaben 1–3 zusammen 25 s, ohne Registrierung) | offen, 4 Personen fehlen |
+| NFR-2: Treffen erstellen in ≤ 6 Eingabeschritten | Klickpfad zählen | nicht gezählt | offen |
+| Hallenanfrage verstanden („Angefragt“ ≠ gebucht) | ≥ 4 von 5 Personen (Vorschlag) | nicht getestet | offen |
 
 Gefundene Bedienprobleme:
 
-| Nr. | Beobachtung | Aufgabe | Personen (Anzahl) | Schweregrad | Folge (Story/Ticket) |
-| --- | --- | --- | ---: | --- | --- |
-| | | | | | |
+| Nr. | Beobachtung | Aufgabe | Schwere | Folge |
+| --- | --- | --- | --- | --- |
+| 1 | Endzeit bleibt bei 20 Uhr, wenn der Beginn auf 15 Uhr gestellt wird (FB-59) | 5 | hoch | F-57, umgesetzt |
+| 2 | Keine Zusammenfassung vor dem Veröffentlichen (FB-60) | 5 | mittel | F-59, offen |
+| 3 | Unsicher bei Treffpunkt und Karte, mehr Angaben nötig als erwartet (FB-61, FB-62) | 5 | mittel | F-57, umgesetzt |
+| 4 | „20–25 Jahre“ wirkt wie eine Bedingung (FB-63) | 2 | niedrig | F-58, umgesetzt |
+
+Die Änderungen aus F-57 und F-58 hat noch keine Testperson erneut geprüft.
+
+Grenzen: Eine Person liefert Hinweise, keine belastbaren Quoten. Registrierung, Anmeldung mit eigenem Konto, Handy-Ansicht und
+gehostete Version sind nicht getestet.
 
 ## 9. Qualität über die Zeit (SE-Eval)
 
@@ -852,4 +854,4 @@ vom Team nicht gefüllt, keine Aussage über den Umsetzungsstand.
   Zeilensperre und Exclusion-Constraint in der Datenbank nicht (NFR-6).
 - **Nur Chromium** (Mobile Chrome, Desktop Chrome); Safari/Firefox nicht automatisch.
 - **Barrierefreiheit** nur über Rollen/Beschriftungen in den Tests und Review; kein automatischer Audit (axe), kein Screenreader-Test.
-- **Kein realer Nutzertest bis P6.** Akzeptanztests prüfen die Spezifikation, nicht die Brauchbarkeit für echte Personen.
+- **Nutzertest bisher mit einer Person** (Abschnitt 8). Akzeptanztests prüfen die Spezifikation, nicht die Brauchbarkeit für echte Personen.

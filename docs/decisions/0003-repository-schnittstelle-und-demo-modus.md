@@ -1,6 +1,6 @@
 # ADR-0003: Repository-Schnittstelle und lokaler Demo-Modus
 
-Status: vorgeschlagen · Datum: 2026-11-23 · Rolle: architect
+Status: angenommen (Renat Schentler, 26.12.2026) · Datum: 2026-11-23 · Rolle: architect
 
 ## Kontext
 Präsentationen und Nutzertests müssen auch ohne Netz und ohne Supabase-Projekt funktionieren.
@@ -25,7 +25,7 @@ Oberfläche → Datenzugriff (über die Schnittstelle), Oberfläche → Kernlogi
 (Typen und Regeln). Die Kernlogik hängt von nichts ab. Grund: Die lokale Umsetzung braucht die
 Fachregeln; zeigte die Kernlogik auf den Datenzugriff, entstünde ein Zyklus. Die Richtung bleibt
 einseitig und zyklenfrei; die Kernlogik ist dadurch rein und gut mutationstestbar.
-**Freigabe durch den Menschen nötig**, weil es vom Wortlaut der Projektregel abweicht.
+Diese Abweichung vom Wortlaut der Projektregel ist freigegeben (Renat Schentler, 26.12.2026).
 
 ## Alternativen
 | Alternative | Vorteil | Warum nicht |

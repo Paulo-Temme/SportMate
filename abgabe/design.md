@@ -2279,9 +2279,9 @@ SQL 10000 Cent (REV-08, Migration `0002_cost_limit.sql`). Offen: REV-10 (öffent
 ## 10. Entscheidungen (ADR 0001–0014)
 
 Format nach Michael Nygard, „Documenting Architecture Decisions“ (2011). Notizen 0001–0010 vom 23.11.2026 (0001–0009 Rolle
-architect, 0010 Rolle coder im Auftrag des Orchestrators), Status „vorgeschlagen“, Freigabe durch das Team offen
-(`docs/decisions/README.md`). 0011 und 0012 vom 07.12.2026 (Rolle architect im Auftrag des Orchestrators): 0011 „angenommen
-(Teamentscheidung 07.12.2026), menschliche Bestätigung des Dokuments offen“, 0012 „vorgeschlagen“.
+architect, 0010 Rolle coder im Auftrag des Orchestrators), angenommen am 26.12.2026 von Renat Schentler
+(`docs/decisions/README.md`). 0011 und 0012 vom 07.12.2026 (Rolle architect im Auftrag des Orchestrators): 0011 angenommen
+(Teamentscheidung 07.12.2026, Dokument bestätigt am 26.12.2026), 0012 angenommen am 26.12.2026.
 
 | Nr. | Entscheidung | Wichtigste verworfene Alternativen | Begründung (Kurzfassung) | Quelle/Literatur |
 | --- | --- | --- | --- | --- |

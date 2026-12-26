@@ -26,7 +26,8 @@ robuste Fehlerzustände ergänzt (Kapitel 10; `docs/backlog.md`).
 | 2026-10-11 | Produktidee | 4 Studierende in Flensburg, anonym | Online-Umfrage (Google Forms), 21 Fragen | FB-01 – FB-11 |
 | spätestens 2026-10-11 | Produktidee, Idee Hallenbuchung | Studentin, 23, Volleyball (INT-04) | halbstrukturiertes Interview, 14 Fragen | FB-29 – FB-42 |
 | spätestens 2026-10-27 | MVP-Demo (Next.js mit Demodaten: Liste, Filter, Karte, Details) | 2 Studenten, 1 Berufstätige, 1 Organisator | Ersteindruck mit Note 1–5 und Änderungswünschen | FB-43 – FB-58 |
-| offen (Präsentation 6) | Release 1 | Ziel: 5 Personen | Nutzertest nach Szenario FB-42 | – |
+| 2026-12-08 | Lauffähige App, Demo-Modus | 1 Studierender (NT1) | Nutzertest, 5 Aufgaben und Fragebogen | FB-59 – FB-67 |
+| offen | Lauffähige App | 4 weitere Personen (Ziel 5) | Nutzertest nach Szenario FB-42 | – |
 
 Quelle: `docs/feedback.md`, Abschnitt „Feedback-Runden“; Rohmaterial in `docs/feedback/roh/`.
 
@@ -52,10 +53,10 @@ Quelle: `docs/feedback.md`, Abschnitt „Feedback-Runden“; Rohmaterial in `doc
 | Eindeutige, prüfbare Kriterien | jedes AK im Format Gegeben–Wenn–Dann mit konkreten Werten; Regeln des planner gegen Mehrdeutigkeit | `docs/backlog.md`, `specs/F-XX/spec.md` |
 | Freigabe durch Menschen | Vision, Konsequenz je Feedback, Story-Liste je Epic und Spec je Story werden vom Team freigegeben | `docs/prozess.md`, Freigabepunkte 1, 2, 4, 5 |
 | Prüfung der Kriterien durch Tests | jedes AK hat einen Test auf festgelegter Ebene, Testname nennt `F-XX AKn` | `docs/testing/testfaelle.md` |
-| Nutzertest | 5 Personen, Ziel mindestens 4 von 5 ohne Hilfe in höchstens 2 Minuten (NFR-1) | offen, geplant für Präsentation 6 |
+| Nutzertest | 5 Personen, Ziel mindestens 4 von 5 ohne Hilfe in höchstens 2 Minuten (NFR-1) | Runde 1 (08.12.2026): 1 von 1 Person ohne Hilfe, Registrierung nicht getestet; 4 weitere Personen offen |
 
 Stand der Freigaben: Vision, Backlog und Specs tragen den Status „Entwurf, Freigabe offen“ (`docs/vision.md`,
-`docs/backlog.md`, `specs/F-01/spec.md`, `specs/F-22/spec.md`). Alle Feedback-Zeilen haben den Status „Vorschlag“.
+`docs/backlog.md`, `specs/F-01/spec.md`, `specs/F-22/spec.md`). Alle Feedback-Konsequenzen sind entschieden (Stand 26.12.2026).
 
 ## 3. Stakeholder und Ziele
 
@@ -123,7 +124,7 @@ Quelle: `docs/vision.md`, Abschnitt Ziele; Zuordnung der Epics: `docs/backlog.md
 | ID | Annahme | Prüfung | Status | Beleg |
 | --- | --- | --- | --- | --- |
 | H-1 | Bedarf: Sportinteressierte in Flensburg haben Schwierigkeiten, passende Mitspieler oder Treffen zu finden. | Umfrage, Interviews | bestätigt (vorläufig, n = 4 + Interviews) | FB-01, FB-02, FB-29, FB-12 |
-| H-2 | Bedienbarkeit: Neue Personen finden ohne Hilfe in höchstens 2 Minuten ein Treffen und treten bei. | Nutzertest mit 5 Personen | offen; Gegenhinweise zur MVP-Version | FB-44, FB-58, FB-54, FB-11 |
+| H-2 | Bedienbarkeit: Neue Personen finden ohne Hilfe in höchstens 2 Minuten ein Treffen und treten bei. | Nutzertest mit 5 Personen | offen; Gegenhinweise zur MVP-Version, erster positiver Hinweis durch NT1 (1 Person) | FB-44, FB-58, FB-54, FB-11, FB-66 |
 | H-3a | Organisierende würden selbst ein Treffen einstellen. | Umfrage, Interviews | als Absicht bestätigt (3 von 4 „Ja“) | FB-05, FB-37, FB-53, FB-21 |
 | H-3b | Betreiber sind offen für einen Buchungstest. | Gespräch mit realem Betreiber | offen; keine Kooperationszusage | FB-24, FB-25, FB-28 |
 | H-4 | Klare Angaben senken die Hemmschwelle, mit Fremden Sport zu machen. | Interviews, Feedbackrunde | bestätigt durch mehrere Aussagen | FB-03, FB-12, FB-15, FB-31, FB-49, FB-51 |
@@ -1641,7 +1642,7 @@ Stories ohne eigenen Use Case: F-30 (Nachricht an die Gruppe, Won't), F-49 (Bele
 
 | ID | Merkmal | Anforderung | Prüfung | Stand 23.11.2026 |
 | --- | --- | --- | --- | --- |
-| NFR-1 | Bedienbarkeit | Neue Nutzer finden ohne Hilfe in höchstens 2 Minuten ein passendes Treffen und treten bei. | Nutzertest, erfüllt bei mind. 4 von 5 Personen | offen (Nutzertest P6) |
+| NFR-1 | Bedienbarkeit | Neue Nutzer finden ohne Hilfe in höchstens 2 Minuten ein passendes Treffen und treten bei. | Nutzertest, erfüllt bei mind. 4 von 5 Personen | offen (bisher 1 von 1 Person, Ziel 5) |
 | NFR-2 | Bedienbarkeit | Ein Treffen ist in höchstens 6 Eingabeschritten erstellt. | Klickpfad zählen | offen; Messdefinition „Eingabeschritt“ offen |
 | NFR-3 | Kompatibilität | Alle Kernabläufe ab 360 px Breite ohne horizontales Scrollen bedienbar. | Playwright mit 360-px-Viewport | Akzeptanztests F-08 AK4 und F-17 AK5 vorhanden |
 | NFR-4 | Performance | Karte mit bis zu 100 Treffen über 4G in höchstens 3 Sekunden geladen. | Lighthouse | offen, nicht gemessen |
@@ -1755,75 +1756,82 @@ Tabelle: Stories mit Priorität und Umsetzungsstand
 
 ## 9. Nachvollziehbarkeit Feedback → Story
 
-Jede Feedback-Aussage hat eine vorgeschlagene Konsequenz und die betroffenen Stories (`docs/feedback.md`, Register).
+Jede Feedback-Aussage hat eine entschiedene Konsequenz und die betroffenen Stories (`docs/feedback.md`, Register).
 Eine automatisch erzeugte Datei `docs/traceability.md` (Kriterium → Test, `make trace`) liegt im Repository nicht vor;
 die Zuordnung Kriterium → Test steht im Testfallkatalog `docs/testing/testfaelle.md`.
 
-Hinweis zu E-8: Die Konsequenzen zu FB-07, FB-17, FB-28 und FB-39 lauten im Register noch „Buchungspilot nur Could“ bzw.
-„bleibt Could/Won't“. Das Team hat am 07.12.2026 bewusst anders entschieden (ADR-0011); die Register-Konsequenzen sind dadurch
-überholt; das Register (`docs/feedback.md`) nennt für diese Einträge noch den früheren Stand. Die Spalte „Umsetzung“ der E-8-Zeilen zeigt den
-Stand nach dem Merge `7685d8a` vom 07.12.2026.
+Hinweis zu E-8: Die Konsequenzen zu FB-07, FB-17, FB-28 und FB-39 sahen den Buchungspilot nur als Could vor. Das Team hat am 07.12.2026
+bewusst anders entschieden (ADR-0011); das Register vermerkt das bei den vier Einträgen.
 
-| ID | Konsequenz (Vorschlag, Freigabe offen) | Stories | Umsetzung (Stand 23.11.2026; E-8: 07.12.2026) |
+| ID | Konsequenz (entschieden) | Stories | Umsetzung (Stand 26.12.2026) |
 | --- | --- | --- | --- |
 | FB-01 | Kernumfang Finden, Erstellen, Beitreten bleibt Must; stützt H-1 | F-05, F-17, F-22 | umgesetzt (F-05, F-17); teilweise (F-22) |
 | FB-02 | keine Änderung, stützt H-1 | – | – |
 | FB-03 | Details und Filter für Alter/Niveau/Plätze/Ort; Bewertungen verworfen, weil 0 von 4 Nennungen | F-07, F-12 | umgesetzt (F-07); teilweise (F-12) |
-| FB-04 | Umkreis 2/5/10/20 km, Standard 5 km | F-10 | offen |
+| FB-04 | Umkreis 2/5/10/20 km, Standard 5 km | F-10 | offen (F-10) |
 | FB-05 | Treffen erstellen Must; stützt H-3a | F-17 | umgesetzt (F-17) |
 | FB-06 | Mindestteilnehmerzahl mit Status und Hinweis an Organisator | F-25, F-27 | umgesetzt (F-25); offen (F-27) |
-| FB-07 | Buchung ist Nebenproblem (1/4): Buchungspilot nur Could (überholt durch ADR-0011) | F-33 | teilweise (F-33) |
-| FB-08 | verworfen: Bezahlung/Kostenaufteilung in der App, weil bestehende Lösung genügt und kein Bedarf genannt wurde | – | – |
+| FB-07 | Buchung ist Nebenproblem (1/4): Buchungspilot nur Could; Priorität überholt durch ADR-0011 (Should, Teamentscheidung ohne Nutzerbeleg) | F-33 | teilweise (F-33) |
+| FB-08 | verworfen: Bezahlung/Kostenaufteilung in der App, weil bestehende Lösung genügt und kein Bedarf genannt wurde. Die Stripe-Demo (F-64 ff., ADR-0015) ist eine Annahme des Teams, keine Folge dieser Aussage | – | – |
 | FB-09 | keine Änderung, kein Vorbild für Wettbewerb ableitbar | – | – |
 | FB-10 | stützt Fokus auf Beitreten mit Fremden; H-5 | F-22 | teilweise (F-22) |
-| FB-11 | keine Story; Nutzertest für H-2/NFR-1 muss anders rekrutiert werden (offen) | – | – |
+| FB-11 | keine Story; Nutzertest muss anders rekrutiert werden (erster Test: NT1, 08.12.2026) | – | – |
 | FB-12 | Niveau Pflichtangabe und sichtbar; Hinweis „Anfänger willkommen“ | F-12, F-13, F-17 | umgesetzt (F-17); teilweise (F-12, F-13) |
 | FB-13 | Treffpunkttext Pflichtfeld und in Details | F-12, F-17 | umgesetzt (F-17 AK2 Pflichtfeld, F-12 AK1 Treffpunkt in Details) |
-| FB-14 | Ortssuche ohne Standort; Standort nur optional und nicht gespeichert (SM-R22) | F-10, F-11 | offen |
-| FB-15 | Detailansicht mit allen Angaben | F-12, F-13, F-14 | teilweise (F-12, F-13, F-14) |
+| FB-14 | Ortssuche ohne Standort; Standort nur optional und nicht gespeichert (SM-R22) | F-10, F-11 | offen (F-10, F-11) |
+| FB-15 | Detailansicht mit allen Angaben | F-12, F-13, F-14 | teilweise (F-12, F-13, F-14); Kostenangabe am 09.12.2026 entfernt (#47) |
 | FB-16 | Zurückziehen Must; Hinweis bei Änderung | F-23, F-26 | umgesetzt (F-23); offen (F-26) |
-| FB-17 | Social Feed verworfen (Nicht-Ziel); Buchung Could (überholt durch ADR-0011) | F-33 | teilweise (F-33) |
+| FB-17 | Social Feed verworfen (Nicht-Ziel); Buchung Could, Priorität überholt durch ADR-0011 | F-33 | teilweise (F-33) |
 | FB-18 | Kapazität, Ausgebucht-Zustand, Teilnehmerliste; Warteliste verworfen für Version 1, weil laut Aussage nicht nötig | F-17, F-20, F-22 | umgesetzt (F-17); teilweise (F-20, F-22) |
 | FB-19 | atomarer Beitritt (NFR-5); Kapazitätsregel beim Bearbeiten | F-22, F-19 | teilweise (F-22); offen (F-19) |
-| FB-20 | In-App-Hinweis; Benachrichtigung außerhalb der App als Could | F-26, F-29 | offen |
+| FB-20 | In-App-Hinweis; Benachrichtigung außerhalb der App als Could | F-26, F-29 | offen (F-26, F-29) |
 | FB-21 | Link teilen; Leerzustand mit „Treffen erstellen“; kein Chat | F-15, F-06 | umgesetzt (F-06); teilweise (F-15) |
 | FB-22 | Felder beim Erstellen; private Treffen verworfen für Version 1 | F-17, F-13 | umgesetzt (F-17); teilweise (F-13) |
 | FB-23 | keine eigene Story; Beitritt mit einem Klick (F-22) und Test mit echter Gruppe offen | F-22 | teilweise (F-22) |
-| FB-24 | Status „Angefragt – noch keine verbindliche Buchung“ | F-33, F-35 | teilweise (F-33, F-35; Text im Demo-Modus per E2E geprüft) |
-| FB-25 | keine Verfügbarkeitsgarantie; Kalenderintegration verworfen (kein Partner) | F-33, F-35, F-38, F-49 | teilweise (F-33 AK4 Hinweis am Kalender; F-49); F-38 offen |
-| FB-26 | Pflichtangaben der Anfrage; NFR-7 | F-33, F-42, F-43 | teilweise (F-33, F-42, F-43) |
+| FB-24 | Status „Angefragt – noch keine verbindliche Buchung“ | F-33, F-35 | teilweise (F-33, F-35) |
+| FB-25 | keine Verfügbarkeitsgarantie; Kalenderintegration verworfen (kein Partner) | F-33, F-35 | teilweise (F-33, F-35) |
+| FB-26 | Pflichtangaben der Anfrage; NFR-7 | F-33 | teilweise (F-33) |
 | FB-27 | Konditionen vor Absenden | F-34 | teilweise (F-34) |
-| FB-28 | H-3b nicht bestätigt; Buchungspilot bleibt Could/Won't (überholt durch ADR-0011; H-3b weiter offen, Prüfung im Nutzertest) | F-33, F-34, F-35, F-42, F-43 | teilweise (F-33 … F-35, F-42, F-43); ob eine reale Betreiberin Anfragen in der App bestätigen würde: offen |
+| FB-28 | H-3b nicht bestätigt; „Buchungspilot bleibt Could/Won't“ überholt durch ADR-0011, H-3b weiter offen | F-33, F-34, F-35 | teilweise (F-33, F-34, F-35) |
 | FB-29 | stützt H-1 und Wertversprechen | F-05, F-22 | umgesetzt (F-05); teilweise (F-22) |
 | FB-30 | Niveau inkl. „Alle Niveaus“; Hinweis „Neue willkommen“ | F-12, F-13 | teilweise (F-12, F-13) |
-| FB-31 | Detailansicht inkl. Kosten und Mitbringen | F-12, F-13 | teilweise (F-12, F-13) |
+| FB-31 | Detailansicht inkl. Kosten und Mitbringen | F-12, F-13 | teilweise (F-12, F-13); Kostenangabe am 09.12.2026 entfernt (#47) |
 | FB-32 | Filter Sportart und Zeitraum Must, Ort Should | F-06, F-10 | umgesetzt (F-06); offen (F-10) |
 | FB-33 | Liste Must, Karte Should | F-05, F-08 | umgesetzt (F-05, F-08) |
 | FB-34 | Beitreten mit Bestätigung, Zurückziehen | F-22, F-23 | umgesetzt (F-23); teilweise (F-22) |
-| FB-35 | Stöbern ohne Konto; Profil optional und nachrangig | F-02, F-03 | umgesetzt (F-02); offen (F-03) |
-| FB-36 | In-App-Hinweis Should; E-Mail/Push Could | F-26, F-29 | offen |
+| FB-35 | Stöbern ohne Konto; Profil optional und nachrangig | F-02, F-03 | umgesetzt (F-02); teilweise (F-03) |
+| FB-36 | In-App-Hinweis Should; E-Mail/Push Could | F-26, F-29 | offen (F-26, F-29) |
 | FB-37 | Erstellen, Teilnehmerliste, Meine Treffen; stützt H-3a | F-17, F-20, F-24 | umgesetzt (F-17, F-24); teilweise (F-20) |
-| FB-38 | Teilnehmerliste nur mit Anzeigenamen; Organisator sichtbar | F-14, F-20, F-03 | teilweise (F-14, F-20); offen (F-03) |
-| FB-39 | Buchungspilot Could, Konditionen vor Absenden (Priorität überholt durch ADR-0011) | F-33, F-34 | teilweise (F-33, F-34) |
-| FB-40 | Chat/Nachrichten Won't; Vorrang Kernabläufe | F-30 | offen |
+| FB-38 | Teilnehmerliste nur mit Anzeigenamen; Organisator sichtbar | F-14, F-20, F-03 | teilweise (F-14, F-20, F-03) |
+| FB-39 | Buchungspilot Could, Priorität überholt durch ADR-0011; Konditionen vor Absenden | F-33, F-34 | teilweise (F-33, F-34) |
+| FB-40 | Chat/Nachrichten Won't; Vorrang Kernabläufe | F-30 | offen (F-30) |
 | FB-41 | H-5 (offen); Mindestzahl-Status zeigt Ausfallrisiko | F-25 | umgesetzt (F-25) |
 | FB-42 | Szenario für Nutzertest NFR-1/H-2 und E2E-Test | F-22, F-23 | umgesetzt (F-23); teilweise (F-22) |
 | FB-43 | bestätigt Filter | F-06 | umgesetzt (F-06) |
 | FB-44 | Teilnahme-Button auf Karte und in Details; Gegenhinweis zu H-2 | F-22 | umgesetzt (F-22 AK5 Button auf der Karte, F-12/F-22 in Details) |
-| FB-45 | Altersangabe eindeutig beschriften | F-12 | umgesetzt (F-12 AK2/AK3: „Alter: 20–25 Jahre“ / „Alter: offen für alle“, `18af5af`) |
+| FB-45 | Altersangabe eindeutig beschriften | F-12 | umgesetzt (F-12 AK2/AK3; seit F-58: „Empfohlen: 20–25 Jahre“ / „Alter: offen für alle“) |
 | FB-46 | Platzanzeige in Liste und Details | F-05, F-12 | umgesetzt (F-05 AK2 Liste, F-12 AK1/AK4 Details) |
 | FB-47 | Sortierung „Ausgebuchte zuletzt“ | F-05 | umgesetzt (F-05) |
 | FB-48 | Karte bleibt (Should, Release 1) | F-08 | umgesetzt (F-08) |
-| FB-49 | Kosten, Mitbringen, Teilnahmevoraussetzung in Details | F-13 | teilweise (F-13) |
+| FB-49 | Kosten, Mitbringen, Teilnahmevoraussetzung in Details | F-13 | teilweise (F-13); Kostenangabe am 09.12.2026 entfernt (#47) |
 | FB-50 | Niveau bei jedem Treffen Pflicht und sichtbar | F-12, F-17 | umgesetzt (F-17); teilweise (F-12) |
 | FB-51 | Organisator in Details | F-14 | teilweise (F-14) |
 | FB-52 | Beschreibung und Treffpunkttext | F-12, F-13 | teilweise (F-12, F-13) |
 | FB-53 | stützt H-3a | F-17 | umgesetzt (F-17) |
 | FB-54 | Button sichtbar gestalten (AK in F-17) | F-17 | umgesetzt (F-17) |
-| FB-55 | Kapazität; Entfernen (Could); Hinweis bei Absage (Could) | F-17, F-21, F-27 | umgesetzt (F-17); offen (F-21, F-27) |
+| FB-55 | Kapazität; Entfernen (Could); Hinweis bei Absage (Could) | F-17, F-21, F-27, F-63 | umgesetzt (F-17); teilweise (F-63: Blockieren entfernt aus kommenden Treffen); offen (F-21, F-27) |
 | FB-56 | Teilnehmerliste Should; Nachricht an alle verworfen für Version 1 (Won't), weil andere Befragte WhatsApp behalten wollen und Chat Moderation/Datenschutz erfordert | F-20, F-30 | teilweise (F-20); offen (F-30) |
 | FB-57 | Meine Treffen, Bearbeiten | F-24, F-19 | umgesetzt (F-24); offen (F-19) |
 | FB-58 | Startseite; Gegenhinweis zu H-2 | F-31 | umgesetzt (F-31) |
+| FB-59 | Story geändert: Endzeit folgt dem Beginn | F-57 | umgesetzt (F-57) |
+| FB-60 | Neue Story: Zusammenfassung mit Ändern | F-59 | offen (F-59) |
+| FB-61 | Story geändert: Treffpunkt bleibt Pflicht, klarerer Hinweistext, Treffpunkt in der Zusammenfassung | F-57 | umgesetzt (F-57: Pflicht und klarerer Hinweis); offen (Treffpunkt in der Zusammenfassung, F-59) |
+| FB-62 | Story geändert: fehlende Angaben sichtbar (Sprung zum Feld) statt Felder streichen; genaue Ortsangabe bleibt Pflicht | F-57 | umgesetzt (F-57) |
+| FB-63 | Story geändert: Altersangabe als Empfehlung | F-58 | umgesetzt (F-58) |
+| FB-64 | keine Änderung, bestätigt F-12, F-13 | F-12, F-13 | – |
+| FB-65 | keine Änderung, bestätigt F-25 | F-25 | – |
+| FB-66 | keine Änderung, bestätigt F-31 (AK9) | F-31 | – |
+| FB-67 | keine Änderung, stützt H-1 | – | – |
 
 ## 10. Änderungen an den Anforderungen über die Laufzeit
 
@@ -1896,7 +1904,7 @@ Vollständig aus `docs/requirements/traceability.md` (Quelle der Altanforderunge
 
 | ID | Anforderung (Kurzname) | Story | Entscheidung |
 | --- | --- | --- | --- |
-| NFR-1 | Neue Nutzer müssen ohne Hilfe in höchstens 2 Minuten ein passendes Treffen finden und beitreten können. | F-05, F-12, F-22, F-31 | Qualitätsziel; Prüfung im Nutzertest P6 (offen) |
+| NFR-1 | Neue Nutzer müssen ohne Hilfe in höchstens 2 Minuten ein passendes Treffen finden und beitreten können. | F-05, F-12, F-22, F-31 | Qualitätsziel; Prüfung im Nutzertest (bisher 1 Person, Ziel 5) |
 | NFR-2 | Das Erstellen eines Treffens muss in höchstens 6 Eingabeschritten möglich sein. | F-17 | Qualitätsziel; Messdefinition „Eingabeschritt“ offen |
 | NFR-3 | Alle Kernabläufe müssen ab 360 px Bildschirmbreite ohne horizontales Scrollen bedienbar sein. | alle Stories mit Oberfläche (AK in F-08, F-17) | Definition of Done: Playwright 360 px |
 | NFR-4 | Die Karte mit bis zu 100 Treffen muss über 4G in höchstens 3 Sekunden geladen sein. | F-08 | Qualitätsziel, Messung offen |

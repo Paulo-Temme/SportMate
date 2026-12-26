@@ -52,7 +52,7 @@ gepflegt vom auditor mit Beleg. Stand der Statusspalte: 2026-12-06, erste Einsch
 | KP-40 | Alle zwei Wochen Präsentation, Pflicht, Bestanden/Nicht bestanden; Voraussetzung für die Abgabe | `abgabe/praesentation-<n>/` | Management | presenter, `/praesentation` | vortragen, alle eingebunden | teilweise |
 | KP-41 | Jede Präsentation zeigt Projekt-Tracking: Board/Tickets, Burndown/Fortschritt, Commit-Aktivität | Folie „Tracking“ | Management | presenter, `make board`, `make stats` | Board-Screenshot | offen |
 | KP-42 | Jede Präsentation zeigt das Feedback seit der letzten Präsentation und seine Konsequenzen | Folie „Feedback“ | Anforderungen | presenter, analyst | – | teilweise |
-| KP-43 | P6: End-User-Tests mit realen Personen, Ergebnisse und Konsequenzen | `docs/testing/nutzertests/` | QA | usability, `/nutzertest` | **Tests durchführen** | offen |
+| KP-43 | P6: End-User-Tests mit realen Personen, Ergebnisse und Konsequenzen | `docs/testing/nutzertests/` | QA | usability, `/nutzertest` | **weitere Personen testen** (bisher 1 von 5) | teilweise |
 
 ## D. Bewertungsrubrik (§7, §8) – je Kriterium 0–3 Punkte, 60 insgesamt
 

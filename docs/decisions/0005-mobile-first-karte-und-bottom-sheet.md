@@ -1,6 +1,6 @@
 # ADR-0005: Mobile-first mit Karte als Startbildschirm und Bottom Sheet
 
-Status: vorgeschlagen · Datum: 2026-11-23 · Rolle: architect · Grundlage: `docs/design.md` (verbindlich)
+Status: angenommen (Renat Schentler, 26.12.2026) · Datum: 2026-11-23 · Rolle: architect · Grundlage: `docs/design.md` (verbindlich)
 
 ## Kontext
 Die Zielgruppe sucht spontan unterwegs nach Treffen in Flensburg, überwiegend am Smartphone (Annahme,
