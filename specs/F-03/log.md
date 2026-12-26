@@ -21,3 +21,10 @@ Freigabe: Auftrag im Chat vom 09.12.2026 (nife1060), Details der AK5–AK10 vom 
 - Wunsch: Altersgruppe steht jetzt im dunklen Kopf neben dem Ort („20–25 Jahre“), der Abschnitt darunter entfällt.
 - Test angepasst: `profile-pages.test.tsx` prüft die Altersgruppe im Kopf (`profile-age-group`).
 - Ausgeführte Befehle und Ergebnis: `make check` grün; Sichtprüfung 375 px und Desktop (Lea, Tom).
+
+## 2026-12-26 · tester + coder (sparsamer Ablauf)
+- Quelle: Wunsch Renat Schentler, 26.12.2026. AK11 entfällt, AK1, AK5, AK6, AK10 geändert, AK12 und AK13 neu. Tests zuerst (`c22796e`, rot), dann Code (`ea5ca0b`).
+- `ProfileCompletionCard` und `profile-completion.ts` samt Tests entfernt. Angaben im Kopf (`profile-hero-about.tsx`), Gruppen über `components/settings/settings-group.tsx`.
+- Eigene Sportarten ohne Migration: `0009` begrenzt nur auf 6 Einträge; Länge und Doppelte prüft die App, nicht die Datenbank.
+- `/profil/<eigene Kennung>` zeigt jetzt dasselbe wie für andere, ohne Aufforderungen.
+- Ergebnis: `make check` grün (1663 Tests bestanden, 2 übersprungen). E2E-Gesamtlauf: 363 bestanden, 2 übersprungen (nur-mobil-Tests im jeweils anderen Projekt), 1 fehlgeschlagen (F-40 AK2 Desktop, Zeitüberschreitung beim Öffnen der Hallenseite in der Vorbereitung); `f-35` danach viermal wiederholt: 24 von 24 bestanden. Sichtprüfung 375 und 1280 px.
