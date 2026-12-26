@@ -22,10 +22,16 @@ Welches Modell (zum Beispiel Scrum mit XP-Praktiken), welche Sprintlänge, welch
 Vergleich mit mindestens einer Alternative.
 
 ## Rollen im Team
-| Verantwortung | Person | Vertretung |
-| --- | --- | --- |
-| Anforderungen | | |
-| Architektur und Entwurf | | |
-| Implementierung | | |
-| Qualitätssicherung | | |
-| Management | | |
+Quelle: Präsentation 1 (Folie 5), Hauptverantwortliche vom Team am 07.12.2026 bestätigt. Eine Vertretung je Rolle legt das Team nicht
+fest (Teamentscheidung vom 26.12.2026, Renat Schentler).
+
+| Verantwortung | Person |
+| --- | --- |
+| Anforderungen | Julien |
+| Architektur und Entwurf | Renat |
+| Implementierung | Paulo |
+| Qualitätssicherung | Niklas |
+| Management | Niklas |
+
+## Iterationen
+Geplant und erreicht je Arbeitsabschnitt: `docs/management/iterationen.md`.
